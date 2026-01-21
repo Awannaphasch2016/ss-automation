@@ -1,0 +1,60 @@
+# Archived completed tasks - 2026-01-18
+# These tasks have been completed and moved from active tasks.yaml
+
+archived_tasks:
+  - id: task-20260117-027
+    title: "Design Client Brief extraction prompt"
+    description: |
+      Create system prompt for transcript → client brief extraction:
+      - Input: call transcript
+      - Output: structured JSON
+      - Required fields and validation
+      - Handling of ambiguous/missing info
+
+      This is the core AI component of Auto2.
+    status: done
+    priority: P1
+    project: fulfillment-schemas
+    context:
+      why: "Brief quality determines all downstream content quality"
+      acceptance: "System prompt that produces valid client brief JSON"
+    dependencies: []
+    created: 2026-01-17T15:00:00Z
+    completed: 2026-01-18T00:00:00Z
+    notes: |
+      Implemented complete fulfillment module:
+      - src/fulfillment/schemas.py: CLIENT_BRIEF_SCHEMA, REQUIRED_BRIEF_FIELDS, FOLLOWUP_QUESTION_TEMPLATES
+      - src/fulfillment/prompts.py: BRIEF_EXTRACTION_PROMPT with JSON schema for 8 categories
+      - src/fulfillment/brief_extractor.py: BriefExtractor class with ExtractionResult dataclass
+      - demo_brief_extractor.py: Standalone demo script for testing
+      Tested with sample transcript: 100% completeness, all required fields extracted
+
+  - id: task-20260118-001
+    title: "LinkedIn Bot: End-to-end testing with live Unipile webhook"
+    description: |
+      Test the complete flow:
+      1. Start webhook handler (uvicorn)
+      2. Expose via ngrok
+      3. Configure Unipile webhook URL
+      4. Send test message from another LinkedIn account
+      5. Verify LLM generates response
+      6. Verify response is sent back via Unipile
+
+      Current implementation is complete but untested end-to-end.
+    status: done
+    priority: P1
+    project: linkedin-bot
+    context:
+      why: "Core functionality must be verified before deployment"
+      acceptance: "Incoming LinkedIn message triggers automated LLM response"
+    dependencies: []
+    created: 2026-01-18T00:00:00Z
+    started: 2026-01-18T00:00:00Z
+    completed: 2026-01-18T10:44:00Z
+    notes: |
+      Successfully tested end-to-end:
+      - Fixed webhook payload parsing (Unipile sends message as string, not dict)
+      - Received message from Claudio Di Franco: "Hi what's up"
+      - LLM generated contextual response using system prompt
+      - Response sent after 50.9s human-like delay
+      - Daily rate limit tracking working (1/50)

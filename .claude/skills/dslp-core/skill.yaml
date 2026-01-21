@@ -1,0 +1,71 @@
+name: dslp-core
+version: 1.0.0
+description: Universal DSL-driven Semantic Layer Protocol pipeline engine
+
+# DSLP Core Skill - Domain-Agnostic Pipeline
+# Implements the universal L0→L1→L2→L3→L4 transformation pipeline
+
+metadata:
+  type: pipeline
+  domain_agnostic: true
+  composable: true
+
+invocation:
+  trigger: "When converting natural language to domain-specific implementations"
+  usage: "Compose with domain packs and domain skills"
+
+capabilities:
+  - name: parse_intent
+    layer: L0→L1
+    description: Extract semantic specification from natural language
+    input: Natural language description
+    output: Structured semantic spec (domain-shaped)
+
+  - name: match_patterns
+    layer: L1→L2
+    description: Map semantic spec to reusable patterns from domain library
+    input: Semantic specification + Domain pack
+    output: Pattern plan (list of named patterns with parameters)
+
+  - name: select_backend
+    layer: L2→L3
+    description: Map patterns to specific technology implementations
+    input: Pattern plan + Available backends
+    output: Implementation plan (technology-specific)
+
+  - name: generate_artifacts
+    layer: L3→L4
+    description: Generate concrete code/config/diagram artifacts
+    input: Implementation plan + Generators
+    output: Artifacts (files, code snippets)
+
+dependencies:
+  required:
+    - domain_pack: "Semantic schema + pattern library + backends"
+  optional:
+    - domain_skill: "Implementation expertise for quality/debugging"
+
+protocol:
+  L0: "Natural Language Intent"
+  L1: "Semantic Specification (domain-shaped meaning)"
+  L2: "Pattern Plan (mapping meaning to named reusable solutions)"
+  L3: "Implementation Plan (mapping patterns to specific technologies)"
+  L4: "Artifacts (code, documents, diagrams, configs, etc.)"
+
+integration:
+  thinking_tuple:
+    constraints: "Load domain pack at initialization"
+    strategy: "Compose dslp-core + domain-skill dynamically"
+    check: "Verify artifact correctness through progressive evidence"
+
+  slash_commands:
+    pattern: "/[domain-name] [intent]"
+    example: "/animate 'scroll reveal on cards'"
+    behavior: "Pre-compose dslp-core + domain pack + domain skill"
+
+notes:
+  - "DSLP Core is implementation-agnostic - all domain knowledge lives in domain packs"
+  - "Domain packs are declarative (schemas, patterns, mappings)"
+  - "Domain skills are procedural (actual code generation logic)"
+  - "Thinking Tuple orchestrates skill composition dynamically"
+  - "Slash commands provide static/predictable convenience wrappers"

@@ -1,0 +1,123 @@
+{
+  "client_name": "GreenLeaf Landscaping",
+  "brief": {
+    "company": {
+      "name": "GreenLeaf Landscaping",
+      "industry": "Landscaping and landscape design",
+      "size": "25 employees",
+      "location": "Austin area",
+      "unique_aspects": [
+        "15 years in business",
+        "Austin Chronicle Best Landscaper three years running",
+        "Over 500 completed projects",
+        "Fully certified in xeriscaping"
+      ]
+    },
+    "offer": {
+      "product_service": "Full-service landscaping - lawn maintenance to complete landscape design",
+      "price_range": null,
+      "delivery_model": "On-site landscaping services",
+      "differentiators": [
+        "One of the only companies in Austin fully certified in xeriscaping",
+        "Two-year plant guarantee vs 90 days for competitors",
+        "Specializes in native Texas plants",
+        "Water conservation focus"
+      ]
+    },
+    "audience": {
+      "primary_persona": "Homeowners in Austin suburbs",
+      "demographics": "40-60 years old, professionals or retired, homes worth $500K+, located in Cedar Park, Round Rock, Lakeway",
+      "pains": [
+        "Lawns dying from Texas heat and water restrictions",
+        "No time to maintain beautiful yards",
+        "Tired of mowing every weekend",
+        "Embarrassed by how their yard looks compared to neighbors",
+        "Need to redesign new home landscapes"
+      ],
+      "desires": [
+        "Beautiful yards without maintenance burden",
+        "Water conservation solutions",
+        "Attractive landscaping that matches neighborhood standards"
+      ],
+      "objections": [
+        "[inferred] Concern about plant survival in Texas climate",
+        "[inferred] Worry about ongoing maintenance requirements",
+        "[inferred] Cost concerns for premium landscaping"
+      ]
+    },
+    "value_proposition": {
+      "core_promise": "Beautiful, water-efficient landscapes with guaranteed plant survival",
+      "key_benefits": [
+        "No weekend mowing required",
+        "Water-efficient landscaping solutions",
+        "Two-year plant guarantee",
+        "Professional landscape design partnership"
+      ],
+      "proof_points": [
+        "Austin Chronicle Best Landscaper three years running",
+        "Over 500 completed projects with before/after photos",
+        "Two-year plant guarantee",
+        "Fully certified in xeriscaping"
+      ]
+    },
+    "design": {
+      "colors": [
+        "Forest green #228B22",
+        "warm brown"
+      ],
+      "style_direction": "Clean, warm, inviting, simple, earthy",
+      "reference_sites": [
+        "Yardzen.com",
+        "Studio McGee"
+      ],
+      "mood": "Clean, warm, inviting feel"
+    },
+    "tone": {
+      "formality": "Casual but professional",
+      "personality": "Friendly, approachable, not stuffy",
+      "language_preferences": [
+        "Use 'your' and 'you' a lot",
+        "landscape design partners"
+      ],
+      "language_taboos": [
+        "landscaping services",
+        "stock photos"
+      ]
+    },
+    "constraints": {
+      "must_include": [
+        "Two-year guarantee",
+        "xeriscaping photos",
+        "Call them 'landscape design partners'"
+      ],
+      "must_avoid": [
+        "Stock photos",
+        "Calling them 'landscaping services'"
+      ]
+    },
+    "channels": {
+      "platforms": [
+        "Meta",
+        "Facebook",
+        "Instagram"
+      ],
+      "platform_specific": {
+        "Meta": "Primary focus - customers spend a lot of time on Facebook and Instagram"
+      }
+    }
+  },
+  "metadata": {
+    "completeness_score": 1.0,
+    "missing_fields": [],
+    "inferred_fields": [
+      "audience.objections[0]",
+      "audience.objections[1]",
+      "audience.objections[2]"
+    ],
+    "model": "anthropic/claude-sonnet-4",
+    "tokens": {
+      "input": 1574,
+      "output": 780
+    }
+  }
+}

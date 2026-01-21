@@ -1,0 +1,28 @@
+name: sameness-testing
+description: Playwright-based instrumentation for Layer 4 (Behavior) sameness verification
+version: 1.0.0
+triggers:
+  - sameness
+  - behavior testing
+  - scroll animation
+  - interaction testing
+  - squeeze behavior
+tools:
+  - open_page
+  - run_scenario
+  - collect_trace
+  - compare_traces
+scenarios:
+  - full_scroll_desktop
+  - full_scroll_mobile
+  - hover_all_buttons
+  - click_all_ctas
+  - resize_during_scroll
+  - random_walk
+dependencies:
+  - playwright
+  - python3
+related_commands:
+  - /sameness
+  - /squeeze
+  - /compare-behavior

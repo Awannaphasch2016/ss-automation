@@ -1,0 +1,202 @@
+name: domain-web-animation
+version: 1.0.0
+description: Implementation expertise for web animation domain
+
+# Domain Skill: Web Animation
+# Provides procedural knowledge for implementing web animations
+# Complements DSLP Core (pipeline) and web-motion domain pack (knowledge)
+
+metadata:
+  type: domain_implementation
+  domain: web_motion
+  requires_dslp_core: true
+
+invocation:
+  trigger: "When implementing web animations using DSLP pipeline"
+  composition: "Used in Stage 4 (L3→L4) for actual code generation"
+  standalone: false  # Must be composed with dslp-core
+
+capabilities:
+  - name: interpret_intent
+    description: "Convert vague animation descriptions to concrete specifications"
+    layer: L0→L1 enhancement
+    example: "'make it smooth' → 600ms duration, easeOutQuad, 60fps"
+
+  - name: extract_from_site
+    description: "Reverse-engineer animations from existing websites"
+    layer: L0 generation
+    tools: [Playwright, Chrome DevTools]
+    output: Semantic specification
+
+  - name: generate_react_css
+    description: "Generate React component with CSS animations"
+    layer: L3→L4
+    input: Implementation plan
+    output: .tsx and .css files
+
+  - name: generate_gsap
+    description: "Generate GSAP-based animation code"
+    layer: L3→L4
+    input: Implementation plan
+    output: .tsx with GSAP hooks
+
+  - name: generate_framer_motion
+    description: "Generate Framer Motion component"
+    layer: L3→L4
+    input: Implementation plan
+    output: .tsx with motion components
+
+  - name: optimize_performance
+    description: "Apply performance best practices"
+    layer: L4 enhancement
+    checks: [60fps, GPU-accelerated, reduced-motion support]
+
+  - name: debug_animation
+    description: "Diagnose animation issues"
+    layer: L4 verification
+    tools: [Playwright, Performance profiler]
+
+  - name: match_reference
+    description: "Converge to Delta = 0 with reference animation"
+    layer: L4 verification
+    method: Visual comparison + behavior testing
+
+expertise:
+  react_patterns:
+    - "IntersectionObserver with useEffect cleanup"
+    - "State-driven CSS class toggling"
+    - "useRef for DOM access"
+    - "Custom hooks for reusable animations"
+
+  css_patterns:
+    - "GPU-accelerated properties (transform, opacity)"
+    - "will-change for optimization"
+    - "prefers-reduced-motion media query"
+    - "Keyframes vs transitions tradeoffs"
+
+  gsap_patterns:
+    - "ScrollTrigger configuration"
+    - "Timeline sequencing"
+    - "Easing customization"
+    - "Performance optimization"
+
+  performance:
+    - "Avoid animating layout properties (width, height, margin)"
+    - "Use transform over top/left"
+    - "Batch DOM reads/writes"
+    - "RequestAnimationFrame for JS animations"
+
+  accessibility:
+    - "Respect prefers-reduced-motion"
+    - "Avoid flashing/strobing"
+    - "Maintain focus visibility during animations"
+    - "Skip animations option for users"
+
+  common_pitfalls:
+    - "Animation runs before element mounted (React)"
+    - "IntersectionObserver not cleaned up (memory leak)"
+    - "Z-index conflicts during transforms"
+    - "Mobile performance degradation"
+
+integration:
+  dslp_core_stages:
+    - stage: L0→L1
+      role: "Enhance vague intent with domain expertise"
+      example: "User says 'smooth' → Suggest 600ms easeOutQuad"
+
+    - stage: L1→L2
+      role: "Validate pattern selection"
+      example: "Warn if parallax chosen but prefer_css constraint set"
+
+    - stage: L2→L3
+      role: "Inform backend selection"
+      example: "Recommend GSAP for complex timelines"
+
+    - stage: L3→L4
+      role: "Generate production-quality code"
+      example: "Apply performance optimizations, accessibility"
+
+reverse_engineering:
+  description: "Extract semantic specs from existing sites (e.g., GigRadar.io)"
+
+  process:
+    - step: 1
+      name: "Identify animation elements"
+      tools: [Playwright, CSS inspector]
+      output: "List of animated elements with selectors"
+
+    - step: 2
+      name: "Extract animation properties"
+      tools: [getComputedStyle, Chrome Performance]
+      output: "Transform values, timings, easings"
+
+    - step: 3
+      name: "Detect triggers"
+      tools: [IntersectionObserver detection, scroll event analysis]
+      output: "Trigger type and configuration"
+
+    - step: 4
+      name: "Map to semantic spec"
+      output: "L1 specification matching observed behavior"
+
+    - step: 5
+      name: "Match pattern"
+      output: "L2 pattern selection from library"
+
+    - step: 6
+      name: "Generate equivalent code"
+      output: "L4 artifacts with Delta ≈ 0"
+
+convergence_protocol:
+  description: "Achieve Delta = 0 with reference animation"
+
+  layers:
+    - layer: 1
+      name: "Elements"
+      verify: "Same DOM structure, selectors"
+
+    - layer: 2
+      name: "Appearance"
+      verify: "Same visual properties (colors, sizes, fonts)"
+
+    - layer: 3
+      name: "Spatial"
+      verify: "Same spatial relationships (positions, overlaps)"
+
+    - layer: 4
+      name: "Behavior"
+      verify: "Same animation timing, easing, thresholds"
+
+  delta_calculation:
+    formula: "Delta = Σ(layer_weight × layer_mismatch_percentage)"
+    weights: {elements: 0.1, appearance: 0.3, spatial: 0.2, behavior: 0.4}
+
+  iteration:
+    - "Generate initial implementation (Delta ~0.20)"
+    - "Run Playwright verification → identify mismatches"
+    - "Adjust parameters (thresholds, timings)"
+    - "Re-verify → Delta reduces"
+    - "Repeat until Delta ≤ 0.03 (97% match)"
+
+examples:
+  - task: "Implement scroll reveal for cards"
+    composition:
+      - dslp-core: "Parse intent, match scroll_reveal pattern"
+      - domain-web-animation: "Generate React + CSS code, optimize"
+
+  - task: "Reverse-engineer GigRadar.io hero animation"
+    composition:
+      - domain-web-animation: "Extract semantic spec from site"
+      - dslp-core: "Match to fade_slide_sequence pattern"
+      - domain-web-animation: "Generate equivalent implementation"
+
+  - task: "Debug janky card hover"
+    composition:
+      - domain-web-animation: "Profile performance, identify layout thrashing"
+      - domain-web-animation: "Refactor to use transform instead of margin"
+
+notes:
+  - "This skill contains procedural implementation knowledge"
+  - "web-motion domain pack contains declarative pattern knowledge"
+  - "DSLP Core orchestrates the pipeline"
+  - "All three components work together through Thinking Tuple"

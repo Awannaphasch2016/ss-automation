@@ -1,0 +1,143 @@
+# LinkedIn Research Interview Bot Specification
+# Automated conversational research via LinkedIn messaging
+
+dslp: feature_contract
+version: "2.0"
+
+objective: linkedin-research-bot
+description: |
+  An intelligent agent that conducts "mini interviews" via LinkedIn messaging
+  to gather market research data. Given a research topic, the agent:
+  1. Generates a conversational question flow
+  2. Identifies target LinkedIn contacts
+  3. Initiates and manages multi-turn conversations
+  4. Extracts and synthesizes insights from responses
+
+  Use cases:
+  - Discover pain points in a market segment
+  - Validate demand for a product/service
+  - Identify niche target groups
+  - Gather competitive intelligence
+
+owner: src/linkedin_research/
+created: 2026-01-21
+
+# Deployment targets
+environments:
+  - dev   # Development/testing
+  - prd   # Production
+
+# Dependencies on existing systems
+dependencies:
+  - linkedin-bot/chat-responder    # Existing chat response capability
+  - linkedin-bot/fulfillment       # Existing fulfillment process
+  - shared/llm-integration         # LLM for conversation generation
+
+# References to shared invariants
+refs:
+  invariants: []
+  specs:
+    - linkedin-automation  # Parent LinkedIn automation spec if exists
+
+# Core Components
+components:
+  research_planner:
+    description: "Converts research topic into interview strategy"
+    inputs:
+      - research_topic (string)
+      - target_criteria (optional filters)
+      - num_interviews (int, default 10)
+    outputs:
+      - question_flow (ordered list of questions)
+      - branching_logic (if/then for follow-ups)
+      - target_profile_criteria
+
+  contact_selector:
+    description: "Identifies LinkedIn contacts matching research criteria"
+    inputs:
+      - target_profile_criteria
+      - exclusion_list (already interviewed, clients, etc.)
+    outputs:
+      - contact_list with relevance scores
+
+  conversation_manager:
+    description: "Manages multi-turn interview conversations"
+    inputs:
+      - contact_id
+      - question_flow
+      - conversation_history
+    outputs:
+      - next_message
+      - conversation_state (in_progress, completed, abandoned)
+      - extracted_insights
+
+  insight_synthesizer:
+    description: "Aggregates and analyzes collected responses"
+    inputs:
+      - all_conversation_transcripts
+      - research_topic
+    outputs:
+      - themes (common pain points, needs)
+      - quotes (notable verbatim responses)
+      - recommendations (target groups, opportunities)
+      - summary_report
+
+# User Flows
+flows:
+  - name: "Initiate Research Campaign"
+    trigger: "Agent command: 'collect research on {topic}'"
+    steps:
+      1. Parse research topic and goals
+      2. Generate question flow via LLM
+      3. Identify target contacts
+      4. Queue outreach messages
+    output: "Research campaign created with N contacts queued"
+
+  - name: "Conduct Interview"
+    trigger: "Contact responds to outreach or follow-up"
+    steps:
+      1. Load conversation context
+      2. Determine appropriate next question
+      3. Send personalized follow-up
+      4. Extract insights from response
+      5. Update conversation state
+    output: "Interview progresses or completes"
+
+  - name: "Generate Research Report"
+    trigger: "Campaign complete or manual request"
+    steps:
+      1. Aggregate all completed interviews
+      2. Synthesize themes and patterns
+      3. Generate actionable insights
+    output: "Research report with findings"
+
+# Data Storage
+data:
+  research_campaigns:
+    - campaign_id
+    - topic
+    - question_flow
+    - status (active, paused, completed)
+    - created_at
+
+  interview_sessions:
+    - session_id
+    - campaign_id
+    - contact_id
+    - conversation_history
+    - extracted_insights
+    - status (pending, in_progress, completed, abandoned)
+    - last_message_at
+
+  research_insights:
+    - campaign_id
+    - themes[]
+    - pain_points[]
+    - opportunities[]
+    - raw_quotes[]
+
+# Specification components
+components_files:
+  invariants: invariants.md
+  constraints: constraints.md
+  acceptance: acceptance.md

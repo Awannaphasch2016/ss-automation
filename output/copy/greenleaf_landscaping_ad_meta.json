@@ -1,0 +1,134 @@
+{
+  "primary_text_variations": [
+    {
+      "id": "pt_1",
+      "style": "problem_solution",
+      "text": "Tired of spending every weekend mowing and watering a lawn that still looks terrible? \ud83c\udf3f\n\nYour Austin neighbors are switching to beautiful, water-efficient landscapes that actually thrive in Texas heat - no more weekend yard work required!\n\nAs your landscape design partners, we specialize in native Texas plants that survive (guaranteed for 2 years vs. 90 days with other companies). We're Austin Chronicle's Best Landscaper 3 years running with 500+ successful transformations.\n\nStop fighting the Texas climate. Work with it instead.",
+      "hook_type": "question"
+    },
+    {
+      "id": "pt_2",
+      "style": "social_proof",
+      "text": "Austin Chronicle just named us Best Landscaper for the 3rd year in a row! \ud83c\udfc6\n\nHere's why 500+ Austin homeowners chose us as their landscape design partners:\n\n\u2705 2-year plant guarantee (others offer just 90 days)\n\u2705 Native Texas plants that actually survive the heat\n\u2705 Water-efficient xeriscaping certification\n\u2705 No more weekend mowing required\n\nYour dream yard shouldn't die in the Texas sun. Our plants are designed to thrive here.",
+      "hook_type": "statement"
+    },
+    {
+      "id": "pt_3",
+      "style": "direct",
+      "text": "What if you never had to mow your lawn again... and your yard looked better than ever? \ud83e\udd14\n\nWe're one of the only Austin companies fully certified in xeriscaping - creating stunning landscapes with native Texas plants that need almost zero maintenance.\n\nOur 2-year plant guarantee proves we stand behind every transformation. (Compare that to the 90-day warranties others offer!)\n\n15 years, 500+ projects, and countless free weekends for our clients.",
+      "hook_type": "question"
+    },
+    {
+      "id": "pt_4",
+      "style": "story",
+      "text": "Last month, Sarah from Cedar Park called us crying. Her $3,000 landscaping investment had died... again. \ud83d\ude22\n\nThis happens because most companies don't understand Texas climate. We do.\n\nAs certified xeriscaping experts, we use native plants that actually thrive in Austin heat. That's why we offer a 2-year guarantee while others only give you 90 days.\n\n500+ homeowners now have gorgeous, low-maintenance yards that survive Texas summers.",
+      "hook_type": "story"
+    },
+    {
+      "id": "pt_5",
+      "style": "problem_solution",
+      "text": "Your lawn is embarrassing you, isn't it? Dead spots, constant watering, weekend mowing... and it still looks worse than your neighbors'. \ud83d\ude24\n\nTime to stop fighting nature and work with it instead.\n\nWe transform Austin yards using native Texas plants that thrive in heat and drought. No more weekend maintenance. No more brown patches. Just beautiful landscapes that make your neighbors jealous.\n\n2-year guarantee included (because we know these plants will survive).",
+      "hook_type": "question"
+    }
+  ],
+  "headlines": [
+    {
+      "id": "h_1",
+      "text": "Stop Weekend Mowing Forever",
+      "angle": "benefit"
+    },
+    {
+      "id": "h_2",
+      "text": "2-Year Plant Guarantee",
+      "angle": "social_proof"
+    },
+    {
+      "id": "h_3",
+      "text": "Austin's #1 Landscaper",
+      "angle": "social_proof"
+    },
+    {
+      "id": "h_4",
+      "text": "Native Texas Plant Experts",
+      "angle": "benefit"
+    },
+    {
+      "id": "h_5",
+      "text": "Xeriscaping Certified",
+      "angle": "social_proof"
+    },
+    {
+      "id": "h_6",
+      "text": "Heat-Proof Your Yard",
+      "angle": "benefit"
+    },
+    {
+      "id": "h_7",
+      "text": "Free Landscape Consultation",
+      "angle": "urgency"
+    }
+  ],
+  "descriptions": [
+    {
+      "id": "d_1",
+      "text": "Get your free consultation"
+    },
+    {
+      "id": "d_2",
+      "text": "See our before & after photos"
+    },
+    {
+      "id": "d_3",
+      "text": "Book your yard transformation"
+    },
+    {
+      "id": "d_4",
+      "text": "Start your dream landscape"
+    }
+  ],
+  "recommended_combinations": [
+    {
+      "name": "Authority Builder",
+      "primary_text": "pt_2",
+      "headline": "h_3",
+      "description": "d_2",
+      "rationale": "Leads with credibility and social proof to establish trust, perfect for awareness stage prospects who need to know we're legitimate and award-winning"
+    },
+    {
+      "name": "Problem Agitator",
+      "primary_text": "pt_5",
+      "headline": "h_6",
+      "description": "d_1",
+      "rationale": "Directly addresses the embarrassment and frustration of dead lawns, then positions our solution as the answer - great for prospects currently struggling with lawn issues"
+    },
+    {
+      "name": "Benefit Driver",
+      "primary_text": "pt_3",
+      "headline": "h_1",
+      "description": "d_4",
+      "rationale": "Focuses on the ultimate benefit (no more mowing) while building credibility with our unique xeriscaping certification - appeals to busy professionals who value their weekends"
+    }
+  ],
+  "creative_directions": [
+    {
+      "type": "carousel",
+      "concept": "Before/after transformations showing dead brown lawns transformed into beautiful xeriscaped yards with native Texas plants. Each slide shows a different Austin neighborhood project.",
+      "copy_overlay": "2-Year Guarantee"
+    },
+    {
+      "type": "video",
+      "concept": "Time-lapse of a weekend morning: other homeowners mowing and watering while our client relaxes with coffee, enjoying their beautiful low-maintenance landscape.",
+      "copy_overlay": "Stop Weekend Mowing"
+    },
+    {
+      "type": "static_image",
+      "concept": "Split-screen showing a traditional lawn (brown, patchy, sprinkler running) vs. our xeriscaped yard (lush, colorful native plants, no sprinklers). Austin Chronicle award badge visible.",
+      "copy_overlay": "Austin's #1 Landscaper 3 Years Running"
+    },
+    {
+      "type": "carousel",
+      "concept": "Native Texas plants showcase: each slide features a different beautiful native plant with text overlay showing its drought resistance and low maintenance benefits.",
+      "copy_overlay": "Xeriscaping Certified"
+    }
+  ]
+}

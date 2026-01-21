@@ -300,6 +300,42 @@ Gradient components:
 Termination: When ALL components = insignificant
 ```
 
+**Linear-Seeded Execution** (team-visible autonomous work):
+
+`/run` can be seeded by a Linear issue, creating a closed loop for team-visible autonomous execution:
+
+```
+Linear (what to do) → Spec (how to know done) → Commands (how to think) → /run (execution) → Linear (done)
+```
+
+| Input Mode | Example | Behavior |
+|------------|---------|----------|
+| Linear issue | `/run SS-19` | Fetch issue → seed Constraints → execute → update Linear |
+| Auto-select | `/run next` | Pick highest-priority Todo → execute → update Linear |
+| Free-form | `/run "task"` | Traditional mode, no Linear integration |
+
+**Linear-Seeded Flow**:
+1. **Seed Phase**: Fetch issue → extract title/description/priority → set state to "In Progress"
+2. **Spec Phase**: Check `.claude/specs/{slug}/` → load or create minimal invariant
+3. **Execute Phase**: Adaptive `/step` loop with milestone comments to Linear
+4. **Complete Phase**: Update Linear state based on termination (Done, blocked, partial)
+
+**User Checkpoints** (Precision Gates):
+
+During `/run`, Claude can **pause and ask** the user for critical input:
+- Ambiguous requirements with significant tradeoffs
+- User preferences that can't be inferred
+- Irreversible decisions requiring confirmation
+- Missing domain knowledge essential for precision
+
+```
+/run detects ambiguity → triggers checkpoint → AskUserQuestion → user responds → resume with answer in Constraints
+```
+
+**Rule**: Checkpoint when **cost of guessing wrong** > **cost of pausing to ask**. This prevents wasted effort and ensures precision.
+
+This integrates with Principle #0 (Linear Task Management) to provide full team visibility of Claude's autonomous work.
+
 **Error bound**: Without tuples, error ∝ (steps × drift). With tuples, error bounded by check frequency. With `/run`, convergence is adaptive—stops when it should, not after N fixed iterations.
 
 See [Thinking Tuple Guide](docs/guides/thinking-tuple-protocol.md) if available, [Tuple Architecture](.claude/diagrams/tuple-kernel-architecture.md) if available, and [/run command](.claude/commands/run.md).
@@ -866,6 +902,67 @@ See [Principles Index](.claude/principles/index.md) for keyword triggers and mul
 3. **Adding Output Targets**: Extend Google Sheets integration or add new output formats.
 
 4. **Adding Scheduling**: Integrate with cron, AWS Lambda, or GitHub Actions for automated execution.
+
+---
+
+## Automated Pipeline: Linear → GitHub → Claude
+
+This project uses an automated pipeline where team ideas in Linear trigger PRD generation and implementation.
+
+### Pipeline Flow
+
+```
+Linear (idea) → Pipedream → GitHub Issue → Claude (PRD) → Human Review → Claude (Implementation) → PR Merge
+```
+
+### PRD Generation Guidelines
+
+When generating PRDs via GitHub Actions, create files in `.claude/specs/{slug}/`:
+
+**spec.yaml** - Feature contract:
+```yaml
+dslp: feature_contract
+version: "1.0"
+objective: {slug}
+description: |
+  What this feature does
+owner: TBD
+created: {date}
+environments: [dev, prd]
+dependencies: []
+refs:
+  invariants: []
+  specs: []
+```
+
+**invariants.md** - What must be true (5-layer verification):
+- L0 (User): User-facing behavior
+- L1 (Service): API/service behavior
+- L2 (Data): Data requirements
+- L3 (Infra): Infrastructure requirements
+- L4 (Config): Configuration requirements
+
+**constraints.md** - Limitations and boundaries
+
+**acceptance.md** - Testable acceptance criteria
+
+### Implementation Guidelines
+
+When implementing from PRD:
+1. **Read the full PRD** before starting
+2. **Follow existing patterns** in the codebase
+3. **Write tests** that verify acceptance criteria
+4. **Create focused PRs** - one feature per PR
+5. **Reference the issue** - include `Closes #N` in PR description
+
+### Workflow Files
+
+- `.github/workflows/linear-idea-to-prd.yml` - Triggered by Linear ideas
+- `.github/workflows/claude-respond.yml` - Responds to @claude mentions
+- `.github/workflows/claude-implement.yml` - Implements approved PRDs
+- `.github/workflows/cleanup-claude-branches.yml` - Cleans up after merge
+
+See [Pipeline Setup Guide](docs/guides/linear-github-claude-pipeline-setup.md) for configuration.
 
 ---
 

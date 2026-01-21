@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenLeaf Landscaping - Stop Mowing Every Weekend | Austin's Award-Winning Landscape Design</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #228B22;
+            --color-secondary: #8B4513;
+            --color-accent: #32CD32;
+            --color-background: #FEFEFE;
+            --color-text: #2C3E50;
+            --color-text-muted: #6B7280;
+            --color-success: #10B981;
+            --color-error: #EF4444;
+            
+            --font-heading: 'Playfair Display', serif;
+            --font-body: 'Source Sans Pro', sans-serif;
+            
+            --size-h1: 3.5rem;
+            --size-h2: 2.5rem;
+            --size-h3: 1.75rem;
+            --size-body: 1.125rem;
+            --size-small: 0.875rem;
+            --line-height: 1.6;
+            
+            --spacing-section: 80px;
+            --container-max: 1200px;
+            --grid-gap: 32px;
+            
+            --radius-small: 6px;
+            --radius-medium: 12px;
+            --radius-large: 20px;
+            
+            --shadow-card: 0 4px 20px rgba(34, 139, 34, 0.1);
+            --shadow-button: 0 4px 12px rgba(34, 139, 34, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: var(--size-body);
+            line-height: var(--line-height);
+            color: var(--color-text);
+            background-color: var(--color-background);
+        }
+
+        .container {
+            max-width: var(--container-max);
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            padding: var(--spacing-section) 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: var(--size-h1);
+        }
+
+        h2 {
+            font-size: var(--size-h2);
+        }
+
+        h3 {
+            font-size: var(--size-h3);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 18px 36px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            color: white;
+            text-decoration: none;
+            border-radius: var(--radius-medium);
+            font-weight: 600;
+            font-size: var(--size-body);
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-button);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(34, 139, 34, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #f8fffe 0%, #e8f5e8 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M20 20h60v60H20z' fill='none' stroke='%2332CD32' stroke-width='0.5' opacity='0.1'/%3E%3Cpath d='M30 30h40v40H30z' fill='none' stroke='%23228B22' stroke-width='0.3' opacity='0.1'/%3E%3C/svg%3E") repeat;
+            z-index: 0;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--grid-gap);
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-text h1 {
+            font-size: clamp(2.5rem, 5vw, var(--size-h1));
+            margin-bottom: 1.5rem;
+            color: var(--color-text);
+        }
+
+        .hero-subheadline {
+            font-size: 1.25rem;
+            color: var(--color-text-muted);
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .hero-cta {
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtext {
+            font-size: var(--size-small);
+            color: var(--color-text-muted);
+            font-style: italic;
+        }
+
+        .hero-image {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            border-radius: var(--radius-large);
+            color: white;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        /* Trust Strip */
+        .trust-strip {
+            background: var(--color-text);
+            color: white;
+            padding: 40px 0;
+        }
+
+        .trust-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--grid-gap);
+            text-align: center;
+        }
+
+        .trust-stat h3 {
+            font-size: 2rem;
+            color: var(--color-accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .trust-stat p {
+            font-size: var(--size-small);
+            opacity: 0.8;
+        }
+
+        /* Problem Section */
+        .problem {
+            background: #fef9f9;
+        }
+
+        .problem-intro {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .problem-intro h2 {
+            color: var(--color-error);
+            margin-bottom: 1.5rem;
+        }
+
+        .pain-points {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--grid-gap);
+            margin-bottom: 3rem;
+        }
+
+        .pain-point {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius-medium);
+            box-shadow: var(--shadow-card);
+            border-left: 4px solid var(--color-error);
+        }
+
+        .pain-point h3 {
+            color: var(--color-error);
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .agitation {
+            background: white;
+            padding: 2.5rem;
+            border-radius: var(--radius-medium);
+            box-shadow: var(--shadow-card);
+            font-style: italic;
+            font-size: 1.1rem;
+            color: var(--color-text-muted);
+            text-align: center;
+        }
+
+        /* Solution Section */
+        .solution {
+            background: linear-gradient(135deg, #f0fff0 0%, #e8f5e8 100%);
+        }
+
+        .solution-intro {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .solution-intro h2 {
+            color: var(--color-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .solution-intro p {
+            font-size: 1.25rem;
+            color: var(--color-text-muted);
+            font-style: italic;
+        }
+
+        .benefits {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--grid-gap);
+        }
+
+        .benefit {
+            background: white;
+            padding: 2.5rem;
+            border-radius: var(--radius-medium);
+            box-shadow: var(--shadow-card);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .benefit:hover {
+            transform: translateY(-5px);
+        }
+
+        .benefit-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .benefit h3 {
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            background: white;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--grid-gap);
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+            padding: 2rem;
+        }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: var(--font-heading);
+        }
+
+        .step h3 {
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+        }
+
+        /* Proof Section */
+        .proof {
+            background: #f8fffe;
+        }
+
+        .testimonials {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: var(--grid-gap);
+            margin-bottom: 4rem;
+        }
+
+        .testimonial {
+            background: white;
+            padding: 2.5rem;
+            border-radius: var(--radius-medium);
+            box-shadow: var(--shadow-card);
+            position: relative;
+        }
+
+        .testimonial::before {
+            content: '"';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            font-size: 4rem;
+            color: var(--color-accent);
+            font-family: var(--font-heading);
+        }
+
+        .testimonial-quote {
+            font-style: italic;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        .testimonial-author {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .testimonial-name {
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .testimonial-result {
+            background: var(--color-success);
+            color: white;
+            padding: 4px 12px;
+            border-radius: var(--radius-small);
+            font-size: var(--size-small);
+        }
+
+        /* Offer Section */
+        .offer {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            color: white;
+        }
+
+        .offer-content {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .offer h2 {
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+
+        .offer-description {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .inclusions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: var(--radius-medium);
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .inclusions ul {
+            list-style: none;
+        }
+
+        .inclusions li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .inclusions li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--color-accent);
+            font-weight: bold;
+        }
+
+        .guarantee {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: var(--radius-medium);
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+
+        .offer .btn {
+            background: white;
+            color: var(--color-primary);
+            font-size: 1.25rem;
+            padding: 20px 40px;
+        }
+
+        .offer .btn:hover {
+            background: #f0f0f0;
+        }
+
+        .urgency {
+            margin-top: 1rem;
+            font-size: var(--size-small);
+            opacity: 0.8;
+        }
+
+        /* FAQ Section */
+        .faq {
+            background: white;
+        }
+
+        .faq-list {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid #e5e5e5;
+            padding: 2rem 0;
+        }
+
+        .faq-question {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+            cursor: pointer;
+            position: relative;
+            padding-right: 2rem;
+        }
+
+        .faq-question::after {
+            content: '+';
+            position: absolute;
+            right: 0;
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-question.active::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            color: var(--color-text-muted);
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .faq-answer.active {
+            max-height: 200px;
+        }
+
+        /* Final CTA */
+        .final-cta {
+            background: var(--color-text);
+            color: white;
+            text-align: center;
+        }
+
+        .final-cta h2 {
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .final-cta-subheadline {
+            font-size: 1.25rem;
+            opacity: 0.8;
+            margin-bottom: 2rem;
+        }
+
+        .final-cta .btn {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            font-size: 1.25rem;
+            padding: 20px 40px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            :root {
+                --size-h1: 2.5rem;
+                --size-h2: 2rem;
+                --size-h3: 1.5rem;
+                --spacing-section: 60px;
+            }
+
+            .hero-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-image {
+                order: -1;
+                min-height: 250px;
+            }
+
+            .trust-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .pain-points,
+            .benefits,
+            .steps,
+            .testimonials {
+                grid-template-columns: 1fr;
+            }
+
+            .testimonial-author {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .container {
+                padding: 0 15px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-on-scroll {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        /* Section Headers */
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            font-size: 1.1rem;
+            color: var(--color-text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero section visible">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Stop Mowing Every Weekend - Get Your Dream Austin Landscape</h1>
+                    <p class="hero-subheadline">Award-winning landscape design partners create beautiful, water-efficient yards that thrive in Texas heat</p>
+                    <a href="#offer" class="btn hero-cta">Get Your Free Design Consultation</a>
+                    <p class="hero-subtext">2-year plant guarantee included</p>
+                </div>
+                <div class="hero-image">
+                    <div>Beautiful Austin Landscape<br>Transformation</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <section class="trust-strip section">
+        <div class="container">
+            <div class="trust-content">
+                <div class="trust-stat">
+                    <h3>500+</h3>
+                    <p>Completed Projects</p>
+                </div>
+                <div class="trust-stat">
+                    <h3>15</h3>
+                    <p>Years in Business</p>
+                </div>
+                <div class="trust-stat">
+                    <h3>3x</h3>
+                    <p>Austin Chronicle Best Landscaper</p>
+                </div>
+                <div class="trust-stat">
+                    <h3>2 Years</h3>
+                    <p>Plant Guarantee</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Section -->
+    <section class="problem section">
+        <div class="container">
+            <div class="problem-intro">
+                <h2>Tired of Fighting the Texas Heat Every Weekend?</h2>
+            </div>
+            <div class="pain-points">
+                <div class="pain-point">
+                    <h3>Your lawn keeps dying despite constant watering</h3>
+                    <p>Texas heat and water restrictions make it nearly impossible to keep traditional grass green and healthy</p>
+                </div>
+                <div class="pain-point">
+                    <h3>You're spending every weekend mowing and maintaining</h3>
+                    <p>Instead of enjoying your time off, you're stuck doing yard work that never seems to end</p>
+                </div>
+                <div class="pain-point">
+                    <h3>Your yard looks embarrassing compared to neighbors</h3>
+                    <p>Brown patches, dead plants, and overgrown areas make you avoid hosting gatherings at your home</p>
+                </div>
+                <div class="pain-point">
+                    <h3>Water bills keep climbing with poor results</h3>
+                    <p>You're paying more for water restrictions while your landscape still looks terrible</p>
+                </div>
+            </div>
+            <div class="agitation">
+                <p>Every weekend it's the same story - you look out at your yard and feel frustrated. Your neighbors seem to have figured something out that you haven't. Meanwhile, you're stuck choosing between a beautiful yard or your free time, and frankly, you're losing on both fronts. The Texas climate isn't getting any easier, and traditional landscaping just wasn't designed for our unique challenges.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Section -->
+    <section class="solution section">
+        <div class="container">
+            <div class="solution-intro">
+                <h2>There's a Better Way to Have a Beautiful Austin Yard</h2>
+                <p>What if you could have a stunning landscape that actually gets more beautiful over time while requiring less work from you?</p>
+            </div>
+            <div class="benefits">
+                <div class="benefit">
+                    <div class="benefit-icon">🕒</div>
+                    <h3>No More Weekend Mowing or Maintenance Stress</h3>
+                    <p>Our water-efficient designs using native Texas plants require minimal upkeep, giving you your weekends back</p>
+                </div>
+                <div class="benefit">
+                    <div class="benefit-icon">🛡️</div>
+                    <h3>Plants Guaranteed to Survive Texas Heat</h3>
+                    <p>2-year plant guarantee backed by xeriscaping certification and 500+ successful Austin projects</p>
+                </div>
+                <div class="benefit">
+                    <div class="benefit-icon">🏆</div>
+                    <h3>Beautiful Landscape That Matches Neighborhood Standards</h3>
+                    <p>Austin Chronicle Best Landscaper 3 years running - we create yards your neighbors will admire</p>
+                </div>
+                <div class="benefit">
+                    <div class="benefit-icon">💧</div>
+                    <h3>Significant Water Savings Year-Round</h3>
+                    <p>We're one of the only Austin companies fully certified in xeriscaping - save money while staying beautiful</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Your Dream Landscape in 3 Simple Steps</h2>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Free Design Consultation</h3>
+                    <p>We visit your property to understand your vision, assess your space, and discuss water-efficient options perfect for your Austin location</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Custom Landscape Design</h3>
+                    <p>Our certified xeriscaping experts create a detailed plan using native Texas plants that will thrive in your specific conditions</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Professional Installation with 2-Year Guarantee</h3>
+                    <p>We transform your space with quality installation and back every plant with our industry-leading 2-year survival guarantee</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Proof Section -->
+    <section class="proof section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Trusted by Austin Homeowners for 15 Years</h2>
+            </div>
+            <div class="testimonials">
+                <div class="testimonial">
+                    <p class="testimonial-quote">Our yard went from the neighborhood eyesore to the one everyone asks about. Haven't touched the mower in months and it looks better than ever.</p>
+                    <div class="testimonial-author">
+                        <div>
+                            <div class="testimonial-name">Sarah M.</div>
+                            <div class="testimonial-title">Cedar Park Homeowner</div>
+                        </div>
+                        <div class="testimonial-result">Eliminated weekend yard work</div>
+                    </div>
+                </div>
+                <div class="testimonial">
+                    <p class="testimonial-quote">After two summers of Texas heat, every single plant is still thriving. That 2-year guarantee isn't just marketing - they really stand behind their work.</p>
+                    <div class="testimonial-author">
+                        <div>
+                            <div class="testimonial-name">Mike R.</div>
+                            <div class="testimonial-title">Round Rock Resident</div>
+                        </div>
+                        <div class="testimonial-result">100% plant survival after 2 years</div>
+                    </div>
+                </div>
+                <div class="testimonial">
+                    <p class="testimonial-quote">Our water bill dropped by 40% and the yard has never looked better. Best investment we've made in our home.</p>
+                    <div class="testimonial-author">
+                        <div>
+                            <div class="testimonial-name">Jennifer K.</div>
+                            <div class="testimonial-title">Lakeway Homeowner</div>
+                        </div>
+                        <div class="testimonial-result">40% water bill reduction</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Offer Section -->
+    <section id="offer" class="offer section">
+        <div class="container">
+            <div class="offer-content">
+                <h2>Get Your Free Design Consultation (Valued at $200)</h2>
+                <p class="offer-description">Start your landscape transformation with a comprehensive consultation from Austin's award-winning landscape design partners</p>
+                
+                <div class="inclusions">
+                    <h3>What's Included:</h3>
+                    <ul>
+                        <li>On-site property assessment and consultation</li>
+                        <li>Custom design recommendations for your space</li>
+                        <li>Native Texas plant selection guidance</li>
+                        <li>Water conservation strategy planning</li>
+                        <li>Detailed project timeline and investment discussion</li>
+                    </ul>
+                </div>
+
+                <div class="guarantee">
+                    <p>Every plant comes with our exclusive 2-year survival guarantee - if any plant dies within 2 years, we replace it free. No other Austin company offers this level of protection.</p>
+                </div>
+
+                <a href="#contact" class="btn">Schedule My Free Consultation</a>
+                <p class="urgency">Limited spots available this month</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Common Questions About Your Austin Landscape</h2>
+            </div>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <div class="faq-question">Will the plants really survive in Texas heat and drought?</div>
+                    <div class="faq-answer">
+                        <p>Absolutely. We specialize exclusively in native Texas plants and xeriscaping techniques designed for our climate. Our 2-year guarantee (compared to 90 days from other companies) proves we stand behind plant survival.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">How much maintenance will my new landscape require?</div>
+                    <div class="faq-answer">
+                        <p>Minimal maintenance is the whole point. Our water-efficient designs eliminate the need for weekend mowing and constant upkeep. You'll have a beautiful yard that takes care of itself.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">What makes GreenLeaf different from other landscape companies?</div>
+                    <div class="faq-answer">
+                        <p>We're one of the only Austin companies fully certified in xeriscaping, we offer a 2-year plant guarantee vs 90 days, and we've been Austin Chronicle's Best Landscaper three years running. We're true landscape design partners, not just another landscaping service.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">How long does a typical project take?</div>
+                    <div class="faq-answer">
+                        <p>Most residential projects are completed within 1-2 weeks, depending on scope. We'll give you an exact timeline during your free consultation based on your specific project.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Do you work in my area?</div>
+                    <div class="faq-answer">
+                        <p>We serve the greater Austin area including Cedar Park, Round Rock, Lakeway, and surrounding suburbs. If you're within 30 miles of Austin, we can help transform your landscape.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section id="contact" class="final-cta section">
+        <div class="container">
+            <h2>Ready to Get Your Weekends Back?</h2>
+            <p class="final-cta-subheadline">Join 500+ Austin homeowners who chose beautiful, low-maintenance landscapes that thrive in Texas heat</p>
+            <a href="#offer" class="btn">Get My Free Design Consultation</a>
+        </div>
+    </section>
+
+    <script>
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // FAQ Toggle functionality
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                const isActive = question.classList.contains('active');
+                
+                // Close all other FAQs
+                document.querySelectorAll('.faq-question').forEach(q => {
+                    q.classList.remove('active');
+                    q.nextElementSibling.classList.remove('active');
+                });
+                
+                // Toggle current FAQ
+                if (!isActive) {
+                    question.classList.add('active');
+                    answer.classList.add('active');
+                }
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add subtle parallax effect to hero
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.hero');
+            if (hero) {
+                hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+    </script>
+</body>
+</html>

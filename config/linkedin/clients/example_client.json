@@ -1,0 +1,53 @@
+{
+  "client_id": "example_client_001",
+  "client_name": "Example Corp",
+  "unipile_account_ids": [
+    "unipile_account_123",
+    "unipile_account_456"
+  ],
+  "tone": "professional and consultative",
+  "allowed_ctas": [
+    "Book a 15-minute discovery call",
+    "Visit our case studies at example.com/cases",
+    "Download our free ROI calculator",
+    "Schedule a demo"
+  ],
+  "forbidden_statements": [
+    "Guaranteed results",
+    "Get rich quick",
+    "100% success rate",
+    "No risk involved",
+    "Limited time offer"
+  ],
+  "max_daily_conversations": 30,
+  "max_hourly_messages": 18,
+  "max_consecutive_messages": 3,
+  "min_delay_seconds": 180,
+  "max_delay_seconds": 1200,
+  "escalation_webhook": "https://hooks.slack.com/services/YOUR_WEBHOOK",
+  "crm_integration": {
+    "enabled": true,
+    "provider": "hubspot",
+    "hubspot_portal_id": "12345678",
+    "fallback_to_sheets": true,
+    "sheets_spreadsheet_id": "1abcdefghijklmnop"
+  },
+  "lead_routing": {
+    "hot_leads_to": "sales@example.com",
+    "warm_leads_to": "nurture@example.com",
+    "cold_leads_to": "archive@example.com"
+  },
+  "automation_hours": {
+    "enabled": true,
+    "timezone": "America/New_York",
+    "start_hour": 9,
+    "end_hour": 17,
+    "days_of_week": [1, 2, 3, 4, 5]
+  },
+  "draft_approval": {
+    "require_human_review": true,
+    "auto_approve_low_risk": false,
+    "review_channel": "slack",
+    "slack_channel_id": "C01234567"
+  }
+}

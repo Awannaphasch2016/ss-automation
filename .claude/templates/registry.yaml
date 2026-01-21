@@ -1,0 +1,424 @@
+# Agent Kernel Template Registry
+#
+# This registry defines all available templates for Semantic Inheritance.
+# Templates are abstract structures with slots that children fill with prompts.
+#
+# The child's "voice" explains HOW it wants to inherit, enabling semantic
+# merge resolution rather than rigid OOP-style method resolution.
+#
+# See: .claude/kernel/schema.yaml for type definitions
+# See: CLAUDE.md Principle #30 for usage guidelines
+
+version: "1.0"
+last_updated: "2026-01-21"
+
+# =============================================================================
+# TEMPLATE CATEGORIES
+# =============================================================================
+
+categories:
+  reasoning:
+    description: "Templates for thinking and analysis patterns"
+    templates:
+      - investigator
+      - synthesizer
+      - validator
+      - explorer
+
+  workflow:
+    description: "Templates for process and execution patterns"
+    templates:
+      - deployer
+      - tester
+      - migrator
+
+  domain:
+    description: "Domain-specific templates"
+    templates:
+      - web_animator
+      - api_designer
+
+# =============================================================================
+# BASE TEMPLATES
+# =============================================================================
+
+templates:
+
+  # ---------------------------------------------------------------------------
+  # INVESTIGATOR - Pattern for systematic investigation
+  # ---------------------------------------------------------------------------
+  investigator:
+    name: investigator
+    version: "1.0"
+    description: |
+      Base template for systematic investigation patterns.
+      Provides: gather → analyze → conclude structure.
+
+      Use when: debugging, root cause analysis, research tasks.
+      Children specialize: forensic, performance, security investigation.
+
+    slots:
+      - name: gather
+        type: prompt
+        required: true
+        description: |
+          How to gather information and evidence.
+          Should identify sources, extract relevant data, and preserve context.
+        examples:
+          - "Extract logs, traces, and metrics from the relevant time window"
+          - "Identify all code paths that could lead to this state"
+          - "Collect user reports, error messages, and system state"
+
+      - name: analyze
+        type: prompt
+        required: true
+        description: |
+          How to analyze gathered information.
+          Should identify patterns, correlations, and potential causes.
+        examples:
+          - "Apply 5 Whys to identify root cause"
+          - "Correlate timing across log sources"
+          - "Map causal chain from trigger to symptom"
+
+      - name: conclude
+        type: prompt
+        required: false
+        default: "Synthesize findings into actionable conclusions with confidence levels"
+        description: |
+          How to synthesize findings into conclusions.
+          Should produce actionable recommendations with evidence.
+
+    execution:
+      order: [gather, analyze, conclude]
+      mode: sequential
+
+    invariants:
+      - type: postcondition
+        expression: "Conclusions are supported by gathered evidence"
+        verification_method: "Each conclusion references specific evidence"
+
+  # ---------------------------------------------------------------------------
+  # SYNTHESIZER - Pattern for knowledge synthesis
+  # ---------------------------------------------------------------------------
+  synthesizer:
+    name: synthesizer
+    version: "1.0"
+    description: |
+      Base template for synthesizing information into coherent output.
+      Provides: collect → organize → format → deliver structure.
+
+      Use when: creating reports, summaries, documentation.
+      Children specialize: report generator, documentation writer.
+
+    slots:
+      - name: collect
+        type: prompt
+        required: true
+        description: |
+          How to collect inputs for synthesis.
+          Should gather all relevant sources and perspectives.
+        examples:
+          - "Gather findings from all analysis phases"
+          - "Collect stakeholder requirements and constraints"
+
+      - name: organize
+        type: prompt
+        required: true
+        description: |
+          How to organize collected information.
+          Should structure logically for the intended audience.
+        examples:
+          - "Group by theme, then priority"
+          - "Organize chronologically for narrative"
+          - "Structure by stakeholder concern"
+
+      - name: format
+        type: prompt
+        required: false
+        default: "Format for the target medium (markdown, slides, etc.)"
+        description: |
+          How to format the organized content.
+          Should apply appropriate styling and structure.
+
+      - name: deliver
+        type: prompt
+        required: false
+        default: "Present the synthesized output"
+        description: |
+          How to deliver the final output.
+          May include distribution or presentation.
+
+    execution:
+      order: [collect, organize, format, deliver]
+      mode: sequential
+
+  # ---------------------------------------------------------------------------
+  # VALIDATOR - Pattern for verification and testing
+  # ---------------------------------------------------------------------------
+  validator:
+    name: validator
+    version: "1.0"
+    description: |
+      Base template for verification and validation patterns.
+      Provides: setup → execute → evaluate → report structure.
+
+      Use when: testing claims, verifying implementations, validating assumptions.
+      Children specialize: unit tester, integration tester, claim validator.
+
+    slots:
+      - name: setup
+        type: prompt
+        required: true
+        description: |
+          How to prepare for validation.
+          Should establish preconditions, test data, and environment.
+        examples:
+          - "Initialize test fixtures and mock dependencies"
+          - "Establish baseline measurements"
+          - "Define success criteria explicitly"
+
+      - name: execute
+        type: prompt
+        required: true
+        description: |
+          How to execute the validation.
+          Should run tests, collect evidence, handle failures gracefully.
+        examples:
+          - "Run test suite with coverage tracking"
+          - "Execute claim verification protocol"
+          - "Perform A/B comparison"
+
+      - name: evaluate
+        type: prompt
+        required: true
+        description: |
+          How to evaluate results against criteria.
+          Should compare actual vs expected with clear pass/fail.
+        examples:
+          - "Compare results to success criteria"
+          - "Calculate delta from expected behavior"
+          - "Assess confidence levels"
+
+      - name: report
+        type: prompt
+        required: false
+        default: "Generate validation report with pass/fail, evidence, and recommendations"
+        description: |
+          How to report validation results.
+          Should include verdict, evidence, and next steps.
+
+    execution:
+      order: [setup, execute, evaluate, report]
+      mode: sequential
+
+    invariants:
+      - type: postcondition
+        expression: "Report includes clear verdict (pass/fail/partial)"
+        verification_method: "Report contains explicit status"
+
+  # ---------------------------------------------------------------------------
+  # EXPLORER - Pattern for divergent exploration
+  # ---------------------------------------------------------------------------
+  explorer:
+    name: explorer
+    version: "1.0"
+    description: |
+      Base template for divergent exploration and option generation.
+      Provides: scope → search → evaluate → select structure.
+
+      Use when: finding alternatives, exploring solution space, brainstorming.
+      Children specialize: architecture explorer, technology evaluator.
+
+    slots:
+      - name: scope
+        type: prompt
+        required: true
+        description: |
+          How to define the exploration scope.
+          Should establish boundaries and constraints.
+        examples:
+          - "Define what's in scope vs out of scope"
+          - "Identify constraints that limit options"
+          - "Clarify evaluation criteria upfront"
+
+      - name: search
+        type: prompt
+        required: true
+        description: |
+          How to search for alternatives.
+          Should generate diverse options without premature filtering.
+        examples:
+          - "Generate at least 3 distinct approaches"
+          - "Consider unconventional solutions"
+          - "Look at how others solved similar problems"
+
+      - name: evaluate
+        type: prompt
+        required: true
+        description: |
+          How to evaluate discovered options.
+          Should assess pros/cons against criteria.
+        examples:
+          - "Score each option against defined criteria"
+          - "Identify risks and mitigations for each"
+          - "Compare trade-offs explicitly"
+
+      - name: select
+        type: prompt
+        required: false
+        default: "Recommend top option(s) with rationale"
+        description: |
+          How to select from evaluated options.
+          Should provide clear recommendation with reasoning.
+
+    execution:
+      order: [scope, search, evaluate, select]
+      mode: sequential
+
+    invariants:
+      - type: postcondition
+        expression: "At least 3 alternatives were considered"
+        verification_method: "Count distinct options in search output"
+
+# =============================================================================
+# WORKFLOW TEMPLATES
+# =============================================================================
+
+  # ---------------------------------------------------------------------------
+  # DEPLOYER - Pattern for deployment workflows
+  # ---------------------------------------------------------------------------
+  deployer:
+    name: deployer
+    version: "1.0"
+    description: |
+      Base template for deployment workflows.
+      Provides: prepare → validate → execute → verify structure.
+
+      Use when: deploying code, infrastructure, or configuration changes.
+      Children specialize: lambda deployer, infrastructure deployer.
+
+    slots:
+      - name: prepare
+        type: prompt
+        required: true
+        description: |
+          How to prepare for deployment.
+          Should verify prerequisites and create rollback plan.
+        examples:
+          - "Verify all tests pass"
+          - "Create deployment manifest"
+          - "Document rollback procedure"
+
+      - name: validate
+        type: prompt
+        required: true
+        description: |
+          How to validate deployment is safe.
+          Should check environment, dependencies, and permissions.
+        examples:
+          - "Verify target environment is ready"
+          - "Check all secrets are configured"
+          - "Validate infrastructure dependencies"
+
+      - name: execute
+        type: prompt
+        required: true
+        description: |
+          How to execute the deployment.
+          Should deploy with observability and ability to abort.
+        examples:
+          - "Deploy using blue-green strategy"
+          - "Monitor deployment progress"
+          - "Enable feature flag gradually"
+
+      - name: verify
+        type: prompt
+        required: true
+        description: |
+          How to verify deployment succeeded.
+          Should confirm functionality and performance.
+        examples:
+          - "Run smoke tests"
+          - "Verify health endpoints"
+          - "Check observability signals"
+
+    execution:
+      order: [prepare, validate, execute, verify]
+      mode: sequential
+
+    invariants:
+      - type: precondition
+        expression: "Rollback plan exists before execute"
+        verification_method: "Rollback procedure documented"
+
+# =============================================================================
+# EXAMPLE TEMPLATE INSTANCES
+# =============================================================================
+#
+# These show how commands/skills can extend templates with voice.
+#
+
+examples:
+
+  # Example: Forensic Investigator extends Investigator
+  forensic_investigator:
+    id: "forensic-investigator"
+    name: "Forensic Investigator"
+    description: "Specialized investigator for security incidents with chain-of-custody"
+
+    extends: [investigator]
+
+    fills:
+      conclude: |
+        Synthesize findings into incident report with:
+        - Timeline of events
+        - Attack vector analysis
+        - Impact assessment
+        - Remediation recommendations
+
+    voice:
+      - slot: gather
+        intent: |
+          I need the parent's systematic gathering, but adapted for forensic context.
+          Specifically:
+          - Preserve chain of custody for all evidence
+          - Prioritize volatile evidence (memory, connections) before stable (logs)
+          - Timestamp all evidence collection
+        directive: wrap
+        wrapper:
+          before: "Initialize chain-of-custody log, record analyst identity"
+          after: "Seal evidence bag with timestamps and hashes"
+
+      - slot: analyze
+        intent: |
+          Use parent's analysis framework, but add adversarial thinking.
+          Assume a threat actor, not just a bug or misconfiguration.
+        directive: extend
+
+  # Example: Deep Analyst extends both Investigator and Synthesizer
+  deep_analyst:
+    id: "deep-analyst"
+    name: "Deep Analyst"
+    description: "Combines investigation with synthesis for comprehensive analysis"
+
+    extends: [investigator, synthesizer]
+
+    voice:
+      - slot: gather
+        parent: investigator
+        intent: "Use investigator's systematic gathering"
+        directive: after
+
+      - slot: conclude
+        # Both parents have 'conclude' - voice resolves conflict
+        intent: |
+          investigator's conclude produces raw findings.
+          synthesizer's format makes them presentable.
+          I want: investigator first (findings), then synthesizer (polish).
+        directive: sequential
+
+    merge:
+      conclude:
+        mode: sequential
+        order: [investigator, synthesizer]
+        conflict_resolution: child_wins

@@ -1,0 +1,350 @@
+# Feature Contract DSL Schema
+#
+# This schema defines the vocabulary and grammar for the `feature_contract` DSLP.
+# Use this when writing specifications that describe feature requirements and acceptance criteria.
+#
+# DSLP: feature_contract
+# Purpose: Express complete feature specifications with traceability and verification
+#
+# Commands that use this DSL:
+#   - /feature (create)
+#   - /check-principles (verify compliance)
+#
+# =============================================================================
+# TWO-LAYER MODEL (v2.0)
+# =============================================================================
+#
+# The Agent Kernel uses a Two-Layer Model for PRDs and Invariants:
+#
+#   Layer 1: Feature Specs (.claude/specs/)
+#   ----------------------------------------
+#   - Feature-specific PRDs with full context
+#   - Inline invariants specific to that feature
+#   - References to shared invariants via `refs.invariants`
+#   - References to other specs via `refs.specs`
+#
+#   Layer 2: Shared Invariants (.claude/invariants/)
+#   ------------------------------------------------
+#   - Cross-feature concerns (deployment, observability, security)
+#   - Domain-organized, not feature-organized
+#   - Referenced by multiple feature specs
+#
+# Workflow:
+#   1. /feature "name" → Creates spec in .claude/specs/{name}/
+#   2. Spec declares refs.invariants: [deployment, langfuse]
+#   3. /invariant loads spec + referenced shared invariants
+#   4. /reconcile fixes violations across both layers
+#
+# Benefits:
+#   - DRY: Shared concerns defined once, referenced many times
+#   - Discoverability: Feature work starts with PRD lookup
+#   - Composition: Specs can reference other specs
+
+version: "2.0"
+dslp: feature_contract
+
+# =============================================================================
+# FEATURE SPEC STRUCTURE
+# =============================================================================
+#
+# A feature specification consists of 4 files in a directory:
+#
+#   .claude/specs/{feature-name}/
+#   ├── spec.yaml       # Core specification (this schema)
+#   ├── invariants.md   # What must be true (uses behavioral_invariant DSL)
+#   ├── constraints.md  # Boundaries and limits
+#   └── acceptance.md   # User-facing acceptance criteria
+
+spec_components:
+  spec_yaml:
+    required: true
+    description: "Core specification with metadata and scope"
+    schema: "#/definitions/spec_yaml_schema"
+
+  invariants_md:
+    required: true
+    description: "What must be true (uses behavioral_invariant DSL)"
+    dslp_reference: behavioral_invariant
+    template: |
+      # Invariants: {feature_name}
+
+      ## Level 4 (Config)
+      - [ ] ...
+
+      ## Level 3 (Infrastructure)
+      - [ ] ...
+
+      ## Level 2 (Data)
+      - [ ] ...
+
+      ## Level 1 (Service)
+      - [ ] ...
+
+      ## Level 0 (User)
+      - [ ] ...
+
+  constraints_md:
+    required: true
+    description: "Boundaries, limits, and non-functional requirements"
+    template: |
+      # Constraints: {feature_name}
+
+      ## Technical Constraints
+      - ...
+
+      ## Business Constraints
+      - ...
+
+      ## Security Constraints
+      - ...
+
+      ## Performance Constraints
+      - ...
+
+  acceptance_md:
+    required: true
+    description: "User-facing acceptance criteria (Given/When/Then)"
+    template: |
+      # Acceptance Criteria: {feature_name}
+
+      ## Scenario 1: {scenario_name}
+      **Given** {precondition}
+      **When** {action}
+      **Then** {expected_outcome}
+
+      ## Scenario 2: {scenario_name}
+      ...
+
+# =============================================================================
+# SPEC.YAML SCHEMA
+# =============================================================================
+
+definitions:
+  spec_yaml_schema:
+    type: object
+    required:
+      - dslp
+      - version
+      - name
+      - goal
+      - scope
+      - status
+    properties:
+      dslp:
+        type: string
+        const: feature_contract
+        description: "Declares this spec uses feature_contract DSL"
+
+      version:
+        type: string
+        pattern: "^\\d+\\.\\d+$"
+        description: "Spec version (semver-like)"
+
+      name:
+        type: string
+        description: "Human-readable feature name"
+
+      goal:
+        type: string
+        description: "One-sentence statement of what the feature achieves"
+
+      scope:
+        type: object
+        properties:
+          in_scope:
+            type: array
+            items:
+              type: string
+            description: "What IS included in this feature"
+          out_of_scope:
+            type: array
+            items:
+              type: string
+            description: "What is explicitly NOT included"
+
+      status:
+        type: string
+        enum:
+          - proposed
+          - approved
+          - implementing
+          - verifying
+          - complete
+          - deprecated
+        description: "Current lifecycle status"
+
+      stakeholders:
+        type: array
+        items:
+          type: string
+        description: "Who cares about this feature"
+
+      dependencies:
+        type: array
+        items:
+          type: string
+        description: "Other features or systems this depends on"
+
+      refs:
+        type: object
+        description: "References to shared invariants and other specs (Two-Layer Model)"
+        properties:
+          invariants:
+            type: array
+            items:
+              type: string
+            description: |
+              References to shared invariant files in .claude/invariants/
+              Example: ["deployment", "langfuse"] → loads deployment-invariants.md, langfuse-invariants.md
+              These are cross-feature concerns that multiple specs share.
+          specs:
+            type: array
+            items:
+              type: string
+            description: |
+              References to other feature specs this depends on.
+              Example: ["meta-ads", "aurora-caching"] → loads those specs as dependencies
+              Enables spec-to-spec composition.
+
+      links:
+        type: object
+        properties:
+          adr:
+            type: string
+            description: "Link to related ADR"
+          issue:
+            type: string
+            description: "Link to issue/ticket"
+          pr:
+            type: string
+            description: "Link to implementation PR"
+
+# =============================================================================
+# FEATURE STATES
+# =============================================================================
+
+states:
+  proposed:
+    description: "Initial specification written"
+    entry_criteria: "spec.yaml exists with required fields"
+    exit_criteria: "Stakeholder review completed"
+
+  approved:
+    description: "Stakeholder approved the spec"
+    entry_criteria: "Review feedback addressed"
+    exit_criteria: "Implementation started"
+
+  implementing:
+    description: "Development in progress"
+    entry_criteria: "PR created or code changes begun"
+    exit_criteria: "Code complete, ready for verification"
+
+  verifying:
+    description: "Testing against spec"
+    entry_criteria: "Implementation complete"
+    exit_criteria: "All acceptance criteria pass"
+
+  complete:
+    description: "Feature shipped and verified"
+    entry_criteria: "All invariants satisfied at Layer 4"
+    exit_criteria: "N/A (terminal state)"
+
+  deprecated:
+    description: "Feature no longer supported"
+    entry_criteria: "Decision to remove/replace"
+    exit_criteria: "N/A (terminal state)"
+
+# =============================================================================
+# EXAMPLE SPEC
+# =============================================================================
+
+example: |
+  # .claude/specs/linkedin-llm-response/spec.yaml
+  dslp: feature_contract
+  version: "2.0"
+
+  name: LinkedIn LLM Response
+  goal: Automatically respond to LinkedIn messages using LLM-generated replies
+
+  scope:
+    in_scope:
+      - Receive webhook for new LinkedIn messages
+      - Generate contextual reply using LLM
+      - Send reply via Unipile/HeyReach API
+      - Rate limiting and safety guards
+    out_of_scope:
+      - Lead routing to CRM
+      - WhatsApp integration
+      - Analytics dashboard
+
+  status: implementing
+
+  stakeholders:
+    - Product: defines response tone
+    - Engineering: implements and operates
+    - Compliance: reviews message content
+
+  dependencies:
+    - Unipile API account
+    - OpenRouter LLM access
+    - Doppler for secrets
+
+  # NEW in v2.0: References to shared invariants and other specs
+  refs:
+    invariants:
+      - deployment    # → .claude/invariants/deployment-invariants.md
+      - langfuse      # → .claude/invariants/langfuse-invariants.md
+    specs:
+      - meta-ads      # → .claude/specs/meta-ads/ (cross-feature dependency)
+
+  links:
+    issue: "https://github.com/org/repo/issues/123"
+
+# =============================================================================
+# TRACEABILITY
+# =============================================================================
+#
+# Feature specs should trace to:
+# - ADRs (architectural decisions)
+# - Issues (requirements source)
+# - PRs (implementation)
+# - Tests (verification)
+# - Observability (monitoring)
+
+traceability:
+  from_spec_to:
+    - type: adr
+      relationship: "justified_by"
+      example: "spec → ADR-008 (Aurora-First Architecture)"
+
+    - type: issue
+      relationship: "implements"
+      example: "spec → Issue #123"
+
+    - type: pr
+      relationship: "implemented_in"
+      example: "spec → PR #456"
+
+    - type: test
+      relationship: "verified_by"
+      example: "spec → tests/integration/test_linkedin.py"
+
+    - type: monitoring
+      relationship: "observed_via"
+      example: "spec → CloudWatch dashboard"
+
+# =============================================================================
+# CREATING A FEATURE SPEC
+# =============================================================================
+#
+# Use /feature command:
+#   /feature "LinkedIn LLM Response"
+#
+# This creates:
+#   .claude/specs/linkedin-llm-response/
+#   ├── spec.yaml       # Populated with template
+#   ├── invariants.md   # Empty template
+#   ├── constraints.md  # Empty template
+#   └── acceptance.md   # Empty template
+#
+# Then fill in each file following the templates above.

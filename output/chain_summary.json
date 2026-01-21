@@ -1,0 +1,30 @@
+{
+  "client_name": "GreenLeaf Landscaping",
+  "auto2": {
+    "completeness": 1.0,
+    "missing_fields": []
+  },
+  "auto3": {
+    "has_messaging": true,
+    "has_landing_page": true,
+    "has_meta_ads": true,
+    "has_google_ads": true,
+    "tokens": 15119
+  },
+  "auto4": {
+    "section_count": 8,
+    "has_design_tokens": true,
+    "tokens": 8465
+  },
+  "auto4_code": {
+    "html_size": 32059,
+    "local_path": "/home/anak/dev/ss-automation/output/pages/greenleaf_landscaping/index.html",
+    "tokens": 11579
+  },
+  "auto5": {
+    "has_meta_campaigns": true,
+    "has_google_campaigns": true,
+    "has_tracking": true,
+    "tokens": 25077
+  }
+}

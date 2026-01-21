@@ -1,0 +1,41 @@
+# Claude Code Responder
+# Responds to @claude mentions in issues and PRs
+#
+# Usage:
+# - @claude implement this - Implement feature based on PRD
+# - @claude review this - Review code changes
+# - @claude fix <description> - Fix specific issue
+# - @claude <question> - Answer questions about the code
+
+name: Claude Responder
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  respond-to-claude-mention:
+    # Only run if comment mentions @claude
+    if: contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Respond with Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          # Supports both Anthropic direct and OpenRouter
+          anthropic_api_key: ${{ secrets.OPENROUTER_API_KEY || secrets.ANTHROPIC_API_KEY }}
+          trigger_phrase: "@claude"
+          claude_args: |
+            --max-turns 20
+        env:
+          ANTHROPIC_BASE_URL: ${{ secrets.OPENROUTER_API_KEY && 'https://openrouter.ai/api' || '' }}

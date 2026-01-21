@@ -1,0 +1,96 @@
+{
+  "core_hook": {
+    "headline": "Stop Mowing Every Weekend - Get Your Dream Austin Landscape That Thrives in Texas Heat",
+    "subheadline": "Our award-winning landscape design partners create beautiful, water-efficient yards with native Texas plants that actually survive (guaranteed for 2 years)",
+    "unique_mechanism": "Xeriscaping certification combined with native Texas plant expertise and industry-leading 2-year plant guarantee"
+  },
+  "value_stack": [
+    {
+      "benefit": "No more weekend mowing or yard maintenance stress",
+      "proof": "We design water-efficient landscapes using native Texas plants that require minimal upkeep",
+      "emotion": "Freedom to enjoy your weekends doing what you love"
+    },
+    {
+      "benefit": "Your plants will survive Texas heat and drought conditions",
+      "proof": "2-year plant guarantee backed by our xeriscaping certification and 500+ successful projects",
+      "emotion": "Peace of mind knowing your investment is protected"
+    },
+    {
+      "benefit": "Beautiful landscape that matches your neighborhood standards",
+      "proof": "Austin Chronicle Best Landscaper 3 years running with before/after photos to prove it",
+      "emotion": "Pride in having the yard your neighbors admire"
+    },
+    {
+      "benefit": "Significant water savings while staying beautiful year-round",
+      "proof": "We're one of the only Austin companies fully certified in xeriscaping techniques",
+      "emotion": "Satisfaction from being environmentally responsible without sacrifice"
+    }
+  ],
+  "objection_handling": [
+    {
+      "objection": "Plants will die in the harsh Texas climate",
+      "response": "That's exactly why we specialize in native Texas plants and xeriscaping - these plants are designed to thrive here",
+      "proof_point": "Our 2-year plant guarantee (vs. 90 days for other companies) proves we stand behind plant survival"
+    },
+    {
+      "objection": "Landscaping will require too much ongoing maintenance",
+      "response": "Our water-efficient designs using native plants actually reduce your maintenance burden dramatically",
+      "proof_point": "No more weekend mowing required - our designs are built for minimal upkeep"
+    },
+    {
+      "objection": "Premium landscaping costs too much",
+      "response": "Your investment is protected with our 2-year guarantee, plus you'll save money on water bills and maintenance",
+      "proof_point": "15 years in business with 500+ completed projects shows we deliver lasting value"
+    }
+  ],
+  "proof_angles": [
+    {
+      "type": "credential",
+      "content": "Austin Chronicle Best Landscaper three years running",
+      "usage_context": "Headlines and credibility statements to establish authority"
+    },
+    {
+      "type": "guarantee",
+      "content": "2-year plant guarantee vs 90 days for competitors",
+      "usage_context": "Risk reversal and objection handling throughout all copy"
+    },
+    {
+      "type": "statistic",
+      "content": "Over 500 completed projects in 15 years",
+      "usage_context": "Experience and reliability messaging"
+    },
+    {
+      "type": "credential",
+      "content": "Fully certified in xeriscaping (one of the only companies in Austin)",
+      "usage_context": "Unique positioning and water conservation messaging"
+    },
+    {
+      "type": "case_study",
+      "content": "Before/after photos of xeriscaping transformations",
+      "usage_context": "Visual proof for social media and landing pages"
+    }
+  ],
+  "voice_guidelines": {
+    "tone": "Friendly and approachable professional who genuinely cares about your yard and weekends",
+    "power_words": [
+      "guarantee",
+      "thrive",
+      "beautiful",
+      "native",
+      "water-efficient",
+      "transform",
+      "partners",
+      "survive",
+      "freedom",
+      "pride"
+    ],
+    "forbidden_words": [
+      "landscaping services",
+      "stock",
+      "cheap",
+      "basic",
+      "standard"
+    ],
+    "sentence_style": "Conversational and direct with frequent use of 'you' and 'your' - mix of short punchy sentences with longer explanatory ones"
+  }
+}

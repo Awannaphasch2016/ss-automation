@@ -1,0 +1,162 @@
+{
+  "hero": {
+    "headline": "Stop Mowing Every Weekend - Get Your Dream Austin Landscape",
+    "subheadline": "Award-winning landscape design partners create beautiful, water-efficient yards that thrive in Texas heat",
+    "cta_text": "Get Your Free Design Consultation",
+    "cta_subtext": "2-year plant guarantee included"
+  },
+  "problem": {
+    "headline": "Tired of Fighting the Texas Heat Every Weekend?",
+    "pain_points": [
+      {
+        "title": "Your lawn keeps dying despite constant watering",
+        "description": "Texas heat and water restrictions make it nearly impossible to keep traditional grass green and healthy"
+      },
+      {
+        "title": "You're spending every weekend mowing and maintaining",
+        "description": "Instead of enjoying your time off, you're stuck doing yard work that never seems to end"
+      },
+      {
+        "title": "Your yard looks embarrassing compared to neighbors",
+        "description": "Brown patches, dead plants, and overgrown areas make you avoid hosting gatherings at your home"
+      },
+      {
+        "title": "Water bills keep climbing with poor results",
+        "description": "You're paying more for water restrictions while your landscape still looks terrible"
+      }
+    ],
+    "agitation": "Every weekend it's the same story - you look out at your yard and feel frustrated. Your neighbors seem to have figured something out that you haven't. Meanwhile, you're stuck choosing between a beautiful yard or your free time, and frankly, you're losing on both fronts. The Texas climate isn't getting any easier, and traditional landscaping just wasn't designed for our unique challenges."
+  },
+  "solution": {
+    "headline": "There's a Better Way to Have a Beautiful Austin Yard",
+    "intro": "What if you could have a stunning landscape that actually gets more beautiful over time while requiring less work from you?",
+    "benefits": [
+      {
+        "title": "No More Weekend Mowing or Maintenance Stress",
+        "description": "Our water-efficient designs using native Texas plants require minimal upkeep, giving you your weekends back",
+        "icon_suggestion": "clock"
+      },
+      {
+        "title": "Plants Guaranteed to Survive Texas Heat",
+        "description": "2-year plant guarantee backed by xeriscaping certification and 500+ successful Austin projects",
+        "icon_suggestion": "shield"
+      },
+      {
+        "title": "Beautiful Landscape That Matches Neighborhood Standards",
+        "description": "Austin Chronicle Best Landscaper 3 years running - we create yards your neighbors will admire",
+        "icon_suggestion": "award"
+      },
+      {
+        "title": "Significant Water Savings Year-Round",
+        "description": "We're one of the only Austin companies fully certified in xeriscaping - save money while staying beautiful",
+        "icon_suggestion": "droplet"
+      }
+    ]
+  },
+  "proof": {
+    "headline": "Trusted by Austin Homeowners for 15 Years",
+    "testimonials": [
+      {
+        "quote": "Our yard went from the neighborhood eyesore to the one everyone asks about. Haven't touched the mower in months and it looks better than ever.",
+        "name": "Sarah M.",
+        "title": "Cedar Park Homeowner",
+        "result": "Eliminated weekend yard work"
+      },
+      {
+        "quote": "After two summers of Texas heat, every single plant is still thriving. That 2-year guarantee isn't just marketing - they really stand behind their work.",
+        "name": "Mike R.",
+        "title": "Round Rock Resident",
+        "result": "100% plant survival after 2 years"
+      },
+      {
+        "quote": "Our water bill dropped by 40% and the yard has never looked better. Best investment we've made in our home.",
+        "name": "Jennifer K.",
+        "title": "Lakeway Homeowner",
+        "result": "40% water bill reduction"
+      }
+    ],
+    "stats": [
+      {
+        "number": "500+",
+        "label": "Completed Projects"
+      },
+      {
+        "number": "15",
+        "label": "Years in Business"
+      },
+      {
+        "number": "3x",
+        "label": "Austin Chronicle Best Landscaper"
+      },
+      {
+        "number": "2 Years",
+        "label": "Plant Guarantee"
+      }
+    ],
+    "logos_text": "Award-winning landscape design partners"
+  },
+  "how_it_works": {
+    "headline": "Your Dream Landscape in 3 Simple Steps",
+    "steps": [
+      {
+        "number": "1",
+        "title": "Free Design Consultation",
+        "description": "We visit your property to understand your vision, assess your space, and discuss water-efficient options perfect for your Austin location"
+      },
+      {
+        "number": "2",
+        "title": "Custom Landscape Design",
+        "description": "Our certified xeriscaping experts create a detailed plan using native Texas plants that will thrive in your specific conditions"
+      },
+      {
+        "number": "3",
+        "title": "Professional Installation with 2-Year Guarantee",
+        "description": "We transform your space with quality installation and back every plant with our industry-leading 2-year survival guarantee"
+      }
+    ]
+  },
+  "offer": {
+    "headline": "Get Your Free Design Consultation (Valued at $200)",
+    "description": "Start your landscape transformation with a comprehensive consultation from Austin's award-winning landscape design partners",
+    "inclusions": [
+      "On-site property assessment and consultation",
+      "Custom design recommendations for your space",
+      "Native Texas plant selection guidance",
+      "Water conservation strategy planning",
+      "Detailed project timeline and investment discussion"
+    ],
+    "guarantee": "Every plant comes with our exclusive 2-year survival guarantee - if any plant dies within 2 years, we replace it free. No other Austin company offers this level of protection.",
+    "cta_text": "Schedule My Free Consultation",
+    "urgency": "Limited spots available this month"
+  },
+  "faq": {
+    "headline": "Common Questions About Your Austin Landscape",
+    "questions": [
+      {
+        "question": "Will the plants really survive in Texas heat and drought?",
+        "answer": "Absolutely. We specialize exclusively in native Texas plants and xeriscaping techniques designed for our climate. Our 2-year guarantee (compared to 90 days from other companies) proves we stand behind plant survival."
+      },
+      {
+        "question": "How much maintenance will my new landscape require?",
+        "answer": "Minimal maintenance is the whole point. Our water-efficient designs eliminate the need for weekend mowing and constant upkeep. You'll have a beautiful yard that takes care of itself."
+      },
+      {
+        "question": "What makes GreenLeaf different from other landscape companies?",
+        "answer": "We're one of the only Austin companies fully certified in xeriscaping, we offer a 2-year plant guarantee vs 90 days, and we've been Austin Chronicle's Best Landscaper three years running. We're true landscape design partners, not just another landscaping service."
+      },
+      {
+        "question": "How long does a typical project take?",
+        "answer": "Most residential projects are completed within 1-2 weeks, depending on scope. We'll give you an exact timeline during your free consultation based on your specific project."
+      },
+      {
+        "question": "Do you work in my area?",
+        "answer": "We serve the greater Austin area including Cedar Park, Round Rock, Lakeway, and surrounding suburbs. If you're within 30 miles of Austin, we can help transform your landscape."
+      }
+    ]
+  },
+  "final_cta": {
+    "headline": "Ready to Get Your Weekends Back?",
+    "subheadline": "Join 500+ Austin homeowners who chose beautiful, low-maintenance landscapes that thrive in Texas heat",
+    "cta_text": "Get My Free Design Consultation"
+  }
+}

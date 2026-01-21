@@ -1,0 +1,144 @@
+# Claude Implementation Workflow
+# Triggered when a PRD is approved and someone requests implementation
+#
+# This workflow:
+# 1. Creates a feature branch
+# 2. Loads the PRD from .claude/specs/
+# 3. Implements the feature
+# 4. Creates a PR for review
+
+name: Claude Implement Feature
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  implement-feature:
+    # Only run if:
+    # - Comment contains "@claude implement"
+    # - Issue has "prd-approved" label
+    if: |
+      contains(github.event.comment.body, '@claude implement') &&
+      contains(toJson(github.event.issue.labels), 'prd-approved')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract feature slug from issue
+        id: extract
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // Try to find the spec directory from the issue title or body
+            const issueTitle = context.payload.issue.title;
+            const issueBody = context.payload.issue.body || '';
+
+            // Extract slug from title like "[PRD] Feature Name"
+            const titleMatch = issueTitle.match(/\[PRD\]\s*(.+)/i);
+            let slug = '';
+
+            if (titleMatch) {
+              // Convert to slug format
+              slug = titleMatch[1]
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '')
+                .substring(0, 50);
+            }
+
+            // Try to find spec path in issue body
+            const specMatch = issueBody.match(/\.claude\/specs\/([a-z0-9-]+)\//);
+            if (specMatch) {
+              slug = specMatch[1];
+            }
+
+            console.log(`Extracted slug: ${slug}`);
+            core.setOutput('slug', slug);
+            core.setOutput('branch', `claude/${slug}-${context.payload.issue.number}`);
+
+      - name: Create feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b ${{ steps.extract.outputs.branch }}
+          git push -u origin ${{ steps.extract.outputs.branch }}
+
+      - name: Implement feature with Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          # Supports both Anthropic direct and OpenRouter
+          anthropic_api_key: ${{ secrets.OPENROUTER_API_KEY || secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            You are implementing a feature based on an approved PRD.
+
+            ## PRD Location
+
+            The PRD is located in: `.claude/specs/${{ steps.extract.outputs.slug }}/`
+
+            Read the following files to understand what to implement:
+            - `spec.yaml` - Feature specification
+            - `invariants.md` - What must be true (verification criteria)
+            - `constraints.md` - Limitations and dependencies
+            - `acceptance.md` - Acceptance criteria checklist
+
+            ## Your Task
+
+            1. **Read and understand** the PRD completely
+            2. **Implement** the feature according to the specification
+            3. **Write tests** that verify the acceptance criteria
+            4. **Ensure** all invariants are satisfied
+            5. **Create a PR** with your implementation
+
+            ## Guidelines
+
+            - Follow existing code patterns in the repository
+            - Write clean, well-documented code
+            - Include appropriate error handling
+            - Add logging for observability
+            - Update any relevant documentation
+
+            ## Branch
+
+            You are on branch: `${{ steps.extract.outputs.branch }}`
+
+            Create a PR targeting the `main` branch when done.
+          claude_args: |
+            --max-turns 30
+            --allowedTools "Edit,Write,Read,Bash(git*),Bash(pytest*),Bash(python*)"
+        env:
+          ANTHROPIC_BASE_URL: ${{ secrets.OPENROUTER_API_KEY && 'https://openrouter.ai/api' || '' }}
+
+      - name: Update issue status
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issueNumber = context.payload.issue.number;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              body: `## Implementation Started
+
+            Claude is implementing this feature on branch \`${{ steps.extract.outputs.branch }}\`.
+
+            A pull request will be created when implementation is complete.
+
+            **Status**: In Progress
+            `
+            });
+
+            // Update labels
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              labels: ['implementation-in-progress']
+            });

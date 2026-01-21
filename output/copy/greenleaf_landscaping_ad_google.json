@@ -1,0 +1,195 @@
+{
+  "headlines": [
+    {
+      "id": "h_1",
+      "text": "GreenLeaf Landscaping Austin",
+      "type": "brand"
+    },
+    {
+      "id": "h_2",
+      "text": "Stop Mowing Every Weekend",
+      "type": "benefit"
+    },
+    {
+      "id": "h_3",
+      "text": "2-Year Plant Guarantee",
+      "type": "feature"
+    },
+    {
+      "id": "h_4",
+      "text": "Austin Landscaping Experts",
+      "type": "keyword"
+    },
+    {
+      "id": "h_5",
+      "text": "Water-Efficient Landscapes",
+      "type": "benefit"
+    },
+    {
+      "id": "h_6",
+      "text": "Native Texas Plants",
+      "type": "feature"
+    },
+    {
+      "id": "h_7",
+      "text": "Get Free Design Quote",
+      "type": "cta"
+    },
+    {
+      "id": "h_8",
+      "text": "Xeriscaping Certified",
+      "type": "feature"
+    },
+    {
+      "id": "h_9",
+      "text": "Austin Landscape Design",
+      "type": "keyword"
+    },
+    {
+      "id": "h_10",
+      "text": "Award-Winning Partners",
+      "type": "feature"
+    },
+    {
+      "id": "h_11",
+      "text": "Heat-Resistant Yards",
+      "type": "benefit"
+    },
+    {
+      "id": "h_12",
+      "text": "Drought-Tolerant Gardens",
+      "type": "keyword"
+    },
+    {
+      "id": "h_13",
+      "text": "No More Yard Stress",
+      "type": "benefit"
+    },
+    {
+      "id": "h_14",
+      "text": "Transform Your Landscape",
+      "type": "cta"
+    },
+    {
+      "id": "h_15",
+      "text": "Beautiful Low-Maintenance",
+      "type": "benefit"
+    }
+  ],
+  "descriptions": [
+    {
+      "id": "d_1",
+      "text": "Award-winning landscape design partners create beautiful yards that thrive.",
+      "focus": "benefit"
+    },
+    {
+      "id": "d_2",
+      "text": "2-year guarantee on native Texas plants. Free consultation. Call today!",
+      "focus": "proof"
+    },
+    {
+      "id": "d_3",
+      "text": "Stop weekend mowing with water-efficient xeriscaping. 500+ projects done.",
+      "focus": "benefit"
+    },
+    {
+      "id": "d_4",
+      "text": "Austin Chronicle Best Landscaper 3 years running. Get your free quote.",
+      "focus": "cta"
+    }
+  ],
+  "pinning_recommendations": {
+    "headline_1": [
+      "h_1",
+      "h_4"
+    ],
+    "headline_2": [
+      "h_2",
+      "h_5"
+    ],
+    "description_1": [
+      "d_1",
+      "d_2"
+    ]
+  },
+  "keyword_themes": [
+    {
+      "theme": "Austin Landscaping Services",
+      "sample_keywords": [
+        "austin landscaping",
+        "landscaping austin",
+        "landscape design austin"
+      ],
+      "recommended_headlines": [
+        "h_1",
+        "h_4",
+        "h_9"
+      ]
+    },
+    {
+      "theme": "Drought Resistant Landscaping",
+      "sample_keywords": [
+        "xeriscaping austin",
+        "drought tolerant plants",
+        "water efficient landscaping"
+      ],
+      "recommended_headlines": [
+        "h_5",
+        "h_8",
+        "h_12"
+      ]
+    },
+    {
+      "theme": "Low Maintenance Yards",
+      "sample_keywords": [
+        "low maintenance landscaping",
+        "native texas plants",
+        "no mow grass"
+      ],
+      "recommended_headlines": [
+        "h_2",
+        "h_6",
+        "h_15"
+      ]
+    }
+  ],
+  "ad_extensions": {
+    "sitelinks": [
+      {
+        "title": "Free Design Consultation",
+        "description": "Get your custom landscape plan"
+      },
+      {
+        "title": "Xeriscaping Gallery",
+        "description": "See our drought-resistant designs"
+      },
+      {
+        "title": "Native Plant Guide",
+        "description": "Best plants for Texas climate"
+      },
+      {
+        "title": "2-Year Guarantee",
+        "description": "Plants guaranteed to survive"
+      }
+    ],
+    "callouts": [
+      "2-Year Plant Guarantee",
+      "Austin Chronicle Winner",
+      "500+ Projects Done",
+      "Xeriscaping Certified",
+      "Native Texas Plants",
+      "Water-Efficient Design"
+    ],
+    "structured_snippets": {
+      "header": "Services",
+      "values": [
+        "Landscape Design",
+        "Xeriscaping",
+        "Native Plantings",
+        "Irrigation Systems",
+        "Garden Maintenance",
+        "Drought Solutions"
+      ]
+    }
+  }
+}

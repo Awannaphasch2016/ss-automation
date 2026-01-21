@@ -1,0 +1,305 @@
+{
+  "pixel_tracking": {
+    "meta_pixel": {
+      "required": true,
+      "events": [
+        {
+          "event": "PageView",
+          "trigger": "All page loads",
+          "parameters": [
+            "content_name",
+            "content_category"
+          ]
+        },
+        {
+          "event": "ViewContent",
+          "trigger": "Service pages, portfolio pages",
+          "parameters": [
+            "content_name",
+            "content_category",
+            "value"
+          ]
+        },
+        {
+          "event": "Lead",
+          "trigger": "Contact form submission, consultation request, quote request",
+          "parameters": [
+            "content_name",
+            "value",
+            "currency"
+          ]
+        },
+        {
+          "event": "Contact",
+          "trigger": "Phone number clicks, email clicks",
+          "parameters": [
+            "content_name"
+          ]
+        },
+        {
+          "event": "InitiateCheckout",
+          "trigger": "Quote request form start",
+          "parameters": [
+            "content_name",
+            "value"
+          ]
+        }
+      ],
+      "implementation_notes": "Implement via Google Tag Manager for easier management and testing. Set up custom events for form interactions and phone clicks."
+    },
+    "google_tag": {
+      "required": true,
+      "events": [
+        {
+          "event": "page_view",
+          "trigger": "All page loads"
+        },
+        {
+          "event": "generate_lead",
+          "trigger": "Contact form submission with value $150"
+        },
+        {
+          "event": "phone_call",
+          "trigger": "Phone number clicks with value $100"
+        },
+        {
+          "event": "consultation_request",
+          "trigger": "Free consultation form submission with value $120"
+        }
+      ]
+    }
+  },
+  "utm_parameters": {
+    "structure": {
+      "source": "facebook|instagram|google|bing",
+      "medium": "cpc|social|display|video",
+      "campaign": "greenleaf_[objective]_[audience]_[month]",
+      "content": "[adset]_[ad]_[creative_type]"
+    },
+    "examples": [
+      {
+        "platform": "Meta",
+        "example_url": "https://greenleaflandscaping.com/consultation?utm_source=facebook&utm_medium=cpc&utm_campaign=greenleaf_conversions_austin_homeowners_nov2024&utm_content=interest_authority_social_proof_image"
+      },
+      {
+        "platform": "Google",
+        "example_url": "https://greenleaflandscaping.com/xeriscaping?utm_source=google&utm_medium=cpc&utm_campaign=greenleaf_search_xeriscaping_nov2024&utm_content=xeriscaping_exact_rsa"
+      }
+    ]
+  },
+  "conversion_tracking": [
+    {
+      "conversion": "Free Design Consultation Request",
+      "platform": "Both Meta and Google",
+      "implementation": "GTM event trigger on consultation form thank you page + form submission event",
+      "verification_method": "Test form submission and verify event fires in Meta Events Manager and Google Ads conversion tracking"
+    },
+    {
+      "conversion": "Phone Call Lead",
+      "platform": "Google Ads",
+      "implementation": "Google forwarding number + call tracking on website phone clicks",
+      "verification_method": "Make test call and verify conversion appears in Google Ads within 24 hours"
+    },
+    {
+      "conversion": "Contact Form Submission",
+      "platform": "Both Meta and Google",
+      "implementation": "GTM form submission trigger + thank you page view",
+      "verification_method": "Submit test form and verify Lead event in Meta and generate_lead in Google"
+    },
+    {
+      "conversion": "Quote Request",
+      "platform": "Both Meta and Google",
+      "implementation": "Quote form completion trigger with higher value ($200)",
+      "verification_method": "Complete quote form and verify higher-value conversion tracking"
+    }
+  ],
+  "reporting_setup": {
+    "dashboards": [
+      {
+        "name": "GreenLeaf Campaign Performance Dashboard",
+        "tool": "Google Data Studio",
+        "metrics": [
+          "impressions",
+          "clicks",
+          "ctr",
+          "cpc",
+          "conversions",
+          "cost_per_conversion",
+          "conversion_rate",
+          "spend",
+          "roas"
+        ],
+        "dimensions": [
+          "campaign",
+          "ad_set",
+          "ad",
+          "date",
+          "device",
+          "placement",
+          "age",
+          "gender",
+          "location"
+        ]
+      },
+      {
+        "name": "Lead Quality Tracking Sheet",
+        "tool": "Google Sheets",
+        "metrics": [
+          "lead_source",
+          "lead_quality_score",
+          "consultation_show_rate",
+          "quote_conversion_rate",
+          "project_value"
+        ],
+        "dimensions": [
+          "date",
+          "campaign",
+          "ad_set",
+          "utm_parameters",
+          "lead_type"
+        ]
+      },
+      {
+        "name": "Weekly Performance Summary",
+        "tool": "Google Data Studio",
+        "metrics": [
+          "total_spend",
+          "total_leads",
+          "cost_per_lead",
+          "lead_quality_average",
+          "roas",
+          "consultation_bookings"
+        ],
+        "dimensions": [
+          "week",
+          "platform",
+          "campaign_objective",
+          "audience_type"
+        ]
+      }
+    ],
+    "reporting_cadence": "Daily monitoring for spend and lead volume, weekly comprehensive review for optimization decisions"
+  },
+  "pre_launch_checklist": [
+    {
+      "item": "Meta Pixel installed and firing PageView events on all pages",
+      "category": "tracking",
+      "priority": "critical"
+    },
+    {
+      "item": "Google Analytics 4 and Google Ads conversion tracking implemented",
+      "category": "tracking",
+      "priority": "critical"
+    },
+    {
+      "item": "Contact form submissions triggering Lead events in Meta and generate_lead in Google",
+      "category": "tracking",
+      "priority": "critical"
+    },
+    {
+      "item": "Phone click tracking implemented with proper conversion values",
+      "category": "tracking",
+      "priority": "critical"
+    },
+    {
+      "item": "UTM parameters added to all ad destination URLs",
+      "category": "tracking",
+      "priority": "critical"
+    },
+    {
+      "item": "Meta custom audiences created and pixel data collecting for 7+ days",
+      "category": "targeting",
+      "priority": "critical"
+    },
+    {
+      "item": "Google Ads conversion actions created with proper values ($150, $100, $120)",
+      "category": "tracking",
+      "priority": "critical"
+    },
+    {
+      "item": "Test all conversion tracking by submitting forms and making calls",
+      "category": "tracking",
+      "priority": "critical"
+    },
+    {
+      "item": "Verify Meta Events Manager shows all events firing correctly",
+      "category": "tracking",
+      "priority": "critical"
+    },
+    {
+      "item": "Confirm Google Ads shows conversion tracking as 'Recording conversions'",
+      "category": "tracking",
+      "priority": "critical"
+    },
+    {
+      "item": "Set up Google Tag Manager container with all tracking events",
+      "category": "tracking",
+      "priority": "important"
+    },
+    {
+      "item": "Create Google Data Studio dashboard connected to Meta and Google data",
+      "category": "reporting",
+      "priority": "important"
+    },
+    {
+      "item": "Set up automated lead notification system for sales team",
+      "category": "tracking",
+      "priority": "important"
+    },
+    {
+      "item": "Implement ViewContent events on service pages and portfolio",
+      "category": "tracking",
+      "priority": "important"
+    },
+    {
+      "item": "Add InitiateCheckout event for quote form starts (abandonment tracking)",
+      "category": "tracking",
+      "priority": "important"
+    },
+    {
+      "item": "Test audience building - verify website visitors audience populating",
+      "category": "targeting",
+      "priority": "important"
+    },
+    {
+      "item": "Verify all ad creatives uploaded and approved in Meta",
+      "category": "creative",
+      "priority": "important"
+    },
+    {
+      "item": "Confirm Google Ads responsive search ads have all headlines and descriptions",
+      "category": "creative",
+      "priority": "important"
+    },
+    {
+      "item": "Set up budget alerts for daily spend limits",
+      "category": "budget",
+      "priority": "important"
+    },
+    {
+      "item": "Create shared negative keyword lists in Google Ads",
+      "category": "targeting",
+      "priority": "important"
+    },
+    {
+      "item": "Set up enhanced conversions for Google Ads (email/phone hashing)",
+      "category": "tracking",
+      "priority": "nice_to_have"
+    },
+    {
+      "item": "Implement scroll depth tracking for content engagement",
+      "category": "tracking",
+      "priority": "nice_to_have"
+    },
+    {
+      "item": "Add video engagement events for Meta video ads",
+      "category": "tracking",
+      "priority": "nice_to_have"
+    },
+    {
+      "item": "Set up call recording integration for lead quality assessment",
+      "category": "tracking",
+      "priority": "nice_to_have"
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+# Behavioral Invariant DSL Schema
+#
+# This schema defines the vocabulary and grammar for the `behavioral_invariant` DSLP.
+# Use this when writing specifications that describe what must be true about system behavior.
+#
+# DSLP: behavioral_invariant
+# Purpose: Express verification criteria across 5 levels with 4 evidence layers
+#
+# Commands that use this DSL:
+#   - /invariant (create)
+#   - /validate (verify)
+#   - /sameness (verify UI)
+#   - /reconcile (fix violations)
+
+version: "1.0"
+dslp: behavioral_invariant
+
+# =============================================================================
+# VERIFICATION LEVELS (What must be true at each level)
+# =============================================================================
+#
+# Level 4 → Level 0: Configuration → User experience
+# Verify from bottom-up (config enables infra enables data enables service enables user)
+
+levels:
+  level_0_user:
+    name: "User Level"
+    question: "Can the user perform action X?"
+    examples:
+      - "User can click 'Submit' and see confirmation"
+      - "User sees updated balance after transaction"
+      - "User receives notification within 5 seconds"
+    verification: "Manual test or Playwright automation"
+
+  level_1_service:
+    name: "Service Level"
+    question: "Does the service return expected response?"
+    examples:
+      - "API returns 200 with correct payload"
+      - "Lambda completes within timeout"
+      - "Webhook delivers to endpoint"
+    verification: "curl, API client, or integration test"
+
+  level_2_data:
+    name: "Data Level"
+    question: "Is the data in correct state?"
+    examples:
+      - "Database row has expected values"
+      - "S3 object exists with correct content"
+      - "Cache contains fresh data"
+    verification: "Database query, S3 get, cache inspection"
+
+  level_3_infra:
+    name: "Infrastructure Level"
+    question: "Is infrastructure configured correctly?"
+    examples:
+      - "Lambda can reach Aurora through VPC endpoint"
+      - "Security group allows inbound traffic"
+      - "NAT Gateway has available capacity"
+    verification: "AWS CLI, network test, resource inspection"
+
+  level_4_config:
+    name: "Configuration Level"
+    question: "Are configuration values set correctly?"
+    examples:
+      - "AURORA_HOST environment variable is set"
+      - "Lambda timeout is 60s"
+      - "API Gateway stage has correct variables"
+    verification: "Environment inspection, AWS get-function-configuration"
+
+# =============================================================================
+# EVIDENCE LAYERS (How to verify claims)
+# =============================================================================
+#
+# Layer 1 → Layer 4: Weakest → Strongest evidence
+# Progress from surface to ground truth
+
+evidence_layers:
+  layer_1_surface:
+    name: "Surface Evidence"
+    strength: "weakest"
+    examples:
+      - "Exit code 0"
+      - "HTTP 200 status"
+      - "No error in logs"
+    caveat: "Success exit doesn't mean correct behavior"
+
+  layer_2_content:
+    name: "Content Evidence"
+    strength: "weak"
+    examples:
+      - "Response contains expected fields"
+      - "Payload matches schema"
+      - "Log message format correct"
+    caveat: "Correct format doesn't mean correct values"
+
+  layer_3_observability:
+    name: "Observability Evidence"
+    strength: "medium"
+    examples:
+      - "CloudWatch logs show expected flow"
+      - "X-Ray trace shows latency breakdown"
+      - "Langfuse shows LLM interaction"
+    caveat: "Logs can lie or be incomplete"
+
+  layer_4_ground_truth:
+    name: "Ground Truth Evidence"
+    strength: "strongest"
+    examples:
+      - "Database query returns expected row"
+      - "User sees correct UI state"
+      - "External system received our message"
+    caveat: "This is the actual state of the world"
+
+# =============================================================================
+# QUANTIFIERS (Scope of claims)
+# =============================================================================
+
+quantifiers:
+  universal:
+    symbol: "∀"
+    meaning: "For all instances"
+    requirement: "Must verify EVERY instance (100% coverage)"
+    anti_pattern: "Testing one instance and assuming all pass"
+    example: "∀ endpoint: has_authentication"
+
+  existential:
+    symbol: "∃"
+    meaning: "There exists at least one"
+    requirement: "Must find at least one instance"
+    example: "∃ test: covers_error_path"
+
+# =============================================================================
+# VERIFICATION MODES
+# =============================================================================
+
+verification_modes:
+  static:
+    name: "Static Verification"
+    method: "Code inspection, schema validation"
+    examples:
+      - "Grep for pattern in code"
+      - "Check config file exists"
+      - "Validate YAML schema"
+    limitation: "Reading code ≠ verifying code works"
+
+  runtime:
+    name: "Runtime Verification"
+    method: "Execute and observe"
+    examples:
+      - "Run test and check output"
+      - "Invoke API and check response"
+      - "Deploy and verify state"
+    requirement: "Required for Layer 4 (Behavior) claims"
+
+# =============================================================================
+# SAMENESS VERIFICATION (4-Layer for UI/Behavior)
+# =============================================================================
+
+sameness_layers:
+  layer_1_elements:
+    name: "Elements"
+    question: "What components exist?"
+    verification: "DOM inspection, component tree"
+    weight: 0.1
+
+  layer_2_appearance:
+    name: "Appearance"
+    question: "How does each element look?"
+    verification: "CSS inspection, visual comparison"
+    weight: 0.3
+
+  layer_3_spatial:
+    name: "Spatial"
+    question: "How do elements relate spatially?"
+    verification: "Layout analysis, bounding boxes"
+    weight: 0.2
+
+  layer_4_behavior:
+    name: "Behavior"
+    question: "How do elements respond to interaction?"
+    verification: "Runtime test with Playwright"
+    weight: 0.4
+    critical: "REQUIRES runtime testing, not code inspection"
+
+  delta_formula: "Δ = 0.1×Δ_elements + 0.3×Δ_appearance + 0.2×Δ_spatial + 0.4×Δ_behavior"
+  acceptance_threshold: 0.03  # 97% match
+
+# =============================================================================
+# INVARIANT SPEC TEMPLATE
+# =============================================================================
+#
+# When creating an invariant spec, use this structure:
+
+spec_template: |
+  # Invariant: {title}
+
+  ## Level 4 (Config)
+  - [ ] {config invariant 1}
+  - [ ] {config invariant 2}
+
+  ## Level 3 (Infrastructure)
+  - [ ] {infra invariant 1}
+
+  ## Level 2 (Data)
+  - [ ] {data invariant 1}
+
+  ## Level 1 (Service)
+  - [ ] {service invariant 1}
+
+  ## Level 0 (User)
+  - [ ] {user invariant 1}
+
+  ## Evidence Required
+  - Layer 1 (Surface): {what to check}
+  - Layer 2 (Content): {what to check}
+  - Layer 3 (Observability): {what to check}
+  - Layer 4 (Ground truth): {what to check}
+
+# =============================================================================
+# ANTI-PATTERNS
+# =============================================================================
+
+anti_patterns:
+  prominent_sample_bias:
+    description: "Testing only the most visible part"
+    example: "Testing happy path only, assuming edge cases work"
+    fix: "Enumerate all cases, verify each"
+
+  structural_proxy_bias:
+    description: "Substituting structure for behavior"
+    example: "Checking if animation CSS exists → 'animations work'"
+    fix: "Runtime test required for behavior claims"
+
+  spatial_relationship_blindness:
+    description: "Verifying elements exist without spatial relationships"
+    example: "Video exists ✓, Stats exist ✓, but video overlaps stats"
+    fix: "Include spatial layer in verification"
+
+  layer_1_only:
+    description: "Stopping at surface evidence"
+    example: "Exit code 0 → 'deployment succeeded'"
+    fix: "Progress to Layer 4 ground truth"
