@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "linear": {
+      "command": "/home/anak/dev/ss-automation/scripts/mcp_wrapper_linear.sh",
+      "args": []
+    },
+    "n8n": {
+      "command": "npx",
+      "args": ["-y", "@n8n/n8n-mcp"],
+      "env": {
+        "N8N_HOST": "${N8N_HOST}",
+        "N8N_API_KEY": "${N8N_API_KEY}"
+      }
+    }
+  }
+}
