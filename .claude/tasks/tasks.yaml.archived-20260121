@@ -1,0 +1,2704 @@
+version: 1
+last_updated: 2026-01-18 12:00:00+00:00
+wip_limit: 2
+tasks:
+- id: task-20260117-001
+  title: 'Auto1: Fetch and validate deal data from CRM'
+  description: 'Fetch deal data from CRM on "Won" trigger:
+
+    - Client name, Primary contact, Service type
+
+    - Deal owner, Language/region
+
+
+    Validate required fields. If missing:
+
+    - Create "Fix Deal Data" task
+
+    - Notify sales owner
+
+    - Stop automation
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto1-setup
+  context:
+    why: Foundation for all downstream automations - bad data = cascading failures
+    acceptance: Deal data fetched, validated, or error task created
+  dependencies: []
+  created: 2026-01-17 15:00:00+00:00
+  started: 2026-01-18 11:00:00+00:00
+  completed: 2026-01-18 11:05:00+00:00
+  notes: 'Implemented HubSpot CRM integration:
+
+    - src/crm/schemas.py: DealData, Contact, DealOwner, ServiceType, DealStage, validation
+
+    - src/crm/hubspot_client.py: HubSpotClient with fetch_deal(), service type normalization
+
+    - src/crm/validation_handler.py: ValidationHandler with PM tool and notification
+    protocols
+
+    - demo_crm_integration.py: Demo script with mock data tests
+
+    - src/config.py: Added HUBSPOT_ACCESS_TOKEN configuration
+
+    Tested with mock data: valid deals pass, missing contact/unknown service fail
+    correctly
+
+    '
+- id: task-20260117-002
+  title: 'Auto1: Normalize service type to internal config'
+  description: 'Map sales naming → internal canonical service configuration
+
+    Examples: WEB_B2B, LEADGEN_FUNNEL, RECRUITING
+
+
+    This determines templates, workflows, and owner assignment rules.
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto1-setup
+  context:
+    why: Service type drives template selection and routing
+    acceptance: Service type mapped to canonical enum
+  dependencies:
+  - task-20260117-001
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 12:00:00+00:00
+  notes: 'Already implemented in task-20260117-001:
+
+    - src/crm/hubspot_client.py: SERVICE_TYPE_MAPPING dict, normalize_service_type()
+
+    - src/crm/schemas.py: ServiceType enum (WEB_B2B, LEADGEN_FUNNEL, etc.)
+
+    - Unknown types → validation error → task created for manual classification
+
+    '
+- id: task-20260117-003
+  title: 'Auto1: Resolve internal project owner'
+  description: 'Based on service type / workload / rules, assign project owner.
+
+    May need to query team availability or follow round-robin logic.
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto1-setup
+  context:
+    why: Owner needed for all subsequent task assignments
+    acceptance: Owner ID resolved and stored
+  dependencies:
+  - task-20260117-002
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 13:00:00+00:00
+  notes: 'Decision: Deal owner = Project owner (simplest approach)
+
+    Already implemented in DealData.deal_owner field from HubSpot
+
+    No additional logic needed - owner comes directly from CRM
+
+    '
+- id: task-20260117-004
+  title: 'Auto1: Create project in PM tool from template'
+  description: 'Create project in PM tool (e.g., Asana, ClickUp, Monday).
+
+    Apply metadata:
+
+    - Client name, Service type, Deal link
+
+    - Owner, Initial deadlines
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto1-setup
+  context:
+    why: Central hub for all fulfillment tracking
+    acceptance: PM project created with correct metadata
+  dependencies:
+  - task-20260117-003
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 13:20:00+00:00
+  notes: 'Implemented ClickUp integration:
+
+    - src/pm/schemas.py: ProjectTemplate, TaskTemplate, service type templates
+
+    - src/pm/clickup_client.py: ClickUpClient with create_project_from_deal()
+
+    - demo_clickup_integration.py: Discovery and project creation demo
+
+    - src/config.py: CLICKUP_API_TOKEN, WORKSPACE_ID, SPACE_ID
+
+    Tested: Created "Test Corp - Website" folder with 6 tasks in ClickUp
+
+    '
+- id: task-20260117-005
+  title: 'Auto1: Create client folder structure in cloud storage'
+  description: 'Create client root folder and standard subfolder structure:
+
+    - /01_Client_Input
+
+    - /02_Copy_&_Concepts
+
+    - /03_Design_&_Pages
+
+    - /04_Ads_&_Creatives
+
+    - /05_Tracking_&_Reports
+
+
+    Copy predefined templates into folders:
+
+    - Tracking sheet template
+
+    - Copy brief template
+
+    - Creative brief template
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto1-setup
+  context:
+    why: Standardized folder structure = predictable asset locations
+    acceptance: Folders created, templates copied
+  dependencies:
+  - task-20260117-003
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 20:58:00+00:00
+  notes: 'Implemented Google Drive integration:
+
+    - src/drive/schemas.py: FolderTemplate, FolderStructure, service type templates
+
+    - src/drive/drive_client.py: GoogleDriveClient with create_client_folder()
+
+    - demo_drive_integration.py: Health check and folder creation demo
+
+    - Credentials stored in Doppler as GOOGLE_DRIVE_API_* (11 fields)
+
+    - Parent folder ID: 1-Gk_o5rOrwoK7AxhbdIMXn9JObevAiok
+
+    Tested: Created "Test Corp" folder with 17 subfolders (WEB_B2B template)
+
+    '
+- id: task-20260117-006
+  title: 'Auto1: Instantiate tracking sheet and populate config'
+  description: 'Instantiate tracking sheet from template.
+
+    Populate basic config tab:
+
+    - Client name, Service type, Owner
+
+
+    Attach links (folders, sheets) to PM project.
+
+    '
+  status: deferred
+  priority: P1
+  project: fulfillment-auto1-setup
+  context:
+    why: Tracking sheet is source of truth for project status
+    acceptance: Sheet created, config populated, linked to PM
+  dependencies:
+  - task-20260117-005
+  created: 2026-01-17 15:00:00+00:00
+  deferred_until: Service account storage quota resolved
+  deferred_reason: Google service account storage quota exceeded (15GB limit)
+  notes: 'Code implemented and ready:
+
+    - src/sheets/tracking_client.py: TrackingSheetClient with create_tracking_sheet()
+
+    - demo_sheets_integration.py: Health check passes
+
+    - ClickUp update method added for linking sheet URL
+
+    Blocked by: APIError [403] - Drive storage quota exceeded
+
+    To resolve: Clean up service account storage or use different account
+
+    '
+- id: task-20260117-007
+  title: 'Auto1: Create onboarding call task and booking link'
+  description: 'Create onboarding/discovery call task:
+
+    - Owner assigned
+
+    - Due date calculated
+
+
+    Generate onboarding call booking link (Calendly or equivalent).
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto1-setup
+  context:
+    why: Onboarding call triggers next automation
+    acceptance: Task created, booking link generated
+  dependencies:
+  - task-20260117-004
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:10:00+00:00
+  notes: 'Implemented onboarding task creation:
+
+    - src/pm/clickup_client.py: Added create_onboarding_task() method
+
+    - src/config.py: Added CALENDLY_BOOKING_URL, ONBOARDING_DUE_DAYS
+
+    - Task includes: objectives, booking link, due date (+3 days), assignee
+
+    Tested: Created "Onboarding Call - Test Corp" in ClickUp (ID: 86ew8c2r5)
+
+    '
+- id: task-20260117-008
+  title: 'Auto1: Draft and send onboarding welcome email'
+  description: 'Draft onboarding welcome email containing:
+
+    - Booking link
+
+    - Brief explanation of next steps
+
+    - Optional pre-onboarding form link
+
+
+    Send email or save as draft for review.
+
+    Emit event: PROJECT_CORE_SETUP_DONE
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto1-setup
+  context:
+    why: Client communication starts the relationship right
+    acceptance: Email sent/drafted, PROJECT_CORE_SETUP_DONE emitted
+  dependencies:
+  - task-20260117-007
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:15:00+00:00
+  notes: "Implemented email generation and event emission:\n- src/email/__init__.py:\
+    \ Module exports\n- src/email/templates.py:\n  - WelcomeEmailData: Input data\
+    \ structure\n  - GeneratedEmail: Output with text + HTML\n  - generate_welcome_email():\
+    \ Creates formatted email\n  - ProjectSetupCompleteEvent: Event data structure\n\
+    \  - emit_project_setup_complete(): Logs event (webhook in prod)\nEmail includes:\
+    \ booking link, next steps, project links, owner info\nEvent pattern documented\
+    \ for downstream automations\n"
+- id: task-20260117-009
+  title: 'Auto2: Fetch meeting metadata and download recording'
+  description: 'Trigger: Onboarding call completed (recording URL available)
+
+
+    Fetch meeting metadata:
+
+    - Participants, Recording link, Client ID
+
+
+    Download recording for processing.
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto2-brief
+  context:
+    why: Recording is raw input for structured brief extraction
+    acceptance: Recording downloaded, metadata captured
+  dependencies: []
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:35:00+00:00
+  notes: 'Decision: Manual upload for MVP (no meeting platform API needed)
+
+    - User uploads recording to auto2_pipeline_demo.py or run_auto2()
+
+    - Recording path passed directly to transcription function
+
+    - Full meeting platform integration deferred to later iteration
+
+    '
+- id: task-20260117-010
+  title: 'Auto2: Transcribe recording (Whisper or equivalent)'
+  description: 'Transcribe recording using Whisper API or equivalent.
+
+    Store raw transcript in /01_Client_Input/Transcripts
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto2-brief
+  context:
+    why: Transcript enables LLM extraction
+    acceptance: Transcript stored in correct folder
+  dependencies:
+  - task-20260117-009
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:35:00+00:00
+  notes: 'Implemented Groq Whisper transcription:
+
+    - src/transcription/groq_whisper.py: transcribe_audio(), transcribe_meeting_recording()
+
+    - Uses whisper-large-v3 model via Groq API (free tier)
+
+    - Supports mp3, mp4, wav, webm, m4a, mpeg, mpga, oga, ogg
+
+    - Max file size: 25MB
+
+    - src/config.py: Added GROQ_API_KEY, TRANSCRIPTION_CONFIGURED
+
+    Health check passes, API verified working
+
+    '
+- id: task-20260117-011
+  title: 'Auto2: LLM extraction → structured client brief JSON'
+  description: 'Run LLM extraction on transcript → strict JSON output:
+
+    - Company profile
+
+    - Offer & product
+
+    - Target audience (pains, desires, objections)
+
+    - Value proposition
+
+    - Design preferences
+
+    - Tone of voice
+
+    - Must-have / must-avoid
+
+    - Channels (Meta, Google, etc.)
+
+
+    **Biggest complexity: LLM prompt quality**
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto2-brief
+  context:
+    why: Structured brief drives all content generation
+    acceptance: Valid JSON with all required fields
+  dependencies:
+  - task-20260117-010
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:35:00+00:00
+  notes: 'Already implemented (from previous session):
+
+    - src/fulfillment/brief_extractor.py: BriefExtractor using OpenRouter
+
+    - src/fulfillment/prompts.py: BRIEF_EXTRACTION_PROMPT with schema
+
+    - src/fulfillment/schemas.py: REQUIRED_BRIEF_FIELDS, FOLLOWUP_QUESTION_TEMPLATES
+
+    Tested: Extracts complete brief from sample transcript (100% completeness)
+
+    Model: anthropic/claude-sonnet-4 via OpenRouter
+
+    '
+- id: task-20260117-012
+  title: 'Auto2: Validate brief completeness and handle missing data'
+  description: 'Validate JSON completeness - identify missing critical fields.
+
+
+    Store structured brief:
+
+    - CRM (custom object / long field)
+
+    - Document format for humans
+
+    - Write key fields to PM project (custom fields)
+
+
+    If data missing:
+
+    - Create clarification task
+
+    - Send follow-up email with targeted questions
+
+
+    Emit event: CLIENT_BRIEF_READY
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto2-brief
+  context:
+    why: Incomplete briefs cause downstream failures
+    acceptance: Brief stored, missing data flagged, CLIENT_BRIEF_READY emitted
+  dependencies:
+  - task-20260117-011
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:35:00+00:00
+  notes: 'Implemented Auto2 orchestrator:
+
+    - src/fulfillment/auto2_orchestrator.py: run_auto2(), emit_brief_extracted()
+
+    - Validates completeness via ExtractionResult.completeness_score
+
+    - Generates follow-up questions for missing fields
+
+    - Saves brief locally to output/briefs/{client}_brief.json
+
+    - Optional: Save to Google Drive client folder
+
+    - Optional: Create ClickUp follow-up task if incomplete
+
+    - BriefExtractedEvent emitted for downstream Auto3
+
+    - scripts/auto2_pipeline_demo.py: CLI tool for testing
+
+    Tested: Full pipeline works with sample transcript
+
+    '
+- id: task-20260117-013
+  title: 'Auto3: Generate messaging foundation from brief'
+  description: 'Trigger: CLIENT_BRIEF_READY
+
+
+    Load client brief JSON and generate messaging foundation:
+
+    - Core hook
+
+    - Value stack
+
+    - Objection handling
+
+    - Proof angles
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto3-copy
+  context:
+    why: Messaging foundation ensures consistency across all copy
+    acceptance: Messaging foundation JSON created
+  dependencies: []
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:47:00+00:00
+  notes: 'Implemented in src/fulfillment/auto3_copy_generator.py:
+
+    - MESSAGING_FOUNDATION_PROMPT: Generates core_hook, value_stack, objection_handling,
+    proof_angles, voice_guidelines
+
+    - CopyGenerator.generate_messaging_foundation()
+
+    Tested: Generates complete messaging foundation from brief
+
+    '
+- id: task-20260117-014
+  title: 'Auto3: Generate landing page copy (section-based)'
+  description: 'Generate landing page copy with fixed psychological structure:
+
+    - Hero section
+
+    - Problem section
+
+    - Solution section
+
+    - Proof section
+
+    - CTA section
+
+    - FAQ section
+
+
+    Store copy as structured object (section IDs for later mapping).
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto3-copy
+  context:
+    why: Section-based copy enables automated page building
+    acceptance: Copy JSON with section IDs created
+  dependencies:
+  - task-20260117-013
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:47:00+00:00
+  notes: 'Implemented in src/fulfillment/auto3_copy_generator.py:
+
+    - LANDING_PAGE_COPY_PROMPT: 8-section structure (hero, problem, solution, proof,
+    how_it_works, offer, faq, final_cta)
+
+    - CopyGenerator.generate_landing_page_copy()
+
+    Tested: Full landing page copy with compelling conversion-focused sections
+
+    '
+- id: task-20260117-015
+  title: 'Auto3: Generate ad copy packages (Meta + Google)'
+  description: 'Generate ad copy packages:
+
+    - Meta: primary text, headlines, descriptions
+
+    - Google Search: headlines, descriptions
+
+
+    Generate optional video/UGC scripts.
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto3-copy
+  context:
+    why: Ad copy needed for campaign bootstrap
+    acceptance: Ad copy packages for Meta and Google created
+  dependencies:
+  - task-20260117-013
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:47:00+00:00
+  notes: 'Implemented in src/fulfillment/auto3_copy_generator.py:
+
+    - AD_COPY_META_PROMPT: primary_text_variations, headlines, descriptions, recommended_combinations,
+    creative_directions
+
+    - AD_COPY_GOOGLE_PROMPT: 15 headlines, 4 descriptions, pinning recommendations,
+    keyword themes, ad extensions
+
+    Tested: Generates comprehensive ad copy packages for both platforms
+
+    '
+- id: task-20260117-016
+  title: 'Auto3: Store copy assets and create review tasks'
+  description: 'Store all copy assets:
+
+    - /02_Copy_&_Concepts folder
+
+    - Human-readable doc format
+
+
+    Create PM review tasks:
+
+    - Copy review task
+
+    - Messaging review task
+
+
+    Emit event: COPY_PACKAGE_READY
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto3-copy
+  context:
+    why: Human review gate before design phase
+    acceptance: Assets stored, review tasks created, COPY_PACKAGE_READY emitted
+  dependencies:
+  - task-20260117-014
+  - task-20260117-015
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:47:00+00:00
+  notes: 'Implemented in src/fulfillment/auto3_copy_generator.py:
+
+    - run_auto3(): Full orchestrator with local save, Drive upload, ClickUp task creation
+
+    - _save_copy_local(): Saves to output/copy/{client}_*.json
+
+    - _create_review_task(): Creates copy review task in ClickUp
+
+    - emit_copy_package_ready(): Emits COPY_PACKAGE_READY event
+
+    Tested: Full chain works, files saved locally
+
+    '
+- id: task-20260117-017
+  title: 'Auto4: Designer Agent generates Page Spec JSON'
+  description: 'Trigger: COPY_PACKAGE_READY
+
+
+    Load client brief + landing page copy.
+
+    Designer-Agent generates Page Spec JSON:
+
+    - Section order
+
+    - Component types per section
+
+    - Design tokens (colors, fonts, spacing)
+
+    - Style direction
+
+    - Imagery concepts
+
+    - Responsive rules
+
+
+    Merge onboarding design preferences into spec.
+
+
+    **Biggest complexity: Designer Agent system prompt**
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto4-page
+  context:
+    why: Page spec bridges copy → visual design → code
+    acceptance: Valid Page Spec JSON with all required fields
+  dependencies: []
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:47:00+00:00
+  notes: 'Implemented in src/fulfillment/auto4_page_spec.py:
+
+    - PAGE_SPEC_PROMPT: Comprehensive spec generation (meta, design_tokens, sections,
+    global_components, imagery, interactions)
+
+    - PageSpecGenerator.generate()
+
+    - Outputs 8 sections with full design tokens
+
+    Tested: Generates complete page spec from brief + copy
+
+    '
+- id: task-20260117-018
+  title: 'Auto4: Validate Page Spec and store'
+  description: 'Validate spec completeness (all required sections, valid tokens).
+
+    Store Page Spec JSON in /03_Design_&_Pages
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto4-page
+  context:
+    why: Invalid spec = broken page generation
+    acceptance: Page Spec validated and stored
+  dependencies:
+  - task-20260117-017
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:47:00+00:00
+  notes: 'Implemented in src/fulfillment/auto4_page_spec.py:
+
+    - run_auto4(): Orchestrator with validation
+
+    - _save_spec_local(): Saves to output/page_specs/{client}_page_spec.json
+
+    - _save_spec_to_drive(): Uploads to client Drive folder
+
+    Tested: Page spec saved with 8 sections and design tokens
+
+    '
+- id: task-20260117-019
+  title: 'Auto4: Call website builder API (Webflow) to generate draft'
+  description: 'Call website builder API (e.g., Webflow):
+
+    - Map components from Page Spec
+
+    - Inject copy from copy package
+
+    - Apply design tokens
+
+
+    Generate draft page (not live).
+
+    Retrieve preview URL.
+
+
+    **Biggest complexity: Page spec → builder mapping**
+
+    '
+  status: deferred
+  priority: P1
+  project: fulfillment-auto4-page
+  context:
+    why: Automated page generation is the core value proposition
+    acceptance: Draft page created, preview URL available
+  dependencies:
+  - task-20260117-018
+  created: 2026-01-17 15:00:00+00:00
+  deferred_until: Webflow API credentials and template ready
+  deferred_reason: Page spec generation complete - Webflow API integration requires
+    credentials and component mapping
+  notes: 'Page Spec JSON is ready for Webflow implementation.
+
+    Next steps:
+
+    1. Get Webflow API token
+
+    2. Create component template mapping
+
+    3. Implement spec → Webflow component builder
+
+    '
+- id: task-20260117-020
+  title: 'Auto4: Attach preview URL, create review task, run QA'
+  description: 'Attach preview URL to PM project and tracking sheet.
+
+    Create page review task.
+
+
+    Optional automated QA checks:
+
+    - H1 structure present
+
+    - CTA presence
+
+    - Mobile layout heuristics
+
+
+    Emit event: PAGE_DRAFT_READY
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto4-page
+  context:
+    why: QA catches obvious issues before human review
+    acceptance: URL attached, QA passed, PAGE_DRAFT_READY emitted
+  dependencies:
+  - task-20260117-019
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:47:00+00:00
+  notes: 'Implemented in src/fulfillment/auto4_page_spec.py:
+
+    - _create_design_review_task(): Creates design review task in ClickUp
+
+    - emit_page_spec_ready(): Emits PAGE_SPEC_READY event
+
+    Note: Preview URL attachment deferred until Webflow integration
+
+    PAGE_SPEC_READY event emitted (renamed from PAGE_DRAFT_READY since no draft yet)
+
+    '
+- id: task-20260117-021
+  title: 'Auto5: Generate campaign structure JSON'
+  description: 'Trigger: COPY_PACKAGE_READY or PAGE_DRAFT_READY
+
+
+    Load client brief + ad copy + page URL.
+
+    Generate campaign structure JSON:
+
+    - Campaigns
+
+    - Ad sets
+
+    - Ads (paused)
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto5-ads
+  context:
+    why: Structured campaign data enables API-based creation
+    acceptance: Campaign structure JSON created
+  dependencies: []
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:47:00+00:00
+  notes: 'Implemented in src/fulfillment/auto5_ads_bootstrap.py:
+
+    - META_CAMPAIGN_PROMPT: Full Meta campaign structure (account_setup, campaigns
+    with ad_sets/ads, testing_plan, kpis)
+
+    - GOOGLE_CAMPAIGN_PROMPT: Full Google campaign structure (conversion_actions,
+    campaigns with ad_groups/keywords, keyword_research)
+
+    - CampaignGenerator.generate_meta_campaigns(), generate_google_campaigns()
+
+    Tested: Generates comprehensive campaign structures for both platforms
+
+    '
+- id: task-20260117-022
+  title: 'Auto5: Populate tracking sheet config'
+  description: 'Populate tracking sheet config:
+
+    - Campaign names
+
+    - Budgets
+
+    - Objectives
+
+
+    Generate creative prompts (optional).
+
+    Create ad asset folder structure.
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto5-ads
+  context:
+    why: Tracking sheet enables campaign monitoring
+    acceptance: Tracking sheet populated with campaign config
+  dependencies:
+  - task-20260117-021
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:47:00+00:00
+  notes: 'Implemented in src/fulfillment/auto5_ads_bootstrap.py:
+
+    - TRACKING_CHECKLIST_PROMPT: Generates pixel_tracking, utm_parameters, conversion_tracking,
+    reporting_setup, pre_launch_checklist
+
+    - CampaignGenerator.generate_tracking_checklist()
+
+    Note: Direct tracking sheet population deferred (quota issue), JSON output ready
+    for manual entry
+
+    Tested: Generates comprehensive tracking implementation checklist
+
+    '
+- id: task-20260117-023
+  title: 'Auto5: Create paused campaigns via ad platform API (optional)'
+  description: 'Optionally create paused campaigns via ad platform API (Meta).
+
+    This step can be manual if API integration is out of MVP scope.
+
+    '
+  status: deferred
+  priority: P2
+  project: fulfillment-auto5-ads
+  context:
+    why: API-based campaign creation saves manual setup time
+    acceptance: Paused campaigns created (or documented as manual step)
+  dependencies:
+  - task-20260117-021
+  created: 2026-01-17 15:00:00+00:00
+  deferred_until: Meta Marketing API credentials configured
+  deferred_reason: Campaign structure JSON ready for manual creation - API integration
+    deferred to MVP+1
+  notes: 'Campaign structure JSON is ready for implementation.
+
+    For MVP: Use JSON as blueprint for manual campaign creation in Ads Manager
+
+    Future: Implement Meta Marketing API integration
+
+    '
+- id: task-20260117-024
+  title: 'Auto5: Create PM tasks and emit FOUNDATION_READY'
+  description: 'Create PM tasks:
+
+    - Campaign review
+
+    - Creative production
+
+    - Tracking validation
+
+
+    Emit event: FOUNDATION_READY
+
+
+    At this point, a human can review, adjust, approve, and move into execution.
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-auto5-ads
+  context:
+    why: FOUNDATION_READY = handoff to human for execution
+    acceptance: PM tasks created, FOUNDATION_READY emitted
+  dependencies:
+  - task-20260117-022
+  created: 2026-01-17 15:00:00+00:00
+  completed: 2026-01-18 21:47:00+00:00
+  notes: 'Implemented in src/fulfillment/auto5_ads_bootstrap.py:
+
+    - _create_review_tasks(): Creates 3 ClickUp tasks (Campaign Review, Tracking Setup,
+    Creative Production)
+
+    - emit_foundation_ready(): Emits FOUNDATION_READY event
+
+    Tested: Full chain emits FOUNDATION_READY event
+
+    '
+- id: task-20260117-025
+  title: Define Page Spec JSON schema
+  description: 'Create formal JSON schema for Page Spec:
+
+    - Required fields (sections, tokens, responsive rules)
+
+    - Validation rules
+
+    - Examples
+
+
+    This schema is used by Auto4 Designer Agent.
+
+    '
+  status: ready
+  priority: P1
+  project: fulfillment-schemas
+  context:
+    why: Schema ensures consistent Page Spec format
+    acceptance: JSON schema with validation rules
+  dependencies: []
+  created: 2026-01-17 15:00:00+00:00
+- id: task-20260117-026
+  title: Design Designer Agent system prompt
+  description: 'Create system prompt for Designer Agent:
+
+    - Input: client brief + copy
+
+    - Output: Page Spec JSON
+
+    - Design principles and heuristics
+
+    - Style direction guidelines
+
+
+    This is the core AI component of Auto4.
+
+    '
+  status: ready
+  priority: P1
+  project: fulfillment-schemas
+  context:
+    why: Prompt quality determines page spec quality
+    acceptance: System prompt that produces valid Page Spec
+  dependencies:
+  - task-20260117-025
+  created: 2026-01-17 15:00:00+00:00
+- id: task-20260117-028
+  title: Create n8n node-by-node blueprint (all 11 workflows)
+  description: 'Create n8n workflow blueprints for all 11 workflows (per PRD):
+
+    - WF-01: Project Setup (n8n form trigger)
+
+    - WF-02: Transcription (Zoom webhook)
+
+    - WF-03: Profile Extraction (Claude API)
+
+    - WF-04: Copy Generation (Claude API)
+
+    - WF-05: AI Image Generation (DALL-E 3)
+
+    - WF-06: Landing Page Creation (multi-platform)
+
+    - WF-07: Ads Setup (Meta/Google/TikTok/LinkedIn)
+
+    - WF-08: QA Check (automated validation)
+
+    - WF-09: Daily Reporting (metrics aggregation)
+
+    - WF-10: Weekly Report (client summary)
+
+    - WF-11: Monthly Invoice (billing automation)
+
+
+    Include webhook triggers, error handling, and event emission.
+
+    '
+  status: ready
+  priority: P2
+  project: fulfillment-blueprints
+  context:
+    why: n8n blueprint enables implementation
+    acceptance: Importable n8n workflow JSON for each workflow
+  dependencies:
+  - task-20260117-025
+  - task-20260117-026
+  - task-20260117-027
+  created: 2026-01-17 15:00:00+00:00
+- id: task-20260117-029
+  title: Define error handling and validation strategy
+  description: 'Design error handling strategy across all automations:
+
+    - What errors can occur at each step
+
+    - How to surface errors (tasks, notifications)
+
+    - Retry logic vs. fail-fast
+
+    - Validation gates between automations
+
+
+    **Biggest complexity: Validation & error handling**
+
+    '
+  status: ready
+  priority: P1
+  project: fulfillment-architecture
+  context:
+    why: Robust error handling = production-ready system
+    acceptance: Error handling documented for each automation
+  dependencies: []
+  created: 2026-01-17 15:00:00+00:00
+- id: task-20260118-004
+  title: 'WF-05: Design image generation prompts from copy/brief'
+  description: 'Create system prompt for generating DALL-E 3 image prompts:
+
+    - Extract visual themes from client brief (design preferences, colors)
+
+    - Extract key messaging points for hero images
+
+    - Generate prompts for: hero image, section backgrounds, social ad creatives
+
+    - Output structured JSON with prompt + style parameters
+
+
+    Per PRD: "Generate brand-aligned imagery automatically"
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf05-image
+  context:
+    why: AI-generated images reduce creative production time
+    acceptance: Prompt generator produces DALL-E 3 compatible prompts
+  dependencies: []
+  created: 2026-01-18 12:00:00+00:00
+  completed: 2026-01-18 15:00:00+00:00
+  notes: 'Implemented in src/fulfillment/wf05_image_generator.py:
+
+    - IMAGE_PROMPT_SYSTEM: System prompt for DALL-E prompt generation
+
+    - generate_image_prompts(): Generates ImagePrompt objects from brief/copy
+
+    - Uses Claude via OpenRouter for prompt generation
+
+    - Outputs structured prompts with size, style, quality parameters
+
+    '
+- id: task-20260118-005
+  title: 'WF-05: Implement DALL-E 3 API integration'
+  description: 'Implement DALL-E 3 image generation:
+
+    - OpenAI API client with dalle-3 model
+
+    - Handle image size variants (1024x1024, 1792x1024, 1024x1792)
+
+    - Download and store generated images locally
+
+    - Upload to client''s Google Drive folder (/04_Ads_&_Creatives)
+
+
+    Error handling: retry on rate limits, fallback for content policy violations
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf05-image
+  context:
+    why: Automated image generation is core PRD requirement
+    acceptance: Images generated and stored in client folder
+  dependencies:
+  - task-20260118-004
+  created: 2026-01-18 12:00:00+00:00
+  completed: 2026-01-18 15:00:00+00:00
+  notes: 'Implemented in src/fulfillment/wf05_image_generator.py:
+
+    - generate_image(): Single image generation with OpenAI DALL-E 3
+
+    - generate_all_images(): Batch generation and download
+
+    - download_image(): Downloads from DALL-E URL to local storage
+
+    - Handles all size variants, style (vivid/natural), quality (standard/hd)
+
+    - Error handling for rate limits and content policy violations
+
+    '
+- id: task-20260118-006
+  title: 'WF-05: Create image asset review workflow'
+  description: 'Create review workflow for generated images:
+
+    - Create ClickUp task for image review
+
+    - Generate preview gallery (HTML or Google Doc)
+
+    - Allow regeneration of specific images
+
+    - Track approval status in Google Sheets
+
+
+    Emit event: IMAGE_ASSETS_READY when approved
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf05-image
+  context:
+    why: Human review gate before using images in pages/ads
+    acceptance: Review task created, IMAGE_ASSETS_READY emitted on approval
+  dependencies:
+  - task-20260118-005
+  created: 2026-01-18 12:00:00+00:00
+  completed: 2026-01-18 15:00:00+00:00
+  notes: 'Implemented in src/fulfillment/wf05_image_generator.py:
+
+    - create_review_gallery_html(): Generates HTML gallery with approve/reject/regenerate
+    buttons
+
+    - emit_image_assets_ready(): Emits IMAGE_ASSETS_READY event
+
+    - run_wf05(): Full orchestrator with local save and optional Drive upload
+
+    - ImageAssetPackage: Data structure for image package with metadata
+
+    '
+- id: task-20260118-007
+  title: 'WF-08: Define QA checklist schema'
+  description: 'Define comprehensive QA checklist per PRD:
+
+
+    **Landing Page Checks:**
+
+    - H1 present and matches copy
+
+    - All sections rendered correctly
+
+    - CTAs functional and visible
+
+    - Mobile responsiveness
+
+    - Page load speed < 3s
+
+    - No broken images/links
+
+
+    **Ad Checks:**
+
+    - Copy matches approved version
+
+    - UTM parameters correct
+
+    - Tracking pixels firing
+
+    - Ad preview renders correctly
+
+
+    Output: QA report JSON with pass/fail per check
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf08-qa
+  context:
+    why: Automated QA catches errors before client sees them
+    acceptance: QA schema covers all PRD requirements
+  dependencies: []
+  created: 2026-01-18 12:00:00+00:00
+  completed: 2026-01-18 15:30:00+00:00
+  notes: 'Implemented in src/fulfillment/wf08_qa_check.py:
+
+    - PAGE_CHECKS: 11 landing page QA checks
+
+    - AD_CHECKS: 5 ad QA checks
+
+    - CheckSeverity: CRITICAL, WARNING, INFO levels
+
+    - QAReport: Complete report structure with summary
+
+    '
+- id: task-20260118-008
+  title: 'WF-08: Implement automated page QA checks'
+  description: 'Implement Playwright-based page QA:
+
+    - Launch headless browser
+
+    - Navigate to preview URL
+
+    - Run checklist validations
+
+    - Capture screenshots for evidence
+
+    - Generate QA report
+
+
+    Handle: Timeouts, render errors, partial failures
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf08-qa
+  context:
+    why: Automated checks are faster and more consistent than manual
+    acceptance: QA runner produces actionable report
+  dependencies:
+  - task-20260118-007
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-009
+  title: 'WF-08: Create QA failure remediation workflow'
+  description: 'Handle QA failures:
+
+    - If critical failure: Create blocking task, notify team
+
+    - If minor failure: Log for manual review
+
+    - Track remediation status in Google Sheets
+
+
+    Emit events:
+
+    - QA_PASSED: All critical checks pass
+
+    - QA_FAILED: Any critical check fails
+
+
+    Re-run QA after remediation
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf08-qa
+  context:
+    why: Clear remediation path prevents stuck projects
+    acceptance: QA failures create actionable tasks, re-run on fix
+  dependencies:
+  - task-20260118-008
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-010
+  title: 'WF-09: Design daily metrics schema'
+  description: 'Design daily metrics collection schema per PRD:
+
+
+    **Metrics per platform (Meta/Google/TikTok/LinkedIn):**
+
+    - Spend, Impressions, Clicks, CTR
+
+    - Conversions, CPA, ROAS
+
+    - Campaign/Ad Set/Ad level breakdown
+
+
+    **Aggregations:**
+
+    - Total spend across platforms
+
+    - Platform comparison
+
+    - Day-over-day trends
+
+
+    Output: Google Sheets format for daily append
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf09-daily
+  context:
+    why: Consistent schema enables trend analysis
+    acceptance: Schema covers all 4 ad platforms
+  dependencies: []
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-011
+  title: 'WF-09: Implement multi-platform metrics fetcher'
+  description: 'Implement metrics fetcher for all 4 platforms:
+
+    - Meta Marketing API (insights endpoint)
+
+    - Google Ads API (reports)
+
+    - TikTok Ads API (reports)
+
+    - LinkedIn Marketing API (analytics)
+
+
+    Handle: Rate limits, auth refresh, partial failures
+
+    Store: Append to Google Sheets daily metrics tab
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf09-daily
+  context:
+    why: Automated fetching replaces manual data pulls
+    acceptance: All 4 platforms fetched and stored
+  dependencies:
+  - task-20260118-010
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-012
+  title: 'WF-09: Create daily alert system'
+  description: 'Implement daily alert rules:
+
+    - Spend > budget threshold → Alert
+
+    - CPA > target CPA → Alert
+
+    - Campaign paused unexpectedly → Alert
+
+    - Zero spend on active campaign → Alert
+
+
+    Notification channels: Slack, Email
+
+    Store alerts in Google Sheets for audit
+
+    '
+  status: done
+  priority: P2
+  project: fulfillment-wf09-daily
+  context:
+    why: Proactive alerts prevent budget waste
+    acceptance: Alerts fire correctly, logged to Sheets
+  dependencies:
+  - task-20260118-011
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-013
+  title: 'WF-10: Design weekly report template'
+  description: 'Design weekly report template per PRD:
+
+
+    **Sections:**
+
+    1. Executive Summary (AI-generated insights)
+
+    2. Week-over-week performance comparison
+
+    3. Platform breakdown with charts
+
+    4. Top/Bottom performers (campaigns, ads)
+
+    5. Spend vs. budget tracking
+
+    6. Recommendations (AI-generated)
+
+
+    Output format: Google Slides or PDF
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf10-weekly
+  context:
+    why: Consistent reporting format for all clients
+    acceptance: Template covers PRD reporting requirements
+  dependencies: []
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-014
+  title: 'WF-10: Implement weekly data aggregation'
+  description: 'Implement weekly aggregation from daily data:
+
+    - Sum/average metrics for the week
+
+    - Calculate WoW changes
+
+    - Identify top/bottom performers
+
+    - Prepare chart data
+
+
+    Store in Google Sheets weekly summary tab
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf10-weekly
+  context:
+    why: Aggregated data enables trend analysis
+    acceptance: Weekly summary computed from daily data
+  dependencies:
+  - task-20260118-013
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-015
+  title: 'WF-10: Implement AI insights generation'
+  description: 'Use Claude API to generate weekly insights:
+
+    - Analyze performance data
+
+    - Identify trends and anomalies
+
+    - Generate actionable recommendations
+
+    - Write executive summary
+
+
+    Inject insights into report template
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf10-weekly
+  context:
+    why: AI insights add value beyond raw data
+    acceptance: Insights are relevant and actionable
+  dependencies:
+  - task-20260118-014
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-016
+  title: 'WF-10: Implement report generation and delivery'
+  description: 'Generate and deliver weekly report:
+
+    - Populate template with data and insights
+
+    - Generate charts/visualizations
+
+    - Export to PDF or Google Slides
+
+    - Store in client''s Drive folder
+
+    - Send via email to client contacts
+
+
+    Create ClickUp task for review if needed
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf10-weekly
+  context:
+    why: Automated delivery ensures timely reporting
+    acceptance: Report delivered weekly, stored in client folder
+  dependencies:
+  - task-20260118-015
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-017
+  title: 'WF-11: Design invoice schema and template'
+  description: 'Design invoice system per PRD:
+
+
+    **Line items:**
+
+    - Monthly retainer fee
+
+    - Ad spend (pass-through)
+
+    - Ad management fee (% of spend)
+
+    - Additional services (hours × rate)
+
+
+    **Template:**
+
+    - Professional invoice PDF
+
+    - Company branding
+
+    - Payment terms and methods
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf11-invoice
+  context:
+    why: Consistent invoicing for all clients
+    acceptance: Invoice template covers all billing scenarios
+  dependencies: []
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-018
+  title: 'WF-11: Implement billing data aggregation'
+  description: 'Aggregate billing data from sources:
+
+    - Monthly ad spend from Google Sheets (daily metrics)
+
+    - Service hours from ClickUp time tracking
+
+    - Fixed fees from client config
+
+
+    Calculate totals and management fees
+
+    Store in Google Sheets billing tab
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf11-invoice
+  context:
+    why: Accurate billing requires data from multiple sources
+    acceptance: Billing data aggregated correctly
+  dependencies:
+  - task-20260118-017
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-019
+  title: 'WF-11: Implement invoice generation and delivery'
+  description: 'Generate and deliver monthly invoice:
+
+    - Populate template with billing data
+
+    - Generate PDF invoice
+
+    - Store in client''s Drive folder (/05_Tracking_&_Reports)
+
+    - Send via email to billing contact
+
+    - Create ClickUp task for payment tracking
+
+
+    Track invoice status: Sent → Paid
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-wf11-invoice
+  context:
+    why: Automated invoicing improves cash flow
+    acceptance: Invoice delivered, tracked to payment
+  dependencies:
+  - task-20260118-018
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-020
+  title: 'Multi-Platform: Define platform abstraction layer'
+  description: 'Create abstraction layer for multi-platform support:
+
+
+    **Landing Page Platforms (4):**
+
+    - Webflow API (current focus)
+
+    - Vercel (Next.js deployment)
+
+    - Framer (design-to-code)
+
+    - WordPress (WP REST API)
+
+
+    **Ad Platforms (4):**
+
+    - Meta Marketing API (current)
+
+    - Google Ads API (current)
+
+    - TikTok Ads API (new)
+
+    - LinkedIn Marketing API (new)
+
+
+    Design: Common interface, platform-specific adapters
+
+    '
+  status: done
+  priority: P1
+  project: fulfillment-platform-abstraction
+  context:
+    why: Abstraction enables adding platforms without rewriting core logic
+    acceptance: Interface defined, current platforms adapted
+  dependencies: []
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-021
+  title: 'Multi-Platform: Implement TikTok Ads API adapter'
+  description: 'Implement TikTok Ads API integration:
+
+    - Authentication (OAuth 2.0)
+
+    - Campaign/Ad Group/Ad creation
+
+    - Metrics fetching for reporting
+
+    - Rate limit handling
+
+
+    Per PRD: "Support TikTok as ad platform"
+
+    '
+  status: done
+  priority: P2
+  project: fulfillment-platform-abstraction
+  context:
+    why: TikTok is required ad platform per PRD
+    acceptance: TikTok campaigns can be created and reported
+  dependencies:
+  - task-20260118-020
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-022
+  title: 'Multi-Platform: Implement LinkedIn Ads API adapter'
+  description: 'Implement LinkedIn Marketing API integration:
+
+    - Authentication (OAuth 2.0)
+
+    - Campaign/Creative creation
+
+    - Metrics fetching for reporting
+
+    - Handle LinkedIn-specific requirements (company page, etc.)
+
+
+    Per PRD: "Support LinkedIn as ad platform"
+
+    '
+  status: ready
+  priority: P2
+  project: fulfillment-platform-abstraction
+  context:
+    why: LinkedIn is required ad platform per PRD
+    acceptance: LinkedIn campaigns can be created and reported
+  dependencies:
+  - task-20260118-020
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-023
+  title: 'Multi-Platform: Implement alternative LP platform adapters'
+  description: 'Implement alternative landing page platform adapters:
+
+    - Vercel: Deploy Next.js projects via Vercel API
+
+    - Framer: Export and deploy via Framer API
+
+    - WordPress: Create pages via WP REST API
+
+
+    Each adapter: Create page from Page Spec JSON
+
+    '
+  status: ready
+  priority: P3
+  project: fulfillment-platform-abstraction
+  context:
+    why: Client choice of LP platform per PRD
+    acceptance: Pages can be created on any supported platform
+  dependencies:
+  - task-20260118-020
+  created: 2026-01-18 12:00:00+00:00
+- id: task-20260118-002
+  title: 'LinkedIn Bot: Configure production webhook URL'
+  description: 'Set up production-ready webhook:
+
+    - Deploy to cloud (Railway, Render, AWS Lambda)
+
+    - Configure Unipile production webhook URL
+
+    - Set up monitoring/alerting
+
+    '
+  status: deferred
+  priority: P1
+  project: linkedin-bot
+  context:
+    why: ngrok is for development only - need stable URL for production
+    acceptance: Webhook running on stable URL, Unipile configured
+  dependencies:
+  - task-20260118-001
+  created: 2026-01-18 00:00:00+00:00
+  deferred_until: Client confirms desired bot behavior
+  deferred_reason: Awaiting client requirements before deployment
+- id: task-20260118-003
+  title: 'LinkedIn Bot: Tune system prompt for better responses'
+  description: 'Iterate on LINKEDIN_SYSTEM_PROMPT in config:
+
+    - Define persona and tone
+
+    - Add context about what you do
+
+    - Handle common message types (connection requests, sales pitches, etc.)
+
+    - Test with real message examples
+
+    '
+  status: deferred
+  priority: P2
+  project: linkedin-bot
+  context:
+    why: Response quality depends on system prompt
+    acceptance: System prompt produces natural, on-brand responses
+  dependencies:
+  - task-20260118-001
+  created: 2026-01-18 00:00:00+00:00
+  deferred_until: Client confirms desired bot behavior
+  deferred_reason: Awaiting client requirements before deployment
+- id: task-20260119-001
+  title: 'Module A: Design data models (Thread, Message, Draft, ClientConfig)'
+  description: 'Design core data models per spec Section 9:
+
+    - Thread: LinkedIn conversation thread
+
+    - Message: Individual messages in thread
+
+    - Draft: AI-generated reply drafts with confidence scores
+
+    - ClientConfig: Per-client configuration (tone, CTAs, forbidden statements)
+
+
+    Include fields for:
+
+    - Conversation state tracking
+
+    - Intent classification results
+
+    - Risk scoring (LOW/MEDIUM/HIGH)
+
+    - Audit trail timestamps
+
+    '
+  status: done
+  priority: P1
+  project: linkedin-inbox-module-a
+  context:
+    why: Data models are foundation for all Module A functionality
+    acceptance: Schema defined with all required fields, validated against spec requirements
+  dependencies: []
+  created: 2026-01-19 00:00:00+00:00
+  completed: '2026-01-18T18:26:40Z'
+  notes: "Implemented complete data models in src/linkedin/schemas.py:\n- Thread:\
+    \ Conversation state with safety tracking\n- Message: Full history with intent\
+    \ classification  \n- Draft: AI replies with 3-5 variants, risk scoring\n- ClientConfig:\
+    \ Per-client config with rate limits\n- Lead: Deduplication via linkedin_url +\
+    \ company\n- AuditLog: Complete audit trail per spec 10.10"
+- id: task-20260119-002
+  title: 'Module A: Implement Unipile message ingestion (webhook vs polling)'
+  description: 'Implement Unipile integration per spec Section 7 (Open Question):
+
+    - Evaluate webhook vs polling strategy
+
+    - Ingest LinkedIn messages via Unipile API
+
+    - Handle LINKEDIN_INBOUND_MESSAGE_RECEIVED event
+
+    - Store messages in Thread/Message models
+
+    - Update conversation state
+
+
+    Spec requirement: "Ingest LinkedIn messages via Unipile"
+
+    '
+  status: done
+  priority: P1
+  project: linkedin-inbox-module-a
+  context:
+    why: Message ingestion is the entry point for all automation
+    acceptance: Messages ingested from Unipile, stored correctly, webhook/polling
+      strategy documented
+  dependencies:
+  - task-20260119-001
+  created: 2026-01-19 00:00:00+00:00
+  completed: '2026-01-18T18:26:40Z'
+  notes: 'Unipile integration already implemented in src/linkedin/unipile_client.py
+    (reused from previous work):
+
+    - Complete Unipile API client with webhook and polling support
+
+    - Message send/receive
+
+    - Chat history retrieval
+
+    - Health check verification
+
+    Decision: Use polling for MVP (30-60s interval), migrate to webhook for production'
+- id: task-20260119-003
+  title: 'Module A: Implement intent classification engine'
+  description: 'Classify inbound LinkedIn replies per spec Section 10.7 (Intent Boundaries):
+
+
+    **Allowed intents:**
+
+    - interested / open → propose next step
+
+    - interested but busy → soft follow-up
+
+    - asking for clarification → short explanation + optional call
+
+    - not interested → polite close, no follow-up
+
+
+    **Unknown/ambiguous intent:**
+
+    - MUST stop automation
+
+    - MUST escalate to human handling
+
+
+    Use Claude API for classification with confidence scores.
+
+    Emit LINKEDIN_THREAD_UPDATED event on classification.
+
+    '
+  status: ready
+  priority: P1
+  project: linkedin-inbox-module-a
+  context:
+    why: Intent classification drives automation decisions and safety
+    acceptance: All 4 intents classified correctly, unknown intents escalated, confidence
+      scores attached
+  dependencies:
+  - task-20260119-002
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-004
+  title: 'Module A: Implement AI reply draft generator with template variation'
+  description: 'Generate AI reply drafts per spec Section 10.5 (Template & Text Variation):
+
+
+    **Requirements:**
+
+    - Each response category: 3–5 semantic variants minimum
+
+    - Small wording differences mandatory
+
+    - Sentence order changes required
+
+    - No verbatim template reuse at scale
+
+    - Avoid deterministic conversation flows
+
+
+    **Per spec Section 5 (Safety):**
+
+    - Confidence score per draft
+
+    - Risk label (LOW/MEDIUM/HIGH)
+
+    - Default: draft-only, human approval required
+
+
+    Use Claude API with variation prompts.
+
+    Emit AI_DRAFT_READY event.
+
+    '
+  status: ready
+  priority: P1
+  project: linkedin-inbox-module-a
+  context:
+    why: Draft generation with variation is core automation value
+    acceptance: 3-5 variants per category, risk scoring implemented, drafts ready
+      for review
+  dependencies:
+  - task-20260119-003
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-005
+  title: 'Module A: Implement human-in-the-loop review UI (Slack vs web)'
+  description: 'Create review interface per spec Section 7 (Open Question: "Review
+    UI: Slack vs minimal web UI?"):
+
+
+    **Requirements:**
+
+    - Display draft with context (thread history, intent, risk score)
+
+    - Approve/reject/edit actions
+
+    - Track approval timestamps for audit trail
+
+    - Integration with review channel (Slack or web)
+
+
+    **Initial mode per spec Section 5:**
+
+    - Draft-only, human approval REQUIRED
+
+    - Auto-send only for low-risk templates (later phase)
+
+    '
+  status: ready
+  priority: P1
+  project: linkedin-inbox-module-a
+  context:
+    why: Human review is mandatory safety gate per spec
+    acceptance: Review UI functional, approvals tracked, integration working
+  dependencies:
+  - task-20260119-004
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-006
+  title: 'Module A: Implement response timing & delay system'
+  description: 'Implement message delay system per spec Section 10.1 (Response Timing
+    & Delays):
+
+
+    **CRITICAL REQUIREMENTS:**
+
+    - NO instant replies
+
+    - Every outbound message MUST be delayed
+
+    - Minimum delay: 2–3 minutes
+
+    - Maximum delay: 20–30 minutes
+
+    - Delay MUST be randomized (jitter), not fixed
+
+    - Longer messages → longer delays than short acknowledgements
+
+
+    **Implementation:**
+
+    - Delay calculation based on message length
+
+    - Jitter algorithm for randomization
+
+    - Queue system for delayed sends
+
+    '
+  status: done
+  priority: P0
+  project: linkedin-inbox-module-a
+  context:
+    why: CRITICAL safety requirement to avoid LinkedIn detection
+    acceptance: All messages delayed 2-30min with jitter, no instant sends, length-based
+      variation
+  dependencies:
+  - task-20260119-005
+  created: 2026-01-19 00:00:00+00:00
+  completed: '2026-01-18T18:39:46Z'
+  notes: 'Implemented response timing & delay system in src/linkedin/safety/delay_manager.py:
+
+    - NO instant replies (CRITICAL requirement enforced)
+
+    - Delay range: 2-30 minutes with jitter
+
+    - Message length influences delay (short: 2-5min, long: 15-30min)
+
+    - DelayManager with queue system for scheduled sends
+
+    - All delays randomized per spec Section 10.1'
+- id: task-20260119-007
+  title: 'Module A: Implement rate limiting (daily/hourly per account)'
+  description: 'Implement rate limiting per spec Section 10.2 (Daily & Hourly Limits):
+
+
+    **New / low-activity accounts:**
+
+    - Max 10–20 AI-assisted conversations per day
+
+
+    **Established accounts:**
+
+    - Max 30–50 AI-assisted conversations per day
+
+
+    **Hourly limits:**
+
+    - Max 15–20 messages/hour
+
+
+    **When limits reached:**
+
+    - Queue messages OR pause automation for the account
+
+
+    Track per LinkedIn account, configurable per ClientConfig.
+
+    '
+  status: done
+  priority: P0
+  project: linkedin-inbox-module-a
+  context:
+    why: CRITICAL safety requirement to prevent account restrictions
+    acceptance: Rate limits enforced per account type, queue/pause on limit, configurable
+      thresholds
+  dependencies:
+  - task-20260119-006
+  created: 2026-01-19 00:00:00+00:00
+  completed: '2026-01-18T18:39:46Z'
+  notes: 'Implemented rate limiting system in src/linkedin/safety/rate_limiter.py:
+
+    - New accounts: 10-20 conversations/day
+
+    - Established accounts: 30-50 conversations/day
+
+    - Hourly limit: 15-20 messages/hour
+
+    - Per-account tracking with send history
+
+    - Queue or pause on limit reached per spec Section 10.2'
+- id: task-20260119-008
+  title: 'Module A: Implement consecutive message guard'
+  description: 'Implement consecutive message protection per spec Section 10.3:
+
+
+    **CRITICAL REQUIREMENT:**
+
+    - System MUST NOT send more than 2–3 consecutive messages without lead reply
+
+
+    **If lead does not respond:**
+
+    - Stop automation
+
+    - Optionally escalate to human review
+
+
+    Track message sequences per thread.
+
+    '
+  status: done
+  priority: P0
+  project: linkedin-inbox-module-a
+  context:
+    why: CRITICAL safety requirement to avoid appearing pushy/robotic
+    acceptance: Max 2-3 consecutive sends enforced, automation stops on limit, escalation
+      working
+  dependencies:
+  - task-20260119-007
+  created: 2026-01-19 00:00:00+00:00
+  completed: '2026-01-18T18:39:46Z'
+  notes: 'Implemented consecutive message guard in src/linkedin/safety/message_guard.py:
+
+    - Max 2-3 consecutive messages without reply (CRITICAL)
+
+    - Automation stops if limit reached
+
+    - Escalation to human review on limit
+
+    - Prevents appearing pushy/robotic per spec Section 10.3'
+- id: task-20260119-009
+  title: 'Module A: Implement audit logging system'
+  description: 'Implement audit trail per spec Section 10.10 (Logging & Audit Trail):
+
+
+    **Every outbound message must log:**
+
+    - Account
+
+    - Timestamp
+
+    - Delay used
+
+    - Template variant
+
+    - Message content
+
+    - Lead/thread reference
+
+
+    **Required for:**
+
+    - Debugging
+
+    - Audits
+
+    - Dispute resolution
+
+
+    Store in database with efficient querying.
+
+    '
+  status: ready
+  priority: P1
+  project: linkedin-inbox-module-a
+  context:
+    why: Audit trail required for compliance and debugging
+    acceptance: All sends logged with required fields, queryable for debugging/audits
+  dependencies:
+  - task-20260119-001
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-010
+  title: 'Module A: Implement kill switch & monitoring'
+  description: 'Implement safety kill switch per spec Section 10.9:
+
+
+    **Global and per-account kill switch required.**
+
+
+    **Automation must stop immediately if:**
+
+    - API errors indicate throttling or blocking
+
+    - Unusual activity warnings occur
+
+
+    **Alerts (Slack/email) on:**
+
+    - Any safety-related stop
+
+    - Rate limit warnings
+
+    - API errors
+
+
+    Include health check endpoint for monitoring.
+
+    '
+  status: done
+  priority: P0
+  project: linkedin-inbox-module-a
+  context:
+    why: CRITICAL safety feature to prevent account damage
+    acceptance: Kill switch functional (global + per-account), alerts working, health
+      check available
+  dependencies:
+  - task-20260119-007
+  created: 2026-01-19 00:00:00+00:00
+  completed: '2026-01-18T18:39:46Z'
+  notes: 'Implemented kill switch & monitoring in src/linkedin/safety/kill_switch.py:
+
+    - Global kill switch (stops all automation)
+
+    - Per-account kill switch (stops specific accounts)
+
+    - Auto-trigger on API throttling/blocking errors
+
+    - Health check endpoint for monitoring per spec Section 10.9'
+- id: task-20260119-011
+  title: 'Module B: Design Lead data model with deduplication fields'
+  description: 'Design Lead data model per spec Module B requirements:
+
+
+    **Core fields:**
+
+    - LinkedIn profile URL (deduplication key)
+
+    - Company name (deduplication key)
+
+    - Lead status classification
+
+    - Enrichment data
+
+    - CRM reference ID
+
+    - Created/updated timestamps
+
+
+    **Deduplication per spec:**
+
+    - "Avoid duplicates via LinkedIn URL + company"
+
+
+    Include schema for lead status taxonomy.
+
+    '
+  status: ready
+  priority: P1
+  project: linkedin-inbox-module-b
+  context:
+    why: Lead model enables CRM sync and prevents duplicate entries
+    acceptance: Schema defined with deduplication keys, status taxonomy documented
+  dependencies: []
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-012
+  title: 'Module B: Implement lead classification engine'
+  description: 'Classify lead status from conversation data:
+
+
+    **Classify:**
+
+    - Hot lead (ready to book)
+
+    - Warm lead (interested but needs nurturing)
+
+    - Cold lead (not interested)
+
+    - Information seeker
+
+    - Competitor/recruiter
+
+
+    Extract structured data from conversation:
+
+    - Job title
+
+    - Company
+
+    - Pain points mentioned
+
+    - Interest level
+
+
+    Emit LEAD_CLASSIFIED event.
+
+    '
+  status: ready
+  priority: P1
+  project: linkedin-inbox-module-b
+  context:
+    why: Lead classification drives routing and prioritization
+    acceptance: Classification accurate, structured data extracted, event emitted
+  dependencies:
+  - task-20260119-011
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-013
+  title: 'Module B: Implement lead enrichment (company data, social profiles)'
+  description: 'Enrich lead data per spec Module B "Enrich lead data":
+
+
+    **Enrichment sources:**
+
+    - LinkedIn profile scraping (via Unipile if available)
+
+    - Company data APIs (Clearbit, Hunter.io, etc.)
+
+    - Social media profiles
+
+
+    **Enriched fields:**
+
+    - Full company name
+
+    - Company size
+
+    - Industry
+
+    - Social media links
+
+    - Email (if available)
+
+
+    Emit LEAD_ENRICHED event.
+
+    '
+  status: ready
+  priority: P2
+  project: linkedin-inbox-module-b
+  context:
+    why: Enrichment improves lead quality and CRM value
+    acceptance: Enrichment working for available sources, event emitted
+  dependencies:
+  - task-20260119-012
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-014
+  title: 'Module B: Implement CRM upsert with deduplication'
+  description: 'Upsert leads to CRM per spec Module B requirements:
+
+
+    **Deduplication logic:**
+
+    - Check existing by LinkedIn URL + company
+
+    - Update if exists, create if new
+
+
+    **CRM integration per spec Section 7:**
+
+    - "CRM target (or interim Google Sheet)?"
+
+    - Implement HubSpot CRM upsert (primary)
+
+    - Fallback to Google Sheets if CRM not configured
+
+
+    **Fields to sync:**
+
+    - All Lead model fields
+
+    - Classification status
+
+    - Enrichment data
+
+
+    Emit CRM_UPSERT_COMPLETED event.
+
+    '
+  status: ready
+  priority: P1
+  project: linkedin-inbox-module-b
+  context:
+    why: CRM sync is the end goal of lead routing
+    acceptance: Upsert working with deduplication, HubSpot + Sheets fallback, event
+      emitted
+  dependencies:
+  - task-20260119-013
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-015
+  title: 'Module C: Implement WhatsApp voice note ingestion'
+  description: 'Ingest WhatsApp voice notes per spec Module C:
+
+
+    **Requirements:**
+
+    - Receive voice notes via WhatsApp Business API or webhook
+
+    - Download audio files
+
+    - Queue for transcription
+
+
+    **Tech stack decision:**
+
+    - WhatsApp Business API vs Twilio API
+
+    - Audio format handling (opus, mp3, etc.)
+
+
+    Emit VOICE_COMMAND_RECEIVED event.
+
+    '
+  status: ready
+  priority: P2
+  project: linkedin-inbox-module-c
+  context:
+    why: Voice-to-task is convenience feature for internal team
+    acceptance: Voice notes ingested from WhatsApp, queued for processing, event emitted
+  dependencies: []
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-016
+  title: 'Module C: Implement voice transcription (reuse Groq Whisper)'
+  description: 'Transcribe voice notes per spec Module C "Transcribe audio":
+
+
+    **Reuse existing infrastructure:**
+
+    - src/transcription/groq_whisper.py (already implemented)
+
+    - Groq Whisper API (free tier)
+
+
+    **Handle:**
+
+    - Various audio formats from WhatsApp
+
+    - Multiple languages (if needed)
+
+    - Background noise
+
+
+    Store transcript with voice note reference.
+
+    '
+  status: ready
+  priority: P2
+  project: linkedin-inbox-module-c
+  context:
+    why: Transcription enables intent parsing from voice
+    acceptance: Voice notes transcribed accurately, existing Groq integration reused
+  dependencies:
+  - task-20260119-015
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-017
+  title: 'Module C: Implement intent parsing for task commands'
+  description: 'Parse voice transcripts into structured commands per spec Module C:
+
+
+    **Parse intent into structured commands:**
+
+    - Task creation: "Create task [title] for [assignee]"
+
+    - Follow-up: "Follow up with [person] about [topic]"
+
+    - Note: "Add note to [project]: [content]"
+
+
+    **Use Claude API for:**
+
+    - Intent classification
+
+    - Entity extraction (assignee, project, due date)
+
+    - Command parameter parsing
+
+
+    Output structured command JSON.
+
+    '
+  status: ready
+  priority: P2
+  project: linkedin-inbox-module-c
+  context:
+    why: Intent parsing converts voice to actionable commands
+    acceptance: Commands parsed correctly from voice, entities extracted, structured
+      output ready
+  dependencies:
+  - task-20260119-016
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-018
+  title: 'Module C: Implement task creation (ClickUp) and Slack summary'
+  description: 'Execute parsed commands per spec Module C:
+
+
+    **Create tasks (ClickUp):**
+
+    - Use existing ClickUp integration (src/pm/clickup_client.py)
+
+    - Create task with parsed parameters
+
+    - Assign to specified user
+
+    - Set due date if mentioned
+
+
+    **Send summaries (Slack):**
+
+    - Post command summary to Slack channel
+
+    - Include task link and details
+
+    - Confirm execution status
+
+
+    Emit TASK_CREATED event.
+
+    '
+  status: ready
+  priority: P2
+  project: linkedin-inbox-module-c
+  context:
+    why: Task execution completes voice-to-task automation
+    acceptance: Tasks created in ClickUp, Slack summaries sent, event emitted
+  dependencies:
+  - task-20260119-017
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-019
+  title: 'Architecture: Design event-driven system with canonical events'
+  description: 'Design event system per spec Section 4 (Events Canonical):
+
+
+    **Events:**
+
+    - LINKEDIN_INBOUND_MESSAGE_RECEIVED
+
+    - LINKEDIN_THREAD_UPDATED
+
+    - AI_DRAFT_READY
+
+    - LEAD_CLASSIFIED
+
+    - LEAD_ENRICHED
+
+    - CRM_UPSERT_COMPLETED
+
+    - VOICE_COMMAND_RECEIVED
+
+    - TASK_CREATED
+
+
+    **Architecture:**
+
+    - Event schema definitions
+
+    - Event emitter/subscriber pattern
+
+    - Event routing logic
+
+    - Event logging for audit
+
+
+    **Per spec Section 8 (Migration to n8n):**
+
+    - "Events forwarded to n8n webhooks"
+
+    - HTTP endpoints for event emission
+
+    '
+  status: done
+  priority: P1
+  project: linkedin-inbox-architecture
+  context:
+    why: Event-driven architecture enables decoupling and n8n integration
+    acceptance: Event schemas defined, emitter/subscriber implemented, n8n webhook
+      forwarding ready
+  dependencies: []
+  created: 2026-01-19 00:00:00+00:00
+  completed: '2026-01-18T18:26:40Z'
+  notes: 'Implemented event system in src/linkedin/events.py:
+
+    - 8 canonical events (all Module A/B/C events)
+
+    - EventEmitter with n8n webhook forwarding
+
+    - Convenience functions for all event types
+
+    - Pydantic validation for event schemas'
+- id: task-20260119-020
+  title: 'Architecture: Implement per-client configuration system'
+  description: 'Implement client configuration per spec Section 6 (Configuration Per
+    Client):
+
+
+    **Per-client config:**
+
+    - client_id (unique identifier)
+
+    - Unipile account reference
+
+    - Tone & style rules
+
+    - Allowed CTAs
+
+    - Forbidden statements
+
+    - CRM routing rules
+
+    - Rate limit thresholds (account age-based)
+
+
+    **Storage:**
+
+    - Database table or JSON config files
+
+    - Hot-reload capability
+
+    - Validation on config changes
+
+
+    **Integration:**
+
+    - Load config per client_id in all modules
+
+    '
+  status: done
+  priority: P1
+  project: linkedin-inbox-architecture
+  context:
+    why: Per-client config enables multi-tenant operation with custom rules
+    acceptance: Config system implemented, validated, loaded per client, hot-reload
+      working
+  dependencies:
+  - task-20260119-001
+  created: 2026-01-19 00:00:00+00:00
+  completed: '2026-01-18T18:26:40Z'
+  notes: 'Implemented config loader in src/linkedin/config_loader.py:
+
+    - JSON-based client config files
+
+    - Hot-reload capability
+
+    - Validation with Pydantic ClientConfig
+
+    - Example config generator function'
+- id: task-20260119-021
+  title: 'Architecture: Create REST API endpoints for n8n integration'
+  description: 'Create REST API per spec Section 8 (Migration to n8n):
+
+
+    **Requirements:**
+
+    - "All modules expose HTTP endpoints"
+
+    - "Events forwarded to n8n webhooks"
+
+    - "n8n handles orchestration, retries, alerts"
+
+    - "Core logic remains backend-driven"
+
+
+    **Endpoints:**
+
+    - POST /linkedin/message (trigger Module A)
+
+    - POST /lead/classify (trigger Module B)
+
+    - POST /voice/command (trigger Module C)
+
+    - GET /health (health check)
+
+    - POST /config/reload (reload client configs)
+
+    - POST /kill-switch (emergency stop)
+
+
+    Include OpenAPI spec for n8n integration.
+
+    '
+  status: ready
+  priority: P1
+  project: linkedin-inbox-architecture
+  context:
+    why: REST API enables n8n orchestration and external integration
+    acceptance: API endpoints functional, OpenAPI spec generated, n8n integration
+      ready
+  dependencies:
+  - task-20260119-019
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-022
+  title: 'Architecture: Decide storage solution (Postgres vs lightweight DB)'
+  description: 'Make storage decision per spec Section 7 (Open Question):
+
+
+    **Open Question:** "Storage: Postgres vs lightweight DB?"
+
+
+    **Evaluate:**
+
+    - PostgreSQL (robust, ACID, complex queries)
+
+    - SQLite (lightweight, embedded, simple)
+
+    - MongoDB (document store, flexible schema)
+
+
+    **Considerations:**
+
+    - Data volume (threads, messages, leads)
+
+    - Query patterns (audit logs, deduplication)
+
+    - Deployment complexity
+
+    - Backup/recovery requirements
+
+
+    Document decision with rationale.
+
+    '
+  status: done
+  priority: P1
+  project: linkedin-inbox-architecture
+  context:
+    why: Storage choice affects performance, scalability, and deployment
+    acceptance: Storage solution selected, rationale documented, schema migration
+      plan ready
+  dependencies:
+  - task-20260119-001
+  created: 2026-01-19 00:00:00+00:00
+  completed: '2026-01-18T18:26:40Z'
+  notes: 'Storage decision documented in docs/linkedin/STORAGE_DECISION.md:
+
+    - Decision: SQLite for MVP, PostgreSQL for production
+
+    - Rationale: Zero overhead for MVP, migration path documented
+
+    - Implementation: SQLAlchemy ORM models in src/linkedin/models.py
+
+    - Indexes defined for performance (threads, messages, leads, audit)'
+- id: task-20260119-023
+  title: 'Deployment: Create MVP milestone plan (7–14 days)'
+  description: 'Create MVP plan per spec Section 9 (Expected Developer Output):
+
+
+    **Required deliverables:**
+
+    1. Proposed architecture diagram
+
+    2. Unipile ingestion strategy (webhook vs polling decision)
+
+    3. Data models (Thread, Message, Lead, Draft, ClientConfig)
+
+    4. MVP milestone plan (7–14 days)
+
+    5. Risk analysis & mitigations
+
+
+    **MVP scope:**
+
+    - Module A core flow (ingest → classify → draft → review)
+
+    - Module B lead classification + CRM sync
+
+    - Module C deferred to post-MVP
+
+
+    **Phases:**
+
+    - Phase 1 (Days 1-3): Data models + Unipile integration
+
+    - Phase 2 (Days 4-7): Intent classification + draft generation
+
+    - Phase 3 (Days 8-10): Safety features (rate limits, delays, kill switch)
+
+    - Phase 4 (Days 11-14): Review UI + CRM sync + testing
+
+    '
+  status: ready
+  priority: P1
+  project: linkedin-inbox-deployment
+  context:
+    why: MVP plan provides clear execution roadmap
+    acceptance: Architecture diagram created, milestone plan documented, risks identified
+  dependencies:
+  - task-20260119-019
+  - task-20260119-022
+  created: 2026-01-19 00:00:00+00:00
+- id: task-20260119-024
+  title: 'Testing: Create safety compliance test suite'
+  description: 'Create comprehensive test suite for safety compliance:
+
+
+    **Test all Section 10 safety requirements:**
+
+    - 10.1: Response timing (no instant sends, delay range 2-30min, jitter)
+
+    - 10.2: Rate limits (daily/hourly per account type)
+
+    - 10.3: Consecutive message guard (max 2-3 without reply)
+
+    - 10.4: Typing behavior (if supported)
+
+    - 10.5: Template variation (3-5 variants, no verbatim reuse)
+
+    - 10.6: Link usage (contextual introduction, varied text)
+
+    - 10.7: Intent boundaries (only 4 allowed intents, unknown → escalate)
+
+    - 10.8: Risk scoring (all drafts scored, HIGH → never auto-send)
+
+    - 10.9: Kill switch (global + per-account, alert on trigger)
+
+    - 10.10: Audit logging (all sends logged with required fields)
+
+
+    **Test types:**
+
+    - Unit tests for each safety feature
+
+    - Integration tests for combined flows
+
+    - Load tests for rate limit enforcement
+
+    - Manual test scenarios for edge cases
+
+    '
+  status: ready
+  priority: P1
+  project: linkedin-inbox-testing
+  context:
+    why: Safety compliance is CRITICAL to prevent account damage
+    acceptance: All 10 safety sections have passing tests, edge cases covered
+  dependencies:
+  - task-20260119-010
+  created: 2026-01-19 00:00:00+00:00

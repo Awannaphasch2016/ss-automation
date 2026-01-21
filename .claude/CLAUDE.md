@@ -50,22 +50,33 @@ For multi-step tasks or long-running sessions, use Linear MCP to create and trac
 - Planning sessions where task breakdown helps clarity
 - Any work where "what is Claude doing?" matters
 
-**Workflow**:
-1. **Start of task**: Create Linear issue with `linear_createIssue` describing the goal
-2. **Progress updates**: Add comments with `linear_createComment` at milestones
-3. **Subtasks discovered**: Create child issues or update description
-4. **Completion**: Update issue status and add final summary
+**Primary Interface**: Use `/task-manager` command for natural language task management:
+```bash
+/task-manager "remember: need to add rate limiting"     # Create issue
+/task-manager "what's in progress?"                      # Query tasks
+/task-manager "done with SS-6"                           # Complete task
+/task-manager "blocked on SS-7, waiting for credentials" # Add blocker
+/task-manager load                                       # Load active tasks
+```
 
-**Linear Tools Available**:
+**Direct Linear MCP Tools** (for fine-grained control):
 - `linear_createIssue` - Create tasks (team: Ss-automation)
 - `linear_updateIssue` - Update status, priority, assignee
 - `linear_createComment` - Add progress notes
 - `linear_searchIssues` - Find related issues
 - `linear_addIssueToCycle` - Add to current sprint
 
+**Workflow**:
+1. **Start of task**: `/task-manager add "title"` or `linear_createIssue`
+2. **Progress updates**: `linear_createComment` at milestones
+3. **Subtasks discovered**: Create child issues or update description
+4. **Completion**: `/task-manager done "SS-X"` or update issue state
+
 **Team**: Ss-automation (SS) | **View**: https://linear.app/ss-automation
 
-**Note**: Use Linear for team-visible work tracking. Use local `TodoWrite` for quick internal checklists that don't need team visibility.
+**Note**: Use Linear (via `/task-manager` or MCP tools) for team-visible work tracking. Use local `TodoWrite` for quick internal checklists that don't need team visibility.
+
+See [/task-manager command](.claude/commands/task-manager.md) for full documentation.
 
 ### 1. Defensive Programming
 Fail fast and visibly when something is wrong. Silent failures hide bugs. Validate configuration at startup, not on first use. Explicitly detect operation failures (rowcount, status codes). No silent fallbacks or default values that hide error recovery. **Never assume data exists** without validating first. See [code-review skill](.claude/skills/code-review/).
