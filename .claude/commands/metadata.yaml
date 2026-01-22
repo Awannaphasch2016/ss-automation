@@ -246,6 +246,7 @@ primitives:
 
 processes:
   analysis:
+    execution_mode: pipeline  # Can run parallel agents within stages
     steps:
       - explore
       - what-if
@@ -253,10 +254,17 @@ processes:
       - consolidate
     description: "Comprehensive analysis: explore→compare→test→synthesize"
     invariants:
-      - "Each step completes before next begins"
-      - "Knowledge accumulated across steps"
+      - "Each stage completes before next begins"
+      - "Knowledge accumulated across stages"
+    parallel_hint: |
+      In pipeline mode:
+      - explore: 3 parallel agents (code, docs, tests)
+      - what-if: 3 parallel agents (approach A, B, C)
+      - validate: 2 parallel agents (per approach)
+      - consolidate: 1 agent (synthesis)
 
   bug-hunt:
+    execution_mode: pipeline  # Can run parallel agents within stages
     steps:
       - observe
       - trace
@@ -266,6 +274,12 @@ processes:
     invariants:
       - "Hypotheses grounded in observations"
       - "Validation tests specific hypotheses"
+    parallel_hint: |
+      In pipeline mode:
+      - observe: 3 parallel agents (logs, traces, state)
+      - trace: 2 parallel agents (backward, forward)
+      - hypothesis: 3 parallel agents (one per hypothesis)
+      - validate: 3 parallel agents (test each hypothesis)
 
   reproduce:
     steps:
@@ -648,6 +662,40 @@ meta_commands:
       - zero_gradient       # Priority 2 (2+ consecutive insignificant)
       - max_iterations      # Priority 3 (safety net)
 
+  orchestrate:
+    wraps: step
+    mode: supervisor_worker
+    description: "Execute task using supervisor-worker pattern with parallel agents"
+
+    execution:
+      protocol: SupervisorWorkerProtocol
+      pattern: ".claude/patterns/supervisor-worker.md"
+
+    parameters:
+      task:
+        type: string
+        required: true
+        description: "Task to execute"
+      decomposition:
+        type: enum
+        values: [auto, by_domain, by_file, by_phase, by_concern]
+        default: auto
+        description: "How to break task into work units"
+      max_workers:
+        type: number
+        default: 5
+        max: 10
+        description: "Maximum parallel workers"
+      failure_mode:
+        type: enum
+        values: [retry, reassign, fail_fast]
+        default: retry
+        description: "How to handle worker failures"
+
+    tuple_binding:
+      slot: all
+      effect: orchestrate_parallel
+
 # =============================================================================
 # INTERNAL MODES (Micro-operations, not user-invocable)
 # =============================================================================
@@ -664,3 +712,90 @@ internal_modes:
   - evaluate_gradient  # Gradient evaluation for /run
   - sync_protocol      # Protocol compliance sync for /evolve protocol
   - check_coherence    # System coherence check for /evolve kernel
+
+# =============================================================================
+# EXECUTION MODES (Session-Level Execution Context)
+# =============================================================================
+#
+# Execution modes define HOW prompts are processed at the session level.
+# Unlike commands that perform operations, modes configure the execution context.
+#
+# Two mutually exclusive modes:
+#   - chat: Default. Prompts processed directly by Claude.
+#   - kernel: Agent Kernel. Prompts routed through /run → /step → primitives.
+#
+# Mode provides benchmark value: chat = baseline, kernel = enhanced.
+
+execution_modes:
+  chat:
+    description: "Normal conversational Claude (default execution context)"
+    is_default: true
+    prompt_routing: direct
+    state_management: conversation_only
+    termination: user_controlled
+    linear_integration: false
+    tuple_machinery: false
+
+    behavior:
+      - "Prompts processed directly by Claude"
+      - "No Thinking Tuple instantiation"
+      - "No gradient tracking"
+      - "No Linear integration"
+      - "Commands available when explicitly invoked"
+
+    best_for:
+      - "Quick questions and answers"
+      - "Simple edits and fixes"
+      - "Exploration without commitment"
+      - "Baseline benchmarking"
+
+  kernel:
+    description: "Agent Kernel mode - full Thinking Tuple protocol for all prompts"
+    is_default: false
+    prompt_routing: through_run    # All prompts → /run → /step → primitives
+    state_management: runtime_state  # Full RuntimeState + Tuple snapshots
+    termination: gradient_based    # Continue until gradient → 0
+    linear_integration: true       # Work visible to team
+    tuple_machinery: true          # Full protocol active
+
+    behavior:
+      - "All prompts routed through /run pipeline"
+      - "Thinking Tuple instantiated for every task"
+      - "Gradient-based termination"
+      - "Linear integration for team visibility"
+      - "User checkpoints on critical ambiguity"
+      - "RuntimeState persistence"
+
+    best_for:
+      - "Complex multi-step implementations"
+      - "Spec-driven development"
+      - "Team-visible work"
+      - "Long-running sessions needing recovery"
+
+    protocols:
+      - ThinkingTupleProtocol    # Principle #26
+      - GradientProtocol         # From kernel/schema.yaml
+      - LoopProtocol             # From kernel/schema.yaml
+
+# Mode switching commands
+mode_commands:
+  kernel:
+    type: mode_switch
+    target_mode: kernel
+    accepts_task: true           # /kernel "task" starts immediate execution
+    description: "Enter Agent Kernel mode"
+
+  chat:
+    type: mode_switch
+    target_mode: chat
+    preserves_state: true        # Saves RuntimeState before switching
+    description: "Return to chat mode"
+
+  mode:
+    type: mode_query_or_switch
+    description: "Check current mode or switch modes"
+    parameters:
+      target_mode:
+        type: enum
+        values: [chat, kernel]
+        required: false          # If omitted, shows current mode
