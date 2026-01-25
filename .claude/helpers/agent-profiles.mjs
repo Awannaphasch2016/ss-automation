@@ -4,9 +4,16 @@
  * Defines agent-to-principle mappings for spawned Claude-Flow agents.
  * Each profile specifies which principles and skills are relevant for that agent type.
  *
+ * This module provides:
+ * 1. Static AGENT_PROFILES for backward compatibility (9 core agents)
+ * 2. Registry-backed functions for full 95+ agent support
+ *
  * @module agent-profiles
  * @see SS-52: Phase A - Implement Prompt Injection Pattern
+ * @see SS-53: Phase B - Create Agent Registry File
  */
+
+import { getAgentFromRegistry, listAgents, suggestAgentForTask as registrySuggest } from './registry-loader.mjs';
 
 /**
  * Agent profile definitions
@@ -268,12 +275,76 @@ export function extendAgentProfile(baseType, overrides) {
   };
 }
 
+// =============================================================================
+// REGISTRY-BACKED FUNCTIONS (SS-53)
+// =============================================================================
+
+/**
+ * Get agent profile from registry (O(1) lookup, full 95+ agents)
+ *
+ * This function checks the registry first, then falls back to static profiles.
+ *
+ * @param {string} agentName - Name of the agent
+ * @returns {Promise<Object|null>} Agent profile or null if not found
+ */
+export async function getAgentProfileAsync(agentName) {
+  // Try registry first
+  const registryAgent = await getAgentFromRegistry(agentName);
+  if (registryAgent) {
+    // Map registry format to profile format for compatibility
+    return {
+      name: registryAgent.description,
+      description: registryAgent.description,
+      focus: registryAgent.capabilities || [],
+      principles: registryAgent.principles || [],
+      skills: registryAgent.skills || [],
+      tupleSlot: registryAgent.tuple_binding?.slot || 'Constraints',
+      modelPreference: registryAgent.model_preference || 'sonnet',
+      type: registryAgent.type,
+      color: registryAgent.color,
+      file: registryAgent.file
+    };
+  }
+
+  // Fall back to static profiles
+  return AGENT_PROFILES[agentName] || null;
+}
+
+/**
+ * Get all available agent names (from registry)
+ *
+ * @returns {Promise<string[]>} Array of all agent names
+ */
+export async function getAllAgentNames() {
+  try {
+    return await listAgents();
+  } catch {
+    // Fall back to static profiles if registry unavailable
+    return Object.keys(AGENT_PROFILES);
+  }
+}
+
+/**
+ * Suggest agent for task (registry-backed, async)
+ *
+ * @param {string} task - Task description
+ * @returns {Promise<string>} Best matching agent name
+ */
+export async function suggestAgentForTaskAsync(task) {
+  try {
+    return await registrySuggest(task);
+  } catch {
+    // Fall back to static implementation
+    return suggestAgentForTask(task);
+  }
+}
+
 // CLI support
 if (process.argv[1] && process.argv[1].endsWith('agent-profiles.mjs')) {
   const [,, command, arg] = process.argv;
 
   if (!command || command === '--list') {
-    console.log('Available agent types:\n');
+    console.log('Static agent profiles (9 core agents):\n');
     for (const [type, profile] of Object.entries(AGENT_PROFILES)) {
       console.log(`  ${type}:`);
       console.log(`    ${profile.description}`);
@@ -281,11 +352,16 @@ if (process.argv[1] && process.argv[1].endsWith('agent-profiles.mjs')) {
       console.log(`    Model: ${profile.modelPreference}`);
       console.log('');
     }
+    console.log('\nUse --registry for full 95+ agent list');
+  } else if (command === '--registry') {
+    const agents = await getAllAgentNames();
+    console.log(`Found ${agents.length} agents in registry:\n`);
+    agents.forEach(a => console.log(`  - ${a}`));
   } else if (command === '--suggest') {
-    const suggested = suggestAgentForTask(arg || '');
+    const suggested = await suggestAgentForTaskAsync(arg || '');
     console.log(`Suggested agent for "${arg}": ${suggested}`);
   } else if (command === '--profile') {
-    const profile = getAgentProfile(arg);
+    const profile = await getAgentProfileAsync(arg);
     if (profile) {
       console.log(JSON.stringify(profile, null, 2));
     } else {
@@ -293,8 +369,9 @@ if (process.argv[1] && process.argv[1].endsWith('agent-profiles.mjs')) {
     }
   } else {
     console.log(`Usage:
-  node agent-profiles.mjs                    # List all profiles
-  node agent-profiles.mjs --list             # List all profiles
+  node agent-profiles.mjs                    # List static profiles (9 core)
+  node agent-profiles.mjs --list             # List static profiles
+  node agent-profiles.mjs --registry         # List all 95+ agents from registry
   node agent-profiles.mjs --profile coder    # Show specific profile
   node agent-profiles.mjs --suggest "task"   # Suggest agent for task
 `);

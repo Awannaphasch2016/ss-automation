@@ -10,7 +10,7 @@
 
 import { loadPrinciples, loadPrincipleCluster } from './principle-loader.mjs';
 import { loadSkill } from './skill-loader.mjs';
-import { getAgentProfile, AGENT_PROFILES } from './agent-profiles.mjs';
+import { getAgentProfile, getAgentProfileAsync, AGENT_PROFILES } from './agent-profiles.mjs';
 
 /**
  * Format a cognitive prompt with Agent Kernel context injected
@@ -36,10 +36,14 @@ export async function formatCognitivePrompt(options) {
     includeOutputFormat = true
   } = options;
 
-  // Get agent profile with mapped principles
-  const profile = getAgentProfile(agentType);
+  // Get agent profile with mapped principles (try registry first for 95+ agents)
+  let profile = await getAgentProfileAsync(agentType);
   if (!profile) {
-    throw new Error(`Unknown agent type: ${agentType}. Available: ${Object.keys(AGENT_PROFILES).join(', ')}`);
+    // Fall back to static profiles
+    profile = getAgentProfile(agentType);
+  }
+  if (!profile) {
+    throw new Error(`Unknown agent type: ${agentType}. Available: ${Object.keys(AGENT_PROFILES).join(', ')} (or check registry for 95+ agents)`);
   }
 
   // Combine profile principles with additional ones
