@@ -22,6 +22,54 @@ Slash commands provide direct user control over Claude's behavior by composing s
 
 ---
 
+## Execution Modes
+
+Claude operates in one of two execution modes:
+
+| Mode | Description | When to Use |
+|------|-------------|-------------|
+| **Chat** (default) | Normal conversational Claude | Quick questions, simple edits, exploration |
+| **Agent Kernel** | Full Thinking Tuple protocol | Complex implementations, spec-driven work |
+
+### Mode Commands
+
+```bash
+# Check current mode
+/mode
+
+# Enter Agent Kernel mode
+/kernel                    # Just enter mode
+/kernel "implement X"      # Enter and start task
+/kernel SS-19              # Enter and seed from Linear
+
+# Return to chat mode
+/chat
+```
+
+### Chat Mode (Default)
+
+- Prompts processed directly by Claude
+- No tuple machinery
+- Commands available when explicitly invoked
+- Best for quick tasks and exploration
+
+### Agent Kernel Mode
+
+- ALL prompts route through `/run` → `/step` → primitives
+- Gradient-based termination (continues until learning stops)
+- Linear integration for team visibility
+- RuntimeState persistence for recovery
+- Best for complex, multi-step work
+
+**Benchmark value**: Chat mode serves as baseline to measure Agent Kernel's improvement:
+```
+Δ = Performance(Kernel) - Performance(Chat) = Agent Kernel value add
+```
+
+See [/kernel](kernel.md), [/chat](chat.md), [/mode](mode.md), and [CLAUDE.md - Principle #31](../CLAUDE.md).
+
+---
+
 ## Available Commands
 
 ### `/journal` - Log Decisions with Smart Categorization
@@ -1118,6 +1166,11 @@ For detailed command documentation, see individual command files in `.claude/com
 
 ### Task Management
 - [/task-manager](task-manager.md) - Persistent task management with priority framework and rich states
+
+### Execution Modes
+- [/kernel](kernel.md) - Enter Agent Kernel mode (full Thinking Tuple protocol)
+- [/chat](chat.md) - Return to chat mode (normal Claude)
+- [/mode](mode.md) - Check or switch execution mode
 
 ### Demos
 - [/explain](explain.md) - Composition demo

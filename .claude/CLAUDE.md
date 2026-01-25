@@ -39,7 +39,7 @@ For complete component inventory, technology stack, and directory structure, see
 
 ## Tier-0: Core Principles (ALWAYS Apply)
 
-These 10 principles guide EVERY task. They are non-negotiable.
+These 11 principles guide EVERY task. They are non-negotiable.
 
 ### 0. Linear Task Management (Team Visibility)
 For multi-step tasks or long-running sessions, use Linear MCP to create and track issues so the team can monitor progress in real-time.
@@ -835,6 +835,212 @@ Voice maps to Tuple slots:
 
 See [Template Registry](.claude/templates/registry.yaml) and [Kernel Schema](.claude/kernel/schema.yaml).
 
+### 31. Execution Modes (Chat vs Agent Kernel)
+
+**Problem**: When should Claude use the full Agent Kernel protocol vs respond conversationally? Automatic detection creates fuzzy boundaries and prevents benchmarking.
+
+**Solution**: Two explicit execution modes with clean separation:
+
+| Mode | Prompt Processing | State | Termination | Best For |
+|------|-------------------|-------|-------------|----------|
+| **Chat** (default) | Direct response | Conversation only | User-controlled | Quick questions, simple edits |
+| **Agent Kernel** | `/run` → `/step` → primitives | RuntimeState + Tuple | Gradient-based | Complex implementations |
+
+**Mode Commands**:
+```bash
+/kernel                  # Enter Agent Kernel mode
+/kernel "implement X"    # Enter and start task immediately
+/kernel SS-19            # Enter and seed from Linear issue
+
+/chat                    # Return to chat mode
+
+/mode                    # Check current mode
+/mode kernel             # Switch to kernel mode
+/mode chat               # Switch to chat mode
+```
+
+**Agent Kernel Mode Behavior**:
+When in Agent Kernel mode, ALL prompts route through the full protocol:
+```
+User: "implement rate limiting"
+  ↓ (automatic routing)
+/run "implement rate limiting"
+  ↓
+/step → primitives → gradient evaluation → ...
+```
+
+**Chat Mode Behavior**:
+Normal conversational Claude. Commands available when explicitly invoked.
+
+**Why Two Modes?**
+
+1. **Right-sized execution**: Not every task needs tuple machinery
+2. **Benchmark value**: Chat mode = baseline, Kernel mode = enhanced
+   ```
+   Δ = Performance(Kernel) - Performance(Chat) = Agent Kernel value add
+   ```
+3. **User agency**: Explicit choice over execution context
+4. **Mental clarity**: Always know which mode you're in
+
+**When to Use Each**:
+
+| Task Type | Recommended Mode |
+|-----------|------------------|
+| Quick questions | Chat |
+| Simple edits | Chat |
+| Exploration | Chat |
+| Complex implementations | Kernel |
+| Spec-driven development | Kernel |
+| Team-visible work | Kernel |
+| Long-running sessions | Kernel |
+
+**State Preservation**:
+Exiting Kernel mode saves RuntimeState to `.claude/state/runs/` for resumption.
+
+See [/kernel command](.claude/commands/kernel.md), [/chat command](.claude/commands/chat.md), and [/mode command](.claude/commands/mode.md).
+
+### 32. Cognitive Architecture (Unified Backend)
+
+**Problem**: The previous architecture had a "mode" layer (focused/divergent/deliberative) that statically bound primitives to execution modes. But primitives already specify HOW to think via their prompts—mode was an unnecessary abstraction.
+
+**Solution**: Agent-Kernel uses a **unified execution backend** (Claude-Flow) where `/step` dynamically decides agent count based on primitive execution hints and task context.
+
+**Key Insight: Mode is Redundant**
+
+Primitive prompts already provide explicit HOW:
+- `/explore.md` says "enumerate alternatives, identify tradeoffs"
+- `/decompose.md` says "break into sub-components"
+
+"Mode" only added ONE dimension: parallelism/coordination. This can be determined dynamically.
+
+**The Unified Architecture**:
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  /run (WHEN to stop)                                                 │
+│  - Gradient-based termination                                        │
+│  - Loop control until learning stops                                 │
+├─────────────────────────────────────────────────────────────────────┤
+│  /step (WHAT + HOW)                                                  │
+│  - Selects primitive based on intent                                 │
+│  - Reads primitive.execution_hints                                   │
+│  - Evaluates context (complexity, phase, option space)               │
+│  - Decides agent count dynamically                                   │
+├─────────────────────────────────────────────────────────────────────┤
+│  Claude-Flow Unified Backend (EXECUTE)                               │
+│  - agents=1: Zero overhead (no swarm init)                           │
+│  - agents>1: Swarm coordination (parallel execution)                 │
+│  - Memory persistence (HNSW-indexed patterns)                        │
+├─────────────────────────────────────────────────────────────────────┤
+│  Activation Patterns (Agents)                                        │
+│  - "coder" = pattern for "how to produce code"                       │
+│  - "researcher" = pattern for "how to gather information"            │
+│  - "reviewer" = pattern for "how to detect errors"                   │
+├─────────────────────────────────────────────────────────────────────┤
+│  Neural Substrate (Claude API)                                       │
+│  - Token prediction = pattern completion                             │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+**Execution Hints** (primitives declare in metadata.yaml):
+```yaml
+explore:
+  execution_hints:
+    parallelizable: true
+    benefits_from_multiple_perspectives: true
+    requires_coherence: false
+    max_agents: 5
+    model_preference: haiku
+    rationale: "Exploration benefits from diverse parallel search"
+```
+
+**/step Dynamic Decision**:
+
+| Context | Decision | Pattern |
+|---------|----------|---------|
+| `parallelizable=false` OR implementation phase | agents=1 | focused |
+| `parallelizable=true` AND option_space>=3 | agents=N | parallel_explore |
+| verification phase AND evidence_layers>=2 | agents=N | parallel_verify |
+| `requires_consensus=true` | agents>=3 | consensus |
+
+**Message Protocol**: All agents produce Messages that route to Tuple slots:
+```yaml
+Message:
+  content: "result"
+  tuple_binding:
+    slot: Constraints | Invariant | Strategy | Check
+    effect: expand | define | plan | verify
+  metadata:
+    agents: number  # How many agents executed
+    pattern: string # Which execution pattern used
+```
+
+**Integration Pattern**:
+```python
+# /step decides primitive and agent count
+primitive = detect_intent(task)
+hints = primitive.execution_hints
+context = evaluate_context(task)
+agents = decide_agent_count(hints, context)
+
+# Execute via unified backend
+if agents == 1:
+    # Zero overhead path
+    Task({ prompt: primitive.prompt, subagent_type: agent_type })
+else:
+    # Swarm coordination
+    Bash("npx @claude-flow/cli@latest swarm init --topology mesh --max-agents {agents}")
+    for partition in task_partitions:
+        Task({
+            prompt: f"{primitive.prompt} Focus: {partition}",
+            subagent_type: "researcher",
+            run_in_background: true
+        })
+
+# Route result to Tuple slot
+result.tuple_binding → Tuple[slot].apply(result)
+```
+
+**Key Insight**: The layers don't "command" each other—they **enable** each other:
+```
+Metacognition doesn't tell Cognition what to think
+   → It monitors whether thinking is going well and adjusts strategy
+
+Cognition doesn't command Patterns
+   → It coordinates which patterns are active and how they connect
+
+Patterns don't control the Substrate
+   → They emerge from the substrate's potential
+```
+
+**The Cognitive Mapping**:
+
+| Cognitive Science | System Component | Function |
+|-------------------|------------------|----------|
+| Working memory | Thinking Tuple | Holding problem state |
+| Cognitive strategies | Principles | Proven patterns of reasoning |
+| Feeling of knowing | Gradient | Sensing pattern convergence |
+| Parallel processing | Swarm | Multiple patterns active |
+| Attention routing | Topology | How patterns influence each other |
+| Long-term memory | HNSW Memory | Stored patterns for retrieval |
+| "How to code" | Coder pattern | Produces code when activated |
+| "How to research" | Researcher pattern | Gathers info when activated |
+| "How to detect errors" | Reviewer pattern | Finds mistakes when activated |
+
+**Why Patterns > Brain Regions**:
+
+| Analogy | Maps Agent To | Limitation |
+|---------|---------------|------------|
+| Brain Region | Location (motor cortex) | Only captures WHERE, not WHAT |
+| Activation Pattern | Concept (how-to-code) | Captures the behavior itself |
+
+Patterns are more accurate because:
+- Both entities ("car") and processes ("move") are concepts with firing patterns
+- Patterns compose naturally ("moving car" = two patterns combined)
+- Agent instantiation = pattern activation, not function invocation
+- This aligns with enactive cognition (Varela, Thompson, Rosch)
+
+See [Executor Registry](.claude/kernel/executors.yaml) and [ExecutorSpec in Schema](.claude/kernel/schema.yaml).
+
 ---
 
 ## Principle Routing Index
@@ -888,6 +1094,8 @@ See [Principles Index](.claude/principles/index.md) for keyword triggers and mul
 | 28 | DSLP Framework Integration | 0 | Core | Yes |
 | 29 | Unified Ontological Framework | 0 | Core | Yes |
 | 30 | Semantic Inheritance | 0 | Core | Yes |
+| 31 | Execution Modes | 0 | Core | Yes |
+| 32 | Cognitive Architecture | 0 | Core | Yes |
 
 **Legend**: Yes = applies now | Future = when deployment added | No = not applicable
 

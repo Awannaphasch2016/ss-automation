@@ -1,5 +1,9 @@
 {
   "mcpServers": {
+    "claude-flow": {
+      "command": "npx",
+      "args": ["-y", "@claude-flow/cli@latest"]
+    },
     "linear": {
       "command": "/home/anak/dev/ss-automation/scripts/mcp_wrapper_linear.sh",
       "args": []
@@ -11,6 +15,10 @@
         "N8N_HOST": "${N8N_HOST}",
         "N8N_API_KEY": "${N8N_API_KEY}"
       }
+    },
+    "agent-kernel": {
+      "command": "node",
+      "args": ["/home/anak/dev/ss-automation/.claude/integrations/agent-kernel-mcp/build/index.js"]
     }
   }
 }

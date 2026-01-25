@@ -15,9 +15,9 @@
 #   - Parallel execution is message passing
 #   - Components are interchangeable message types
 
-version: "2.0"
+version: "2.1"
 name: agent_kernel_protocol
-last_updated: "2026-01-21"
+last_updated: "2026-01-25"
 
 # =============================================================================
 # CORE TYPE DEFINITIONS
@@ -1848,20 +1848,33 @@ CommandSelectionRules:
 
 Agent:
   description: |
-    An autonomous reasoning unit that can execute tasks in parallel.
-    Agents are spawned via Claude Code's Task tool and produce typed Messages.
+    An **activation pattern** that produces behavior when instantiated.
 
-    Key constraints (Claude Code limitations):
-    - Max 10 concurrent agents
-    - No agent nesting (agents cannot spawn sub-agents)
-    - Context isolation (each agent has own 200k context)
-    - File-based communication only (no direct message passing)
+    Key Insight: Agents are not "brain regions" (locations) but "patterns"
+    (concepts that produce behavior). Just as "car" and "move" are both
+    concepts with specific neural firing patterns, agents like "coder" and
+    "researcher" are patterns for "how to code" and "how to research".
+
+    When you spawn an agent, you're instantiating a pattern, not invoking
+    a function. Patterns:
+    - Can represent entities, processes, or relations
+    - Compose naturally ("coder reviewing tests" = two patterns combined)
+    - Produce Messages routed to Thinking Tuple slots
+
+    Executor backends (see .claude/kernel/executors.yaml):
+    - claude_code: Native Task tool (default)
+    - claude_flow_swarm: Multi-agent swarm coordination
+    - claude_flow_worker: Background async workers
+    - claude_flow_hive: Byzantine fault-tolerant consensus
+
+    Key principle: Agent-Kernel is executor-agnostic. Any backend that
+    produces Messages with correct tuple_binding can participate.
 
   fields:
     id:
       type: string
       required: true
-      description: "Unique agent identifier (assigned by Task tool)"
+      description: "Unique agent identifier (assigned by executor)"
 
     name:
       type: string
@@ -1875,8 +1888,25 @@ Agent:
         - Plan           # Implementation planning
         - Bash           # Command execution
         - general-purpose # Multi-step tasks
+        - coder          # Code implementation
+        - researcher     # Deep research
+        - tester         # Test creation
+        - reviewer       # Code review
       required: true
-      description: "Claude Code subagent type"
+      description: "Agent type (maps to executor-specific templates)"
+
+    # =========================================================================
+    # EXECUTOR SPECIFICATION (New in v1.1 - Claude-Flow awareness)
+    # =========================================================================
+    executor:
+      type: ExecutorSpec
+      required: false
+      default: { backend: "claude_code" }
+      description: |
+        Specifies which execution backend runs this agent.
+        Enables Agent-Kernel to orchestrate Claude-Flow as an execution layer.
+
+    # =========================================================================
 
     domain:
       type: "Domain | null"
@@ -1912,6 +1942,86 @@ Agent:
       type: "Message | null"
       required: false
       description: "Agent's output message"
+
+# ---------------------------------------------------------------------------
+# CognitiveMode - How activation patterns coordinate (New in v1.2)
+# ---------------------------------------------------------------------------
+ExecutorSpec:
+  description: |
+    Specifies the cognitive mode for an Agent - how patterns coordinate.
+
+    Cognitive Architecture:
+      METACOGNITION (Agent-Kernel) → COGNITION (Claude-Flow) → ACTIVATION PATTERNS (Agents) → NEURAL SUBSTRATE (Claude)
+
+    The mode determines how patterns activate and coordinate:
+      - claude_code: Single pattern activation (focused attention)
+      - claude_flow_swarm: Multiple patterns active in parallel (divergent thinking)
+      - claude_flow_worker: Pattern incubation in background (subconscious processing)
+      - claude_flow_hive: Patterns competing for consensus (deliberation)
+
+    Key insight: Agents are patterns, not locations. This framing captures
+    that both entities ("car") and processes ("move") can be patterns, and
+    patterns compose naturally.
+
+    Reference: .claude/kernel/executors.yaml for cognitive mode definitions.
+
+  fields:
+    backend:
+      type: enum
+      values:
+        - claude_code       # Native Task tool (default)
+        - claude_flow_swarm # Multi-agent swarm
+        - claude_flow_worker # Background workers
+        - claude_flow_hive  # Consensus/voting
+        - external          # Future: external executors
+      required: true
+      default: claude_code
+      description: "Execution backend"
+
+    model:
+      type: enum
+      values: [haiku, sonnet, opus, inherit]
+      required: false
+      default: inherit
+      description: "Model preference (inherit = parent's model)"
+
+    pool:
+      type: string
+      required: false
+      description: "Agent pool ID for claude_flow_swarm"
+
+    swarm_id:
+      type: string
+      required: false
+      description: "Swarm ID if part of swarm coordination"
+
+    topology:
+      type: enum
+      values: [hierarchical, mesh, hierarchical-mesh, ring, star, adaptive]
+      required: false
+      description: "Swarm topology (for claude_flow_swarm)"
+
+    consensus:
+      type: enum
+      values: [raft, byzantine, gossip, crdt]
+      required: false
+      description: "Consensus algorithm (for claude_flow_hive)"
+
+    worker_type:
+      type: string
+      required: false
+      description: "Background worker type (for claude_flow_worker)"
+
+    async:
+      type: boolean
+      required: false
+      default: false
+      description: "Run asynchronously (fire and forget)"
+
+    mcp_tools:
+      type: "string[]"
+      required: false
+      description: "MCP tools this executor uses"
 
 # ---------------------------------------------------------------------------
 # ValidationResult - Typed output for verification agents

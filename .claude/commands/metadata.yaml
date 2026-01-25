@@ -100,10 +100,35 @@
 #   - define: Establish specifications
 #   - orchestrate: Full tuple control
 
-version: "3.1"
-last_updated: "2026-01-21"
+version: "3.2"
+last_updated: "2026-01-25"
 schema_reference: ".claude/kernel/schema.yaml"
 template_registry: ".claude/templates/registry.yaml"
+executor_registry: ".claude/kernel/executors.yaml"
+
+# =============================================================================
+# EXECUTION HINTS (Dynamic Agent Decision)
+# =============================================================================
+# Primitives declare execution_hints that /step reads to dynamically decide:
+#   - How many agents to spawn
+#   - Whether to use swarm coordination
+#   - What execution pattern to apply
+#
+# execution_hints:
+#   parallelizable: true | false          # Can benefit from parallel execution?
+#   benefits_from_multiple_perspectives: true | false  # Does diverse viewpoints help?
+#   requires_coherence: true | false      # Needs single-voice consistency?
+#   max_agents: number                    # Upper bound if parallelizable
+#   model_preference: haiku | sonnet | opus
+#
+# /step evaluates hints + context to select execution pattern:
+#   - focused: agents=1, no swarm (default)
+#   - parallel_explore: agents=N, mesh topology
+#   - parallel_verify: agents=N, hierarchical topology
+#   - consensus: agents>=3, byzantine consensus
+#
+# See: .claude/kernel/executors.yaml for execution patterns.
+# =============================================================================
 
 # =============================================================================
 # PRIMITIVE COMMANDS (Irreducible Operations)
@@ -116,6 +141,13 @@ primitives:
     mode: divergent
     description: "Generate multiple options, explore solution space broadly"
     local_check: "At least 3 alternatives identified with pros/cons"
+    execution_hints:
+      parallelizable: true
+      benefits_from_multiple_perspectives: true
+      requires_coherence: false
+      max_agents: 5
+      model_preference: haiku
+      rationale: "Exploration benefits from diverse parallel search; cheap agents work well"
 
   observe:
     slot: Constraints
@@ -178,12 +210,24 @@ primitives:
     mode: compare
     description: "Compare alternatives, explore scenarios"
     local_check: "Comparison matrix with recommendation"
+    execution_hints:
+      parallelizable: true
+      benefits_from_multiple_perspectives: true
+      requires_coherence: false
+      max_agents: 4
+      model_preference: sonnet
+      rationale: "Parallel comparison of alternatives benefits from scatter-gather"
 
   design:
     slot: Strategy
     mode: plan
     description: "Plan implementation with domain-specific checklist"
     local_check: "Design document with checklist completion"
+    execution_hints:
+      parallelizable: false
+      requires_coherence: true
+      model_preference: sonnet
+      rationale: "Design requires coherent single perspective; parallel would fragment"
 
   # --- Check-executing (verify invariant) ---
   validate:
@@ -191,12 +235,26 @@ primitives:
     mode: verify_empirical
     description: "Test claims with evidence (empirical verification)"
     local_check: "Validation report with evidence layers"
+    execution_hints:
+      parallelizable: true
+      benefits_from_multiple_perspectives: true
+      requires_coherence: false
+      max_agents: 4
+      model_preference: haiku
+      rationale: "Parallel verification across evidence layers L1-L4"
 
   proof:
     slot: Check
     mode: verify_deductive
     description: "Construct formal deductive proof from axioms"
     local_check: "Proof structure with QED"
+    execution_hints:
+      parallelizable: true
+      requires_coherence: false
+      requires_consensus: true
+      min_agents: 3
+      model_preference: opus
+      rationale: "Critical proofs need multi-agent consensus; consensus pattern triggers"
 
   reflect:
     slot: Check
