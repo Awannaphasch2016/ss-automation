@@ -7,13 +7,23 @@ import {
 import * as path from "path";
 import { fileURLToPath } from "url";
 
-// Tool implementations
+// Knowledge retrieval tools
 import { getPrinciple, listPrinciples, searchPrinciples } from "./tools/principles.js";
 import { getCommand, listCommands } from "./tools/commands.js";
 import { loadSkill } from "./tools/skills.js";
 import { getDslpPattern, listDslpDomains } from "./tools/dslp.js";
 import { getAgent } from "./tools/agents.js";
 import { getClaudeMd } from "./tools/claude-md.js";
+
+// Protocol orchestration tools
+import {
+  tupleInit,
+  tupleGet,
+  tupleUpdate,
+  routeCommand,
+  evaluateGradient,
+  formatPrompt,
+} from "./tools/orchestration.js";
 
 // Get __dirname equivalent in ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -26,7 +36,7 @@ const CLAUDE_DIR = path.resolve(__dirname, "../../../..");
 const server = new Server(
   {
     name: "agent-kernel-mcp",
-    version: "1.0.0",
+    version: "2.0.0",
   },
   {
     capabilities: {
@@ -39,6 +49,9 @@ const server = new Server(
 server.setRequestHandler(ListToolsRequestSchema, async () => {
   return {
     tools: [
+      // =====================================================================
+      // KNOWLEDGE RETRIEVAL TOOLS (Layer 1 - existing)
+      // =====================================================================
       {
         name: "get_principle",
         description: "Get principle content by name from .claude/principles/",
@@ -136,7 +149,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "get_claude_md",
-        description: "Get complete CLAUDE.md content",
+        description: "Get complete CLAUDE.md content (full Agent Kernel protocol)",
         inputSchema: {
           type: "object",
           properties: {},
@@ -170,6 +183,170 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           required: ["agent_name"],
         },
       },
+
+      // =====================================================================
+      // PROTOCOL ORCHESTRATION TOOLS (Layer 2 - new)
+      // =====================================================================
+      {
+        name: "tuple_init",
+        description:
+          "Initialize a Thinking Tuple for a task. Returns a tuple ID for subsequent operations. This is the first step in the /run protocol.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            task: {
+              type: "string",
+              description: "The task to accomplish",
+            },
+            constraints: {
+              type: "array",
+              items: { type: "string" },
+              description: "Initial constraints (what we know/have)",
+            },
+            invariant: {
+              type: "array",
+              items: { type: "string" },
+              description: "Success criteria (what must be true at end)",
+            },
+          },
+          required: ["task"],
+        },
+      },
+      {
+        name: "tuple_get",
+        description:
+          "Get the current state of a Thinking Tuple by ID. Returns all slots, iteration count, gradient history, and status.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: {
+              type: "string",
+              description: "Tuple ID from tuple_init",
+            },
+          },
+          required: ["id"],
+        },
+      },
+      {
+        name: "tuple_update",
+        description:
+          "Update a slot in the Thinking Tuple. Slots: constraints, invariant, principles, strategy, check. Actions: append, replace, clear.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: {
+              type: "string",
+              description: "Tuple ID",
+            },
+            slot: {
+              type: "string",
+              description: "Which tuple slot to update",
+              enum: ["constraints", "invariant", "principles", "strategy", "check"],
+            },
+            action: {
+              type: "string",
+              description: "How to update: append (add items), replace (overwrite), clear (empty)",
+              enum: ["append", "replace", "clear"],
+            },
+            content: {
+              oneOf: [
+                { type: "string" },
+                { type: "array", items: { type: "string" } },
+              ],
+              description: "Content to add/replace (string or array of strings)",
+            },
+          },
+          required: ["id", "slot", "action", "content"],
+        },
+      },
+      {
+        name: "route_command",
+        description:
+          "Given a task intent, determine which primitive command to execute next. Uses metadata.yaml routing rules. Optionally considers current tuple state for context-aware routing.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            intent: {
+              type: "string",
+              description:
+                "What the model wants to do next (e.g., 'explore authentication options', 'verify the tests pass')",
+            },
+            tuple_id: {
+              type: "string",
+              description: "Optional: Tuple ID for context-aware routing",
+            },
+          },
+          required: ["intent"],
+        },
+      },
+      {
+        name: "evaluate_gradient",
+        description:
+          "Evaluate the gradient (learning progress) after a /step iteration. Returns recommendation to CONTINUE or TERMINATE. The model reports which gradient components changed.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            tuple_id: {
+              type: "string",
+              description: "Tuple ID",
+            },
+            knowledge: {
+              type: "boolean",
+              description: "Did we discover new knowledge? (entities, relations, insights)",
+            },
+            invariant: {
+              type: "boolean",
+              description: "Did we refine the invariant? (more precise or testable)",
+            },
+            evidence: {
+              type: "boolean",
+              description: "Did we strengthen evidence? (moved up evidence layers)",
+            },
+            confidence: {
+              type: "boolean",
+              description: "Did our certainty change? (hypotheses confirmed/refuted)",
+            },
+            action: {
+              type: "string",
+              description: "What action was taken this iteration (e.g., 'explore', 'implement', 'validate')",
+            },
+            notes: {
+              type: "string",
+              description: "Optional notes about what happened",
+            },
+          },
+          required: ["tuple_id", "knowledge", "invariant", "evidence", "confidence"],
+        },
+      },
+      {
+        name: "format_prompt",
+        description:
+          "Generate a cognitive prompt for an agent, injecting principles, tuple context, and skills. Use this to create prompts for spawned sub-agents.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            agent_type: {
+              type: "string",
+              description:
+                "Agent type: coder, researcher, reviewer, tester, planner (or any agent in registry)",
+            },
+            task: {
+              type: "string",
+              description: "The task for the agent to perform",
+            },
+            tuple_id: {
+              type: "string",
+              description: "Optional: Tuple ID to inject tuple context into prompt",
+            },
+            additional_principles: {
+              type: "array",
+              items: { type: "string" },
+              description: "Extra principles to load beyond agent defaults",
+            },
+          },
+          required: ["agent_type", "task"],
+        },
+      },
     ],
   };
 });
@@ -192,6 +369,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   try {
     switch (name) {
+      // Knowledge retrieval tools
       case "get_principle":
         return await getPrinciple(CLAUDE_DIR, args.name as string);
       case "list_principles":
@@ -216,6 +394,50 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         return await searchPrinciples(CLAUDE_DIR, args.keyword as string);
       case "get_agent":
         return await getAgent(CLAUDE_DIR, args.agent_name as string);
+
+      // Protocol orchestration tools
+      case "tuple_init":
+        return await tupleInit(
+          CLAUDE_DIR,
+          args.task as string,
+          args.constraints as string[] | undefined,
+          args.invariant as string[] | undefined
+        );
+      case "tuple_get":
+        return await tupleGet(CLAUDE_DIR, args.id as string);
+      case "tuple_update":
+        return await tupleUpdate(
+          CLAUDE_DIR,
+          args.id as string,
+          args.slot as string,
+          args.action as "append" | "replace" | "clear",
+          args.content as string | string[]
+        );
+      case "route_command":
+        return await routeCommand(
+          CLAUDE_DIR,
+          args.intent as string,
+          args.tuple_id as string | undefined
+        );
+      case "evaluate_gradient":
+        return await evaluateGradient(
+          CLAUDE_DIR,
+          args.tuple_id as string,
+          args.knowledge as boolean,
+          args.invariant as boolean,
+          args.evidence as boolean,
+          args.confidence as boolean,
+          args.action as string | undefined,
+          args.notes as string | undefined
+        );
+      case "format_prompt":
+        return await formatPrompt(
+          CLAUDE_DIR,
+          args.agent_type as string,
+          args.task as string,
+          args.tuple_id as string | undefined,
+          args.additional_principles as string[] | undefined
+        );
       default:
         throw new Error(`Unknown tool: ${name}`);
     }
@@ -236,7 +458,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error("Agent Kernel MCP server running on stdio");
+  console.error("Agent Kernel MCP server v2.0.0 running on stdio");
+  console.error("  Knowledge tools: 10 | Orchestration tools: 6 | Total: 16");
 }
 
 main().catch((error) => {

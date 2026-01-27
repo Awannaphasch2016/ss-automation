@@ -1,7 +1,7 @@
 {
   "name": "agent-kernel-mcp",
-  "version": "1.0.0",
-  "description": "MCP server exposing Agent Kernel prompts as tools",
+  "version": "2.0.0",
+  "description": "MCP server for Agent Kernel metacognition - knowledge retrieval + protocol orchestration",
   "type": "module",
   "main": "build/index.js",
   "scripts": {
