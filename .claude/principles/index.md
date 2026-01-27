@@ -17,6 +17,7 @@
 | **API integration** (Meta, Sheets) | [integration-principles.md](integration-principles.md) | #4, #7, #8 | Yes |
 | **Debugging loops**, concept analysis, **semantic clarification** | [meta-principles.md](meta-principles.md) | #9, #12, #28 | Yes |
 | **External services** (Vercel, GitHub) | [service-integration-principles.md](service-integration-principles.md) | Hub-spoke | Yes |
+| **n8n workflows** (build, debug, deploy) | [n8n-workflow-principles.md](n8n-workflow-principles.md) | #N1-N5 | Yes |
 
 **Not applicable to ss-automation**:
 - Database principles (#3, #5, #14) - no database
@@ -52,6 +53,11 @@
 
 **Load**: `meta-principles.md`
 
+### n8n Workflow Cluster
+**Keywords**: n8n, workflow, webhook, node, automation, pipeline, trigger, execution
+
+**Load**: `n8n-workflow-principles.md`
+
 ### Deployment Cluster (Future)
 **Keywords**: deploy, CI/CD, release, Lambda, GitHub Actions
 
@@ -68,6 +74,9 @@
 | Debug API integration issues | integration + meta |
 | Add date range filtering | data + integration |
 | Write tests for parser | testing + integration |
+| Build n8n workflow chain | n8n-workflow + integration |
+| Debug n8n webhook errors | n8n-workflow + meta |
+| Deploy n8n to cloud | n8n-workflow + configuration |
 
 ---
 
