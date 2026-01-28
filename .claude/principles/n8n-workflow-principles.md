@@ -2,11 +2,11 @@
 
 **Load when**: Building, debugging, or modifying n8n workflows. Keywords: n8n, workflow, webhook, node, automation, pipeline.
 
-**Principles**: #N1-N5 (n8n-specific)
+**Principles**: #N1-N8 (n8n-specific)
 
 **Related skills**: [n8n-workflow-development](../skills/n8n-workflow-development/)
 
-**Source**: Derived from WF-05/06/07 debugging session (2026-01-27). Five bugs, one root cause pattern.
+**Source**: Derived from WF-05/06/07/09 debugging sessions (2026-01-27 through 2026-01-28). Ten bugs across two sessions.
 
 ---
 
@@ -80,15 +80,17 @@ updateNode({ parameters: node.parameters });   // Write back everything
 
 ## Principle N3: Cloud vs Local Environment Parity
 
-**The problem**: n8n Cloud has restrictions that local/self-hosted n8n does not. Workflows built locally may fail silently on cloud deployment.
+**The problem**: n8n Cloud has restrictions that local/self-hosted n8n does not. Workflows built locally may fail silently on cloud deployment. This includes both runtime restrictions AND node version incompatibilities.
 
 **Known restrictions**:
 - `$env` variable access blocked (`N8N_BLOCK_ENV_ACCESS_IN_NODE` = true)
 - Filesystem access restricted
 - Custom node installation limited
 - Execution timeout limits differ
+- **Node typeVersion availability differs** — Cloud may not support the latest typeVersion (e.g., Google Sheets v4.7 is not available on Cloud, only v4.5)
+- **Node parameter formats change between typeVersions** — e.g., Execute Workflow v1.2 requires `__rl` resource locator format for `workflowId`, while v1.0 accepts plain strings
 
-**The rule**: Never use `$env` in workflows destined for n8n Cloud. Use n8n Variables or hardcoded values instead.
+**The rule**: Never use `$env` in workflows destined for n8n Cloud. Always verify node typeVersions are available in the target environment. When using `n8n_create_workflow` or deploying templates, check that typeVersions match what the target instance supports.
 
 ```javascript
 // BAD: Fails on n8n Cloud with "access to env vars denied"
@@ -96,10 +98,24 @@ updateNode({ parameters: node.parameters });   // Write back everything
 
 // GOOD: Hardcode or use n8n Variables feature
 `https://myinstance.app.n8n.cloud/webhook/my-path`
+
+// BAD: typeVersion not supported on Cloud
+{ type: "n8n-nodes-base.googleSheets", typeVersion: 4.7 }
+
+// GOOD: Use version known to work on target environment
+{ type: "n8n-nodes-base.googleSheets", typeVersion: 4.5 }
+
+// BAD: Execute Workflow v1.2 with plain string workflowId
+{ workflowId: "abc123" }
+
+// GOOD: Execute Workflow v1.2 with resource locator format
+{ workflowId: { __rl: true, mode: "id", value: "abc123" } }
 ```
 
 **Checklist**:
 - [ ] No `$env` references in any workflow expression
+- [ ] Node typeVersions verified against target environment
+- [ ] Execute Workflow nodes use correct parameter format for their typeVersion
 - [ ] Test workflows in the target environment (cloud vs local), not just locally
 - [ ] Document which environment each workflow is designed for
 
@@ -214,3 +230,127 @@ error = n8n_executions(action="get", id=exec_id, mode="error")
 #    - error.upstreamContext.sampleItems → What data the failing node received
 #    - error.executionPath → Which nodes ran successfully before failure
 ```
+
+---
+
+## Principle N6: Sub-Workflow Data Contracts (Defensive Output Handling)
+
+**The problem**: When workflow A calls sub-workflow B via Execute Workflow node, A receives whatever the **last-executed node** in B outputs — not necessarily the final node in B's design. If B has branching logic (Merge, IF, Switch) that short-circuits, B may return raw intermediate data instead of the expected output schema.
+
+**Source**: WF-09 has 20 nodes but only 6 execute because a Merge node with `mode: "chooseBranch"` deadlocks when only one branch fires. WF-07 receives `{files: [...], root_id: "..."}` instead of `{folder_url: "...", spreadsheet_url: "..."}`.
+
+**The rule**: Never assume a sub-workflow returns its designed output schema. Always handle partial/raw responses defensively in the calling workflow.
+
+```javascript
+// BAD: Assumes sub-workflow always returns designed schema
+const folderUrl = $('Archive').item.json.folder_url;
+const spreadsheetUrl = $('Archive').item.json.spreadsheet_url;
+
+// GOOD: Defensive fallback chain for multiple possible output shapes
+const archive = $('Archive').item.json;
+const folderId = archive.folder_url ? null :
+  (archive.root_id || archive.id ||
+   (archive.files && archive.files[0] && archive.files[0].id) || null);
+const folderUrl = archive.folder_url ||
+  (folderId ? `https://drive.google.com/drive/folders/${folderId}` : '-');
+```
+
+**Root causes of partial sub-workflow execution**:
+- **Merge node deadlock**: `chooseBranch` mode blocks when only one input fires
+- **IF/Switch short-circuit**: Only one branch executes, skipping downstream nodes
+- **Error in early node**: Sub-workflow error handler returns early
+- **executeWorkflowTrigger toggle**: Sub-workflow shows toggle error when opened outside parent context (expected behavior, not a bug)
+
+**Checklist**:
+- [ ] Calling workflow handles both full AND partial sub-workflow output
+- [ ] Fallback values or URL construction from raw IDs when designed URLs missing
+- [ ] Execution count check: verify expected number of nodes ran (`n8n_executions mode=summary`)
+- [ ] Merge nodes in sub-workflows use appropriate mode (`combine` vs `chooseBranch` vs `append`)
+- [ ] Sub-workflow tested both standalone AND from parent Execute Workflow node
+
+---
+
+## Principle N7: Merge Node Branch Semantics
+
+**The problem**: n8n Merge nodes have multiple modes with very different behavior. Choosing the wrong mode causes silent data loss or execution deadlock.
+
+**Source**: WF-09's "Merge Root" node with `mode: "chooseBranch"` caused only 6/20 nodes to execute because `chooseBranch` waits for ALL inputs before selecting one — if only one branch fires, the merge blocks indefinitely (within the sub-workflow execution context).
+
+**Merge modes and their gotchas**:
+
+| Mode | Behavior | Gotcha |
+|------|----------|--------|
+| `combine` / `combineAll` | Waits for both inputs, merges all items | Blocks if either input never fires |
+| `chooseBranch` | Waits for both inputs, outputs only one | **Deadlocks if only one branch fires** |
+| `append` | Waits for both inputs, concatenates items | Blocks if either input never fires |
+| `multiplex` | Cross-joins all items | Can produce very large output |
+
+**The rule**: For conditional branches where only ONE path fires (e.g., "folder exists OR create new folder"), do NOT use Merge. Use the IF node's built-in branching, or connect both branches directly to the next node.
+
+```
+// BAD: Merge waits for both branches, but only one fires
+IF (exists?) →  YES → Use existing → Merge → Continue
+              → NO  → Create new   → ↗
+
+// GOOD: Both branches connect directly to next step
+IF (exists?) →  YES → Use existing → Continue
+              → NO  → Create new   → Continue
+```
+
+**Checklist**:
+- [ ] Merge nodes only used when BOTH inputs are guaranteed to fire
+- [ ] For conditional paths (IF/Switch), connect branches directly to next node instead of merging
+- [ ] Test sub-workflows with all branch combinations (both paths, each path alone)
+- [ ] Check execution count: if fewer nodes run than expected, suspect a blocking Merge
+
+---
+
+## Principle N8: Expression Engine vs Code Node Semantics
+
+**The problem**: n8n has two execution contexts for JavaScript: **expression engine** (`={{ }}` in Set/other nodes) and **Code node** (full JavaScript). They behave differently for complex logic.
+
+**Source**: A `||` fallback chain in a Set node expression produced empty strings, while the equivalent logic in a Code node worked correctly. The expression engine evaluates templates differently than full JavaScript, particularly around short-circuit evaluation with string concatenation and object property access.
+
+**Key differences**:
+
+| Feature | Expression (`={{ }}`) | Code Node |
+|---------|----------------------|-----------|
+| Scope | Single template evaluation | Full JavaScript runtime |
+| Error handling | Swallows some errors silently | Throws on undefined access |
+| Complex logic | Unreliable with nested `||`, `&&`, ternary | Full JavaScript semantics |
+| Debugging | No console.log, no breakpoints | Can use `console.log`, try/catch |
+| Return value | Template string result | Explicit `return` items array |
+
+**The rule**: Use Code nodes for ANY logic more complex than simple field access. Reserve `={{ }}` expressions for simple property reads and string interpolation.
+
+```javascript
+// SAFE in expression: Simple field read
+={{ $('Node').item.json.field }}
+={{ $('Node').item.json.field || 'default' }}
+
+// UNSAFE in expression: Complex fallback chains
+={{ $('Node').item.json.a || $('Node').item.json.b || $('Node').item.json.c.d || '' }}
+// ↑ May produce unexpected results with undefined intermediate values
+
+// GOOD: Move complex logic to Code node
+const data = $('Node').item.json;
+const value = data.a || data.b || (data.c && data.c.d) || 'fallback';
+return [{ json: { result: value } }];
+```
+
+**When to use which**:
+
+| Complexity | Use | Example |
+|------------|-----|---------|
+| Read one field | Expression | `={{ $json.name }}` |
+| Read + simple fallback | Expression | `={{ $json.name \|\| 'Unknown' }}` |
+| Multi-level fallback | **Code node** | Nested object access with fallbacks |
+| Conditional logic | **Code node** | if/else, ternary with side effects |
+| String building from multiple sources | **Code node** | URL construction from partial data |
+| Data transformation | **Code node** | Map, filter, reduce operations |
+
+**Checklist**:
+- [ ] No complex `||` chains or ternary expressions in `={{ }}` templates
+- [ ] URL construction with fallback IDs done in Code nodes, not Set node expressions
+- [ ] Code nodes used for any logic that requires debugging or error handling
+- [ ] When a Set node expression produces unexpected results, rewrite as Code node before debugging further

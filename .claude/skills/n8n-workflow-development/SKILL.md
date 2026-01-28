@@ -7,7 +7,7 @@ description: Build, debug, and maintain n8n workflows using the n8n MCP tools. C
 
 **Focus**: Building and debugging n8n automation workflows via MCP tools
 
-**Source**: Patterns from WF-01 through WF-07 development (ss-automation project, 2026-01-27)
+**Source**: Patterns from WF-01 through WF-09 development (ss-automation project, 2026-01-27 through 2026-01-28)
 
 ---
 
@@ -96,6 +96,11 @@ Key fields from error response:
 | "JSON parameter needs to be valid JSON" | `$json` reads from wrong upstream node | Use `$('NodeName').item.json` |
 | "Cannot read property of undefined" | Referenced node output is empty | Check upstream node produced data |
 | All output fields are null | Final node reads from notification node | Fix to read from data node |
+| "The workflow execution data is empty" | Node typeVersion unsupported on target env | Downgrade typeVersion (e.g., googleSheets v4.7→v4.5) |
+| Sub-workflow returns unexpected schema | Merge/IF node short-circuits execution | Handle partial output defensively in caller (N6) |
+| Fewer nodes execute than expected | Merge node deadlock (one branch unfired) | Replace Merge with direct connections from both branches (N7) |
+| Set node expression produces empty string | Complex `\|\|` chain in `={{ }}` template | Move logic to Code node (N8) |
+| Execute Workflow "workflow not found" | workflowId wrong format for typeVersion | Use `__rl` resource locator format for v1.2+ (N3) |
 
 ### Step 4: Fix and Verify
 1. Read current workflow: `n8n_get_workflow(id, mode="full")`
@@ -181,5 +186,5 @@ $env.MY_VAR  // Blocked, throws "access to env vars denied"
 ## Load Principles
 
 When working on n8n workflows, always load:
-- [n8n-workflow-principles.md](../../principles/n8n-workflow-principles.md) — N1-N5
+- [n8n-workflow-principles.md](../../principles/n8n-workflow-principles.md) — N1-N8
 - [integration-principles.md](../../principles/integration-principles.md) — #4, #7, #8 (API integration)
