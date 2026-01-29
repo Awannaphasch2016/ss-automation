@@ -9,6 +9,11 @@ arg_schema:
 composition:
   - skill: sameness-testing
 
+# ALIAS NOTE: /squeeze is now an alias for /extract-behavior
+# This file is preserved for backward compatibility and detailed documentation.
+# See: .claude/commands/extract-behavior.md for the canonical command.
+alias_for: extract-behavior
+
 # Agent Kernel Protocol (Principle #29)
 domain: behavioral_fuzzing
 tuple_binding:
@@ -29,6 +34,9 @@ relations:
 ---
 
 # Squeeze Command
+
+> **Note**: `/squeeze` is now an alias for `/extract-behavior` (Layer 4 extraction primitive).
+> This documentation is preserved for detailed protocol reference.
 
 **Purpose**: Discover hidden behaviors through systematic fuzzing - find behaviors that aren't obvious from static analysis
 

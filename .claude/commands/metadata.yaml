@@ -100,8 +100,8 @@
 #   - define: Establish specifications
 #   - orchestrate: Full tuple control
 
-version: "3.2"
-last_updated: "2026-01-25"
+version: "3.3"
+last_updated: "2026-01-29"
 schema_reference: ".claude/kernel/schema.yaml"
 template_registry: ".claude/templates/registry.yaml"
 executor_registry: ".claude/kernel/executors.yaml"
@@ -129,6 +129,76 @@ executor_registry: ".claude/kernel/executors.yaml"
 #
 # See: .claude/kernel/executors.yaml for execution patterns.
 # =============================================================================
+
+# =============================================================================
+# EXTRACTION PRIMITIVES (Domain-Polymorphic 4-Layer Model)
+# =============================================================================
+#
+# Extraction primitives are domain-agnostic commands that extract properties
+# from targets. They align with Principle #25 (Universal Property Verification)
+# and the 4-layer sameness model.
+#
+# Each primitive extracts one layer:
+#   L1 (Elements): What exists → /extract-structure
+#   L2 (Appearance): How it looks → /extract-style
+#   L3 (Spatial): How things relate → /extract-layout
+#   L4 (Behavior): How it responds → /extract-behavior
+#
+# Domain bindings (implementations) are defined in domain_packs/registry.yaml
+
+extraction_primitives:
+  extract-structure:
+    layer: L1_elements
+    slot: Constraints
+    mode: extract
+    domain_polymorphic: true
+    description: "Extract structural elements (what exists) from a target"
+    local_check: "StructureSpec extracted with element inventory"
+    domain_bindings:
+      website: [DOM_parser, component_detector]
+      api: [OpenAPI_parser, endpoint_discovery]
+      codebase: [AST_parser, module_graph]
+      database: [schema_introspection, relation_mapper]
+
+  extract-style:
+    layer: L2_appearance
+    slot: Constraints
+    mode: extract
+    domain_polymorphic: true
+    description: "Extract visual style (how it looks) from a target"
+    local_check: "StyleSpec extracted with design tokens"
+    domain_bindings:
+      website: [CSS_extractor, computed_styles, design_token_parser]
+      api: [response_format_analyzer, content_type_parser]
+      codebase: [linter_rules, naming_convention_detector]
+      database: [type_analyzer, naming_convention_detector]
+
+  extract-layout:
+    layer: L3_spatial
+    slot: Constraints
+    mode: extract
+    domain_polymorphic: true
+    description: "Extract spatial relationships (how things relate) from a target"
+    local_check: "LayoutSpec extracted with spatial relationships"
+    domain_bindings:
+      website: [bounding_box_analyzer, flexbox_grid_detector, viewport_observer]
+      api: [resource_relationship_mapper, endpoint_hierarchy_analyzer]
+      codebase: [dependency_graph, call_hierarchy, import_analyzer]
+      database: [foreign_key_mapper, ERD_generator]
+
+  extract-behavior:
+    layer: L4_behavior
+    slot: Constraints
+    mode: extract
+    domain_polymorphic: true
+    description: "Extract behaviors (how it responds) from a target"
+    local_check: "BehaviorSpec extracted with interaction inventory"
+    aliases: [squeeze]  # Backward compatibility
+    domain_bindings:
+      website: [Playwright_instrumentation, scroll_observer, event_listener_detector]
+      api: [request_pattern_recorder, rate_limit_detector, error_response_analyzer]
+      codebase: [test_coverage_analyzer, side_effect_detector, runtime_profiler]
+      database: [trigger_analyzer, cascade_detector, constraint_validator]
 
 # =============================================================================
 # PRIMITIVE COMMANDS (Irreducible Operations)
@@ -398,6 +468,10 @@ aliases:
     mode_override: multi_way
     description: "Multi-way comparison (alias for what-if)"
 
+  squeeze:
+    delegates_to: extract-behavior
+    description: "Discover hidden behaviors (alias for extract-behavior)"
+
   summary:
     delegates_to: consolidate
     mode_override: communication_focus
@@ -497,11 +571,13 @@ spec_commands:
     slot: Invariant
     description: "Analyze hotspots for restructuring spec"
 
-  squeeze:
-    dslp: behavioral_invariant
-    operation: extract
-    slot: Constraints
-    description: "Extract hidden behaviors into behavioral spec"
+  # NOTE: /squeeze is now an alias for /extract-behavior (extraction primitive)
+  # Kept here for reference to show DSLP relationship
+  # squeeze:
+  #   dslp: behavioral_invariant
+  #   operation: extract
+  #   slot: Constraints
+  #   description: "Extract hidden behaviors into behavioral spec"
 
   locate:
     dslp: null  # No DSL, pure exploration

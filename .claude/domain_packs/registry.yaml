@@ -11,8 +11,8 @@
 # Every specification implicitly or explicitly uses a DSLP.
 # This registry makes the DSLP explicit.
 
-version: "1.0"
-last_updated: "2026-01-20"
+version: "1.1"
+last_updated: "2026-01-29"
 
 # =============================================================================
 # THE THREE-LAYER MODEL
@@ -233,6 +233,148 @@ dsls:
 
     status: active
     maturity: production
+
+# =============================================================================
+# DOMAIN EXTRACTION BINDINGS
+# =============================================================================
+#
+# These bindings define how extraction primitives (/extract-*) are implemented
+# for each domain. Each domain provides tools/methods for extracting each layer.
+#
+# Layers (Principle #25):
+#   L1 (Elements): What exists
+#   L2 (Appearance): How it looks
+#   L3 (Spatial): How things relate
+#   L4 (Behavior): How it responds
+
+domain_extraction_bindings:
+  # ---------------------------------------------------------------------------
+  # Website Domain
+  # ---------------------------------------------------------------------------
+  website:
+    description: "Web pages, landing pages, SPAs"
+    detection_patterns:
+      - "https?://"
+      - "*.html"
+      - "localhost:"
+
+    extraction:
+      L1_structure:
+        tools: [DOM_parser, component_detector]
+        output: "DOM tree, component inventory"
+        methods:
+          - "document.querySelectorAll for element enumeration"
+          - "React DevTools for component detection"
+
+      L2_style:
+        tools: [CSS_extractor, computed_styles, design_token_parser]
+        output: "design tokens, color palette, typography scale"
+        methods:
+          - "getComputedStyle() for all elements"
+          - "CSS variable extraction from :root"
+          - "Font family and size analysis"
+
+      L3_layout:
+        tools: [bounding_box_analyzer, flexbox_grid_detector, viewport_observer]
+        output: "spatial relationships, layout patterns, responsive breakpoints"
+        methods:
+          - "getBoundingClientRect() for position analysis"
+          - "Flexbox/Grid layout detection"
+          - "Responsive breakpoint testing"
+
+      L4_behavior:
+        tools: [Playwright_instrumentation, scroll_observer, event_listener_detector]
+        output: "animations, interactions, scroll behaviors"
+        methods:
+          - "Playwright for runtime behavior capture"
+          - "IntersectionObserver monitoring"
+          - "Event listener enumeration"
+
+  # ---------------------------------------------------------------------------
+  # API Domain
+  # ---------------------------------------------------------------------------
+  api:
+    description: "REST APIs, GraphQL endpoints"
+    detection_patterns:
+      - "openapi.yaml"
+      - "swagger.json"
+      - "/api/"
+      - "application/json"
+
+    extraction:
+      L1_structure:
+        tools: [OpenAPI_parser, endpoint_discovery]
+        output: "endpoint list, schema inventory"
+
+      L2_style:
+        tools: [response_format_analyzer, content_type_parser]
+        output: "response formats, content styles"
+
+      L3_layout:
+        tools: [resource_relationship_mapper, endpoint_hierarchy_analyzer]
+        output: "resource graph, endpoint relationships"
+
+      L4_behavior:
+        tools: [request_pattern_recorder, rate_limit_detector, error_response_analyzer]
+        output: "request/response patterns, rate limits, error behaviors"
+
+  # ---------------------------------------------------------------------------
+  # Codebase Domain
+  # ---------------------------------------------------------------------------
+  codebase:
+    description: "Source code repositories"
+    detection_patterns:
+      - "src/"
+      - "*.py"
+      - "*.ts"
+      - "*.js"
+      - "package.json"
+      - "pyproject.toml"
+
+    extraction:
+      L1_structure:
+        tools: [AST_parser, module_graph]
+        output: "module tree, function inventory"
+
+      L2_style:
+        tools: [linter_rules, naming_convention_detector]
+        output: "code style rules, naming patterns"
+
+      L3_layout:
+        tools: [dependency_graph, call_hierarchy, import_analyzer]
+        output: "module dependencies, call graph"
+
+      L4_behavior:
+        tools: [test_coverage_analyzer, side_effect_detector, runtime_profiler]
+        output: "test coverage, side effects, performance characteristics"
+
+  # ---------------------------------------------------------------------------
+  # Database Domain
+  # ---------------------------------------------------------------------------
+  database:
+    description: "Database schemas, data models"
+    detection_patterns:
+      - "*.sql"
+      - "migrations/"
+      - "schema.prisma"
+      - "alembic/"
+
+    extraction:
+      L1_structure:
+        tools: [schema_introspection, relation_mapper]
+        output: "table list, relation inventory"
+
+      L2_style:
+        tools: [type_analyzer, naming_convention_detector]
+        output: "data type patterns, naming conventions"
+
+      L3_layout:
+        tools: [foreign_key_mapper, ERD_generator]
+        output: "entity relationships, table dependencies"
+
+      L4_behavior:
+        tools: [trigger_analyzer, cascade_detector, constraint_validator]
+        output: "triggers, cascades, constraint behaviors"
 
 # =============================================================================
 # DSL RELATIONSHIPS

@@ -178,6 +178,17 @@ Elements match ≠ Appearance match ≠ Spatial match ≠ Behavior match
 All four layers required for full "same" claim
 ```
 
+**Extraction Primitives** (domain-polymorphic commands for each layer):
+
+| Layer | Command | Extracts | Domain Examples |
+|-------|---------|----------|-----------------|
+| L1 | `/extract-structure` | What exists | DOM, endpoints, modules, tables |
+| L2 | `/extract-style` | How it looks | CSS tokens, response formats, naming |
+| L3 | `/extract-layout` | How things relate | Spatial positions, dependencies, ERD |
+| L4 | `/extract-behavior` | How it responds | Animations, rate limits, side effects |
+
+These primitives are **domain-polymorphic**—same command, different implementation per domain (website, api, codebase, database). See [domain_packs/registry.yaml](.claude/domain_packs/registry.yaml) for domain bindings.
+
 **Layer 4 (Behavior) Verification Requirements**:
 
 ⚠️ **CRITICAL**: Behavior verification REQUIRES runtime testing, not just code inspection.
@@ -205,8 +216,8 @@ All four layers required for full "same" claim
 **Integration with Principle #20**: "Reading code ≠ Verifying code works" applies especially to Layer 4.
 
 **Behavior Verification Tools** (Layer 4):
-- `/sameness "original" "clone"` - Run full sameness test with instrumentation
-- `/squeeze "url"` - Discover hidden behaviors through fuzzing
+- `/sameness "original" "clone"` - Run full sameness test with instrumentation (uses all 4 extraction primitives)
+- `/extract-behavior "url"` - Extract behaviors from a target (alias: `/squeeze`)
 - `/compare-behavior "element"` - Compare specific behavior between sites
 
 See [sameness-testing skill](.claude/skills/sameness-testing/) for Playwright-based instrumentation.
