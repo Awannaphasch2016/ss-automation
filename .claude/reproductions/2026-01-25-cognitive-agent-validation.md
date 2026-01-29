@@ -7,10 +7,10 @@
 
 ## Prerequisites
 
-1. **Agent Kernel MCP Server** must be built and available:
+1. **Agent Kernel MCP Server** available via npx (standalone repo):
    ```bash
-   cd /home/anak/dev/ss-automation/.claude/integrations/agent-kernel-mcp
-   npm run build
+   # Standalone repo at /home/anak/dev/agent-kernel-mcp
+   # Or via npx when published: npx @agent-kernel/mcp
    ```
 
 2. **MCP Configuration** in `.mcp.json`:
@@ -18,8 +18,8 @@
    {
      "mcpServers": {
        "agent-kernel": {
-         "command": "node",
-         "args": ["/home/anak/dev/ss-automation/.claude/integrations/agent-kernel-mcp/build/index.js"]
+         "command": "npx",
+         "args": ["-y", "/home/anak/dev/agent-kernel-mcp"]
        }
      }
    }
@@ -377,8 +377,8 @@ Loading new knowledge:
 
 ### MCP Tools Not Found
 ```bash
-# Rebuild the MCP server
-cd /home/anak/dev/ss-automation/.claude/integrations/agent-kernel-mcp
+# Rebuild the standalone MCP server
+cd /home/anak/dev/agent-kernel-mcp
 npm run build
 ```
 
