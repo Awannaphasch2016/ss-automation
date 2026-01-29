@@ -195,14 +195,33 @@ export async function tupleUpdate(
 // =============================================================================
 
 export async function routeCommand(claudeDir: string, intent: string, tupleId?: string) {
-  // Load command metadata
+  // Load command metadata (with embedded fallback for fresh projects)
   const metadataPath = path.join(claudeDir, ".claude", "commands", "metadata.yaml");
-  if (!(await fileExists(metadataPath))) {
-    throw new Error("Command metadata.yaml not found");
-  }
+  let primitives: Record<string, any> = {};
 
-  const metadata = await parseYamlFile(metadataPath);
-  const primitives = metadata.primitives || {};
+  if (await fileExists(metadataPath)) {
+    const metadata = await parseYamlFile(metadataPath);
+    primitives = metadata.primitives || {};
+  } else {
+    // Embedded fallback primitive definitions for fresh projects (no .claude/ directory)
+    primitives = {
+      explore: { slot: "Constraints", mode: "divergent_exploration", description: "Systematically explore solution space", local_check: "New options or insights discovered", execution_hints: { parallelizable: true, max_agents: 5, model_preference: "haiku" } },
+      understand: { slot: "Invariant", mode: "mental_model_building", description: "Build understanding of concepts", local_check: "Mental model articulated clearly", execution_hints: { parallelizable: false } },
+      decompose: { slot: "Invariant", mode: "structural_breakdown", description: "Break problem into sub-components", local_check: "Components identified with dependencies", execution_hints: { parallelizable: false } },
+      "what-if": { slot: "Strategy", mode: "comparative_analysis", description: "Compare alternatives and tradeoffs", local_check: "Alternatives ranked with rationale", execution_hints: { parallelizable: true, max_agents: 3 } },
+      validate: { slot: "Check", mode: "verification", description: "Verify claims with evidence", local_check: "Evidence level documented (Layer 1-4)", execution_hints: { parallelizable: true, max_agents: 3 } },
+      observe: { slot: "Constraints", mode: "observation", description: "Capture observations without interpretation", local_check: "Observations recorded factually", execution_hints: { parallelizable: false } },
+      trace: { slot: "Constraints", mode: "causal_analysis", description: "Follow causal chains forward or backward", local_check: "Causal chain documented", execution_hints: { parallelizable: false } },
+      hypothesis: { slot: "Constraints", mode: "hypothesis_generation", description: "Generate testable explanations", local_check: "Hypotheses are testable and falsifiable", execution_hints: { parallelizable: true, max_agents: 3 } },
+      consolidate: { slot: "Constraints", mode: "knowledge_synthesis", description: "Synthesize scattered knowledge", local_check: "Knowledge organized and accessible", execution_hints: { parallelizable: false } },
+      specify: { slot: "Invariant", mode: "formal_specification", description: "Create formal specification", local_check: "Spec is precise and testable", execution_hints: { parallelizable: false } },
+      design: { slot: "Strategy", mode: "solution_design", description: "Design a solution approach", local_check: "Design addresses constraints and invariant", execution_hints: { parallelizable: false } },
+      invariant: { slot: "Check", mode: "invariant_identification", description: "Identify behavioral invariants", local_check: "Invariants are verifiable", execution_hints: { parallelizable: false } },
+      reconcile: { slot: "Check", mode: "convergence", description: "Converge violations back to compliance", local_check: "Delta reduced toward zero", execution_hints: { parallelizable: false } },
+      reflect: { slot: "Check", mode: "metacognitive_analysis", description: "Analyze reasoning progress", local_check: "Stuck patterns identified or progress confirmed", execution_hints: { parallelizable: false } },
+      implement: { slot: "Constraints", mode: "artifact_creation", description: "Write code or create artifacts", local_check: "Artifacts created and functional", execution_hints: { parallelizable: false } },
+    };
+  }
 
   // Intent-to-primitive routing rules
   // These encode the Tuple Router from Principle #26
@@ -538,7 +557,7 @@ export async function formatPrompt(
     }
   }
 
-  // Load principles content
+  // Load principles content (gracefully handle missing directory for fresh projects)
   const principleNames = [
     ...(agentProfile.principles || []),
     ...(additionalPrinciples || []),
@@ -546,14 +565,33 @@ export async function formatPrompt(
   let principlesContent = "";
   if (principleNames.length > 0) {
     const principlesDir = path.join(claudeDir, ".claude", "principles");
-    for (const name of principleNames) {
+    try {
       const files = await listFiles(principlesDir, ".md");
-      for (const file of files) {
-        const filePath = path.join(principlesDir, file);
-        const content = await readFile(filePath);
-        if (content.toLowerCase().includes(name.toLowerCase())) {
-          principlesContent += `\n### ${name}\n${content.slice(0, 500)}...\n`;
-          break;
+      for (const name of principleNames) {
+        for (const file of files) {
+          const filePath = path.join(principlesDir, file);
+          const content = await readFile(filePath);
+          if (content.toLowerCase().includes(name.toLowerCase())) {
+            principlesContent += `\n### ${name}\n${content.slice(0, 500)}...\n`;
+            break;
+          }
+        }
+      }
+    } catch {
+      // Fresh project - no principles directory. Use embedded summaries.
+      const embeddedPrinciples: Record<string, string> = {
+        "defensive-programming": "Fail fast and visibly. Silent failures hide bugs. Validate at startup, not on first use.",
+        "error-handling-duality": "Distinguish between operational errors (retry) and programmer errors (crash). Handle each appropriately.",
+        "progressive-evidence": "Execution completion ≠ success. Verify through layers: status codes → payloads → logs → ground truth.",
+        "execution-boundary": "Reading code ≠ verifying it works. Test at execution boundaries.",
+        "testing-anti-patterns": "Avoid: testing implementation details, over-mocking, testing trivial code, brittle assertions.",
+        "cross-boundary-testing": "Test across service boundaries with contract tests and integration tests.",
+        "thinking-tuple": "Structure reasoning as (Constraints, Invariant, Principles, Strategy, Check).",
+      };
+      for (const name of principleNames) {
+        const summary = embeddedPrinciples[name];
+        if (summary) {
+          principlesContent += `\n### ${name}\n${summary}\n`;
         }
       }
     }

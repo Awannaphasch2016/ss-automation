@@ -1,24 +1,39 @@
 {
   "mcpServers": {
-    "claude-flow": {
+    "agent-kernel": {
       "command": "npx",
-      "args": ["-y", "@claude-flow/cli@latest"]
+      "args": [
+        "-y",
+        "./.claude/integrations/agent-kernel-mcp"
+      ]
     },
     "linear": {
-      "command": "/home/anak/dev/ss-automation/scripts/mcp_wrapper_linear.sh",
-      "args": []
-    },
-    "n8n": {
       "command": "npx",
-      "args": ["-y", "@n8n/n8n-mcp"],
-      "env": {
-        "N8N_HOST": "${N8N_HOST}",
-        "N8N_API_KEY": "${N8N_API_KEY}"
-      }
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://mcp.linear.app/mcp"
+      ]
     },
-    "agent-kernel": {
-      "command": "node",
-      "args": ["/home/anak/dev/ss-automation/.claude/integrations/agent-kernel-mcp/build/index.js"]
+    "blackboard": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "./.claude/integrations/blackboard-mcp"
+      ]
+    },
+    "graphiti": {
+      "command": "uv",
+      "args": [
+        "run",
+        "graphiti_mcp_server.py"
+      ],
+      "env": {
+        "NEO4J_URI": "bolt://localhost:6380",
+        "NEO4J_USER": "",
+        "NEO4J_PASSWORD": "",
+        "GRAPHITI_GROUP_ID": "ss-automation"
+      }
     }
   }
 }

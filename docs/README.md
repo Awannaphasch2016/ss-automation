@@ -58,6 +58,15 @@ This project uses a tiered documentation system:
 
 ---
 
+## Agent Kernel
+
+- [Consciousness Architecture Guide](guides/consciousness-architecture.md) - Multi-layered system design through functional consciousness lens
+- [Memory Systems Guide](guides/memory-systems.md) - Memory type taxonomy and tooling mappings
+- [Thinking Tuple Protocol](guides/thinking-tuple-protocol.md) - Working memory and reasoning protocol
+- [Behavioral Invariant Verification](guides/behavioral-invariant-verification.md) - Universal property verification
+
+---
+
 ## Reference
 
 ### Infrastructure

@@ -1,0 +1,29 @@
+{
+  "name": "@blackboard/mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Blackboard episodic memory - concurrent fact sharing and work claiming",
+  "type": "module",
+  "main": "build/index.js",
+  "bin": {
+    "blackboard-mcp": "./bin/cli.js"
+  },
+  "files": [
+    "build",
+    "bin"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node build/index.js",
+    "dev": "tsc && node build/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.5.0",
+    "yaml": "^2.3.4",
+    "proper-lockfile": "^4.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/proper-lockfile": "^4.1.4",
+    "typescript": "^5.0.0"
+  }
+}

@@ -39,7 +39,7 @@ For complete component inventory, technology stack, and directory structure, see
 
 ## Tier-0: Core Principles (ALWAYS Apply)
 
-These 11 principles guide EVERY task. They are non-negotiable.
+These 12 principles guide EVERY task. They are non-negotiable.
 
 ### 0. Linear Task Management (Team Visibility)
 For multi-step tasks or long-running sessions, use Linear MCP to create and track issues so the team can monitor progress in real-time.
@@ -982,13 +982,12 @@ hints = primitive.execution_hints
 context = evaluate_context(task)
 agents = decide_agent_count(hints, context)
 
-# Execute via unified backend
+# Execute via Claude Code Task tool
 if agents == 1:
-    # Zero overhead path
+    # Single agent path
     Task({ prompt: primitive.prompt, subagent_type: agent_type })
 else:
-    # Swarm coordination
-    Bash("npx @claude-flow/cli@latest swarm init --topology mesh --max-agents {agents}")
+    # Parallel agents (run in background)
     for partition in task_partitions:
         Task({
             prompt: f"{primitive.prompt} Focus: {partition}",
@@ -1041,6 +1040,84 @@ Patterns are more accurate because:
 
 See [Executor Registry](.claude/kernel/executors.yaml) and [ExecutorSpec in Schema](.claude/kernel/schema.yaml).
 
+### 33. Consciousness Architecture
+
+**Problem**: How should we think about the relationship between CLAUDE.md, Blackboard, Agent Kernel, and Claude Code? Without a coherent mental model, components get misused.
+
+**Solution**: The **Consciousness Architecture** maps to functional consciousness from cognitive science. It's a multi-layered system where each layer has a precise cognitive analogue.
+
+**Key Insight**: The breakthrough is the **Self layer** (CLAUDE.md). Unlike standard cognitive architectures (ACT-R, SOAR), this architecture has an explicit representation of identity, preferences, and values that shapes ALL processing. This is what makes it a *consciousness* architecture rather than merely *cognitive*.
+
+**The Four-Layer Model**:
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  SELF / IDENTITY                              │  CLAUDE.md           │
+│  "Who am I? What do I value?"                 │  Preferences, context│
+├───────────────────────────────────────────────┼──────────────────────┤
+│  EPISODIC MEMORY         │  SEMANTIC MEMORY   │  PROCEDURAL MEMORY   │
+│  Blackboard MCP          │  Graphiti MCP      │  Agent Kernel MCP    │
+│  "What happened"         │  "What is true"    │  "How to think"      │
+├───────────────────────────────────────────────┴──────────────────────┤
+│  COGNITION + EXECUTION                        │  Claude Code         │
+│  "Think and act"                              │  Tools, reasoning    │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+**Layer Mappings**:
+
+| Cognitive Layer | Implementation | Function | Loading |
+|-----------------|----------------|----------|---------|
+| **Self** | CLAUDE.md | Identity, preferences, constraints | Every turn |
+| **Episodic Memory** | Blackboard MCP | Path-dependent experiences (ADRs, journals) | On demand |
+| **Semantic Memory** | Graphiti MCP | Context-free facts (entities, relations) | On demand |
+| **Procedural Memory** | Agent Kernel MCP | How-to-think patterns (principles, commands) | On demand |
+| **Working Memory** | Thinking Tuple | Active problem state | Active context |
+| **Priming** | Context Window | Recently activated concepts | Automatic |
+| **Prospective Memory** | Linear MCP | Future intentions (tasks, reminders) | On demand |
+
+**Why This Model Matters**:
+
+1. **Self Layer (CLAUDE.md)**: Like human identity, always present. Preferences shape ALL cognition. Small and persistent.
+
+2. **Episodic vs Semantic**: Don't mix them! Episodic = "we chose X because of Y on date Z". Semantic = "X has property Y" (no timestamp needed).
+
+3. **Procedural is Implicit**: Principles should activate automatically when relevant, not require explicit lookup.
+
+4. **Working Memory is Limited**: Don't overload the Tuple. Offload to episodic/semantic memory.
+
+**The Feedback Loops**:
+```
+Self → Cognition → Memory → Self
+  └── Experience shapes preferences
+
+Metacognition → Cognition → Memory → Metacognition
+  └── Patterns inform future reflection
+```
+
+**Dual Process Mapping** (Kahneman):
+- **System 1** (Fast): CLAUDE.md + Claude Code = Chat mode
+- **System 2** (Slow): Agent Kernel + Blackboard = Kernel mode
+
+**Terminology**:
+
+| Term | Refers To | Location |
+|------|-----------|----------|
+| **Agent Kernel Protocol** | Specification/theory | `.claude/` + `docs/` |
+| **Agent Kernel MCP** | MCP server implementation | `agent-kernel-mcp/` repo |
+| **Agent Kernel Runtime** | Full integrated system | Deployed |
+
+**Extensibility**:
+
+Additional consciousness aspects can be implemented via programming or prompting techniques:
+- **Attention/Salience**: Via prompting techniques or Tuple extensions
+- **Agency/Volition**: Via decision logging in Blackboard
+- **Affect/Valence**: Via gradient-derived signals
+- **Self-Model**: Via explicit capability tracking
+- **Temporal Unity**: Via session narrative in Blackboard
+
+See [Consciousness Architecture Guide](docs/guides/consciousness-architecture.md) and [Memory Systems Guide](docs/guides/memory-systems.md).
+
 ---
 
 ## Principle Routing Index
@@ -1055,6 +1132,7 @@ See [Executor Registry](.claude/kernel/executors.yaml) and [ExecutorSpec in Sche
 | **Secrets/config** | [configuration-principles](.claude/principles/configuration-principles.md) | #13, #24 |
 | **API/error handling** | [integration-principles](.claude/principles/integration-principles.md) | #4, #7, #8, #22 |
 | **Debugging/analysis** | [meta-principles](.claude/principles/meta-principles.md) | #9, #12, #17 |
+| **MCP / Occam's Razor** | [mcp-adoption-principles](.claude/principles/mcp-adoption-principles.md) | #34 |
 
 See [Principles Index](.claude/principles/index.md) for keyword triggers and multi-cluster scenarios.
 
@@ -1096,6 +1174,8 @@ See [Principles Index](.claude/principles/index.md) for keyword triggers and mul
 | 30 | Semantic Inheritance | 0 | Core | Yes |
 | 31 | Execution Modes | 0 | Core | Yes |
 | 32 | Cognitive Architecture | 0 | Core | Yes |
+| 33 | Consciousness Architecture | 0 | Core | Yes |
+| 34 | Occam's Razor Implementation | 0 | Core | Yes |
 
 **Legend**: Yes = applies now | Future = when deployment added | No = not applicable
 

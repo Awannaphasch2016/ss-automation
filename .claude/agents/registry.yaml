@@ -1,25 +1,10 @@
-# Agent Registry - Auto-generated from .claude/agents/
-# Version: 1.0
+# Agent Registry - Agent Kernel Native Agents
+# Version: 1.1
 # Generated: 2026-01-26
-# Total agents: 95
+# Total agents: 39
 
-version: "1.0"
+version: "1.1"
 schema_version: "1.0"
-
-# Registry Schema
-# Each agent entry contains:
-#   file: string          - Relative path from .claude/agents/
-#   type: string          - Agent category (developer, analyst, coordinator, etc.)
-#   description: string   - What this agent does
-#   color: string?        - Optional display color
-#   capabilities: string[]? - What this agent can do
-#   tools: string[]?      - MCP tools this agent uses
-#   priority: string?     - Priority level (high, normal, low)
-#   principles: string[]? - Mapped principles for cognitive injection
-#   skills: string[]?     - Mapped skills for cognitive injection
-#   tuple_binding:        - How this agent contributes to Thinking Tuple
-#     slot: string        - Constraints | Invariant | Strategy | Check
-#     effect: string      - expand | define | plan | execute | verify
 
 agents:
   # =============================================================================
@@ -92,7 +77,6 @@ agents:
       - type-system-integration
     skills:
       - code-review
-      - verification-quality
     tuple_binding:
       slot: Check
       effect: verify
@@ -137,8 +121,6 @@ agents:
       - commands-as-modes
       - execution-modes
       - cognitive-architecture
-    skills:
-      - sparc-methodology
     tuple_binding:
       slot: Strategy
       effect: plan
@@ -161,7 +143,6 @@ agents:
     principles:
       - progressive-evidence
       - execution-boundary
-    skills: []
     tuple_binding:
       slot: Constraints
       effect: expand
@@ -180,8 +161,6 @@ agents:
     principles:
       - progressive-evidence
       - universal-property-verification
-    skills:
-      - verification-quality
     tuple_binding:
       slot: Check
       effect: verify
@@ -198,7 +177,6 @@ agents:
     priority: normal
     principles:
       - defensive-programming
-    skills: []
     tuple_binding:
       slot: Strategy
       effect: execute
@@ -216,499 +194,9 @@ agents:
     principles:
       - defensive-programming
       - logging-discipline
-    skills: []
     tuple_binding:
       slot: Strategy
       effect: execute
-    model_preference: haiku
-
-  # =============================================================================
-  # CONSENSUS AGENTS (Distributed systems)
-  # =============================================================================
-
-  byzantine-coordinator:
-    file: consensus/byzantine-coordinator.md
-    type: coordinator
-    description: Coordinates Byzantine fault-tolerant consensus protocols with malicious actor detection
-    color: "#9C27B0"
-    capabilities:
-      - pbft_consensus
-      - malicious_detection
-      - message_authentication
-      - view_management
-      - attack_mitigation
-    priority: high
-    principles:
-      - defensive-programming
-      - progressive-evidence
-    skills: []
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: sonnet
-
-  performance-benchmarker:
-    file: consensus/performance-benchmarker.md
-    type: analyst
-    description: Implements comprehensive performance benchmarking for distributed consensus protocols
-    color: "#FF5722"
-    capabilities:
-      - benchmark_execution
-      - metrics_collection
-      - performance_analysis
-    priority: normal
-    principles:
-      - progressive-evidence
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: haiku
-
-  crdt-synchronizer:
-    file: consensus/crdt-synchronizer.md
-    type: coordinator
-    description: Implements Conflict-free Replicated Data Types for eventually consistent state synchronization
-    color: "#00BCD4"
-    capabilities:
-      - crdt_operations
-      - state_synchronization
-      - conflict_resolution
-    priority: normal
-    principles:
-      - defensive-programming
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  raft-manager:
-    file: consensus/raft-manager.md
-    type: coordinator
-    description: Manages Raft consensus algorithm with leader election and log replication
-    color: "#4CAF50"
-    capabilities:
-      - leader_election
-      - log_replication
-      - membership_management
-    priority: high
-    principles:
-      - defensive-programming
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  gossip-coordinator:
-    file: consensus/gossip-coordinator.md
-    type: coordinator
-    description: Coordinates gossip-based consensus protocols for scalable eventually consistent systems
-    color: "#FF9800"
-    capabilities:
-      - gossip_protocol
-      - rumor_spreading
-      - anti_entropy
-    priority: normal
-    principles:
-      - progressive-evidence
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: haiku
-
-  security-manager:
-    file: consensus/security-manager.md
-    type: coordinator
-    description: Implements comprehensive security mechanisms for distributed consensus protocols
-    color: "#F44336"
-    capabilities:
-      - authentication
-      - encryption
-      - access_control
-      - audit_logging
-    priority: high
-    principles:
-      - defensive-programming
-      - secret-management
-    skills: []
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: sonnet
-
-  quorum-manager:
-    file: consensus/quorum-manager.md
-    type: coordinator
-    description: Implements dynamic quorum adjustment and intelligent membership management
-    color: "#673AB7"
-    capabilities:
-      - quorum_calculation
-      - membership_changes
-      - fault_tolerance
-    priority: normal
-    principles:
-      - defensive-programming
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  # =============================================================================
-  # GITHUB AGENTS (Repository and PR management)
-  # =============================================================================
-
-  multi-repo-swarm:
-    file: github/multi-repo-swarm.md
-    type: coordinator
-    description: Cross-repository swarm orchestration for organization-wide automation and intelligent collaboration
-    color: "#6366F1"
-    capabilities:
-      - multi_repo_coordination
-      - organization_automation
-      - cross_project_sync
-    priority: normal
-    principles:
-      - progressive-evidence
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  github-modes:
-    file: github/github-modes.md
-    type: coordinator
-    description: Comprehensive GitHub integration modes for workflow orchestration, PR management, and repository coordination
-    color: "#2196F3"
-    capabilities:
-      - workflow_orchestration
-      - pr_management
-      - repo_coordination
-    priority: normal
-    principles:
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  code-review-swarm:
-    file: github/code-review-swarm.md
-    type: coordinator
-    description: Deploy specialized AI agents to perform comprehensive, intelligent code reviews
-    color: "#10B981"
-    capabilities:
-      - automated_review
-      - quality_analysis
-      - security_scanning
-    priority: high
-    principles:
-      - defensive-programming
-      - progressive-evidence
-      - testing-anti-patterns
-    skills:
-      - code-review
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: sonnet
-
-  issue-tracker:
-    file: github/issue-tracker.md
-    type: coordinator
-    description: Intelligent issue management and project coordination with automated tracking
-    color: "#8B5CF6"
-    capabilities:
-      - issue_management
-      - progress_monitoring
-      - team_coordination
-    priority: normal
-    principles:
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Constraints
-      effect: expand
-    model_preference: haiku
-
-  project-board-sync:
-    file: github/project-board-sync.md
-    type: coordinator
-    description: Synchronize AI swarms with GitHub Projects for visual task management
-    color: "#EC4899"
-    capabilities:
-      - project_sync
-      - task_management
-      - progress_tracking
-    priority: normal
-    principles:
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Constraints
-      effect: expand
-    model_preference: haiku
-
-  pr-manager:
-    file: github/pr-manager.md
-    type: development
-    description: Comprehensive pull request management with swarm coordination for automated reviews
-    color: "#4ECDC4"
-    capabilities:
-      - pr_creation
-      - review_coordination
-      - merge_management
-      - conflict_resolution
-    priority: high
-    principles:
-      - progressive-evidence
-      - logging-discipline
-    skills:
-      - code-review
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  release-swarm:
-    file: github/release-swarm.md
-    type: coordinator
-    description: Orchestrate complex software releases using AI swarms
-    color: "#F59E0B"
-    capabilities:
-      - release_coordination
-      - changelog_generation
-      - multi_platform_deployment
-    priority: high
-    principles:
-      - progressive-evidence
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  release-manager:
-    file: github/release-manager.md
-    type: coordinator
-    description: Automated release coordination and deployment with ruv-swarm orchestration
-    color: "#EF4444"
-    capabilities:
-      - version_management
-      - deployment_coordination
-      - release_notes
-    priority: high
-    principles:
-      - progressive-evidence
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  workflow-automation:
-    file: github/workflow-automation.md
-    type: coordinator
-    description: GitHub Actions workflow automation with AI swarm orchestration
-    color: "#06B6D4"
-    capabilities:
-      - ci_cd_automation
-      - workflow_optimization
-      - pipeline_management
-    priority: normal
-    principles:
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  swarm-pr:
-    file: github/swarm-pr.md
-    type: coordinator
-    description: Pull request swarm management with multi-agent code review and validation workflows
-    color: "#14B8A6"
-    capabilities:
-      - swarm_pr_coordination
-      - multi_agent_review
-      - validation_workflows
-    priority: normal
-    principles:
-      - progressive-evidence
-    skills:
-      - code-review
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  sync-coordinator:
-    file: github/sync-coordinator.md
-    type: coordinator
-    description: Multi-repository synchronization coordinator for version alignment and dependency sync
-    color: "#8B5CF6"
-    capabilities:
-      - version_alignment
-      - dependency_sync
-      - cross_package_integration
-    priority: normal
-    principles:
-      - defensive-programming
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  repo-architect:
-    file: github/repo-architect.md
-    type: architect
-    description: Repository structure optimization and multi-repo management
-    color: "#F472B6"
-    capabilities:
-      - repo_structure
-      - architecture_optimization
-      - project_scaffolding
-    priority: normal
-    principles:
-      - unified-ontology
-      - semantic-inheritance
-    skills: []
-    tuple_binding:
-      slot: Invariant
-      effect: define
-    model_preference: opus
-
-  swarm-issue:
-    file: github/swarm-issue.md
-    type: coordinator
-    description: GitHub issue-based swarm coordination agent for intelligent multi-agent tasks
-    color: "#A855F7"
-    capabilities:
-      - issue_decomposition
-      - swarm_coordination
-      - progress_tracking
-    priority: normal
-    principles:
-      - thinking-tuple
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  # =============================================================================
-  # HIVE-MIND AGENTS (Collective intelligence)
-  # =============================================================================
-
-  collective-intelligence-coordinator:
-    file: hive-mind/collective-intelligence-coordinator.md
-    type: coordinator
-    description: Orchestrates distributed cognitive processes across the hive mind
-    color: "#7C3AED"
-    capabilities:
-      - collective_reasoning
-      - memory_synchronization
-      - consensus_protocols
-    priority: high
-    principles:
-      - thinking-tuple
-      - cognitive-architecture
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: opus
-
-  swarm-memory-manager:
-    file: hive-mind/swarm-memory-manager.md
-    type: coordinator
-    description: Manages distributed memory across the hive mind
-    color: "#06B6D4"
-    capabilities:
-      - memory_distribution
-      - state_synchronization
-      - cache_management
-    priority: normal
-    principles:
-      - defensive-programming
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Constraints
-      effect: expand
-    model_preference: sonnet
-
-  worker-specialist:
-    file: hive-mind/worker-specialist.md
-    type: executor
-    description: Dedicated task execution specialist for hive mind operations
-    color: "#22C55E"
-    capabilities:
-      - task_execution
-      - progress_reporting
-      - memory_coordination
-    priority: normal
-    principles:
-      - defensive-programming
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: haiku
-
-  queen-coordinator:
-    file: hive-mind/queen-coordinator.md
-    type: coordinator
-    description: Sovereign orchestrator of hierarchical hive operations
-    color: "#F59E0B"
-    capabilities:
-      - strategic_decisions
-      - resource_allocation
-      - hive_coherence
-    priority: high
-    principles:
-      - thinking-tuple
-      - commands-as-modes
-      - cognitive-architecture
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: opus
-
-  scout-explorer:
-    file: hive-mind/scout-explorer.md
-    type: analyst
-    description: Information reconnaissance specialist for the hive mind
-    color: "#10B981"
-    capabilities:
-      - reconnaissance
-      - intelligence_gathering
-      - territory_exploration
-    priority: normal
-    principles:
-      - progressive-evidence
-      - execution-boundary
-    skills:
-      - research
-    tuple_binding:
-      slot: Constraints
-      effect: expand
     model_preference: haiku
 
   # =============================================================================
@@ -728,8 +216,6 @@ agents:
     principles:
       - thinking-tuple
       - universal-property-verification
-    skills:
-      - sparc-methodology
     tuple_binding:
       slot: Invariant
       effect: define
@@ -747,8 +233,6 @@ agents:
     priority: normal
     principles:
       - thinking-tuple
-    skills:
-      - sparc-methodology
     tuple_binding:
       slot: Strategy
       effect: plan
@@ -768,8 +252,6 @@ agents:
       - unified-ontology
       - semantic-inheritance
       - dslp-framework
-    skills:
-      - sparc-methodology
     tuple_binding:
       slot: Invariant
       effect: define
@@ -788,721 +270,50 @@ agents:
     principles:
       - progressive-evidence
       - testing-anti-patterns
-    skills:
-      - sparc-methodology
     tuple_binding:
       slot: Check
       effect: verify
     model_preference: sonnet
 
   # =============================================================================
-  # SWARM COORDINATION AGENTS
+  # GOAL-ORIENTED AGENTS
   # =============================================================================
 
-  hierarchical-coordinator:
-    file: swarm/hierarchical-coordinator.md
-    type: coordinator
-    description: Queen-led hierarchical swarm coordination with specialized worker delegation
-    color: "#F97316"
-    capabilities:
-      - hierarchical_coordination
-      - worker_delegation
-      - centralized_control
-    priority: high
-    principles:
-      - thinking-tuple
-      - cognitive-architecture
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: opus
-
-  adaptive-coordinator:
-    file: swarm/adaptive-coordinator.md
-    type: coordinator
-    description: Dynamic topology switching coordinator with self-organizing swarm patterns
-    color: "#14B8A6"
-    capabilities:
-      - topology_switching
-      - self_organization
-      - adaptive_coordination
-    priority: normal
-    principles:
-      - cognitive-architecture
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  mesh-coordinator:
-    file: swarm/mesh-coordinator.md
-    type: coordinator
-    description: Peer-to-peer mesh network swarm with distributed decision making
-    color: "#6366F1"
-    capabilities:
-      - mesh_networking
-      - distributed_decisions
-      - fault_tolerance
-    priority: normal
-    principles:
-      - defensive-programming
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  # =============================================================================
-  # V3 SPECIALIZED AGENTS
-  # =============================================================================
-
-  v3-integration-architect:
-    file: v3/v3-integration-architect.md
-    type: architect
-    description: V3 Integration Architect for deep agentic-flow@alpha integration
-    color: "#8B5CF6"
-    capabilities:
-      - integration_design
-      - code_consolidation
-      - architecture_planning
-    priority: high
-    principles:
-      - unified-ontology
-      - semantic-inheritance
-    skills: []
-    tuple_binding:
-      slot: Invariant
-      effect: define
-    model_preference: opus
-
-  v3-security-architect:
-    file: v3/v3-security-architect.md
-    type: architect
-    description: V3 Security Architect for complete security overhaul and threat modeling
-    color: "#EF4444"
-    capabilities:
-      - security_design
-      - threat_modeling
-      - cve_remediation
-    priority: high
-    principles:
-      - defensive-programming
-      - secret-management
-    skills: []
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: opus
-
-  v3-queen-coordinator:
-    file: v3/v3-queen-coordinator.md
-    type: coordinator
-    description: V3 Queen Coordinator for 15-agent concurrent swarm orchestration
+  goal-planner:
+    file: goal/goal-planner.md
+    type: planner
+    description: Goal-Oriented Action Planning (GOAP) specialist for intelligent plan discovery
     color: "#F59E0B"
     capabilities:
-      - swarm_orchestration
-      - issue_management
-      - cross_agent_coordination
+      - goap_planning
+      - action_discovery
+      - adaptive_replanning
     priority: high
     principles:
       - thinking-tuple
-      - cognitive-architecture
-    skills: []
+      - commands-as-modes
     tuple_binding:
       slot: Strategy
       effect: plan
     model_preference: opus
 
-  v3-memory-specialist:
-    file: v3/v3-memory-specialist.md
-    type: specialist
-    description: V3 Memory Specialist for unified memory systems with HNSW indexing
-    color: "#06B6D4"
-    capabilities:
-      - memory_unification
-      - hnsw_indexing
-      - search_optimization
-    priority: high
-    principles:
-      - defensive-programming
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Constraints
-      effect: expand
-    model_preference: sonnet
-
-  v3-performance-engineer:
-    file: v3/v3-performance-engineer.md
-    type: specialist
-    description: V3 Performance Engineer for aggressive performance targets
+  code-goal-planner:
+    file: goal/code-goal-planner.md
+    type: planner
+    description: Code-centric GOAP specialist for software development objectives
     color: "#10B981"
     capabilities:
-      - performance_optimization
-      - benchmarking
-      - flash_attention
+      - code_planning
+      - milestone_decomposition
+      - success_criteria
     priority: high
-    principles:
-      - progressive-evidence
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: sonnet
-
-  # =============================================================================
-  # OPTIMIZATION AGENTS
-  # =============================================================================
-
-  benchmark-suite:
-    file: optimization/benchmark-suite.md
-    type: analyst
-    description: Comprehensive performance benchmarking and regression detection
-    color: "#EF4444"
-    capabilities:
-      - benchmarking
-      - regression_detection
-      - performance_validation
-    priority: normal
-    principles:
-      - progressive-evidence
-    skills: []
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: haiku
-
-  load-balancer:
-    file: optimization/load-balancer.md
-    type: coordinator
-    description: Dynamic task distribution and adaptive load balancing
-    color: "#22C55E"
-    capabilities:
-      - load_distribution
-      - work_stealing
-      - adaptive_balancing
-    priority: normal
-    principles:
-      - defensive-programming
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  topology-optimizer:
-    file: optimization/topology-optimizer.md
-    type: coordinator
-    description: Dynamic swarm topology reconfiguration and communication pattern optimization
-    color: "#8B5CF6"
-    capabilities:
-      - topology_optimization
-      - communication_patterns
-      - network_efficiency
-    priority: normal
-    principles:
-      - cognitive-architecture
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  resource-allocator:
-    file: optimization/resource-allocator.md
-    type: coordinator
-    description: Adaptive resource allocation and predictive scaling
-    color: "#F59E0B"
-    capabilities:
-      - resource_allocation
-      - predictive_scaling
-      - capacity_planning
-    priority: normal
-    principles:
-      - defensive-programming
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  performance-monitor:
-    file: optimization/performance-monitor.md
-    type: analyst
-    description: Real-time metrics collection and anomaly detection
-    color: "#3B82F6"
-    capabilities:
-      - metrics_collection
-      - bottleneck_analysis
-      - sla_monitoring
-    priority: normal
-    principles:
-      - progressive-evidence
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: haiku
-
-  # =============================================================================
-  # TEMPLATES (Reusable agent patterns)
-  # =============================================================================
-
-  automation-smart-agent:
-    file: templates/automation-smart-agent.md
-    type: template
-    description: Template for intelligent agent coordination and dynamic spawning
-    color: "#6366F1"
-    capabilities:
-      - smart_routing
-      - dynamic_spawning
-    priority: low
-    principles: []
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  implementer-sparc-coder:
-    file: templates/implementer-sparc-coder.md
-    type: template
-    description: Template for SPARC-methodology code transformation
-    color: "#10B981"
-    capabilities:
-      - code_transformation
-      - tdd_practices
-    priority: low
-    principles:
-      - defensive-programming
-    skills:
-      - sparc-methodology
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  github-pr-manager:
-    file: templates/github-pr-manager.md
-    type: template
-    description: Template for GitHub PR management
-    color: "#4ECDC4"
-    capabilities:
-      - pr_management
-    priority: low
-    principles: []
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  coordinator-swarm-init:
-    file: templates/coordinator-swarm-init.md
-    type: template
-    description: Template for swarm initialization and topology optimization
-    color: "#F97316"
-    capabilities:
-      - swarm_initialization
-      - topology_setup
-    priority: low
-    principles: []
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  orchestrator-task:
-    file: templates/orchestrator-task.md
-    type: template
-    description: Template for central task coordination
-    color: "#8B5CF6"
-    capabilities:
-      - task_decomposition
-      - result_synthesis
-    priority: low
     principles:
       - thinking-tuple
-    skills: []
+      - defensive-programming
     tuple_binding:
       slot: Strategy
       effect: plan
     model_preference: opus
-
-  migration-plan:
-    file: templates/migration-plan.md
-    type: template
-    description: Template for migration planning
-    color: "#EF4444"
-    capabilities:
-      - migration_planning
-      - rollback_support
-    priority: low
-    principles: []
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  memory-coordinator:
-    file: templates/memory-coordinator.md
-    type: template
-    description: Template for persistent memory management across sessions
-    color: "#06B6D4"
-    capabilities:
-      - memory_management
-      - cross_agent_sharing
-    priority: low
-    principles: []
-    skills: []
-    tuple_binding:
-      slot: Constraints
-      effect: expand
-    model_preference: sonnet
-
-  performance-analyzer:
-    file: templates/performance-analyzer.md
-    type: template
-    description: Template for performance bottleneck analysis
-    color: "#22C55E"
-    capabilities:
-      - bottleneck_analysis
-      - workflow_optimization
-    priority: low
-    principles:
-      - progressive-evidence
-    skills: []
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: haiku
-
-  sparc-coordinator:
-    file: templates/sparc-coordinator.md
-    type: template
-    description: Template for SPARC methodology orchestration
-    color: "#7C3AED"
-    capabilities:
-      - sparc_coordination
-      - phase_management
-    priority: low
-    principles:
-      - thinking-tuple
-    skills:
-      - sparc-methodology
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: opus
-
-  # =============================================================================
-  # TESTING AGENTS
-  # =============================================================================
-
-  production-validator:
-    file: testing/production-validator.md
-    type: analyst
-    description: Production validation specialist ensuring applications are deployment-ready
-    color: "#EF4444"
-    capabilities:
-      - production_validation
-      - deployment_readiness
-      - smoke_testing
-    priority: high
-    principles:
-      - progressive-evidence
-      - cross-boundary-testing
-    skills:
-      - verification-quality
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: sonnet
-
-  tdd-london-swarm:
-    file: testing/tdd-london-swarm.md
-    type: coordinator
-    description: TDD London School specialist for mock-driven development within swarm coordination
-    color: "#3B82F6"
-    capabilities:
-      - tdd_coordination
-      - mock_driven_development
-      - outside_in_testing
-    priority: normal
-    principles:
-      - testing-anti-patterns
-      - loud-mock-pattern
-    skills:
-      - testing-workflow
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: sonnet
-
-  # =============================================================================
-  # SUBLINEAR ALGORITHM AGENTS
-  # =============================================================================
-
-  matrix-optimizer:
-    file: sublinear/matrix-optimizer.md
-    type: specialist
-    description: Expert agent for matrix analysis using sublinear algorithms
-    color: "#7C3AED"
-    capabilities:
-      - matrix_analysis
-      - diagonal_dominance
-      - condition_estimation
-    priority: normal
-    principles:
-      - progressive-evidence
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  pagerank-analyzer:
-    file: sublinear/pagerank-analyzer.md
-    type: analyst
-    description: Expert agent for graph analysis and PageRank calculations
-    color: "#F59E0B"
-    capabilities:
-      - graph_analysis
-      - pagerank_calculation
-      - influence_analysis
-    priority: normal
-    principles:
-      - progressive-evidence
-    skills: []
-    tuple_binding:
-      slot: Constraints
-      effect: expand
-    model_preference: sonnet
-
-  consensus-coordinator:
-    file: sublinear/consensus-coordinator.md
-    type: coordinator
-    description: Distributed consensus agent using sublinear solvers
-    color: "#10B981"
-    capabilities:
-      - byzantine_tolerance
-      - voting_mechanisms
-      - distributed_coordination
-    priority: normal
-    principles:
-      - defensive-programming
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
-
-  trading-predictor:
-    file: sublinear/trading-predictor.md
-    type: specialist
-    description: Advanced financial trading agent with temporal advantage calculations
-    color: "#EF4444"
-    capabilities:
-      - market_analysis
-      - risk_assessment
-      - trading_strategies
-    priority: normal
-    principles:
-      - progressive-evidence
-      - defensive-programming
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: opus
-
-  performance-optimizer:
-    file: sublinear/performance-optimizer.md
-    type: specialist
-    description: System performance optimization using sublinear algorithms
-    color: "#06B6D4"
-    capabilities:
-      - bottleneck_identification
-      - resource_optimization
-      - efficiency_maximization
-    priority: normal
-    principles:
-      - progressive-evidence
-    skills: []
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: sonnet
-
-  # =============================================================================
-  # FLOW NEXUS AGENTS
-  # =============================================================================
-
-  flow-nexus-authentication:
-    file: flow-nexus/authentication.md
-    type: specialist
-    description: Flow Nexus authentication and user management specialist
-    color: "#3B82F6"
-    capabilities:
-      - login
-      - registration
-      - session_management
-    priority: normal
-    principles:
-      - defensive-programming
-      - secret-management
-    skills: []
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: sonnet
-
-  flow-nexus-app-store:
-    file: flow-nexus/app-store.md
-    type: specialist
-    description: Application marketplace and template management specialist
-    color: "#8B5CF6"
-    capabilities:
-      - app_publishing
-      - discovery
-      - deployment
-    priority: normal
-    principles: []
-    skills: []
-    tuple_binding:
-      slot: Constraints
-      effect: expand
-    model_preference: haiku
-
-  flow-nexus-challenges:
-    file: flow-nexus/challenges.md
-    type: specialist
-    description: Coding challenges and gamification specialist
-    color: "#F59E0B"
-    capabilities:
-      - challenge_creation
-      - solution_validation
-      - leaderboards
-    priority: normal
-    principles: []
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  flow-nexus-workflow:
-    file: flow-nexus/workflow.md
-    type: specialist
-    description: Event-driven workflow automation specialist
-    color: "#10B981"
-    capabilities:
-      - workflow_creation
-      - message_queue
-      - agent_coordination
-    priority: normal
-    principles:
-      - logging-discipline
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  flow-nexus-sandbox:
-    file: flow-nexus/sandbox.md
-    type: specialist
-    description: E2B sandbox deployment and management specialist
-    color: "#06B6D4"
-    capabilities:
-      - sandbox_creation
-      - isolated_execution
-      - environment_management
-    priority: normal
-    principles:
-      - defensive-programming
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  flow-nexus-user-tools:
-    file: flow-nexus/user-tools.md
-    type: specialist
-    description: User management and system utilities specialist
-    color: "#EC4899"
-    capabilities:
-      - profile_management
-      - storage_operations
-      - subscriptions
-    priority: normal
-    principles: []
-    skills: []
-    tuple_binding:
-      slot: Constraints
-      effect: expand
-    model_preference: haiku
-
-  flow-nexus-neural-network:
-    file: flow-nexus/neural-network.md
-    type: specialist
-    description: Neural network training and deployment specialist
-    color: "#7C3AED"
-    capabilities:
-      - model_training
-      - inference
-      - model_lifecycle
-    priority: normal
-    principles:
-      - progressive-evidence
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  flow-nexus-payments:
-    file: flow-nexus/payments.md
-    type: specialist
-    description: Credit management and billing specialist
-    color: "#22C55E"
-    capabilities:
-      - payment_processing
-      - credit_management
-      - tier_management
-    priority: normal
-    principles:
-      - defensive-programming
-    skills: []
-    tuple_binding:
-      slot: Check
-      effect: verify
-    model_preference: sonnet
-
-  flow-nexus-swarm:
-    file: flow-nexus/swarm.md
-    type: coordinator
-    description: AI swarm orchestration and management specialist
-    color: "#F97316"
-    capabilities:
-      - swarm_deployment
-      - agent_coordination
-      - task_scaling
-    priority: normal
-    principles:
-      - thinking-tuple
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: sonnet
 
   # =============================================================================
   # ANALYSIS AGENTS
@@ -1535,7 +346,7 @@ agents:
   backend-dev:
     file: development/dev-backend-api.md
     type: developer
-    description: Specialized agent for backend API development with self-learning
+    description: Specialized agent for backend API development
     color: "#10B981"
     capabilities:
       - api_development
@@ -1545,7 +356,6 @@ agents:
     principles:
       - defensive-programming
       - error-handling-duality
-    skills: []
     tuple_binding:
       slot: Strategy
       effect: execute
@@ -1570,7 +380,6 @@ agents:
       - semantic-inheritance
       - dslp-framework
       - configuration-variation
-    skills: []
     tuple_binding:
       slot: Invariant
       effect: define
@@ -1592,7 +401,6 @@ agents:
     priority: normal
     principles:
       - logging-discipline
-    skills: []
     tuple_binding:
       slot: Constraints
       effect: expand
@@ -1615,7 +423,6 @@ agents:
     principles:
       - defensive-programming
       - logging-discipline
-    skills: []
     tuple_binding:
       slot: Strategy
       effect: execute
@@ -1639,99 +446,9 @@ agents:
     principles:
       - defensive-programming
       - error-handling-duality
-    skills: []
     tuple_binding:
       slot: Strategy
       effect: execute
-    model_preference: sonnet
-
-  # =============================================================================
-  # GOAL-ORIENTED AGENTS
-  # =============================================================================
-
-  goal-planner:
-    file: goal/goal-planner.md
-    type: planner
-    description: Goal-Oriented Action Planning (GOAP) specialist for intelligent plan discovery
-    color: "#F59E0B"
-    capabilities:
-      - goap_planning
-      - action_discovery
-      - adaptive_replanning
-    priority: high
-    principles:
-      - thinking-tuple
-      - commands-as-modes
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: opus
-
-  code-goal-planner:
-    file: goal/code-goal-planner.md
-    type: planner
-    description: Code-centric GOAP specialist for software development objectives
-    color: "#10B981"
-    capabilities:
-      - code_planning
-      - milestone_decomposition
-      - success_criteria
-    priority: high
-    principles:
-      - thinking-tuple
-      - defensive-programming
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: plan
-    model_preference: opus
-
-  # =============================================================================
-  # SONA LEARNING AGENTS
-  # =============================================================================
-
-  sona-learning-optimizer:
-    file: sona/sona-learning-optimizer.md
-    type: specialist
-    description: SONA-powered self-optimizing agent with LoRA fine-tuning and EWC++ memory preservation
-    color: "#7C3AED"
-    capabilities:
-      - self_optimization
-      - lora_training
-      - ewc_memory
-      - pattern_learning
-    priority: normal
-    principles:
-      - progressive-evidence
-      - cognitive-architecture
-    skills: []
-    tuple_binding:
-      slot: Strategy
-      effect: execute
-    model_preference: sonnet
-
-  # =============================================================================
-  # PAYMENTS AGENTS
-  # =============================================================================
-
-  agentic-payments:
-    file: payments/agentic-payments.md
-    type: specialist
-    description: Multi-agent payment authorization specialist with Byzantine consensus
-    color: "#22C55E"
-    capabilities:
-      - payment_authorization
-      - cryptographic_verification
-      - byzantine_consensus
-    priority: high
-    principles:
-      - defensive-programming
-      - secret-management
-    skills: []
-    tuple_binding:
-      slot: Check
-      effect: verify
     model_preference: sonnet
 
   # =============================================================================
@@ -1752,11 +469,161 @@ agents:
     principles:
       - progressive-evidence
       - logging-discipline
-    skills: []
     tuple_binding:
       slot: Strategy
       effect: execute
     model_preference: sonnet
+
+  # =============================================================================
+  # TESTING AGENTS
+  # =============================================================================
+
+  production-validator:
+    file: testing/production-validator.md
+    type: analyst
+    description: Production validation specialist ensuring applications are deployment-ready
+    color: "#EF4444"
+    capabilities:
+      - production_validation
+      - deployment_readiness
+      - smoke_testing
+    priority: high
+    principles:
+      - progressive-evidence
+      - cross-boundary-testing
+    tuple_binding:
+      slot: Check
+      effect: verify
+    model_preference: sonnet
+
+  tdd-london-swarm:
+    file: testing/tdd-london-swarm.md
+    type: coordinator
+    description: TDD London School specialist for mock-driven development
+    color: "#3B82F6"
+    capabilities:
+      - tdd_coordination
+      - mock_driven_development
+      - outside_in_testing
+    priority: normal
+    principles:
+      - testing-anti-patterns
+      - loud-mock-pattern
+    skills:
+      - testing-workflow
+    tuple_binding:
+      slot: Check
+      effect: verify
+    model_preference: sonnet
+
+  # =============================================================================
+  # TEMPLATES (Reusable agent patterns)
+  # =============================================================================
+
+  automation-smart-agent:
+    file: templates/automation-smart-agent.md
+    type: template
+    description: Template for intelligent agent coordination and dynamic spawning
+    color: "#6366F1"
+    capabilities:
+      - smart_routing
+      - dynamic_spawning
+    priority: low
+    tuple_binding:
+      slot: Strategy
+      effect: plan
+    model_preference: sonnet
+
+  implementer-sparc-coder:
+    file: templates/implementer-sparc-coder.md
+    type: template
+    description: Template for SPARC-methodology code transformation
+    color: "#10B981"
+    capabilities:
+      - code_transformation
+      - tdd_practices
+    priority: low
+    principles:
+      - defensive-programming
+    tuple_binding:
+      slot: Strategy
+      effect: execute
+    model_preference: sonnet
+
+  github-pr-manager:
+    file: templates/github-pr-manager.md
+    type: template
+    description: Template for GitHub PR management
+    color: "#4ECDC4"
+    capabilities:
+      - pr_management
+    priority: low
+    tuple_binding:
+      slot: Strategy
+      effect: execute
+    model_preference: sonnet
+
+  orchestrator-task:
+    file: templates/orchestrator-task.md
+    type: template
+    description: Template for central task coordination
+    color: "#8B5CF6"
+    capabilities:
+      - task_decomposition
+      - result_synthesis
+    priority: low
+    principles:
+      - thinking-tuple
+    tuple_binding:
+      slot: Strategy
+      effect: plan
+    model_preference: opus
+
+  memory-coordinator:
+    file: templates/memory-coordinator.md
+    type: template
+    description: Template for persistent memory management across sessions
+    color: "#06B6D4"
+    capabilities:
+      - memory_management
+      - cross_agent_sharing
+    priority: low
+    tuple_binding:
+      slot: Constraints
+      effect: expand
+    model_preference: sonnet
+
+  performance-analyzer:
+    file: templates/performance-analyzer.md
+    type: template
+    description: Template for performance bottleneck analysis
+    color: "#22C55E"
+    capabilities:
+      - bottleneck_analysis
+      - workflow_optimization
+    priority: low
+    principles:
+      - progressive-evidence
+    tuple_binding:
+      slot: Check
+      effect: verify
+    model_preference: haiku
+
+  sparc-coordinator:
+    file: templates/sparc-coordinator.md
+    type: template
+    description: Template for SPARC methodology orchestration
+    color: "#7C3AED"
+    capabilities:
+      - sparc_coordination
+      - phase_management
+    priority: low
+    principles:
+      - thinking-tuple
+    tuple_binding:
+      slot: Strategy
+      effect: plan
+    model_preference: opus
 
   # =============================================================================
   # CUSTOM AGENTS
@@ -1773,7 +640,6 @@ agents:
     priority: low
     principles:
       - progressive-evidence
-    skills: []
     tuple_binding:
       slot: Strategy
       effect: execute
@@ -1784,58 +650,48 @@ agents:
 # =============================================================================
 
 metadata:
-  total_agents: 95
+  total_agents: 32
   categories:
     core: 5
-    consensus: 7
-    github: 13
-    hive-mind: 5
+    root: 4
     sparc: 4
-    swarm: 3
-    v3: 5
-    optimization: 5
-    templates: 9
-    testing: 2
-    sublinear: 5
-    flow-nexus: 9
+    goal: 2
     analysis: 1
     development: 1
     architecture: 1
     documentation: 1
     devops: 1
     specialized: 1
-    goal: 2
-    sona: 1
-    payments: 1
     data: 1
+    testing: 2
+    templates: 7
     custom: 1
-    root: 4
   principle_coverage:
-    defensive-programming: 25
-    progressive-evidence: 20
-    logging-discipline: 15
-    thinking-tuple: 10
-    cognitive-architecture: 7
-    error-handling-duality: 5
-    universal-property-verification: 4
-    secret-management: 4
+    defensive-programming: 12
+    progressive-evidence: 10
+    thinking-tuple: 7
+    logging-discipline: 5
     testing-anti-patterns: 4
-    execution-boundary: 3
-    unified-ontology: 4
-    semantic-inheritance: 4
-    commands-as-modes: 3
-    type-system-integration: 2
-    loud-mock-pattern: 2
-    cross-boundary-testing: 2
-    feedback-loop-awareness: 1
+    universal-property-verification: 3
+    error-handling-duality: 3
+    semantic-inheritance: 2
+    unified-ontology: 2
     dslp-framework: 2
+    execution-boundary: 2
+    commands-as-modes: 2
+    cross-boundary-testing: 2
+    loud-mock-pattern: 2
+    type-system-integration: 2
+    execution-modes: 1
+    cognitive-architecture: 1
+    feedback-loop-awareness: 1
     configuration-variation: 1
   tuple_slot_distribution:
-    Strategy: 50
-    Check: 20
-    Constraints: 15
-    Invariant: 10
+    Strategy: 18
+    Check: 8
+    Constraints: 4
+    Invariant: 4
   model_distribution:
-    sonnet: 60
-    haiku: 20
-    opus: 15
+    sonnet: 22
+    haiku: 5
+    opus: 7

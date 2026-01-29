@@ -1,0 +1,17 @@
+# Example parallel tasks configuration
+# Usage: python remote_orchestrator.py parallel example_tasks.yaml
+
+tasks:
+  # Light tasks run locally via Agent SDK
+  - prompt: "Review CLAUDE.md and suggest improvements"
+    mode: local
+
+  # Heavy tasks hand off to cloud
+  - prompt: "Refactor meta_ads_parser.py to use dataclasses and add type hints"
+    mode: cloud
+
+  - prompt: "Add comprehensive unit tests for all modules in src/"
+    mode: cloud
+
+  - prompt: "Update documentation in docs/ to reflect current architecture"
+    mode: cloud

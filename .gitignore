@@ -74,3 +74,21 @@ kpii-*.json
 *.jpg
 *.HEIC
 *.docx
+
+# Agent Kernel Runtime State (generated at runtime)
+.claude-flow/
+.swarm/
+.claude/state/runs/
+.claude/state/blackboard/
+
+# Development environment configs
+.env.graphiti
+
+# External document exports
+*.md.txt
+
+# Node modules in integrations (built locally)
+.claude/integrations/*/node_modules/
+
+# MCP build artifacts (rebuild with npm run build)
+.claude/integrations/*/build/

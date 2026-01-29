@@ -1,22 +1,14 @@
-# Unified Cognitive Backend - Agent Kernel Extension
+# Agent Kernel Execution Framework
 #
-# This registry defines the UNIFIED execution backend for Agent-Kernel.
-# "Mode" (focused/divergent/deliberative) is eliminated as a separate layer.
+# This registry defines how Agent-Kernel executes agents via Claude Code's Task tool.
+# The Agent Kernel focuses on METACOGNITION (what to think about) while
+# Claude Code's Task tool handles actual agent execution.
 #
-# Key Architecture Change (v2.0):
-#   - BEFORE: Static mode binding (explore → divergent → 3 agents)
-#   - AFTER:  Dynamic agent decision by /step based on primitive hints
-#
-# The Core Insight:
-#   Primitives already provide explicit HOW via their prompts.
-#   "Mode" only adds ONE dimension: parallelism/coordination.
-#   This can be determined dynamically without a separate abstraction layer.
-#
-# How It Works Now:
+# Key Architecture:
 #   1. Primitive prompts define WHAT and HOW to think (structure, steps)
 #   2. Primitives declare execution_hints (parallelizable, benefits_from_*)
-#   3. /step reads hints + evaluates context → decides agent count
-#   4. Claude-Flow unified backend executes (agents=1 = no swarm overhead)
+#   3. /step reads hints + evaluates context → decides execution strategy
+#   4. Claude Code Task tool spawns actual agents
 #
 # The Cognitive Architecture:
 #   ┌─────────────────────────────────────────────────────────────┐
@@ -25,11 +17,10 @@
 #   │  Knows WHICH primitives to activate                          │
 #   │  Monitors whether thinking produces progress (gradient)      │
 #   ├─────────────────────────────────────────────────────────────┤
-#   │  COGNITION (Claude-Flow Unified Backend)                     │
-#   │  "The thinking process itself"                               │
-#   │  Single execution layer (no mode switching)                  │
-#   │  agents=1: Zero overhead (same as old claude_code)           │
-#   │  agents>1: Swarm coordination (parallel thinking)            │
+#   │  EXECUTION (Claude Code Task Tool)                           │
+#   │  "The actual agent execution"                                │
+#   │  Task tool spawns agents that do work                        │
+#   │  Single agent or parallel (run_in_background: true)          │
 #   ├─────────────────────────────────────────────────────────────┤
 #   │  ACTIVATION PATTERNS (Agents)                                │
 #   │  "Concepts that produce behavior when instantiated"          │
@@ -39,95 +30,39 @@
 #   │  NEURAL SUBSTRATE (Claude API)                               │
 #   │  Token prediction = pattern completion                       │
 #   └─────────────────────────────────────────────────────────────┘
-#
-# Why "Activation Pattern" instead of "Brain Region"?
-#   - Brain regions are WHERE (locations)
-#   - Activation patterns are WHAT (the concept itself)
-#   - Agents embody patterns of behavior, not physical locations
-#   - Agent instantiation = pattern activation, not function invocation
 
-version: "2.0"
+version: "2.1"
 description: |
-  Unified Cognitive Backend for Agent-Kernel.
+  Agent Kernel Execution Framework.
 
-  Architecture Change:
-    BEFORE: Mode layer (focused/divergent/deliberative) → Static binding
-    AFTER:  Unified backend with dynamic agent count per primitive
-
-  The key insight: Primitive prompts already specify HOW to think.
-  Agent count is just ONE parameter that /step determines dynamically.
+  The kernel uses Claude Code's Task tool for agent execution.
+  No external coordination layer required.
 
 # =============================================================================
-# UNIFIED EXECUTION BACKEND
+# EXECUTION BACKEND
 # =============================================================================
-#
-# Single execution layer that handles both single-agent and multi-agent cases.
-# No "mode" abstraction - just capabilities that /step uses as needed.
 
 execution_backend:
-  name: "Claude-Flow Unified"
-  version: "3.0"
-
-  # Core insight: This is the ONLY execution layer
-  # agents=1 uses zero-overhead path (no swarm_init)
-  # agents>1 uses swarm coordination
+  name: "Claude Code Task Tool"
+  version: "1.0"
 
   capabilities:
-    single_agent: true        # Execute with 1 agent (no overhead)
-    parallel_agents: true     # Execute with N agents (swarm)
-    consensus: true           # Multi-agent agreement protocols
-    background: true          # Async/deferred execution
-    memory_persistence: true  # HNSW-indexed pattern storage
+    single_agent: true        # Execute with 1 agent
+    parallel_agents: true     # Execute with N agents (run_in_background)
 
   constraints:
-    max_agents: 15
     max_concurrent: 10
     context_size_per_agent: 200000  # 200k tokens
     timeout_ms: 600000              # 10 minutes default
 
-  # CLI commands for coordination (when agents > 1)
-  cli:
-    swarm_init: "npx @claude-flow/cli@latest swarm init --topology {topology} --max-agents {agents}"
-    agent_spawn: "npx @claude-flow/cli@latest agent spawn -t {type} --name {name}"
-    memory_store: "npx @claude-flow/cli@latest memory store --key {key} --value {value}"
-    memory_search: "npx @claude-flow/cli@latest memory search --query {query}"
-
-  # MCP tools for programmatic access (when needed)
-  mcp_tools:
-    swarm:
-      - mcp__claude-flow__swarm_init
-      - mcp__claude-flow__swarm_status
-      - mcp__claude-flow__swarm_shutdown
-    agents:
-      - mcp__claude-flow__agent_spawn
-      - mcp__claude-flow__agent_status
-      - mcp__claude-flow__agent_terminate
-    memory:
-      - mcp__claude-flow__memory_store
-      - mcp__claude-flow__memory_search
-      - mcp__claude-flow__memory_retrieve
-    coordination:
-      - mcp__claude-flow__coordination_topology
-      - mcp__claude-flow__coordination_sync
-    hive:
-      - mcp__claude-flow__hive-mind_init
-      - mcp__claude-flow__hive-mind_consensus
-
 # =============================================================================
 # DYNAMIC AGENT DECISION (/step determines this)
 # =============================================================================
-#
-# /step reads primitive's execution_hints + evaluates context to decide:
-#   - How many agents to spawn
-#   - Whether to use swarm coordination
-#   - What topology to use (if swarm)
-#
-# This replaces the static "mode_selection" rules.
 
 agent_decision:
   description: |
-    How /step dynamically decides agent count per primitive execution.
-    This replaces static mode binding with context-aware decisions.
+    How /step dynamically decides execution strategy per primitive.
+    This is context-aware, not statically bound.
 
   factors:
     # From primitive's execution_hints (metadata.yaml)
@@ -142,17 +77,15 @@ agent_decision:
       option_space_size: "How many alternatives might exist?"
       task_complexity: "Low/medium/high complexity score"
       task_phase: "exploration vs implementation vs verification"
-      resource_availability: "Current system load"
 
   decision_rules:
-    - name: "Single Agent (Zero Overhead)"
+    - name: "Single Agent"
       condition: |
         primitive.requires_coherence = true OR
         context.task_phase = "implementation" OR
         primitive.parallelizable = false
       result:
         agents: 1
-        swarm_init: false
       rationale: "Sequential work needs coherent single perspective"
 
     - name: "Parallel Exploration"
@@ -162,8 +95,6 @@ agent_decision:
         context.option_space_size >= 3
       result:
         agents: "min(option_space_size, primitive.max_agents)"
-        swarm_init: true
-        topology: "mesh"
       rationale: "Exploration benefits from diverse parallel search"
 
     - name: "Parallel Verification"
@@ -173,27 +104,11 @@ agent_decision:
         evidence_layers >= 2
       result:
         agents: "min(evidence_layers, 4)"
-        swarm_init: true
-        topology: "hierarchical"
       rationale: "Parallel verification across evidence layers"
 
-    - name: "Consensus Required"
-      condition: |
-        primitive.slot = "Check" AND
-        primitive.mode = "verify_deductive"
-      result:
-        agents: 3  # Minimum for consensus
-        swarm_init: true
-        topology: "hierarchical"
-        consensus: "byzantine"
-      rationale: "Critical proofs need multi-agent consensus"
-
 # =============================================================================
-# EXECUTION PATTERNS (How Different Work Gets Done)
+# EXECUTION PATTERNS
 # =============================================================================
-#
-# These are NOT "modes" - they're patterns that /step selects based on
-# primitive requirements. The pattern determines execution mechanics.
 
 execution_patterns:
   focused:
@@ -202,7 +117,6 @@ execution_patterns:
     when: "Implementation, coherence-requiring work"
     mechanics:
       agents: 1
-      swarm_init: false
       execution: |
         Task({
           prompt: "{primitive.prompt}",
@@ -215,10 +129,7 @@ execution_patterns:
     when: "Exploration, option enumeration"
     mechanics:
       agents: "dynamic (2-5)"
-      swarm_init: true
-      topology: "mesh"
       execution: |
-        Bash("npx @claude-flow/cli@latest swarm init --topology mesh --max-agents {n}")
         # Spawn N agents in parallel, each exploring different angle
         for angle in partitions:
           Task({
@@ -233,8 +144,6 @@ execution_patterns:
     when: "Validation, evidence gathering"
     mechanics:
       agents: "dynamic (2-4)"
-      swarm_init: true
-      topology: "hierarchical"
       execution: |
         # One agent per evidence layer
         for layer in [L1_surface, L2_content, L3_observability, L4_ground_truth]:
@@ -244,51 +153,18 @@ execution_patterns:
             run_in_background: true
           })
 
-  consensus:
-    description: "Multi-agent consensus for critical decisions"
-    cognitive_analogy: "Deliberation, weighing competing hypotheses"
-    when: "Proofs, security review, critical architecture"
-    mechanics:
-      agents: 3  # Minimum for consensus
-      swarm_init: true
-      topology: "hierarchical"
-      consensus: "byzantine"
-      execution: |
-        # Use hive-mind for consensus
-        Bash("npx @claude-flow/cli@latest hive-mind init --min-agents 3")
-        # Spawn consensus-seeking agents
-        for i in range(3):
-          Task({
-            prompt: "{primitive.prompt}",
-            subagent_type: "reviewer",
-            run_in_background: true
-          })
-        # Aggregate with majority vote
-
-  background:
-    description: "Async/deferred execution for non-urgent work"
-    cognitive_analogy: "Incubation, subconscious processing"
-    when: "Optimization, documentation, learning"
-    mechanics:
-      agents: 1
-      async: true
-      execution: |
-        Bash("npx @claude-flow/cli@latest hooks worker dispatch --trigger {worker_type}")
-
 # =============================================================================
-# MODEL ROUTING TIERS (from ADR-026)
+# MODEL ROUTING TIERS
 # =============================================================================
-#
-# Independent of agent count - applies to individual agent model selection.
 
 model_routing:
   description: |
     3-tier model routing for cost/performance optimization.
-    Applied per-agent regardless of execution pattern.
+    Applied per-agent.
 
   tiers:
     tier_1:
-      name: "Agent Booster"
+      name: "Direct Edit"
       latency: "<1ms"
       cost: "$0"
       use_cases:
@@ -309,7 +185,7 @@ model_routing:
         - bug_fixes
         - low_complexity
         - quick_lookups
-        - parallel_exploration  # Multiple cheap agents > one expensive
+        - parallel_exploration
       model: haiku
 
     tier_3:
@@ -321,20 +197,15 @@ model_routing:
         - security
         - complex_reasoning
         - multi-file_changes
-        - consensus_verification
       model: "sonnet (default) | opus (critical)"
 
 # =============================================================================
 # MESSAGE PROTOCOL
 # =============================================================================
-#
-# Universal contract: All agents produce Messages that route to Tuple slots.
-# This enables execution pattern interchangeability.
 
 message_protocol:
   description: |
     All agents produce Messages compatible with Thinking Tuple routing.
-    This is the universal contract that enables pattern interchangeability.
 
   message_schema:
     content: "string | object"
@@ -346,7 +217,6 @@ message_protocol:
       agents: "number (how many agents)"
       model: "string (model used)"
       timestamp: "ISO8601"
-      agent_ids: "string[] (if multi-agent)"
 
   routing_rules:
     - "Messages with tuple_binding route to specified slot"
@@ -354,53 +224,3 @@ message_protocol:
     - "Multiple messages to same slot accumulate (expand effect)"
     - "Check slot messages trigger invariant evaluation"
     - "Multi-agent results are merged before routing"
-
-# =============================================================================
-# BACKGROUND WORKERS (Retained for Async Work)
-# =============================================================================
-#
-# Workers handle fire-and-forget async work. Not part of /step execution
-# but triggered by hooks.
-
-workers:
-  description: "Background workers for async tasks (via hooks)"
-
-  types:
-    - ultralearn    # Deep knowledge acquisition
-    - optimize      # Performance optimization
-    - consolidate   # Memory consolidation
-    - predict       # Predictive preloading
-    - audit         # Security analysis
-    - map           # Codebase mapping
-    - preload       # Resource preloading
-    - deepdive      # Deep code analysis
-    - document      # Auto-documentation
-    - refactor      # Refactoring suggestions
-    - benchmark     # Performance benchmarking
-    - testgaps      # Test coverage analysis
-
-  dispatch: "npx @claude-flow/cli@latest hooks worker dispatch --trigger {type}"
-  priority_levels: [low, normal, high, critical]
-  timeout_ms: 1800000  # 30 minutes
-
-# =============================================================================
-# MIGRATION NOTES (v1.x → v2.0)
-# =============================================================================
-#
-# What Changed:
-#   - Removed: cognitive_modes section (claude_code, claude_flow_swarm, etc.)
-#   - Removed: mode_selection rules (static primitive→mode binding)
-#   - Added: execution_backend (unified layer)
-#   - Added: agent_decision (dynamic rules for /step)
-#   - Added: execution_patterns (mechanics, not modes)
-#
-# Why:
-#   - "Mode" was an unnecessary abstraction layer
-#   - Primitives already specify HOW via their prompts
-#   - Agent count is just a parameter /step decides dynamically
-#   - Unified backend simplifies architecture
-#
-# Backward Compatibility:
-#   - Old mode names map to patterns: claude_code → focused, claude_flow_swarm → parallel_explore
-#   - executor_requirements in primitives still work (read as hints)
-#   - Model routing unchanged
