@@ -58,18 +58,21 @@ Generate a COMPLETE, PRODUCTION-READY landing page as a single HTML file with:
 ## Requirements
 
 ### 1. Structure (14-Section Framework)
-Follow this exact order for maximum conversion:
-1. **Hero** - Attention + value prop
-2. **Trust Strip** - Logos, stats, credibility
-3. **Problem Mirror** - "This is exactly me!" moment
-4. **Consequences** - Cost of inaction
-5. **Solution Intro** - Your approach
-6. **Benefits** - Key outcomes
-7. **How It Works** - 3-step process
-8. **Proof** - Testimonials, case studies
-9. **Offer** - What's included
-10. **FAQ** - Objection handling
-11. **Final CTA** - Close
+Follow this EXACT order for maximum conversion psychology:
+1. **Hero** - Attention + value prop (capture in 3 seconds)
+2. **Trust Strip** - Logos, stats, credibility (before they invest attention)
+3. **Emotional Reframe** - "It's not your fault" (remove self-blame, create safety)
+4. **Problem Mirror** - "This is exactly me!" symptoms (use THEIR language)
+5. **Consequences** - Cost of inaction (make NOT buying painful)
+6. **False Solutions** - What doesn't work (disqualify what they've tried)
+7. **Core Differentiator** - Why YOUR approach is different (unique insight)
+8. **Outcomes** - Tangible results with specific metrics
+9. **Implementation Areas** - Where this applies (scope clarity)
+10. **Process** - Simple 3-step process (reduce uncertainty)
+11. **Social Proof** - Testimonials with before/after/metrics
+12. **ROI/Urgency** - Cost of waiting quantified
+13. **FAQ** - Real objections (not softballs)
+14. **Final CTA** - One clear action to take
 
 ### 2. Design Requirements
 - Use the exact colors from design tokens

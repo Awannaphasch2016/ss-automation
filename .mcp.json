@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "./.claude/integrations/agent-kernel-mcp"
+        "/home/anak/dev/agent-kernel-mcp"
       ]
     },
     "linear": {
@@ -19,7 +19,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "./.claude/integrations/blackboard-mcp"
+        "/home/anak/dev/blackboard-mcp"
       ]
     },
     "graphiti": {
