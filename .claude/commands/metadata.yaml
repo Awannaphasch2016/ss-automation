@@ -559,6 +559,13 @@ spec_commands:
     description: "Verify CLAUDE.md compliance"
 
   # --- Commands that ANALYZE for specs ---
+  recommend-style:
+    dslp: brand_style_matching
+    operation: deduce
+    slot: Strategy
+    description: "Deduce optimal visual style from brand + audience inputs"
+    output: "StyleSpec JSON for landing page generation"
+
   refacter:
     dslp: code_complexity
     operation: analyze
@@ -578,6 +585,23 @@ spec_commands:
   #   operation: extract
   #   slot: Constraints
   #   description: "Extract hidden behaviors into behavioral spec"
+
+  prune:
+    dslp: code_complexity
+    operation: analyze
+    slot: Strategy
+    description: "Detect and remove stale, unused, and legacy files through speculative pruning"
+    execution_hints:
+      parallelizable: true
+      benefits_from_multiple_perspectives: true
+      max_agents: 4
+      model_preference: haiku
+      rationale: "Parallel analysis of different file categories (static, git, coverage)"
+    phases:
+      - discovery      # Static analysis + git staleness + coverage
+      - verification   # Tombstone pattern + speculative deletion
+      - deletion       # Controlled removal with safety nets
+      - maintenance    # CI integration for ongoing prevention
 
   locate:
     dslp: null  # No DSL, pure exploration

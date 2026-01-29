@@ -1,0 +1,499 @@
+# Brand Style Matching - Design Principles Library
+#
+# This file contains the established branding, design, and marketing principles
+# used to DEDUCE optimal styles from client briefs.
+#
+# =============================================================================
+
+version: "1.0"
+
+# =============================================================================
+# BRAND ARCHETYPES (Jungian)
+# =============================================================================
+# Each archetype has associated visual language attributes
+
+brand_archetypes:
+  Innocent:
+    description: "Optimistic, pure, simple, honest"
+    examples: ["Coca-Cola", "Dove", "Nintendo"]
+    visual_language:
+      colors:
+        primary: ["white", "light blue", "soft yellow", "pink"]
+        avoid: ["black", "dark colors", "aggressive reds"]
+      typography:
+        heading: rounded_sans_serif
+        personality: friendly, approachable
+      imagery:
+        style: bright, clean, wholesome
+        subjects: nature, families, simple moments
+      layout:
+        density: spacious
+        feeling: clean, uncluttered
+      effects:
+        corners: rounded
+        shadows: soft or none
+
+  Sage:
+    description: "Wisdom, expertise, knowledge, truth"
+    examples: ["Harvard", "BBC", "Google"]
+    visual_language:
+      colors:
+        primary: ["navy blue", "forest green", "burgundy", "gold accent"]
+        personality: sophisticated, trustworthy
+      typography:
+        heading: serif or classic_sans
+        personality: authoritative, intellectual
+      imagery:
+        style: professional, editorial
+        subjects: experts, data, knowledge symbols
+      layout:
+        density: balanced
+        feeling: organized, structured
+      effects:
+        corners: subtle or sharp
+        shadows: subtle
+
+  Explorer:
+    description: "Freedom, adventure, discovery, authenticity"
+    examples: ["Jeep", "Patagonia", "North Face"]
+    visual_language:
+      colors:
+        primary: ["earthy tones", "forest green", "sky blue", "orange"]
+        personality: natural, adventurous
+      typography:
+        heading: bold_sans or rugged_serif
+        personality: bold, adventurous
+      imagery:
+        style: lifestyle, outdoor
+        subjects: landscapes, adventure, journeys
+      layout:
+        density: dynamic
+        feeling: expansive, free
+      effects:
+        corners: varied
+        animations: moderate
+
+  Outlaw:
+    description: "Revolution, liberation, breaking rules"
+    examples: ["Harley-Davidson", "Virgin", "Diesel"]
+    visual_language:
+      colors:
+        primary: ["black", "red", "silver", "dark purple"]
+        personality: edgy, rebellious
+      typography:
+        heading: bold_display or distressed
+        personality: bold, unconventional
+      imagery:
+        style: gritty, high contrast
+        subjects: rebellion, individuality
+      layout:
+        density: dynamic
+        feeling: disruptive, bold
+      effects:
+        corners: sharp
+        shadows: dramatic
+
+  Magician:
+    description: "Transformation, vision, making dreams reality"
+    examples: ["Apple", "Disney", "Tesla"]
+    visual_language:
+      colors:
+        primary: ["purple", "deep blue", "metallic", "gradient"]
+        personality: mystical, innovative
+      typography:
+        heading: sleek_sans or elegant_serif
+        personality: visionary, sophisticated
+      imagery:
+        style: cinematic, aspirational
+        subjects: transformation, innovation
+      layout:
+        density: spacious
+        feeling: magical, premium
+      effects:
+        corners: rounded
+        shadows: subtle glow
+        gradients: bold
+
+  Hero:
+    description: "Courage, achievement, mastery, making a difference"
+    examples: ["Nike", "FedEx", "BMW"]
+    visual_language:
+      colors:
+        primary: ["red", "black", "orange", "gold"]
+        personality: powerful, confident
+      typography:
+        heading: bold_sans
+        personality: strong, confident
+      imagery:
+        style: action, achievement
+        subjects: athletes, winners, challenges
+      layout:
+        density: dynamic
+        feeling: powerful, energetic
+      effects:
+        corners: sharp to subtle
+        animations: expressive
+
+  Lover:
+    description: "Passion, intimacy, beauty, sensuality"
+    examples: ["Chanel", "Victoria's Secret", "Godiva"]
+    visual_language:
+      colors:
+        primary: ["rose", "burgundy", "gold", "cream"]
+        personality: romantic, luxurious
+      typography:
+        heading: elegant_serif or script
+        personality: sensual, beautiful
+      imagery:
+        style: artistic, romantic
+        subjects: beauty, intimacy, desire
+      layout:
+        density: spacious
+        feeling: indulgent, beautiful
+      effects:
+        corners: rounded
+        shadows: soft
+
+  Jester:
+    description: "Fun, humor, living in the moment"
+    examples: ["M&M's", "Old Spice", "Dollar Shave Club"]
+    visual_language:
+      colors:
+        primary: ["bright primaries", "unexpected combinations"]
+        personality: playful, energetic
+      typography:
+        heading: playful_sans or display
+        personality: fun, irreverent
+      imagery:
+        style: humorous, unexpected
+        subjects: fun moments, surprises
+      layout:
+        density: dynamic
+        feeling: energetic, surprising
+      effects:
+        corners: rounded
+        animations: expressive
+
+  Everyman:
+    description: "Belonging, authenticity, down-to-earth"
+    examples: ["IKEA", "Target", "Budweiser"]
+    visual_language:
+      colors:
+        primary: ["blue", "green", "earth tones", "accessible primaries"]
+        personality: friendly, relatable
+      typography:
+        heading: approachable_sans
+        personality: friendly, unpretentious
+      imagery:
+        style: authentic, relatable
+        subjects: real people, everyday moments
+      layout:
+        density: balanced
+        feeling: welcoming, accessible
+      effects:
+        corners: subtle rounded
+        shadows: minimal
+
+  Caregiver:
+    description: "Service, nurturing, protection, compassion"
+    examples: ["Johnson & Johnson", "UNICEF", "Volvo"]
+    visual_language:
+      colors:
+        primary: ["blue", "green", "soft warm colors"]
+        personality: nurturing, trustworthy
+      typography:
+        heading: warm_serif or friendly_sans
+        personality: caring, reassuring
+      imagery:
+        style: warm, human
+        subjects: families, protection, care
+      layout:
+        density: spacious
+        feeling: safe, nurturing
+      effects:
+        corners: rounded
+        shadows: soft
+
+  Ruler:
+    description: "Control, leadership, power, success"
+    examples: ["Mercedes-Benz", "Rolex", "Microsoft"]
+    visual_language:
+      colors:
+        primary: ["navy", "black", "gold", "silver"]
+        personality: authoritative, premium
+      typography:
+        heading: classic_serif or refined_sans
+        personality: commanding, prestigious
+      imagery:
+        style: premium, editorial
+        subjects: success, achievement, status
+      layout:
+        density: spacious
+        feeling: prestigious, controlled
+      effects:
+        corners: sharp to subtle
+        shadows: subtle
+
+  Creator:
+    description: "Innovation, imagination, self-expression"
+    examples: ["Adobe", "LEGO", "Pinterest"]
+    visual_language:
+      colors:
+        primary: ["varied palette", "creative combinations"]
+        personality: creative, inspiring
+      typography:
+        heading: creative_sans or unique_display
+        personality: innovative, expressive
+      imagery:
+        style: creative, artistic
+        subjects: creation, imagination
+      layout:
+        density: varied
+        feeling: inspiring, creative
+      effects:
+        corners: varied
+        animations: moderate to expressive
+
+# =============================================================================
+# COLOR PSYCHOLOGY
+# =============================================================================
+
+color_psychology:
+  blue:
+    emotions: [trust, stability, professionalism, calm]
+    industries: [finance, technology, healthcare, corporate]
+    caution: "Can feel cold or impersonal"
+
+  red:
+    emotions: [energy, urgency, passion, excitement]
+    industries: [food, entertainment, sports, retail]
+    caution: "Can feel aggressive; use sparingly"
+
+  green:
+    emotions: [growth, nature, health, wealth]
+    industries: [environment, health, finance, organic]
+    caution: "Overused in certain industries"
+
+  yellow:
+    emotions: [optimism, warmth, clarity, energy]
+    industries: [children, food, creative, budget]
+    caution: "Hard to read on white; use as accent"
+
+  orange:
+    emotions: [friendliness, confidence, adventure]
+    industries: [youth, food, technology, sports]
+    caution: "Can feel cheap if overused"
+
+  purple:
+    emotions: [luxury, creativity, wisdom, spirituality]
+    industries: [beauty, luxury, education, spiritual]
+    caution: "Can feel pretentious"
+
+  pink:
+    emotions: [femininity, playfulness, romance, youth]
+    industries: [beauty, children, fashion, dating]
+    caution: "Gender associations; consider context"
+
+  black:
+    emotions: [sophistication, luxury, power, elegance]
+    industries: [luxury, fashion, technology, premium]
+    caution: "Can feel heavy; balance with white space"
+
+  white:
+    emotions: [purity, simplicity, cleanliness, space]
+    industries: [healthcare, technology, minimalist brands]
+    caution: "Needs contrast elements"
+
+  navy:
+    emotions: [authority, trust, tradition, professionalism]
+    industries: [finance, legal, corporate, government]
+    caution: "Can feel conservative"
+
+  gold:
+    emotions: [premium, success, achievement, prestige]
+    usage: accent_only
+    industries: [luxury, awards, finance, premium products]
+
+# =============================================================================
+# TYPOGRAPHY PSYCHOLOGY
+# =============================================================================
+
+typography_psychology:
+  serif:
+    perception: [traditional, trustworthy, established, intellectual]
+    best_for: [finance, legal, luxury, editorial, education]
+    examples: ["Times New Roman", "Georgia", "Playfair Display"]
+
+  sans_serif:
+    perception: [modern, clean, accessible, friendly]
+    best_for: [technology, startups, healthcare, consumer]
+    examples: ["Inter", "Helvetica", "Open Sans"]
+
+  slab_serif:
+    perception: [bold, confident, mechanical, strong]
+    best_for: [sports, construction, bold brands]
+    examples: ["Rockwell", "Roboto Slab"]
+
+  display:
+    perception: [unique, memorable, expressive]
+    best_for: [creative, entertainment, fashion]
+    caution: "Use for headings only"
+
+  script:
+    perception: [elegant, personal, feminine, luxury]
+    best_for: [luxury, wedding, beauty, personal brands]
+    caution: "Poor readability at small sizes"
+
+# =============================================================================
+# DEMOGRAPHIC DESIGN PREFERENCES
+# =============================================================================
+
+demographic_preferences:
+  age_groups:
+    "18-24":
+      preferences:
+        - bold_colors
+        - dynamic_layouts
+        - expressive_animations
+        - mobile_first
+        - social_proof_heavy
+      avoid:
+        - conservative_styling
+        - dense_text
+        - traditional_serif
+
+    "25-35":
+      preferences:
+        - modern_minimalist
+        - clean_sans_serif
+        - subtle_animations
+        - good_mobile_experience
+        - value_proposition_clarity
+      avoid:
+        - dated_design
+        - excessive_decoration
+
+    "35-50":
+      preferences:
+        - professional_polish
+        - clear_hierarchy
+        - trust_signals
+        - readable_typography
+      avoid:
+        - overly_trendy
+        - tiny_text
+        - excessive_animation
+
+    "50+":
+      preferences:
+        - larger_typography
+        - generous_whitespace
+        - clear_contrast
+        - traditional_trust_signals
+        - straightforward_navigation
+      avoid:
+        - small_text
+        - low_contrast
+        - complex_interactions
+        - trendy_for_trendy_sake
+
+  income_levels:
+    budget:
+      preferences:
+        - value_emphasis
+        - clear_pricing
+        - accessible_colors
+        - straightforward_layout
+      style_modifier: accessible, value-focused
+
+    middle:
+      preferences:
+        - quality_indicators
+        - balanced_design
+        - social_proof
+      style_modifier: balanced, quality-conscious
+
+    affluent:
+      preferences:
+        - subtle_luxury_cues
+        - generous_whitespace
+        - premium_imagery
+        - refined_typography
+      style_modifier: elevated, sophisticated
+
+    luxury:
+      preferences:
+        - dramatic_whitespace
+        - exclusive_feeling
+        - minimalist_approach
+        - prestige_signals
+      style_modifier: exclusive, prestigious
+
+# =============================================================================
+# INDUSTRY STYLE NORMS
+# =============================================================================
+
+industry_norms:
+  fintech:
+    expected:
+      colors: [navy, blue, green, white]
+      typography: clean_sans_serif
+      imagery: professional, data, security
+      trust_signals: critical
+    differentiation_opportunity: "warmth, accessibility, modern illustration"
+
+  healthcare:
+    expected:
+      colors: [blue, green, white, soft colors]
+      typography: clean, readable
+      imagery: people, care, clean
+      trust_signals: very high
+    differentiation_opportunity: "humanity, warmth, modern approach"
+
+  saas:
+    expected:
+      colors: [blue, purple, gradient]
+      typography: modern_sans
+      imagery: illustrations, screenshots
+      trust_signals: medium-high
+    differentiation_opportunity: "unique illustration style, bold colors"
+
+  ecommerce:
+    expected:
+      colors: varies by product category
+      typography: clean, product-focused
+      imagery: high_quality_product_photos
+      trust_signals: payment badges, reviews
+    differentiation_opportunity: "brand personality, lifestyle integration"
+
+  consulting:
+    expected:
+      colors: [navy, blue, gray, white]
+      typography: professional serif or clean sans
+      imagery: team photos, professional settings
+      trust_signals: credentials, client logos
+    differentiation_opportunity: "approachability, modern positioning"
+
+  real_estate:
+    expected:
+      colors: [navy, gold, green, earth tones]
+      typography: elegant, professional
+      imagery: property photos, lifestyle
+      trust_signals: credentials, testimonials
+    differentiation_opportunity: "modern approach, lifestyle focus"
+
+  legal:
+    expected:
+      colors: [navy, burgundy, gold, dark green]
+      typography: serif, traditional
+      imagery: professional, trust-building
+      trust_signals: critical
+    differentiation_opportunity: "approachability, modern professionalism"
+
+  education:
+    expected:
+      colors: [blue, green, warm colors]
+      typography: readable, friendly
+      imagery: students, learning, outcomes
+      trust_signals: credentials, outcomes
+    differentiation_opportunity: "modernity, engagement"

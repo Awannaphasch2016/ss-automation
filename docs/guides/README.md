@@ -166,6 +166,16 @@ Comprehensive how-to guides for implementing CLAUDE.md principles. Each guide pr
 - **Related skill**: [sales-landing-page](../../.claude/skills/sales-landing-page/) for complete framework
 - **Complements**: template-cloning (technical), frontend-design (visual)
 
+#### [Brand Style Matching](brand-style-matching.md)
+**DSLP** | Principled style selection using branding/design/marketing frameworks
+
+- **Core insight**: Deduce optimal style from client brief, not arbitrary selection
+- **Pipeline**: Archetype → Industry → Audience → Trust → Template → Colors
+- **Frameworks**: 12 Jungian archetypes, color psychology, typography psychology
+- **Templates**: sage_trust, modern_professional, premium_minimal, bold_challenger, etc.
+- **Command**: `/recommend-style` for interactive deduction
+- **Related DSLP**: [brand_style_matching](../../.claude/domain_packs/brand_style_matching/)
+
 ---
 
 ## When to Use These Guides
@@ -333,8 +343,9 @@ Patterns become implementation guides through this path:
 
 ---
 
-*Index version: 2026-01-16*
-*Guides: 13 implementation guides + 2 frontend patterns (Config-Driven Content, Sales Landing Page Framework)*
-*New: Multi-Project Orchestration guide for hub-spoke architecture*
+*Index version: 2026-01-29*
+*Guides: 14 implementation guides + 2 frontend patterns (Config-Driven Content, Sales Landing Page Framework)*
+*New: Brand Style Matching guide for principled style selection using DSLP*
 *Skills referenced: template-cloning, sales-landing-page, frontend-design*
+*DSLPs referenced: brand_style_matching*
 *Status: Active - guides referenced by Agent Kernel and CLAUDE.md principles*

@@ -1,0 +1,262 @@
+# Brand Style Matching - Semantic Schema (L1)
+#
+# This schema defines the vocabulary for expressing brand-to-style mappings.
+# It captures the semantic structure of: Brand Inputs → Style Outputs
+#
+# =============================================================================
+
+version: "1.0"
+dslp: brand_style_matching
+
+# =============================================================================
+# INPUT SCHEMA: Client Brief
+# =============================================================================
+# These are the inputs that feed the style deduction process
+
+input_schema:
+  client_brief:
+    description: "Complete information about client and their target audience"
+    properties:
+      # --- Brand Identity ---
+      brand:
+        archetype:
+          type: enum
+          values:
+            - Innocent     # Pure, simple, optimistic
+            - Sage         # Wisdom, expertise, knowledge
+            - Explorer     # Freedom, adventure, discovery
+            - Outlaw       # Revolution, breaking rules
+            - Magician     # Transformation, vision
+            - Hero         # Courage, achievement, mastery
+            - Lover        # Passion, intimacy, beauty
+            - Jester       # Fun, humor, living in the moment
+            - Everyman     # Belonging, authenticity, equality
+            - Caregiver    # Service, nurturing, protection
+            - Ruler        # Control, leadership, power
+            - Creator      # Innovation, imagination, self-expression
+          description: "Jungian brand archetype that defines personality"
+
+        values:
+          type: array
+          items: string
+          examples: ["trust", "innovation", "expertise", "warmth", "precision"]
+          description: "Core brand values (3-5 recommended)"
+
+        personality_traits:
+          type: array
+          items:
+            type: enum
+            values: [professional, friendly, bold, sophisticated, playful, authoritative, warm, innovative, traditional, minimalist, luxurious, accessible]
+          description: "How the brand should feel"
+
+        existing_colors:
+          type: object
+          description: "Existing brand colors to incorporate (optional)"
+          properties:
+            primary: { type: color_hex }
+            secondary: { type: color_hex }
+            accent: { type: color_hex }
+
+      # --- Target Audience ---
+      audience:
+        demographics:
+          age_range:
+            type: string
+            examples: ["25-35", "45-65", "18-24"]
+          gender_skew:
+            type: enum
+            values: [male, female, neutral]
+            default: neutral
+          income_level:
+            type: enum
+            values: [budget, middle, affluent, luxury]
+          education:
+            type: enum
+            values: [general, college, professional, academic]
+
+        psychographics:
+          pain_points:
+            type: array
+            items: string
+            examples: ["complexity", "uncertainty", "time pressure", "budget constraints"]
+          desires:
+            type: array
+            items: string
+            examples: ["status", "security", "convenience", "belonging"]
+          decision_style:
+            type: enum
+            values: [analytical, emotional, impulsive, deliberate]
+
+      # --- Industry Context ---
+      industry:
+        sector:
+          type: string
+          examples: ["fintech", "healthcare", "saas", "ecommerce", "consulting", "real estate"]
+
+        competitive_position:
+          type: enum
+          values: [challenger, leader, niche, disruptor]
+          description: "How client positions against competitors"
+
+        trust_requirement:
+          type: enum
+          values: [low, medium, high, critical]
+          description: "How important trust signals are in this industry"
+
+      # --- Conversion Goals ---
+      conversion:
+        primary_action:
+          type: string
+          examples: ["sign up", "book demo", "purchase", "contact", "download"]
+
+        urgency_level:
+          type: enum
+          values: [none, subtle, moderate, high]
+          description: "How much urgency to convey"
+
+        social_proof_importance:
+          type: enum
+          values: [low, medium, high]
+
+# =============================================================================
+# OUTPUT SCHEMA: StyleSpec
+# =============================================================================
+# The deduced style specification that feeds into landing page generation
+
+output_schema:
+  style_spec:
+    description: "Complete visual style specification"
+
+    # --- Color System ---
+    colors:
+      palette_type:
+        type: enum
+        values: [monochromatic, complementary, analogous, triadic, split_complementary]
+
+      primary:
+        hex: { type: color_hex }
+        psychological_purpose: { type: string }
+        usage: "Main brand color, CTAs, key elements"
+
+      secondary:
+        hex: { type: color_hex }
+        psychological_purpose: { type: string }
+        usage: "Supporting elements, headers"
+
+      accent:
+        hex: { type: color_hex }
+        psychological_purpose: { type: string }
+        usage: "Highlights, interactive elements"
+
+      background:
+        primary: { type: color_hex }
+        secondary: { type: color_hex }
+
+      text:
+        primary: { type: color_hex }
+        secondary: { type: color_hex }
+        on_primary: { type: color_hex }  # Text on primary color
+
+    # --- Typography ---
+    typography:
+      heading_font:
+        family: { type: string }
+        classification: { type: enum, values: [serif, sans_serif, display, slab, mono] }
+        weight: { type: enum, values: [light, regular, medium, semibold, bold, black] }
+        psychological_effect: { type: string }
+
+      body_font:
+        family: { type: string }
+        classification: { type: enum, values: [serif, sans_serif, mono] }
+        weight: { type: enum, values: [light, regular, medium] }
+        size_base: { type: string }  # e.g., "16px", "18px"
+
+      scale:
+        type: enum
+        values: [minor_second, major_second, minor_third, major_third, perfect_fourth, golden_ratio]
+        description: "Type scale ratio for heading hierarchy"
+
+    # --- Layout ---
+    layout:
+      density:
+        type: enum
+        values: [compact, balanced, spacious, luxurious]
+        description: "Overall content density"
+
+      whitespace:
+        section_padding:
+          type: enum
+          values: [tight, normal, generous, dramatic]
+        element_spacing:
+          type: enum
+          values: [tight, normal, generous]
+
+      grid:
+        type: enum
+        values: [12_column, 16_column, asymmetric, modular]
+
+      max_width:
+        type: string
+        examples: ["1200px", "1400px", "1600px", "full"]
+
+    # --- Visual Elements ---
+    imagery:
+      style:
+        type: enum
+        values: [photography, illustration, abstract, mixed, minimal]
+
+      photography_style:
+        type: enum
+        values: [professional, lifestyle, candid, studio, editorial]
+        condition: "Only if imagery.style includes photography"
+
+      illustration_style:
+        type: enum
+        values: [flat, isometric, hand_drawn, 3d, line_art]
+        condition: "Only if imagery.style includes illustration"
+
+      subject_preference:
+        type: enum
+        values: [people, products, abstract, data_visualization, none]
+
+      treatment:
+        type: enum
+        values: [full_color, duotone, muted, high_contrast, black_and_white]
+
+    # --- Effects & Polish ---
+    effects:
+      corners:
+        type: enum
+        values: [sharp, subtle, rounded, pill]
+        radius: { type: string }  # e.g., "4px", "8px", "16px"
+
+      shadows:
+        type: enum
+        values: [none, subtle, medium, dramatic, layered]
+
+      gradients:
+        type: enum
+        values: [none, subtle, bold, mesh]
+
+      animations:
+        type: enum
+        values: [none, subtle, moderate, expressive]
+        description: "Level of motion design"
+
+    # --- Trust Signals ---
+    trust_patterns:
+      logo_strip:
+        type: boolean
+        position: { type: enum, values: [hero, after_hero, footer] }
+
+      testimonials_style:
+        type: enum
+        values: [cards, carousel, grid, featured_quote]
+
+      stats_display:
+        type: enum
+        values: [inline, cards, counters, infographic]
+
+      certifications:
+        type: boolean
+        style: { type: enum, values: [badges, logos, text] }

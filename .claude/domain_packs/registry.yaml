@@ -234,6 +234,81 @@ dsls:
     status: active
     maturity: production
 
+  # ---------------------------------------------------------------------------
+  # brand_style_matching - Brand-to-Style Deduction Language
+  # ---------------------------------------------------------------------------
+  brand_style_matching:
+    description: "Language for deducing optimal visual styles from brand + audience inputs"
+    purpose: "Principled style selection using branding, design, and marketing frameworks"
+
+    schema: ".claude/domain_packs/brand_style_matching/schema.yaml"
+
+    semantic_elements:
+      # Inputs
+      - client_brief:
+          brand:
+            archetype: "Jungian brand personality (12 types)"
+            values: "Core brand values"
+            personality_traits: "How brand should feel"
+            existing_colors: "Optional brand colors to incorporate"
+          audience:
+            demographics: "Age, income, education"
+            psychographics: "Pain points, desires, decision style"
+          industry:
+            sector: "Business category"
+            trust_requirement: "How critical trust signals are"
+          conversion:
+            primary_action: "Main CTA goal"
+            urgency_level: "How much urgency to convey"
+
+      # Outputs
+      - style_spec:
+          colors: "Color system with psychological purposes"
+          typography: "Font selections with rationale"
+          layout: "Spacing, density, grid"
+          imagery: "Photo/illustration style"
+          effects: "Corners, shadows, animations"
+          trust_patterns: "Social proof placement"
+
+    principles_library:
+      brand_archetypes: "12 Jungian archetypes with visual languages"
+      color_psychology: "Emotional associations by color"
+      typography_psychology: "Font classification perceptions"
+      demographic_preferences: "Age/income design preferences"
+      industry_norms: "Sector-specific style expectations"
+
+    pattern_library:
+      templates:
+        - sage_trust: "Sophisticated expertise"
+        - modern_professional: "Clean contemporary"
+        - premium_minimal: "Luxurious simplicity"
+        - elevated_modern: "Contemporary luxury"
+        - bold_challenger: "Disruptive energy"
+        - friendly_accessible: "Warm approachable"
+        - playful_creative: "Fun energetic"
+
+    deduction_pipeline:
+      - "1. Archetype → Base visual language"
+      - "2. Industry → Calibrate for norms"
+      - "3. Audience → Optimize for demographics"
+      - "4. Trust level → Add signals"
+      - "5. Template matching → Select best fit"
+      - "6. Color integration → Merge brand colors"
+
+    spec_commands:
+      deduce: /recommend-style
+
+    output_artifacts:
+      - "StyleSpec JSON for landing page generation"
+      - "Style template name for WF-06/Auto4"
+
+    integration:
+      - WF-06: "Pass style_spec in webhook payload"
+      - Auto4: "Include design_tokens in generation prompt"
+
+    status: active
+    maturity: production
+
 # =============================================================================
 # DOMAIN EXTRACTION BINDINGS
 # =============================================================================

@@ -1,0 +1,362 @@
+# Brand Style Matching - Pattern Library (L2)
+#
+# Pre-composed style patterns that combine principles into ready-to-use templates.
+# These are named combinations that can be selected or used as starting points.
+#
+# =============================================================================
+
+version: "1.0"
+
+# =============================================================================
+# STYLE TEMPLATES
+# =============================================================================
+# Each template is a cohesive design system derived from archetype + industry
+
+style_templates:
+  # ---------------------------------------------------------------------------
+  # TRUST-FIRST TEMPLATES (High-trust industries)
+  # ---------------------------------------------------------------------------
+
+  sage_trust:
+    name: "Sage Trust"
+    description: "Sophisticated expertise with warm accessibility"
+    best_for:
+      archetypes: [Sage, Ruler, Caregiver]
+      industries: [finance, consulting, healthcare, legal]
+      audiences: [affluent, professional, "35+"]
+
+    colors:
+      primary: "#1e3a5f"         # Deep navy
+      secondary: "#2d5a87"       # Lighter navy
+      accent: "#c9a227"          # Muted gold
+      background_primary: "#ffffff"
+      background_secondary: "#f8fafc"
+      text_primary: "#1f2937"
+      text_secondary: "#6b7280"
+
+    typography:
+      heading_font: "Playfair Display"
+      heading_classification: serif
+      body_font: "Inter"
+      body_classification: sans_serif
+      scale: major_third
+
+    layout:
+      density: spacious
+      section_padding: generous
+      max_width: "1200px"
+
+    effects:
+      corners: subtle  # 4px
+      shadows: subtle
+      gradients: none
+      animations: subtle
+
+    trust_patterns:
+      logo_strip: true
+      testimonials_style: featured_quote
+      stats_display: counters
+      certifications: true
+
+  # ---------------------------------------------------------------------------
+
+  modern_professional:
+    name: "Modern Professional"
+    description: "Clean, contemporary professionalism"
+    best_for:
+      archetypes: [Sage, Creator, Hero]
+      industries: [saas, technology, consulting]
+      audiences: [professional, "25-50"]
+
+    colors:
+      primary: "#2563eb"         # Vibrant blue
+      secondary: "#1e40af"       # Darker blue
+      accent: "#f59e0b"          # Amber
+      background_primary: "#ffffff"
+      background_secondary: "#f9fafb"
+      text_primary: "#111827"
+      text_secondary: "#6b7280"
+
+    typography:
+      heading_font: "Inter"
+      heading_classification: sans_serif
+      heading_weight: semibold
+      body_font: "Inter"
+      body_classification: sans_serif
+      scale: perfect_fourth
+
+    layout:
+      density: balanced
+      section_padding: normal
+      max_width: "1280px"
+
+    effects:
+      corners: rounded  # 8px
+      shadows: medium
+      gradients: subtle
+      animations: moderate
+
+    trust_patterns:
+      logo_strip: true
+      testimonials_style: cards
+      stats_display: cards
+      certifications: false
+
+  # ---------------------------------------------------------------------------
+  # PREMIUM TEMPLATES (Luxury/high-end)
+  # ---------------------------------------------------------------------------
+
+  premium_minimal:
+    name: "Premium Minimal"
+    description: "Luxurious simplicity with dramatic whitespace"
+    best_for:
+      archetypes: [Ruler, Lover, Magician]
+      industries: [luxury, fashion, real_estate_premium]
+      audiences: [affluent, luxury]
+
+    colors:
+      primary: "#18181b"         # Near black
+      secondary: "#27272a"       # Dark gray
+      accent: "#d4af37"          # Gold
+      background_primary: "#ffffff"
+      background_secondary: "#fafafa"
+      text_primary: "#18181b"
+      text_secondary: "#71717a"
+
+    typography:
+      heading_font: "Cormorant Garamond"
+      heading_classification: serif
+      heading_weight: light
+      body_font: "Inter"
+      body_classification: sans_serif
+      scale: golden_ratio
+
+    layout:
+      density: luxurious
+      section_padding: dramatic
+      max_width: "1100px"
+
+    effects:
+      corners: sharp  # 0px
+      shadows: none
+      gradients: none
+      animations: subtle
+
+    trust_patterns:
+      logo_strip: false  # Or very minimal
+      testimonials_style: featured_quote
+      stats_display: inline
+      certifications: false
+
+  # ---------------------------------------------------------------------------
+
+  elevated_modern:
+    name: "Elevated Modern"
+    description: "Contemporary luxury with warmth"
+    best_for:
+      archetypes: [Magician, Creator, Ruler]
+      industries: [technology_premium, fintech_premium, saas_enterprise]
+      audiences: [affluent, professional]
+
+    colors:
+      primary: "#4f46e5"         # Indigo
+      secondary: "#312e81"       # Darker indigo
+      accent: "#f472b6"          # Pink accent
+      background_primary: "#ffffff"
+      background_secondary: "#f5f3ff"
+      text_primary: "#1e1b4b"
+      text_secondary: "#6366f1"
+
+    typography:
+      heading_font: "DM Sans"
+      heading_classification: sans_serif
+      heading_weight: medium
+      body_font: "Inter"
+      body_classification: sans_serif
+      scale: perfect_fourth
+
+    layout:
+      density: spacious
+      section_padding: generous
+      max_width: "1320px"
+
+    effects:
+      corners: rounded  # 12px
+      shadows: layered
+      gradients: bold
+      animations: moderate
+
+    trust_patterns:
+      logo_strip: true
+      testimonials_style: cards
+      stats_display: counters
+      certifications: true
+
+  # ---------------------------------------------------------------------------
+  # ENERGETIC TEMPLATES (Action-oriented)
+  # ---------------------------------------------------------------------------
+
+  bold_challenger:
+    name: "Bold Challenger"
+    description: "Disruptive energy with confident presence"
+    best_for:
+      archetypes: [Hero, Outlaw, Explorer]
+      industries: [startup, sports, fitness, youth]
+      audiences: ["18-35", challenger_positioning]
+
+    colors:
+      primary: "#dc2626"         # Red
+      secondary: "#18181b"       # Black
+      accent: "#fbbf24"          # Yellow
+      background_primary: "#ffffff"
+      background_secondary: "#18181b"
+      text_primary: "#18181b"
+      text_secondary: "#525252"
+
+    typography:
+      heading_font: "Space Grotesk"
+      heading_classification: sans_serif
+      heading_weight: bold
+      body_font: "Inter"
+      body_classification: sans_serif
+      scale: major_third
+
+    layout:
+      density: dynamic
+      section_padding: normal
+      max_width: "1400px"
+
+    effects:
+      corners: subtle  # 4px
+      shadows: dramatic
+      gradients: subtle
+      animations: expressive
+
+    trust_patterns:
+      logo_strip: true
+      testimonials_style: carousel
+      stats_display: counters
+      certifications: false
+
+  # ---------------------------------------------------------------------------
+
+  friendly_accessible:
+    name: "Friendly Accessible"
+    description: "Warm, approachable, everyone's welcome"
+    best_for:
+      archetypes: [Everyman, Caregiver, Innocent]
+      industries: [consumer, healthcare, education, nonprofit]
+      audiences: [general, families, "all ages"]
+
+    colors:
+      primary: "#059669"         # Green
+      secondary: "#047857"       # Darker green
+      accent: "#f59e0b"          # Amber
+      background_primary: "#ffffff"
+      background_secondary: "#ecfdf5"
+      text_primary: "#1f2937"
+      text_secondary: "#6b7280"
+
+    typography:
+      heading_font: "Nunito"
+      heading_classification: sans_serif
+      heading_weight: semibold
+      body_font: "Open Sans"
+      body_classification: sans_serif
+      scale: major_second
+
+    layout:
+      density: balanced
+      section_padding: normal
+      max_width: "1200px"
+
+    effects:
+      corners: rounded  # 8-12px
+      shadows: soft
+      gradients: none
+      animations: subtle
+
+    trust_patterns:
+      logo_strip: true
+      testimonials_style: grid
+      stats_display: cards
+      certifications: true
+
+  # ---------------------------------------------------------------------------
+
+  playful_creative:
+    name: "Playful Creative"
+    description: "Fun, energetic, memorable"
+    best_for:
+      archetypes: [Jester, Creator, Innocent]
+      industries: [entertainment, children, creative, gaming]
+      audiences: ["18-35", creative_professionals]
+
+    colors:
+      primary: "#8b5cf6"         # Purple
+      secondary: "#06b6d4"       # Cyan
+      accent: "#f97316"          # Orange
+      background_primary: "#ffffff"
+      background_secondary: "#faf5ff"
+      text_primary: "#1f2937"
+      text_secondary: "#6b7280"
+
+    typography:
+      heading_font: "Poppins"
+      heading_classification: sans_serif
+      heading_weight: bold
+      body_font: "Inter"
+      body_classification: sans_serif
+      scale: major_third
+
+    layout:
+      density: dynamic
+      section_padding: normal
+      max_width: "1320px"
+
+    effects:
+      corners: pill  # Large rounded
+      shadows: medium
+      gradients: bold
+      animations: expressive
+
+    trust_patterns:
+      logo_strip: true
+      testimonials_style: carousel
+      stats_display: infographic
+      certifications: false
+
+# =============================================================================
+# STYLE MODIFIERS
+# =============================================================================
+# Adjustments to apply on top of base templates
+
+style_modifiers:
+  dark_mode:
+    description: "Inverts to dark background"
+    adjustments:
+      background_primary: "$text_primary"
+      background_secondary: "darken($background_secondary, 80%)"
+      text_primary: "#ffffff"
+      text_secondary: "#a1a1aa"
+
+  high_contrast:
+    description: "Increases contrast for accessibility"
+    adjustments:
+      text_primary: "#000000"
+      text_secondary: "#4b5563"
+      remove: [subtle_shadows, low_contrast_text]
+
+  compact:
+    description: "Reduces spacing for content-heavy pages"
+    adjustments:
+      section_padding: normal
+      density: compact
+      max_width: "1400px"
+
+  enterprise:
+    description: "More conservative for enterprise sales"
+    adjustments:
+      animations: subtle
+      effects_corners: subtle
+      remove: [bold_gradients, expressive_animations]

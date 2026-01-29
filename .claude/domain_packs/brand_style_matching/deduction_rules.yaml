@@ -1,0 +1,431 @@
+# Brand Style Matching - Deduction Rules
+#
+# Rules for mapping client brief inputs to style outputs.
+# These are the "inference engine" that drives style selection.
+#
+# =============================================================================
+
+version: "1.0"
+
+# =============================================================================
+# DEDUCTION PIPELINE
+# =============================================================================
+# Order of processing to arrive at final style recommendation
+
+deduction_pipeline:
+  - step: 1
+    name: "Archetype Resolution"
+    input: client_brief.brand
+    output: primary_visual_language
+    rules: archetype_rules
+
+  - step: 2
+    name: "Industry Calibration"
+    input: [primary_visual_language, client_brief.industry]
+    output: industry_adjusted_style
+    rules: industry_rules
+
+  - step: 3
+    name: "Audience Optimization"
+    input: [industry_adjusted_style, client_brief.audience]
+    output: audience_optimized_style
+    rules: audience_rules
+
+  - step: 4
+    name: "Trust Level Adjustment"
+    input: [audience_optimized_style, client_brief.industry.trust_requirement]
+    output: trust_adjusted_style
+    rules: trust_rules
+
+  - step: 5
+    name: "Template Matching"
+    input: trust_adjusted_style
+    output: recommended_template
+    rules: template_matching_rules
+
+  - step: 6
+    name: "Brand Color Integration"
+    input: [recommended_template, client_brief.brand.existing_colors]
+    output: final_style_spec
+    rules: color_integration_rules
+
+# =============================================================================
+# ARCHETYPE RULES
+# =============================================================================
+
+archetype_rules:
+  description: "Map brand archetype to base visual language"
+
+  rules:
+    - when:
+        archetype: Sage
+      then:
+        base_palette: [navy, blue, gold_accent]
+        typography_heading: serif_or_classic_sans
+        layout_density: balanced_to_spacious
+        imagery_style: professional
+        trust_emphasis: high
+
+    - when:
+        archetype: Hero
+      then:
+        base_palette: [red, black, orange, gold]
+        typography_heading: bold_sans
+        layout_density: dynamic
+        imagery_style: action_achievement
+        trust_emphasis: medium
+
+    - when:
+        archetype: Outlaw
+      then:
+        base_palette: [black, red, silver]
+        typography_heading: bold_display
+        layout_density: dynamic
+        imagery_style: edgy_high_contrast
+        trust_emphasis: low_to_medium
+
+    - when:
+        archetype: Magician
+      then:
+        base_palette: [purple, deep_blue, gradient]
+        typography_heading: sleek_sans
+        layout_density: spacious
+        imagery_style: cinematic_aspirational
+        trust_emphasis: medium
+
+    - when:
+        archetype: Innocent
+      then:
+        base_palette: [white, light_blue, soft_colors]
+        typography_heading: rounded_sans
+        layout_density: spacious_clean
+        imagery_style: bright_wholesome
+        trust_emphasis: medium
+
+    - when:
+        archetype: Everyman
+      then:
+        base_palette: [blue, green, earth_tones]
+        typography_heading: approachable_sans
+        layout_density: balanced
+        imagery_style: authentic_relatable
+        trust_emphasis: medium_to_high
+
+    - when:
+        archetype: Caregiver
+      then:
+        base_palette: [blue, green, soft_warm]
+        typography_heading: warm_serif_or_friendly_sans
+        layout_density: spacious
+        imagery_style: warm_human
+        trust_emphasis: high
+
+    - when:
+        archetype: Ruler
+      then:
+        base_palette: [navy, black, gold, silver]
+        typography_heading: classic_serif_or_refined_sans
+        layout_density: spacious_controlled
+        imagery_style: premium_editorial
+        trust_emphasis: high
+
+    - when:
+        archetype: Creator
+      then:
+        base_palette: varied_creative
+        typography_heading: creative_unique
+        layout_density: varied
+        imagery_style: artistic_creative
+        trust_emphasis: medium
+
+    - when:
+        archetype: Lover
+      then:
+        base_palette: [rose, burgundy, gold, cream]
+        typography_heading: elegant_serif_or_script
+        layout_density: spacious_indulgent
+        imagery_style: romantic_beautiful
+        trust_emphasis: medium
+
+    - when:
+        archetype: Jester
+      then:
+        base_palette: bright_unexpected
+        typography_heading: playful_display
+        layout_density: dynamic_energetic
+        imagery_style: humorous_unexpected
+        trust_emphasis: low_to_medium
+
+    - when:
+        archetype: Explorer
+      then:
+        base_palette: [earthy, green, sky_blue, orange]
+        typography_heading: bold_adventurous
+        layout_density: dynamic_expansive
+        imagery_style: outdoor_adventure
+        trust_emphasis: medium
+
+# =============================================================================
+# INDUSTRY RULES
+# =============================================================================
+
+industry_rules:
+  description: "Adjust style based on industry norms and expectations"
+
+  rules:
+    - when:
+        industry.sector: fintech
+      then:
+        adjust:
+          trust_emphasis: "+2"  # Increase
+          color_preference: [blue, navy, green]  # Trust colors
+          typography: prefer_clean_sans
+          imagery: include_security_cues
+        constraints:
+          avoid: [playful_fonts, bright_unexpected_colors]
+
+    - when:
+        industry.sector: healthcare
+      then:
+        adjust:
+          trust_emphasis: "+2"
+          color_preference: [blue, green, white]
+          typography: highly_readable
+          imagery: human_caring
+        constraints:
+          avoid: [dark_themes, aggressive_colors]
+
+    - when:
+        industry.sector: saas
+      then:
+        adjust:
+          modernity: "+1"
+          color_preference: allow_gradient
+          typography: modern_sans_preferred
+          imagery: allow_illustration
+        constraints:
+          avoid: [overly_traditional]
+
+    - when:
+        industry.sector: legal
+      then:
+        adjust:
+          trust_emphasis: "+2"
+          formality: "+2"
+          color_preference: [navy, burgundy, dark_green]
+          typography: serif_acceptable
+        constraints:
+          avoid: [playful, bright_colors, casual_fonts]
+
+    - when:
+        industry.trust_requirement: critical
+      then:
+        adjust:
+          trust_signals: mandatory
+          logo_strip: true
+          certifications: true
+          testimonials: prominent
+        constraints:
+          animations: subtle_only
+
+# =============================================================================
+# AUDIENCE RULES
+# =============================================================================
+
+audience_rules:
+  description: "Optimize for target audience characteristics"
+
+  rules:
+    # Age-based adjustments
+    - when:
+        audience.demographics.age_range: "50+"
+      then:
+        adjust:
+          typography_size: "+2"  # Larger base
+          contrast: "+1"
+          animations: reduce
+          layout_density: decrease
+        constraints:
+          min_body_font_size: "18px"
+          avoid: [tiny_text, low_contrast, complex_animations]
+
+    - when:
+        audience.demographics.age_range: "18-24"
+      then:
+        adjust:
+          modernity: "+1"
+          animations: allow_expressive
+          mobile_priority: critical
+        constraints:
+          avoid: [dated_design, dense_text_blocks]
+
+    # Income-based adjustments
+    - when:
+        audience.demographics.income_level: luxury
+      then:
+        adjust:
+          whitespace: "+2"
+          exclusivity_cues: true
+          imagery_quality: premium
+        template_preference: [premium_minimal, elevated_modern]
+
+    - when:
+        audience.demographics.income_level: budget
+      then:
+        adjust:
+          value_emphasis: true
+          accessibility: "+1"
+        constraints:
+          avoid: [luxury_cues, excessive_whitespace]
+
+    # Decision style adjustments
+    - when:
+        audience.psychographics.decision_style: analytical
+      then:
+        adjust:
+          stats_display: prominent
+          comparison_tables: include
+          data_visualization: increase
+        constraints:
+          ensure: [clear_hierarchy, scannable_content]
+
+    - when:
+        audience.psychographics.decision_style: emotional
+      then:
+        adjust:
+          testimonials: prominent
+          imagery: increase_human_element
+          storytelling: emphasize
+        constraints:
+          ensure: [emotional_imagery, social_proof]
+
+# =============================================================================
+# TRUST RULES
+# =============================================================================
+
+trust_rules:
+  description: "Add trust signals based on trust requirement level"
+
+  rules:
+    - when:
+        trust_requirement: critical
+      then:
+        ensure:
+          - logo_strip: true
+          - testimonials: true
+          - certifications: true
+          - stats: true
+        placement:
+          logo_strip: after_hero
+          certifications: visible_without_scroll
+
+    - when:
+        trust_requirement: high
+      then:
+        ensure:
+          - logo_strip: true
+          - testimonials: true
+        optional:
+          - certifications
+          - stats
+
+    - when:
+        trust_requirement: medium
+      then:
+        ensure:
+          - testimonials: true
+        optional:
+          - logo_strip
+          - stats
+
+    - when:
+        trust_requirement: low
+      then:
+        optional_all: true
+        focus: product_value
+
+# =============================================================================
+# TEMPLATE MATCHING RULES
+# =============================================================================
+
+template_matching_rules:
+  description: "Select best-fit template from patterns library"
+
+  matching_priority:
+    - archetype_alignment: 40%
+    - industry_fit: 30%
+    - audience_fit: 30%
+
+  rules:
+    - when:
+        archetype: [Sage, Ruler, Caregiver]
+        industry.trust_requirement: [high, critical]
+      then:
+        recommend: sage_trust
+        confidence: high
+
+    - when:
+        archetype: [Sage, Creator, Hero]
+        industry.sector: [saas, technology, consulting]
+      then:
+        recommend: modern_professional
+        confidence: high
+
+    - when:
+        archetype: [Ruler, Lover, Magician]
+        audience.demographics.income_level: [affluent, luxury]
+      then:
+        recommend: premium_minimal
+        confidence: high
+
+    - when:
+        archetype: [Hero, Outlaw, Explorer]
+        industry.competitive_position: [challenger, disruptor]
+      then:
+        recommend: bold_challenger
+        confidence: high
+
+    - when:
+        archetype: [Everyman, Caregiver, Innocent]
+        audience.demographics.income_level: [budget, middle]
+      then:
+        recommend: friendly_accessible
+        confidence: high
+
+    - when:
+        archetype: [Jester, Creator, Innocent]
+        audience.demographics.age_range: ["18-24", "25-35"]
+      then:
+        recommend: playful_creative
+        confidence: medium
+
+# =============================================================================
+# COLOR INTEGRATION RULES
+# =============================================================================
+
+color_integration_rules:
+  description: "Integrate existing brand colors with template"
+
+  rules:
+    - when:
+        existing_colors.primary: provided
+      then:
+        action: use_as_primary
+        adjust_template_colors: harmonize
+
+    - when:
+        existing_colors: not_provided
+      then:
+        action: use_template_defaults
+
+    - when:
+        existing_colors.primary: conflicts_with_archetype
+      then:
+        action: suggest_adjustment
+        priority: client_colors
+        note: "Flag potential brand-archetype mismatch"
+
+  harmonization_rules:
+    - ensure_contrast: "WCAG AA minimum"
+    - generate_shades: "from primary for secondary uses"
+    - accent_selection: "complementary or analogous to primary"
