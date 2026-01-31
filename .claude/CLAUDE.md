@@ -365,19 +365,30 @@ Linear (what to do) → Spec (how to know done) → Commands (how to think) → 
 3. **Execute Phase**: Adaptive `/step` loop with milestone comments to Linear
 4. **Complete Phase**: Update Linear state based on termination (Done, blocked, partial)
 
-**User Checkpoints** (Precision Gates):
+**Checkpoint Taxonomy** (Knowledge Crystallization):
 
-During `/run`, Claude can **pause and ask** the user for critical input:
-- Ambiguous requirements with significant tradeoffs
-- User preferences that can't be inferred
-- Irreversible decisions requiring confirmation
-- Missing domain knowledge essential for precision
+During `/run`, Claude evaluates **5 checkpoint types** after each `/step`—synchronization points where transient insight becomes durable knowledge:
+
+| Type | Purpose | Memory Target | Blocking? |
+|------|---------|---------------|-----------|
+| **User** | Precision gate | Tuple.Constraints | YES |
+| **Journal** | Episodic memory | Blackboard (ADRs) | NO |
+| **Commit** | Artifact memory | Git (code history) | NO |
+| **Evolve** | Procedural memory | Agent Kernel files | NO |
+| **Terminal** | Convergence | Gradient evaluation | YES |
 
 ```
-/run detects ambiguity → triggers checkpoint → AskUserQuestion → user responds → resume with answer in Constraints
+Checkpoint Evaluation (after each /step):
+1. USER: Need user input? → PAUSE (blocking)
+2. JOURNAL: Path-dependent learning? → Consider /journal
+3. COMMIT: Code worth preserving? → Signal readiness
+4. EVOLVE: Protocol-worthy insight? → Consider /evolve
+5. TERMINAL: Gradient → 0? → TERMINATE
 ```
 
-**Rule**: Checkpoint when **cost of guessing wrong** > **cost of pausing to ask**. This prevents wasted effort and ensures precision.
+**User Checkpoint Rule**: Checkpoint when **cost of guessing wrong** > **cost of pausing to ask**.
+
+See [/run command](.claude/commands/run.md#checkpoint-taxonomy-knowledge-crystallization) for full checkpoint documentation.
 
 This integrates with Principle #0 (Linear Task Management) to provide full team visibility of Claude's autonomous work.
 

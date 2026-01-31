@@ -660,6 +660,248 @@ gradient_history:
 
 ---
 
+## Checkpoint Taxonomy (Knowledge Crystallization)
+
+**Core Insight**: Checkpoints are **synchronization points** between cognitive processes and persistent memory. They're where transient insight becomes durable knowledge.
+
+The previous section covers User Checkpoints (precision gates). But `/run` recognizes **5 checkpoint types**, each targeting a different memory system:
+
+### The 5 Checkpoint Types
+
+| Type | Purpose | Memory Target | Trigger |
+|------|---------|---------------|---------|
+| **User** | Precision gate | Working Memory (Tuple.Constraints) | Ambiguous requirements |
+| **Journal** | Episodic memory | Blackboard (ADRs, decisions) | Path-dependent learning |
+| **Commit** | Artifact memory | Git (code history) | Code worth preserving |
+| **Evolve** | Procedural memory | Agent Kernel files | Protocol-worthy insight |
+| **Terminal** | Execution control | Gradient evaluation | Convergence reached |
+
+### Checkpoint Evaluation (After Each /step)
+
+At each iteration, after executing `/step`, Claude evaluates potential checkpoints:
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  CHECKPOINT EVALUATION (after /step, before gradient)               │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  1. USER: Do I need user input to proceed correctly?                 │
+│     → If YES: Trigger AskUserQuestion, status = awaiting_input       │
+│                                                                      │
+│  2. JOURNAL: Did I learn something path-dependent worth recording?   │
+│     → If YES: Consider /journal to preserve decision context         │
+│                                                                      │
+│  3. COMMIT: Did I produce code worth preserving?                     │
+│     → If YES: Code is meaningful milestone (not just WIP)            │
+│     → Human will decide when to actually commit                      │
+│                                                                      │
+│  4. EVOLVE: Did I discover a pattern worth adding to protocol?       │
+│     → If YES: Consider /evolve to crystallize into Agent Kernel      │
+│                                                                      │
+│  5. TERMINAL: Has gradient → 0? Am I done learning?                  │
+│     → If YES: Evaluate termination (requires all gradient = 0)       │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### Checkpoint Details
+
+#### 1. User Checkpoint (Precision Gate)
+
+**Already documented above.** Pause and ask when cost of guessing wrong > cost of asking.
+
+- **When**: Ambiguous requirements, user preferences needed, irreversible actions
+- **Memory**: Tuple.Constraints (answer incorporated)
+- **Status**: `awaiting_input`
+
+#### 2. Journal Checkpoint (Episodic Memory)
+
+**Purpose**: Preserve path-dependent decisions, rationale, and context that can't be reconstructed later.
+
+- **When**:
+  - Made architectural decision with tradeoffs
+  - Learned something about the system/domain
+  - Encountered and resolved an unexpected issue
+  - Changed approach mid-execution and want to preserve WHY
+
+- **Memory**: Blackboard MCP (ADR, journal entry, decision record)
+- **Action**: Consider `/journal` to write entry
+- **Not blocking**: Execution continues, journaling is advisory
+
+**Example triggers**:
+```
+Iteration 3: Discovered rate limiting approach must change
+  → Journal checkpoint: "ADR: Why we chose exponential backoff over linear"
+
+Iteration 5: Database schema decision with tradeoffs
+  → Journal checkpoint: "Decision: Chose denormalized schema for read performance"
+```
+
+#### 3. Commit Checkpoint (Artifact Memory)
+
+**Purpose**: Signal that code has reached a meaningful state worth preserving in git history.
+
+- **When**:
+  - Completed a logical unit of work
+  - Code passes tests
+  - Reached a stable intermediate state
+  - About to make significant changes (preserve current state first)
+
+- **Memory**: Git (code artifacts)
+- **Action**: Signal to human that commit may be appropriate
+- **Not blocking**: Execution continues, human decides when to commit
+
+**Key distinction**: Claude signals readiness, human initiates commit. This preserves human control over git history while leveraging Claude's awareness of code state.
+
+**Example triggers**:
+```
+Iteration 4: Implemented classifier, tests passing
+  → Commit checkpoint: "Code stable - intent classifier complete with tests"
+
+Iteration 7: About to refactor significant portion
+  → Commit checkpoint: "Stable before refactor - preserve current working state"
+```
+
+#### 4. Evolve Checkpoint (Procedural Memory)
+
+**Purpose**: Crystallize insights into the Agent Kernel protocol itself when patterns emerge that should be reusable.
+
+- **When**:
+  - Discovered a recurring pattern worth codifying
+  - Found a principle violation that should be documented
+  - Identified a missing skill or command
+  - Learned something about how to think about a class of problems
+
+- **Memory**: Agent Kernel files (CLAUDE.md, commands/, skills/, kernel/)
+- **Action**: Consider `/evolve` to propose protocol updates
+- **Not blocking**: Execution continues, evolution is advisory
+
+**Example triggers**:
+```
+Iteration 6: Noticed consistent pattern in API error handling
+  → Evolve checkpoint: "Pattern: Error retry with circuit breaker - add to skills?"
+
+Iteration 8: Discovered principle gap in scraping work
+  → Evolve checkpoint: "Missing principle: Rate limiting aspect needs expansion"
+```
+
+**Meta-property**: `/evolve` can detect when the Agent Kernel itself needs updating, creating a recursive self-improvement capability.
+
+#### 5. Terminal Checkpoint (Convergence)
+
+**Purpose**: Recognize when learning has stopped and execution should terminate.
+
+- **When**:
+  - All gradient components = insignificant
+  - Invariant satisfied with sufficient evidence
+  - No pending todos remain
+
+- **Memory**: Gradient evaluation (runtime state)
+- **Action**: TERMINATE execution
+- **Blocking**: This is the final checkpoint - execution ends
+
+**The gradient evaluation** (documented above) determines terminal checkpoint:
+```
+If ALL gradient components = insignificant → TERMINATE
+If ANY gradient component = significant → CONTINUE
+```
+
+### Updated Execution Loop
+
+```
+LOOP:
+  │
+  ├── Execute /step with current tuple
+  │     └── Routes to primitives based on intent
+  │
+  ├── ═══ CHECKPOINT EVALUATION ═══
+  │     │
+  │     ├── User checkpoint?     → PAUSE (blocking)
+  │     ├── Journal checkpoint?  → Consider /journal (advisory)
+  │     ├── Commit checkpoint?   → Signal commit readiness (advisory)
+  │     └── Evolve checkpoint?   → Consider /evolve (advisory)
+  │
+  ├── Evaluate gradient (Terminal checkpoint)
+  │     └── "Did we learn something new?"
+  │
+  ├── Check termination conditions
+  │     ├── Invariant satisfied? → EXIT (success)
+  │     ├── Gradient insignificant? → EXIT (converged)
+  │     ├── Zero gradient (stuck)? → EXIT (stuck)
+  │     ├── Max iterations? → EXIT (limit)
+  │     └── Continue? → LOOP
+  │
+  └── Update state
+        └── iteration++, record gradient, record checkpoints triggered
+```
+
+### Checkpoint History in Gradient Log
+
+Checkpoints are tracked in the gradient history alongside learning:
+
+```yaml
+gradient_history:
+  - iteration: 1
+    gradient: significant
+    action: explore
+    checkpoints: []
+
+  - iteration: 2
+    gradient: significant
+    action: decompose
+    checkpoints:
+      - type: journal
+        reason: "Discovered rate limiting constraints"
+        action_taken: "Deferred - will journal at completion"
+
+  - iteration: 3
+    type: user_checkpoint  # Special entry type
+    question: "Authentication strategy"
+    user_answer: "JWT with 15-min tokens"
+
+  - iteration: 4
+    gradient: significant
+    action: implement
+    checkpoints:
+      - type: commit
+        reason: "Classifier complete with tests"
+        action_taken: "Signaled to user"
+
+  - iteration: 5
+    gradient: insignificant
+    checkpoints:
+      - type: evolve
+        reason: "Discovered retry pattern worth codifying"
+        action_taken: "Noted for /evolve consideration"
+      - type: terminal
+        reason: "All gradient components = 0"
+        action_taken: "TERMINATE"
+```
+
+### Checkpoint Discipline
+
+**Blocking vs Advisory**:
+
+| Checkpoint | Blocking? | Rationale |
+|------------|-----------|-----------|
+| User | YES | Can't proceed without answer |
+| Journal | NO | Execution can continue, journaling is enrichment |
+| Commit | NO | Human controls git, Claude signals readiness |
+| Evolve | NO | Protocol evolution is long-term, not blocking |
+| Terminal | YES | Execution must stop when converged |
+
+**Frequency Guidelines**:
+
+| Checkpoint | Expected Frequency |
+|------------|-------------------|
+| User | 0-2 per run (front-loaded) |
+| Journal | 0-3 per run (at decision points) |
+| Commit | 1-2 per run (at stable states) |
+| Evolve | 0-1 per run (rare, high-value) |
+| Terminal | 1 per run (at convergence) |
+
+---
+
 ## Quick Reference
 
 ```bash
