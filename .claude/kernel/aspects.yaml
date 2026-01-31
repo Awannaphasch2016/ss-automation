@@ -1,0 +1,345 @@
+# Aspect Registry - Agent Kernel Frame-Based Cognition
+#
+# Aspects are "concern bundles" that cross-cut execution dimensions.
+# An Aspect is a SUPERSET of {frames, principles, skills, strategy_bias}.
+#
+# When a Frame is detected, matching Aspects are loaded into Tuple.Aspects slot:
+#   - aspects.principles → reasoning context (WHY tradeoffs)
+#   - aspects.skills → Strategy selection (WHAT tools available)
+#   - aspects.strategy_bias → Strategy ordering (HOW to sequence modes)
+#
+# The key insight from SS-81 design discussion:
+#   "Aspect is not just one of three axes (Principles × Skills × Strategy).
+#    Aspect IS the superset - it bundles all three coherently."
+#
+# This enables separation of concerns at the cognitive level:
+#   - visual_fidelity concern activates across website_replication frame
+#   - defensive_coding concern activates across implementation frame
+#   - form_ux concern activates only for form-related implementation
+#
+# Architecture:
+#   Frame detected → Aspects with matching frame activated → Tuple slots populated
+#
+# See: CLAUDE.md Principle #26 (Thinking Tuple Protocol - Aspects Slot)
+
+version: "1.0"
+last_updated: "2026-01-31"
+
+# =============================================================================
+# ASPECT DEFINITIONS
+# =============================================================================
+#
+# Each aspect defines:
+#   frames: Which frames activate this aspect
+#   principles: WHY tradeoffs for this concern (loaded into Tuple.Principles)
+#   skills: WHAT tools for this concern (available for Strategy)
+#   strategy_bias: HOW to adjust thinking pattern (influences Strategy ordering)
+#
+
+aspects:
+  # ---------------------------------------------------------------------------
+  # Visual Fidelity Aspect
+  # ---------------------------------------------------------------------------
+  # Activated when replicating visual design from existing sources
+  visual_fidelity:
+    description: "Cross-cutting concern for pixel-perfect visual reproduction"
+    frames:
+      - website_replication
+      - ui_cloning
+      - design_system_extraction
+
+    principles:
+      # Domain-specific principles for visual fidelity
+      - name: pixel_perfect
+        statement: "Visual match requires < 3% delta across all 4 layers (elements, appearance, spatial, behavior)"
+        verification: "Delta formula: Δ = 0.1×Δ_elements + 0.3×Δ_appearance + 0.2×Δ_spatial + 0.4×Δ_behavior"
+
+      - name: progressive_evidence_L4
+        statement: "Behavior verification REQUIRES runtime testing, not just code inspection"
+        links_to: "Principle #25 (Universal Property Verification)"
+
+      - name: no_structural_proxy_bias
+        statement: "Verifying 'elements present' ≠ 'elements look/behave the same'"
+        anti_pattern: "Checking if animation CSS exists → concluding 'animations work'"
+
+    skills:
+      - sameness-testing      # Playwright-based visual comparison
+      - frontend-design       # UI implementation expertise
+      - template-cloning      # Template extraction and customization
+
+    strategy_bias:
+      position: end           # Validate visual at end of Strategy
+      mode: validate
+      rationale: "Visual fidelity is a terminal condition, not intermediate"
+
+  # ---------------------------------------------------------------------------
+  # Accessibility Aspect
+  # ---------------------------------------------------------------------------
+  # Cross-cutting concern that activates for any UI work
+  accessibility:
+    description: "Cross-cutting concern for WCAG compliance and semantic markup"
+    frames:
+      - website_replication
+      - implementation
+      - ui_cloning
+
+    principles:
+      - name: wcag_compliance
+        statement: "All interactive elements must meet WCAG 2.1 AA standards"
+        verification: "Lighthouse accessibility score >= 90"
+
+      - name: semantic_html
+        statement: "Use semantic HTML elements over generic divs with ARIA"
+        rationale: "Semantic elements have built-in accessibility features"
+
+      - name: keyboard_navigation
+        statement: "All functionality must be accessible via keyboard"
+        verification: "Tab through all interactive elements, verify focus visible"
+
+    skills:
+      - accessibility-testing  # (future skill for a11y verification)
+      - code-review           # Review for semantic HTML
+
+    strategy_bias:
+      position: middle        # Check accessibility during implementation
+      mode: validate
+      rationale: "Catch a11y issues early, not as afterthought"
+
+  # ---------------------------------------------------------------------------
+  # Form UX Aspect
+  # ---------------------------------------------------------------------------
+  # Activated when implementing form functionality
+  form_ux:
+    description: "Cross-cutting concern for form validation and user experience"
+    frames:
+      - implementation
+
+    # Frame refinement - only activate for form-related implementation
+    frame_refinement:
+      keywords:
+        - form
+        - input
+        - validation
+        - submit
+
+    principles:
+      - name: fail_fast_validation
+        statement: "Validate input as user types, not only on submit"
+        rationale: "Immediate feedback reduces user frustration"
+
+      - name: clear_error_messages
+        statement: "Error messages must be specific and actionable"
+        anti_pattern: "Generic 'Invalid input' without guidance"
+
+      - name: preserve_user_input
+        statement: "Never clear form on validation failure"
+        rationale: "Lost input frustrates users and increases abandonment"
+
+    skills:
+      - testing-workflow      # Test form behavior
+      - frontend-design       # UI implementation
+
+    strategy_bias: null       # No special ordering preference
+
+  # ---------------------------------------------------------------------------
+  # Defensive Coding Aspect
+  # ---------------------------------------------------------------------------
+  # Core concern for all implementation work
+  defensive_coding:
+    description: "Cross-cutting concern for fail-fast, explicit error handling"
+    frames:
+      - implementation
+      - refactoring
+      - debugging
+
+    principles:
+      - name: defensive_programming
+        statement: "Fail fast and visibly when something is wrong"
+        links_to: "Principle #1 (Defensive Programming)"
+
+      - name: input_validation
+        statement: "Validate at system boundaries (user input, external APIs)"
+        rationale: "Trust internal code, distrust external input"
+
+      - name: explicit_error_handling
+        statement: "No silent fallbacks or default values that hide error recovery"
+        anti_pattern: "Returning None on failure instead of raising exception"
+
+    skills:
+      - code-review           # Review for defensive patterns
+      - testing-workflow      # Test error paths
+
+    strategy_bias: null       # Always apply, no special ordering
+
+  # ---------------------------------------------------------------------------
+  # Performance Aspect
+  # ---------------------------------------------------------------------------
+  # Activated for implementation work with performance implications
+  performance:
+    description: "Cross-cutting concern for runtime performance"
+    frames:
+      - implementation
+      - refactoring
+
+    frame_refinement:
+      keywords:
+        - optimize
+        - performance
+        - slow
+        - latency
+        - batch
+
+    principles:
+      - name: measure_before_optimize
+        statement: "Profile before optimizing; don't guess the bottleneck"
+        rationale: "Premature optimization wastes effort on wrong problems"
+
+      - name: batch_operations
+        statement: "Prefer batch operations over N+1 loops"
+        anti_pattern: "Querying database in a loop instead of single query"
+
+      - name: lazy_loading
+        statement: "Defer expensive operations until actually needed"
+        rationale: "Don't pay for what you don't use"
+
+    skills:
+      - refacter              # Complexity analysis
+      - code-review           # Performance review
+
+    strategy_bias:
+      position: early         # Consider performance early in design
+      mode: design
+      rationale: "Performance constraints shape architectural decisions"
+
+  # ---------------------------------------------------------------------------
+  # Test Coverage Aspect
+  # ---------------------------------------------------------------------------
+  # Activated when writing or modifying code
+  test_coverage:
+    description: "Cross-cutting concern for comprehensive testing"
+    frames:
+      - implementation
+      - refactoring
+      - debugging
+
+    principles:
+      - name: test_behavior_not_implementation
+        statement: "Test what code does, not how it does it"
+        anti_pattern: "Tests that break when refactoring unchanged behavior"
+
+      - name: error_paths_matter
+        statement: "Test error cases, not just happy paths"
+        links_to: "Testing Anti-Pattern: Happy Path Only"
+
+      - name: no_test_pollution
+        statement: "Tests must be independent and order-insensitive"
+        anti_pattern: "Test B depends on state from Test A"
+
+    skills:
+      - testing-workflow      # Test patterns and practices
+
+    strategy_bias:
+      position: after_implementation
+      mode: validate
+      rationale: "Write tests after understanding implementation"
+
+  # ---------------------------------------------------------------------------
+  # Research Rigor Aspect
+  # ---------------------------------------------------------------------------
+  # Activated for investigation and exploration
+  research_rigor:
+    description: "Cross-cutting concern for systematic investigation"
+    frames:
+      - research
+      - debugging
+      - exploration
+
+    principles:
+      - name: progressive_evidence
+        statement: "Verify through increasingly strong evidence (L1→L4)"
+        links_to: "Principle #2 (Progressive Evidence Strengthening)"
+
+      - name: hypothesis_driven
+        statement: "Form hypotheses before investigating; avoid random exploration"
+        rationale: "Directed search is more efficient than exhaustive search"
+
+      - name: document_findings
+        statement: "Record observations even if they seem irrelevant"
+        rationale: "Patterns emerge from accumulated observations"
+
+    skills:
+      - research              # Investigation methodology
+      - error-investigation   # Error analysis patterns
+
+    strategy_bias:
+      position: start         # Begin with clear hypothesis
+      mode: observe
+      rationale: "Ground investigation in structured observation"
+
+# =============================================================================
+# ASPECT WEAVING RULES
+# =============================================================================
+#
+# When multiple aspects activate for the same frame:
+#   1. All aspect.principles merge into Tuple.Principles
+#   2. All aspect.skills become available for Strategy
+#   3. strategy_bias ordering: early → middle → end → after_implementation
+#
+# Conflict resolution:
+#   - Principles with same name: later aspect wins (override)
+#   - Skills: union (all available)
+#   - strategy_bias: explicit position over null
+
+weaving_rules:
+  principle_merge: last_wins      # Later aspect overrides earlier
+  skill_merge: union              # All skills available
+  strategy_bias_order:
+    - early
+    - start
+    - middle
+    - end
+    - after_implementation
+
+  # Aspect priority (higher priority aspects weave first)
+  priority_order:
+    - defensive_coding            # Always foundational
+    - research_rigor              # Shape investigation approach
+    - performance                 # Architectural constraints
+    - accessibility               # Cross-cutting requirement
+    - visual_fidelity             # Terminal validation
+    - form_ux                     # Specific concern
+    - test_coverage               # After implementation
+
+# =============================================================================
+# INTEGRATION WITH THINKING TUPLE
+# =============================================================================
+#
+# Frame + Aspect weaving happens at Iteration 0 of /step:
+#
+#   /step receives prompt
+#     → /frame mode (Iteration 0)
+#       → Frame detection (keyword matching)
+#       → Aspect registry lookup (frames → aspects)
+#       → Aspect weaving:
+#           - aspects.principles → Tuple.Principles
+#           - aspects.skills → available_skills
+#           - aspects.strategy_bias → Strategy hints
+#     → Iteration 1+ (normal /step execution with woven Tuple)
+#
+# This replaces manual principle loading with automatic context-aware loading.
+
+tuple_integration:
+  iteration_0_mode: frame         # /frame is first mode in /step
+
+  weaving_outputs:
+    Principles:
+      source: "aspects[*].principles"
+      merge: "weaving_rules.principle_merge"
+
+    available_skills:
+      source: "aspects[*].skills"
+      merge: "weaving_rules.skill_merge"
+
+    Strategy_hints:
+      source: "aspects[*].strategy_bias"
+      sort_by: "weaving_rules.strategy_bias_order"

@@ -264,16 +264,50 @@ See [Behavioral Invariant Guide](docs/guides/behavioral-invariant-verification.m
 **Meta-Invariant**: Every reasoning episode runs through a Thinking Tuple. The tuple is the OS; commands are apps running on it.
 
 ```
-Tuple = (Constraints, Invariant, Principles, Strategy, Check)
+Tuple = (Constraints, Invariant, Aspects, Strategy, Check)
 ```
 
-| Component | Question | Source |
-|-----------|----------|--------|
-| **Constraints** | What do we have/know? | Current state, specs, context |
-| **Invariant** | What must be true at end? | Success criteria, `/invariant` |
-| **Principles** | What tradeoffs guide us? | Tier-0 + task-specific clusters |
-| **Strategy** | What modes to execute? | Pipeline of command-modes |
-| **Check** | Did we satisfy invariant? | Progressive Evidence (Layers 1-4) |
+| Component | Question | Source | Provides |
+|-----------|----------|--------|----------|
+| **Constraints** | What do we have/know? | Current state, specs, context | Facts, limits |
+| **Invariant** | What must be true at end? | Success criteria, `/invariant` | Termination condition |
+| **Aspects** | What concerns are active? | Frame detection → Aspect weaving | Principles + Skills + Strategy bias |
+| **Strategy** | What modes to execute? | Pipeline of command-modes + Aspects.skills | Action plan |
+| **Check** | Did we satisfy invariant? | Progressive Evidence (Layers 1-4) | Verification status |
+
+**The Aspects Slot (Dynamic Context Loading)**:
+
+The Aspects slot is populated automatically via **Frame detection** at Iteration 0 of `/step`:
+
+```
+/step receives prompt
+  → Iteration 0: /frame mode
+      → Detect frames (keyword matching from prompt)
+      → Look up aspects (frame → aspect registry)
+      → Populate Aspects slot with activated aspects
+  → Iteration 1+: Normal /step with enriched Tuple
+```
+
+**Aspect → Slot Routing**:
+
+| Aspect Component | Routes To | Effect |
+|------------------|-----------|--------|
+| `aspects[*].principles` | Reasoning context | WHY tradeoffs (guides decisions) |
+| `aspects[*].skills` | Strategy selection | WHAT tools available |
+| `aspects[*].strategy_bias` | Strategy ordering | HOW to sequence modes |
+
+**Aspect is a SUPERSET**: An Aspect bundles principles, skills, and strategy bias coherently as one cross-cutting concern:
+
+```yaml
+Aspect:
+  frames: [website_replication, ui_cloning]  # WHEN to activate
+  principles:                                 # WHY tradeoffs
+    - pixel_perfect: "Visual match < 3% delta"
+  skills: [sameness-testing, frontend-design] # WHAT tools
+  strategy_bias: { position: end, mode: validate }  # HOW to order
+```
+
+**Registries**: [Frame Registry](.claude/kernel/frames.yaml), [Aspect Registry](.claude/kernel/aspects.yaml)
 
 **Strategy** is a pipeline of modes (commands as first-class functions):
 ```
@@ -399,6 +433,7 @@ Commands are not independent—they are **modes within Strategy**. The complete 
 | `/animate` | dslp_pipeline | web_motion |
 | `/architect` | design | aws_architecture |
 | `/refacter` | design | code_refactoring |
+| `/prune` | analyze | dead_code_detection |
 | `/sameness` | validate | ui_comparison |
 | `/squeeze` | explore | behavioral_fuzzing |
 | `/locate` | explore | code_navigation |

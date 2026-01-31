@@ -15,9 +15,10 @@
 #   - Parallel execution is message passing
 #   - Components are interchangeable message types
 
-version: "2.1"
+version: "2.3"
 name: agent_kernel_protocol
-last_updated: "2026-01-25"
+last_updated: "2026-01-31"
+# v2.3: Renamed Tuple slot "Principles" → "Aspects" - Aspects slot contains {principles, skills, strategy_bias}
 
 # =============================================================================
 # CORE TYPE DEFINITIONS
@@ -600,6 +601,316 @@ types:
         description: "The thinking mode active in this modality"
 
   # ===========================================================================
+  # FRAME + ASPECT PRIMITIVES (Context-Aware Cognition)
+  # ===========================================================================
+  #
+  # The Frame + Aspect system enables context-aware loading of principles,
+  # skills, and strategy hints. Frames are detected from prompt keywords,
+  # and matching Aspects are "woven" into the Thinking Tuple.
+  #
+  # Key insight from SS-81 design:
+  #   "Aspect is a SUPERSET of {principles, skills, strategy_bias}.
+  #    It bundles all three coherently as a cross-cutting concern."
+  #
+  # Frame detection happens at Iteration 0 of /step (via /frame internal mode).
+  #
+  # Registries:
+  #   - Frames: .claude/kernel/frames.yaml
+  #   - Aspects: .claude/kernel/aspects.yaml
+  #
+
+  # ---------------------------------------------------------------------------
+  # Frame - A recognized situation/context
+  # ---------------------------------------------------------------------------
+  Frame:
+    description: |
+      A recognized situation detected from prompt keywords.
+      Frames activate matching Aspects, which populate Tuple slots.
+
+      Frame detection is the first cognitive act in /step (Iteration 0).
+      It replaces manual principle loading with automatic context-aware loading.
+
+      Key insight: "Frame detection should be a step IN the Thinking Tuple,
+      not before it. /frame is an internal mode that /step routes to."
+    fields:
+      name:
+        type: string
+        required: true
+        description: "Frame identifier (e.g., 'website_replication', 'implementation')"
+      description:
+        type: string
+        required: true
+        description: "What situation this frame represents"
+      keywords:
+        type: "string[]"
+        required: true
+        description: "Trigger words that detect this frame (case-insensitive)"
+      domain:
+        type: "Domain | null"
+        required: false
+        description: "Domain binding for domain-polymorphic behavior (null = agnostic)"
+      investigative_process:
+        type: string
+        required: false
+        description: "Domain-specific investigation method (e.g., sameness_verification)"
+      extraction_layers:
+        type: object
+        required: false
+        description: "Mapping of verification layers to extraction primitives"
+        fields:
+          L1_elements:
+            type: string
+            description: "Command for extracting structural elements"
+          L2_appearance:
+            type: string
+            description: "Command for extracting visual style"
+          L3_spatial:
+            type: string
+            description: "Command for extracting spatial relationships"
+          L4_behavior:
+            type: string
+            description: "Command for extracting behaviors"
+      activates_aspects:
+        type: "string[]"
+        required: true
+        description: "Aspect names activated when this frame is detected"
+      refinements:
+        type: "FrameRefinement[]"
+        required: false
+        description: "Sub-frame conditions for fine-grained activation"
+
+  # ---------------------------------------------------------------------------
+  # FrameRefinement - Conditional sub-frame activation
+  # ---------------------------------------------------------------------------
+  FrameRefinement:
+    description: |
+      A conditional refinement that activates additional aspects when
+      both the base frame AND the refinement keywords match.
+    fields:
+      name:
+        type: string
+        required: true
+        description: "Refinement identifier"
+      condition:
+        type: object
+        required: true
+        description: "Conditions for refinement activation"
+        fields:
+          additional_keywords:
+            type: "string[]"
+            description: "Extra keywords that must match"
+      additional_aspects:
+        type: "string[]"
+        required: true
+        description: "Aspects to add when refinement triggers"
+
+  # ---------------------------------------------------------------------------
+  # Aspect - A cross-cutting concern bundle
+  # ---------------------------------------------------------------------------
+  Aspect:
+    description: |
+      A cross-cutting concern that bundles principles, skills, and strategy hints.
+      Aspects are the SUPERSET: {frames, principles, skills, strategy_bias}.
+
+      When a Frame activates, matching Aspects populate the Tuple.Aspects slot:
+        - aspect.principles → reasoning context (WHY tradeoffs)
+        - aspect.skills → Strategy selection (WHAT tools)
+        - aspect.strategy_bias → Strategy ordering (HOW to sequence)
+
+      Key insight: "Aspect is not one of three axes (Principles × Skills × Strategy).
+      Aspect IS the superset - it bundles all three coherently."
+
+      The Tuple has an explicit Aspects slot: (Constraints, Invariant, Aspects, Strategy, Check)
+    fields:
+      name:
+        type: string
+        required: true
+        description: "Aspect identifier (e.g., 'visual_fidelity', 'defensive_coding')"
+      description:
+        type: string
+        required: true
+        description: "What concern this aspect represents"
+      frames:
+        type: "string[]"
+        required: true
+        description: "Frame names that activate this aspect"
+      principles:
+        type: "AspectPrinciple[]"
+        required: true
+        description: "WHY tradeoffs for this concern (loaded into Tuple.Aspects)"
+      skills:
+        type: "string[]"
+        required: true
+        description: "WHAT tools for this concern (available for Strategy)"
+      strategy_bias:
+        type: "StrategyBias | null"
+        required: false
+        description: "HOW to adjust thinking pattern (null = no special ordering)"
+      frame_refinement:
+        type: object
+        required: false
+        description: "Optional keyword filtering beyond frame activation"
+        fields:
+          keywords:
+            type: "string[]"
+            description: "Additional keywords to match within frame"
+
+  # ---------------------------------------------------------------------------
+  # AspectPrinciple - A principle within an Aspect
+  # ---------------------------------------------------------------------------
+  AspectPrinciple:
+    description: |
+      A principle declaration within an Aspect. These are woven into
+      Tuple.Aspects when the aspect activates.
+    fields:
+      name:
+        type: string
+        required: true
+        description: "Principle identifier"
+      statement:
+        type: string
+        required: true
+        description: "The principle statement (what to do/not do)"
+      rationale:
+        type: string
+        required: false
+        description: "Why this principle matters"
+      verification:
+        type: string
+        required: false
+        description: "How to verify this principle is satisfied"
+      links_to:
+        type: string
+        required: false
+        description: "Reference to core principle (e.g., 'Principle #1')"
+      anti_pattern:
+        type: string
+        required: false
+        description: "What to avoid (anti-pattern example)"
+
+  # ---------------------------------------------------------------------------
+  # StrategyBias - How an aspect influences Strategy ordering
+  # ---------------------------------------------------------------------------
+  StrategyBias:
+    description: |
+      Declares how an aspect influences the ordering of Strategy modes.
+      Strategy biases are collected from all active aspects and sorted.
+    fields:
+      position:
+        type: enum
+        values:
+          - early                 # At beginning of Strategy
+          - start                 # After early, before middle
+          - middle                # In the middle
+          - end                   # Near end
+          - after_implementation  # After implementation complete
+        required: true
+        description: "Where in Strategy this concern should appear"
+      mode:
+        type: string
+        required: true
+        description: "Which mode to invoke (e.g., 'validate', 'design', 'observe')"
+      rationale:
+        type: string
+        required: false
+        description: "Why this ordering matters for the concern"
+
+  # ---------------------------------------------------------------------------
+  # FrameRegistry - Collection of available frames
+  # ---------------------------------------------------------------------------
+  FrameRegistry:
+    description: "Registry of all frames in the Agent Kernel"
+    fields:
+      version:
+        type: string
+        required: true
+      frames:
+        type: "Frame[]"
+        required: true
+        description: "All registered frames"
+      detection:
+        type: object
+        required: true
+        description: "Frame detection configuration"
+        fields:
+          algorithm:
+            type: string
+            description: "Detection algorithm (keyword_matching)"
+          threshold:
+            type: number
+            description: "Minimum score to activate frame"
+          max_frames:
+            type: number
+            description: "Maximum frames to activate simultaneously"
+      fallback:
+        type: object
+        required: false
+        description: "Default frame when none detected"
+
+  # ---------------------------------------------------------------------------
+  # AspectRegistry - Collection of available aspects
+  # ---------------------------------------------------------------------------
+  AspectRegistry:
+    description: "Registry of all aspects in the Agent Kernel"
+    fields:
+      version:
+        type: string
+        required: true
+      aspects:
+        type: "Aspect[]"
+        required: true
+        description: "All registered aspects"
+      weaving_rules:
+        type: object
+        required: true
+        description: "How to weave multiple aspects"
+        fields:
+          principle_merge:
+            type: enum
+            values: [last_wins, first_wins, union]
+            description: "How to merge principles with same name"
+          skill_merge:
+            type: enum
+            values: [union, intersection]
+            description: "How to merge skill lists"
+          strategy_bias_order:
+            type: "string[]"
+            description: "Position ordering for strategy biases"
+      priority_order:
+        type: "string[]"
+        required: false
+        description: "Aspect priority for weaving order"
+
+  # ---------------------------------------------------------------------------
+  # WovenTuple - Result of aspect weaving
+  # ---------------------------------------------------------------------------
+  WovenTuple:
+    description: |
+      The result of frame detection and aspect weaving.
+      This is the enriched Tuple returned from /frame mode (Iteration 0).
+    fields:
+      detected_frames:
+        type: "Frame[]"
+        required: true
+        description: "Frames that were detected from prompt"
+      activated_aspects:
+        type: "Aspect[]"
+        required: true
+        description: "Aspects activated by detected frames"
+      woven_principles:
+        type: "AspectPrinciple[]"
+        required: true
+        description: "Merged principles from all active aspects"
+      available_skills:
+        type: "string[]"
+        required: true
+        description: "Union of skills from all active aspects"
+      strategy_hints:
+        type: "StrategyBias[]"
+        required: false
+        description: "Ordered strategy biases from active aspects"
+
+  # ===========================================================================
   # SEMANTIC INHERITANCE PRIMITIVES (Agent-Native Composability)
   # ===========================================================================
   #
@@ -922,7 +1233,7 @@ types:
     values:
       - Constraints
       - Invariant
-      - Principles
+      - Aspects      # Was "Principles" - now Aspects slot contains principles + skills + strategy_bias
       - Strategy
       - Check
 
@@ -934,7 +1245,7 @@ types:
     values:
       - expand      # Add to existing (Constraints)
       - define      # Set or refine (Invariant)
-      - guide       # Provide decision rules (Principles)
+      - activate    # Load cross-cutting concerns (Aspects) - provides principles + skills + strategy_bias
       - plan        # Compose execution steps (Strategy)
       - verify      # Test against criteria (Check)
 
@@ -1104,9 +1415,9 @@ ThinkingTuple:
       type: "Message[]"
       description: "Messages with effect=define (what must be true)"
 
-    Principles:
+    Aspects:
       type: "Message[]"
-      description: "Messages with effect=guide (decision rules)"
+      description: "Messages with effect=activate (cross-cutting concerns: principles + skills + strategy_bias)"
 
     Strategy:
       type: "Message[]"
@@ -1425,8 +1736,8 @@ examples:
           value: true
       domain_specific: []
     tuple_binding:
-      slot: Principles
-      effect: guide
+      slot: Aspects
+      effect: activate
 
 # =============================================================================
 # PROTOCOL OPERATIONS
@@ -1774,10 +2085,10 @@ SlotCompletionCriteria:
         - specify
         - feature
 
-    Principles:
+    Aspects:
       is_complete_when:
-        auto_loaded: true  # Tier-0 always loaded
-      commands_that_fill: []  # Auto-loaded
+        auto_loaded: true  # Frame detection → Aspect weaving at Iteration 0
+      commands_that_fill: []  # Auto-loaded via /frame internal mode
 
     Strategy:
       is_complete_when:

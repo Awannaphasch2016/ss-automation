@@ -1,0 +1,381 @@
+# Frame Registry - Agent Kernel Frame-Based Cognition
+#
+# Frames are recognized situations/contexts detected from prompt keywords.
+# Frame detection is the first cognitive act in /step (Iteration 0).
+#
+# Key insight from SS-81 design discussion:
+#   "Frame detection should be a step IN the Thinking Tuple, not before it.
+#    /frame is an internal mode that /step routes to as Iteration 0."
+#
+# This keeps everything inside the unified Tuple loop - no pre-processing phase.
+#
+# Architecture:
+#   1. /step receives prompt
+#   2. /step routes to /frame mode (Iteration 0)
+#   3. /frame detects frames via keyword matching
+#   4. Matched frames activate corresponding Aspects (from aspects.yaml)
+#   5. Aspect weaving populates Tuple slots
+#   6. /step continues with Iteration 1+ (woven Tuple)
+#
+# See: CLAUDE.md Principle #26 (Thinking Tuple Protocol - Aspects Slot)
+
+version: "1.0"
+last_updated: "2026-01-31"
+
+# =============================================================================
+# FRAME DEFINITIONS
+# =============================================================================
+#
+# Each frame defines:
+#   keywords: Trigger words that detect this frame
+#   description: What this frame represents
+#   domain: Optional domain binding for domain-polymorphic behavior
+#   refinements: Optional sub-frame conditions
+#
+
+frames:
+  # ---------------------------------------------------------------------------
+  # Website Replication Frame
+  # ---------------------------------------------------------------------------
+  website_replication:
+    description: "Replicating visual design and behavior from existing website"
+    keywords:
+      - clone
+      - replicate
+      - copy
+      - "same as"
+      - match
+      - "from url"
+      - "hero section"
+      - "landing page"
+      - "like"              # "Build a page like X"
+
+    domain: website
+
+    # Domain-specific investigative process
+    investigative_process: sameness_verification
+
+    # Extraction primitives for this frame
+    extraction_layers:
+      L1_elements: extract-structure
+      L2_appearance: extract-style
+      L3_spatial: extract-layout
+      L4_behavior: extract-behavior
+
+    # Aspects activated by this frame
+    activates_aspects:
+      - visual_fidelity
+      - accessibility
+
+  # ---------------------------------------------------------------------------
+  # UI Cloning Frame
+  # ---------------------------------------------------------------------------
+  ui_cloning:
+    description: "Cloning specific UI components or patterns"
+    keywords:
+      - component
+      - widget
+      - "ui element"
+      - carousel
+      - modal
+      - dropdown
+      - navbar
+      - footer
+      - sidebar
+
+    domain: website
+
+    investigative_process: component_verification
+
+    activates_aspects:
+      - visual_fidelity
+      - accessibility
+
+  # ---------------------------------------------------------------------------
+  # Design System Extraction Frame
+  # ---------------------------------------------------------------------------
+  design_system_extraction:
+    description: "Extracting design tokens and system from existing site"
+    keywords:
+      - "design tokens"
+      - "design system"
+      - "color palette"
+      - typography
+      - spacing
+      - "brand colors"
+      - "style guide"
+
+    domain: website
+
+    investigative_process: style_extraction
+
+    activates_aspects:
+      - visual_fidelity
+
+  # ---------------------------------------------------------------------------
+  # Implementation Frame
+  # ---------------------------------------------------------------------------
+  implementation:
+    description: "Building new functionality or features"
+    keywords:
+      - add
+      - create
+      - build
+      - implement
+      - feature
+      - form
+      - input
+      - button
+      - function
+      - endpoint
+      - api
+
+    domain: null  # Domain-agnostic
+
+    investigative_process: null  # No specific process
+
+    activates_aspects:
+      - defensive_coding
+      - test_coverage
+
+    # Sub-frame refinements
+    refinements:
+      - name: form_implementation
+        condition:
+          additional_keywords: [form, input, validation, submit]
+        additional_aspects: [form_ux]
+
+      - name: performance_critical
+        condition:
+          additional_keywords: [optimize, performance, batch, cache]
+        additional_aspects: [performance]
+
+  # ---------------------------------------------------------------------------
+  # Refactoring Frame
+  # ---------------------------------------------------------------------------
+  refactoring:
+    description: "Restructuring existing code without changing behavior"
+    keywords:
+      - refactor
+      - restructure
+      - cleanup
+      - simplify
+      - complexity
+      - technical debt
+      - extract
+      - rename
+
+    domain: codebase
+
+    investigative_process: code_complexity
+
+    activates_aspects:
+      - defensive_coding
+      - test_coverage
+      - performance
+
+  # ---------------------------------------------------------------------------
+  # Debugging Frame
+  # ---------------------------------------------------------------------------
+  debugging:
+    description: "Investigating and fixing issues"
+    keywords:
+      - debug
+      - fix
+      - bug
+      - error
+      - issue
+      - broken
+      - failing
+      - "doesn't work"
+      - investigate
+      - "root cause"
+
+    domain: null  # Domain-agnostic
+
+    investigative_process: error_investigation
+
+    activates_aspects:
+      - defensive_coding
+      - research_rigor
+      - test_coverage
+
+  # ---------------------------------------------------------------------------
+  # Research Frame
+  # ---------------------------------------------------------------------------
+  research:
+    description: "Understanding systems, exploring options, gathering information"
+    keywords:
+      - investigate
+      - analyze
+      - understand
+      - explore
+      - research
+      - "how does"
+      - "what is"
+      - "why does"
+      - options
+      - alternatives
+
+    domain: null  # Domain-agnostic
+
+    investigative_process: null  # Adaptive
+
+    activates_aspects:
+      - research_rigor
+
+  # ---------------------------------------------------------------------------
+  # Exploration Frame
+  # ---------------------------------------------------------------------------
+  exploration:
+    description: "Divergent thinking, generating alternatives"
+    keywords:
+      - explore
+      - brainstorm
+      - alternatives
+      - "what if"
+      - compare
+      - trade-offs
+      - options
+
+    domain: null
+
+    investigative_process: null
+
+    activates_aspects:
+      - research_rigor
+
+  # ---------------------------------------------------------------------------
+  # Deployment Frame
+  # ---------------------------------------------------------------------------
+  deployment:
+    description: "Deploying code to environments"
+    keywords:
+      - deploy
+      - release
+      - production
+      - staging
+      - environment
+      - ci/cd
+      - pipeline
+
+    domain: deployment
+
+    investigative_process: deployment_verification
+
+    activates_aspects:
+      - defensive_coding
+      - test_coverage
+
+  # ---------------------------------------------------------------------------
+  # API Integration Frame
+  # ---------------------------------------------------------------------------
+  api_integration:
+    description: "Integrating with external APIs"
+    keywords:
+      - api
+      - endpoint
+      - integration
+      - "external service"
+      - webhook
+      - request
+      - response
+
+    domain: api
+
+    investigative_process: api_verification
+
+    activates_aspects:
+      - defensive_coding
+      - test_coverage
+
+# =============================================================================
+# FRAME DETECTION ALGORITHM
+# =============================================================================
+#
+# Frame detection uses keyword matching with confidence scoring:
+#
+#   1. Tokenize prompt into words
+#   2. For each frame, count matching keywords
+#   3. Score = matches / total_keywords (normalized)
+#   4. Threshold: score >= 0.3 activates frame
+#   5. Multiple frames can activate simultaneously
+#
+# Refinement activation:
+#   If base frame activated AND refinement.additional_keywords match,
+#   then refinement.additional_aspects also activate.
+
+detection:
+  algorithm: keyword_matching
+
+  scoring:
+    method: normalized_matches      # matches / total_keywords
+    threshold: 0.3                  # Minimum score to activate
+    max_frames: 3                   # Maximum frames to activate
+
+  # Keyword preprocessing
+  preprocessing:
+    lowercase: true
+    remove_punctuation: true
+    stem: false                     # Don't stem (preserve exact matches)
+
+  # Fallback when no frame detected
+  fallback:
+    frame: implementation
+    reason: "Default to implementation frame when context unclear"
+
+# =============================================================================
+# /frame INTERNAL MODE
+# =============================================================================
+#
+# /frame is an internal mode that /step routes to as Iteration 0.
+# It is NOT user-invocable (internal_mode: true).
+#
+# Responsibilities:
+#   1. Detect frames from prompt
+#   2. Look up matching aspects from aspects.yaml
+#   3. Weave aspects into Tuple slots
+#   4. Return enriched Tuple to /step
+
+frame_mode:
+  internal_mode: true               # Not user-invocable
+  iteration: 0                      # Always first in /step
+
+  inputs:
+    - prompt                        # User's input
+    - tuple_state                   # Current Tuple (usually empty at Iteration 0)
+
+  outputs:
+    - detected_frames               # List of Frame objects
+    - activated_aspects             # List of Aspect objects
+    - enriched_tuple                # Tuple with woven aspects
+
+  tuple_effects:
+    Constraints:
+      - "detected_frames"           # What frames were recognized
+
+    Aspects:
+      - "$activated_aspects"        # Cross-cutting concerns with {principles, skills, strategy_bias}
+
+    Strategy:
+      - "$strategy_hints"           # From aspects.strategy_bias (derived from Aspects slot)
+
+  local_check: "Frames detected, Aspects slot populated, Strategy enriched"
+
+# =============================================================================
+# INTEGRATION WITH COMMAND METADATA
+# =============================================================================
+#
+# The /frame mode should be registered in metadata.yaml under internal_modes.
+# It binds to /step routing for Iteration 0 execution.
+#
+# See: .claude/commands/metadata.yaml
+
+command_integration:
+  register_in: internal_modes
+
+  step_routing:
+    iteration_0: frame              # /step routes to /frame first
+
+  # /frame mode does NOT appear in step_routing triggers
+  # It is implicitly invoked by /step before intent detection
