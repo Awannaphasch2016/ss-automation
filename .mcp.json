@@ -1,12 +1,5 @@
 {
   "mcpServers": {
-    "agent-kernel": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "/home/anak/dev/agent-kernel-mcp"
-      ]
-    },
     "linear": {
       "command": "npx",
       "args": [

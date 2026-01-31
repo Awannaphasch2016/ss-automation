@@ -10,17 +10,6 @@
         ]
       }
     ],
-    "PostToolUse": [
-      {
-        "matcher": "mcp__agent-kernel__.*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/post-tool-use-agent-kernel.py\""
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [

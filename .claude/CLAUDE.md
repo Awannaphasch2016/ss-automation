@@ -1149,9 +1149,11 @@ Metacognition → Cognition → Memory → Metacognition
 
 | Term | Refers To | Location |
 |------|-----------|----------|
-| **Agent Kernel Protocol** | Specification/theory | `.claude/` + `docs/` |
-| **Agent Kernel MCP** | MCP server implementation | `agent-kernel-mcp/` repo |
+| **Agent Kernel Protocol** | Specification/theory | `.claude/` (local, for development) |
+| **Agent Kernel MCP** | MCP server for distribution | `agent-kernel-mcp/` repo (separate) |
 | **Agent Kernel Runtime** | Full integrated system | Deployed |
+
+**Development Flow**: Edit `.claude/kernel/` locally in ss-automation → Test → Push updates to `agent-kernel-mcp/` repo for distribution.
 
 **Extensibility**:
 
