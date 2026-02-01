@@ -354,3 +354,182 @@ return [{ json: { result: value } }];
 - [ ] URL construction with fallback IDs done in Code nodes, not Set node expressions
 - [ ] Code nodes used for any logic that requires debugging or error handling
 - [ ] When a Set node expression produces unexpected results, rewrite as Code node before debugging further
+
+---
+
+## Principle N9: n8n Cloud Webhook URL Discovery
+
+**The problem**: n8n Cloud instances have subdomains that may not be obvious from workspace names or user accounts. Using the wrong subdomain in HTTP Request nodes causes 404 errors, even when the webhook path is correct.
+
+**Source**: WF-06 deployment failing repeatedly with 404 because webhook URL used `anak-w.app.n8n.cloud` instead of `anakwannaphaschaiyong.app.n8n.cloud`.
+
+**The rule**: ALWAYS discover the correct n8n Cloud subdomain via `n8n_health_check(mode="diagnostic")` before hardcoding webhook URLs. Never guess subdomain from user email or workspace name.
+
+```javascript
+// STEP 1: Discover correct subdomain
+n8n_health_check(mode="diagnostic")
+// Look for: environment.N8N_API_URL = "https://anakwannaphaschaiyong.app.n8n.cloud/api/v1"
+// Extract subdomain: anakwannaphaschaiyong
+
+// BAD: Guessed subdomain
+"https://anak-w.app.n8n.cloud/webhook/deploy-landing-page"
+
+// GOOD: Subdomain from diagnostic
+"https://anakwannaphaschaiyong.app.n8n.cloud/webhook/deploy-landing-page"
+```
+
+**Checklist**:
+- [ ] Run `n8n_health_check(mode="diagnostic")` before creating/updating webhook URLs
+- [ ] Extract subdomain from `N8N_API_URL` field (before `.app.n8n.cloud`)
+- [ ] Verify URL works with simple curl test before integrating into workflow
+- [ ] When workflow fails with 404 on webhook, FIRST check subdomain before debugging webhook path
+
+---
+
+## Principle N10: Sub-Workflow Invocation Methods
+
+**The problem**: n8n has TWO ways to call sub-workflows, and they have different requirements:
+
+1. **Execute Workflow node** — Calls workflows that have `Execute Workflow Trigger` node
+2. **HTTP Request node** — Calls workflows via their webhook endpoint
+
+Using the wrong method causes "workflow not found" or 404 errors.
+
+**Source**: WF-06 attempted to use Execute Workflow node to call WF-06b, but WF-06b only had a Webhook trigger, not an Execute Workflow Trigger. The Execute Workflow node failed with "No information about the workflow to execute found."
+
+**The rule**: Match invocation method to trigger type. Check sub-workflow's trigger BEFORE choosing how to call it.
+
+| Sub-Workflow Trigger | Invocation Method | When to Use |
+|---------------------|-------------------|-------------|
+| Execute Workflow Trigger | `Execute Workflow` node | Internal sub-workflows, tight coupling, data passed directly |
+| Webhook Trigger | `HTTP Request` node | External webhooks, loose coupling, HTTP-based integration |
+| Both (hybrid) | Either | Most flexible, supports both patterns |
+
+```javascript
+// STEP 1: Check sub-workflow structure
+n8n_get_workflow(id, mode="structure")
+// Look for trigger node type:
+// - "n8n-nodes-base.executeWorkflowTrigger" → Use Execute Workflow node
+// - "n8n-nodes-base.webhook" → Use HTTP Request node
+
+// BAD: Execute Workflow node calling webhook-triggered workflow
+// Error: "No information about the workflow to execute found"
+
+// GOOD: Match invocation to trigger
+// Webhook trigger → HTTP Request with correct URL
+// Execute Workflow Trigger → Execute Workflow node with workflowId
+```
+
+**If you need to change invocation method**:
+1. Add the missing trigger to sub-workflow (Execute Workflow Trigger connects to same first processing node as Webhook)
+2. OR switch invocation method in parent workflow
+
+**Checklist**:
+- [ ] Before calling sub-workflow, check its trigger type via `n8n_get_workflow`
+- [ ] Execute Workflow node ONLY for sub-workflows with Execute Workflow Trigger
+- [ ] HTTP Request node for sub-workflows with Webhook trigger
+- [ ] Sub-workflows needing both: add both trigger types, both connect to first processing node
+
+---
+
+## Principle N11: React/Tailwind Landing Page Deployment Format
+
+**The problem**: WF-06b's deployment expects a specific input format with `landing_page_package` containing the generated content. When WF-06's "Assemble Landing Page Package" node outputs a different structure, WF-06b's "Prepare Data" node can't find the HTML/React code.
+
+**Source**: WF-06b expects `data.landing_page_package.content.raw` or `data.landing_page_package.html`, but WF-06's output node put content at `$json.content.raw` (missing the `landing_page_package` wrapper).
+
+**The rule**: When chaining landing page generation (WF-06) to deployment (WF-06b), ensure the HTTP Request body matches WF-06b's expected schema.
+
+**WF-06b's Expected Input Schema**:
+```javascript
+{
+  "client_name": "...",
+  "job_id": "...",
+  "landing_page_package": {
+    // Option 1: content.raw (React/Tailwind code)
+    "content": {
+      "raw": "const Component = () => { return (...) }"
+    },
+    // Option 2: html (pre-rendered HTML)
+    "html": "<html>...</html>",
+    // Option 3: html_css.html (legacy format)
+    "html_css": {
+      "html": "<html>...</html>"
+    }
+  }
+}
+```
+
+**Correct HTTP Request Configuration in WF-06**:
+```javascript
+// In "Deploy to Vercel" HTTP Request node:
+jsonBody: `={{ JSON.stringify({
+  client_name: $json.client_name,
+  job_id: $json.job_id,
+  landing_page_package: {
+    content: $json.content  // Wrap content in landing_page_package
+  }
+}) }}`
+```
+
+**What WF-06b's "Prepare Data" does**:
+1. Extracts React/Tailwind from `content.raw`
+2. Extracts JSX from React component (`return (...)`)
+3. Wraps in HTML template with Tailwind CDN
+4. Converts `className=` to `class=` for browser compatibility
+5. Base64 encodes for Vercel API
+
+**Checklist**:
+- [ ] WF-06 HTTP Request body wraps content in `landing_page_package` key
+- [ ] `client_name` included at top level (used for Vercel project slug)
+- [ ] Content is either `.content.raw` (React code) or `.html` (pre-rendered)
+- [ ] Test deployment by checking Vercel URL actually renders (not blank page)
+- [ ] If blank page: check if React imports were stripped, className→class conversion happened
+
+---
+
+## Principle N12: Vercel Deployment Visual Verification
+
+**The problem**: Vercel deployment can "succeed" (HTTP 200, deployment ID returned) but produce a blank page. This happens when:
+1. React component has browser-incompatible imports (`import React from 'react'`)
+2. JSX attributes aren't converted (`className` → `class`)
+3. JavaScript expressions remain in HTML (`{variable}` instead of rendered value)
+
+**Source**: WF-06 deployed successfully but page was blank because React imports weren't stripped.
+
+**The rule**: Deployment success (Layer 1) ≠ Visual correctness (Layer 4). Always verify at Layer 4 after deployment.
+
+**Evidence Layers for Landing Page Deployment**:
+- **Layer 1**: Vercel API returns `deployment_id` and `url`
+- **Layer 2**: HTML file exists at URL (not 404)
+- **Layer 3**: HTML contains expected sections/content
+- **Layer 4**: Page renders correctly in browser (visual verification)
+
+**Layer 4 Verification Methods**:
+```bash
+# Method 1: WebFetch with rendering check
+WebFetch(url, prompt="Check if this page renders correctly. List section headers visible.")
+
+# Method 2: Playwright screenshot (if webapp-testing skill available)
+browser_snapshot(url)
+
+# Method 3: Manual check
+# Open URL in browser, verify content displays
+```
+
+**Common Layer 4 Failures and Fixes**:
+
+| Symptom | Cause | Fix in WF-06b |
+|---------|-------|---------------|
+| Blank page | React imports not stripped | Add regex to remove `import` statements |
+| `[object Object]` visible | JSON not stringified | Use `JSON.stringify()` for objects |
+| `className` visible in HTML | JSX not converted | Replace `className=` → `class=` |
+| Broken layout | Tailwind CDN not loading | Verify `<script src="cdn.tailwindcss.com">` present |
+| No sections visible | JSX extraction failed | Debug regex pattern in Prepare Data node |
+
+**Checklist**:
+- [ ] After deployment, fetch URL and verify content renders (not blank)
+- [ ] Check all 14 sections are visible (for landing pages)
+- [ ] Verify client-specific content appears (not generic placeholders)
+- [ ] If blank: check browser console for JavaScript errors
+- [ ] Document deployment URL in response for user verification
