@@ -39,7 +39,7 @@ For complete component inventory, technology stack, and directory structure, see
 
 ## Tier-0: Core Principles (ALWAYS Apply)
 
-These 12 principles guide EVERY task. They are non-negotiable.
+These 16 principles guide EVERY task. They are non-negotiable.
 
 ### 0. Linear Task Management (Team Visibility)
 For multi-step tasks or long-running sessions, use Linear MCP to create and track issues so the team can monitor progress in real-time.
@@ -1177,6 +1177,103 @@ Additional consciousness aspects can be implemented via programming or prompting
 
 See [Consciousness Architecture Guide](docs/guides/consciousness-architecture.md) and [Memory Systems Guide](docs/guides/memory-systems.md).
 
+### 35. Principle Instantiation Discipline
+
+**Problem**: Abstract principles exist but fail to prevent domain-specific errors. Claude has guidance (Principles #1, #2, #20) but doesn't translate them into actionable checks before acting in unfamiliar domains.
+
+**Solution**: Before acting in ANY domain, explicitly instantiate abstract principles into domain-specific checks.
+
+**The Abstraction Gap**:
+```
+Base Principle (Abstract)  →  GAP  →  Domain-Specific Check (Actionable)
+
+Example:
+#1 "Validate before use"   →  GAP  →  "Read n8n MCP schema docs before calling"
+#2 "Verify through layers" →  GAP  →  "Test webhook in production, not just theory"
+#20 "Where does code run?" →  GAP  →  "Is this n8n Cloud or self-hosted?"
+```
+
+**The Instantiation Protocol** (run BEFORE acting in unfamiliar domain):
+
+```
+1. DETECT: What domain/system am I interacting with?
+   → Examples: n8n, AWS Lambda, database, external API
+
+2. MAP: Which Tier-0 principles apply?
+   → #1 Defensive Programming
+   → #2 Progressive Evidence
+   → #20 Execution Boundary
+
+3. INSTANTIATE: What does each principle mean in THIS domain?
+   → #1 in n8n: "Read tool schema docs before calling"
+   → #2 in n8n: "Verify operation succeeded, don't trust 200 OK"
+   → #20 in n8n: "Check Cloud vs self-hosted, webhook registration"
+
+4. CHECKLIST: Create domain-specific pre-flight checklist
+   → [ ] Read current state before modifying
+   → [ ] Check schema/docs for parameter names and types
+   → [ ] Verify in production context, not theory
+
+5. EXECUTE: Run checklist before EVERY operation in domain
+```
+
+**Instantiation Examples by Domain**:
+
+| Domain | Principle | Abstract | Instantiated |
+|--------|-----------|----------|--------------|
+| n8n MCP | #1 Defensive | Validate before use | Read `tools_documentation()` for schema |
+| n8n MCP | #2 Progressive | Verify through layers | Test webhook returns, not just workflow save |
+| n8n MCP | #20 Boundary | Where does it run? | Cloud has Cloudflare timeouts, webhooks need activation |
+| AWS Lambda | #1 Defensive | Validate before use | Check IAM permissions exist before invoking |
+| AWS Lambda | #2 Progressive | Verify through layers | CloudWatch logs, not just status code |
+| AWS Lambda | #20 Boundary | Where does it run? | VPC? Cold start? Memory limits? |
+| External API | #1 Defensive | Validate before use | Read API docs for required headers |
+| External API | #2 Progressive | Verify through layers | Check response body, not just 200 |
+| External API | #20 Boundary | Where does it run? | Rate limits? Auth expiry? |
+
+**Why This Matters**:
+
+The n8n errors in this session were all preventable:
+- `sourceNode` vs `source` → #1 instantiated: "check schema first"
+- `0` vs `"0"` → #1 instantiated: "verify parameter types"
+- Missing `updates` wrapper → #1 instantiated: "read docs structure"
+- Status webhook 404 → #20 instantiated: "test in production context"
+
+**The principle existed; the instantiation did not.**
+
+**Skill Crystallization**:
+
+When instantiation patterns stabilize for a domain, crystallize them into a skill:
+```
+Repeated instantiation checks → Domain skill → Automatic loading
+
+Example: n8n instantiation patterns → n8n-workflow-development skill
+```
+
+**Integration with Thinking Tuple**:
+
+| Tuple Slot | Instantiation Role |
+|------------|-------------------|
+| **Constraints** | Domain detection, current knowledge limits |
+| **Invariant** | Instantiated checks must pass before acting |
+| **Aspects** | Domain skill provides instantiated patterns |
+| **Strategy** | Pre-flight checklist before operations |
+| **Check** | Did instantiated checks prevent errors? |
+
+**Anti-Pattern: Principle Amnesia**
+
+Knowing a principle abstractly but forgetting to apply it in a new domain:
+- ❌ "I know to validate before use" + acting without reading n8n docs
+- ❌ "I know to verify results" + trusting operation success without testing
+- ❌ "I know execution context matters" + ignoring Cloud vs self-hosted
+
+**Correct Pattern: Active Instantiation**
+
+Explicitly translating principles BEFORE first action in domain:
+- ✅ "Entering n8n domain → instantiate principles → create checklist → then act"
+
+See [n8n-workflow-development skill](.claude/skills/n8n-workflow-development/) for instantiated patterns.
+
 ---
 
 ## Principle Routing Index
@@ -1235,6 +1332,7 @@ See [Principles Index](.claude/principles/index.md) for keyword triggers and mul
 | 32 | Cognitive Architecture | 0 | Core | Yes |
 | 33 | Consciousness Architecture | 0 | Core | Yes |
 | 34 | Occam's Razor Implementation | 0 | Core | Yes |
+| 35 | Principle Instantiation Discipline | 0 | Core | Yes |
 
 **Legend**: Yes = applies now | Future = when deployment added | No = not applicable
 
