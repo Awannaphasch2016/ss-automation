@@ -1,0 +1,532 @@
+# Principle Derivation Graph
+#
+# PURPOSE: Trace the lineage and reasoning behind principles.
+# Like a dependency graph for code or proofs chaining from axioms.
+#
+# BENEFITS:
+#   1. Derivation Tracing: See how higher principles derive from primitives
+#   2. Reasoning Audit Trail: WHY each principle exists, not just WHAT
+#   3. Discoverability: Navigate the graph to find relevant guidance
+#   4. Debugging for Cognition: Like print statements for metacognitive reasoning
+#
+# ARCHITECTURE:
+#   - Axioms: Self-evident truths (defined in axioms.yaml)
+#   - Derived: Chain from axioms + reasoning steps (this file)
+#   - Instantiated: Domain-specific applications of derived principles
+#
+# ANALOGY: This is to principles what stack traces are to code execution.
+#          When a principle is applied, you can trace back WHY it exists.
+#
+# GROUNDING: All derived principles trace back to axioms in axioms.yaml.
+#            This prevents infinite regress and provides audit trail.
+
+version: "1.0"
+last_updated: "2026-02-01"
+
+# =============================================================================
+# AXIOM REFERENCE
+# =============================================================================
+# Axioms are defined in axioms.yaml (the grounding layer).
+# This file references axioms by ID for derivation chains.
+#
+# Available axioms (see axioms.yaml for full definitions):
+#   A1_fail_visibly          - Failures must be visible to be fixed
+#   A2_verify_dont_assume    - Verification is stronger than assumption
+#   A3_explicit_over_implicit - Explicit is better than implicit
+#   A4_locality_of_reasoning - Understanding should be local, not global
+#   A5_evidence_hierarchy    - Some evidence is stronger than other evidence
+#   A6_context_determines_meaning - Same action, different implications by context
+#   A7_abstractions_have_levels - Knowledge exists at different levels
+#   A8_completeness_requires_enumeration - Universal claims need enumeration
+
+axiom_source: ".claude/kernel/axioms.yaml"
+
+# =============================================================================
+# DERIVATION LAYER (Principles Derived from Axioms)
+# =============================================================================
+# Each principle shows its derivation chain and reasoning steps.
+
+derivations:
+
+  # ---------------------------------------------------------------------------
+  # Principle #1: Defensive Programming
+  # ---------------------------------------------------------------------------
+  P1_defensive_programming:
+    tier: 0
+    statement: "Fail fast and visibly when something is wrong"
+
+    derives_from:
+      - axiom: A1_fail_visibly
+        contribution: "Core insight that failures must be visible"
+      - axiom: A3_explicit_over_implicit
+        contribution: "Failures should be explicit, not hidden"
+
+    reasoning: |
+      GIVEN: Failures must be visible (A1)
+      AND: Explicit is better than implicit (A3)
+      THEREFORE: When something is wrong, fail explicitly and immediately.
+
+      The "fast" comes from: the longer a failure hides, the more it compounds.
+      The "visibly" comes from: hidden failures can't be fixed.
+
+    anti_patterns:
+      - name: "Silent fallback"
+        description: "Catching an error and substituting a default value"
+        why_bad: "Hides the failure, violates A1"
+      - name: "Delayed validation"
+        description: "Validating config on first use, not at startup"
+        why_bad: "Failure happens far from cause, harder to debug"
+
+    instantiation_domains:
+      - domain: python
+        examples:
+          - "raise ValueError() not return None"
+          - "assert preconditions at function entry"
+      - domain: api
+        examples:
+          - "Return 4xx/5xx not silent 200 with error in body"
+          - "Validate request schema before processing"
+      - domain: config
+        examples:
+          - "Validate all env vars at startup"
+          - "Fail if required config missing, don't use defaults"
+
+  # ---------------------------------------------------------------------------
+  # Principle #2: Progressive Evidence Strengthening
+  # ---------------------------------------------------------------------------
+  P2_progressive_evidence:
+    tier: 0
+    statement: "Execution completion ≠ Operational success. Verify through increasingly strong evidence."
+
+    derives_from:
+      - axiom: A2_verify_dont_assume
+        contribution: "Don't assume success, verify it"
+      - axiom: A5_evidence_hierarchy
+        contribution: "Evidence has layers of strength"
+
+    reasoning: |
+      GIVEN: Verification > assumption (A2)
+      AND: Evidence has a hierarchy (A5)
+      THEREFORE: Progress through evidence layers until confidence is sufficient.
+
+      Layer 1 (Surface): Status codes, exit codes (weakest)
+      Layer 2 (Content): Payloads, data structures
+      Layer 3 (Observability): Traces, logs
+      Layer 4 (Ground truth): Actual state changes (strongest)
+
+      The insight: many bugs hide because we stop at Layer 1.
+
+    evidence_layers:
+      L1_surface:
+        description: "Status codes, exit codes"
+        strength: weak
+        example: "HTTP 200, exit 0"
+        failure_mode: "200 OK with error in body"
+      L2_content:
+        description: "Payloads, data structures"
+        strength: medium
+        example: "Response body has expected fields"
+        failure_mode: "Fields present but values wrong"
+      L3_observability:
+        description: "Traces, logs, metrics"
+        strength: strong
+        example: "CloudWatch shows Lambda executed"
+        failure_mode: "Logs show execution but side effects failed"
+      L4_ground_truth:
+        description: "Actual state changes"
+        strength: strongest
+        example: "Database row exists, S3 object created"
+        failure_mode: "None - this is ground truth"
+
+    instantiation_domains:
+      - domain: api_testing
+        examples:
+          - "Don't just check 200, check response body"
+          - "Don't just check body, verify database state"
+      - domain: deployment
+        examples:
+          - "Don't just check deploy succeeded, verify health endpoint"
+          - "Don't just check health, verify actual traffic serving"
+
+  # ---------------------------------------------------------------------------
+  # Principle #20: Execution Boundary Discipline
+  # ---------------------------------------------------------------------------
+  P20_execution_boundary:
+    tier: 0
+    statement: "Reading code ≠ Verifying code works"
+
+    derives_from:
+      - axiom: A6_context_determines_meaning
+        contribution: "Code behavior depends on execution context"
+      - axiom: A2_verify_dont_assume
+        contribution: "Don't assume reading code = understanding behavior"
+
+    reasoning: |
+      GIVEN: Context determines meaning (A6)
+      AND: Verification > assumption (A2)
+      THEREFORE: To verify code works, you must verify IN its execution context.
+
+      Reading code tells you: what it SHOULD do
+      Running code tells you: what it DOES do
+
+      These are different because:
+      - Environment may differ (dev vs prod)
+      - Dependencies may differ (mocked vs real)
+      - State may differ (test data vs real data)
+
+    verification_questions:
+      - "WHERE does this code run?"
+      - "WHAT environment does it require?"
+      - "WHAT systems does it call?"
+      - "WHAT entity properties does it assume?"
+      - "HOW can we verify the contract?"
+
+    instantiation_domains:
+      - domain: lambda
+        examples:
+          - "Code reading shows handler. But: VPC? IAM? Timeout?"
+          - "Test locally ≠ works in AWS"
+      - domain: frontend
+        examples:
+          - "Code shows animation. But: does it render in browser?"
+          - "CSS exists ≠ animation works"
+
+  # ---------------------------------------------------------------------------
+  # Principle #25: Universal Property Verification
+  # ---------------------------------------------------------------------------
+  P25_universal_property:
+    tier: 0
+    statement: "Before claiming ANY universal property, verify the FULL envelope"
+
+    derives_from:
+      - axiom: A8_completeness_requires_enumeration
+        contribution: "Universal claims need exhaustive verification"
+      - axiom: A2_verify_dont_assume
+        contribution: "Don't assume, verify"
+      - axiom: A5_evidence_hierarchy
+        contribution: "Different properties need different evidence"
+
+    reasoning: |
+      GIVEN: ∀x.P(x) requires checking every x (A8)
+      AND: Verification > assumption (A2)
+      AND: Evidence has hierarchy (A5)
+      THEREFORE: For universal claims, enumerate all instances and verify each.
+
+      Anti-pattern: "Prominent Sample Bias"
+      - Testing only the most visible part
+      - Assuming one positive result generalizes
+
+      The fix: explicit enumeration + coverage reporting
+      "X of Y verified (Z%)" - require 100% for universal claims
+
+    claim_types:
+      correctness:
+        description: "System works"
+        levels: [user, service, data, infra, config]
+      sameness:
+        description: "A matches B"
+        layers: [elements, appearance, spatial, behavior]
+      completeness:
+        description: "All X have Y"
+        method: "Enumerate X, verify each"
+
+    instantiation_domains:
+      - domain: ui_testing
+        examples:
+          - "Don't test just homepage, test all pages"
+          - "Don't check elements exist, check they look right"
+      - domain: api_testing
+        examples:
+          - "Don't test just happy path, test all endpoints"
+          - "Don't check response shape, check response values"
+
+  # ---------------------------------------------------------------------------
+  # Principle #35: Principle Instantiation Discipline
+  # ---------------------------------------------------------------------------
+  P35_instantiation_discipline:
+    tier: 0
+    statement: "Before acting in ANY domain, explicitly instantiate abstract principles into domain-specific checks"
+
+    derives_from:
+      - axiom: A6_context_determines_meaning
+        contribution: "Principles mean different things in different domains"
+      - axiom: A7_abstractions_have_levels
+        contribution: "Abstract principle ≠ concrete action"
+      - axiom: A3_explicit_over_implicit
+        contribution: "Make the instantiation explicit, not implicit"
+
+    reasoning: |
+      GIVEN: Context determines meaning (A6)
+      AND: Abstractions have levels (A7)
+      AND: Explicit > implicit (A3)
+      THEREFORE: Translate principles to domain-specific checks BEFORE acting.
+
+      The gap: Knowing "validate before use" (abstract) doesn't automatically
+      translate to "read n8n MCP docs before calling" (concrete).
+
+      This principle is META: it's about HOW to use other principles.
+
+    instantiation_protocol:
+      steps:
+        - "DETECT: What domain/system am I interacting with?"
+        - "MAP: Which Tier-0 principles apply?"
+        - "INSTANTIATE: What does each principle mean in THIS domain?"
+        - "CHECKLIST: Create domain-specific pre-flight checklist"
+        - "EXECUTE: Run checklist before EVERY operation in domain"
+
+    meta_property: |
+      This principle is self-referential: it applies to itself.
+      To use P35, you must instantiate P35 for your current domain.
+
+    instantiation_domains:
+      - domain: n8n_mcp
+        examples:
+          - "P1 instantiated: Read tools_documentation() for schema"
+          - "P2 instantiated: Test webhook returns, not just workflow save"
+          - "P20 instantiated: Cloud has Cloudflare timeouts"
+      - domain: aws_lambda
+        examples:
+          - "P1 instantiated: Check IAM permissions before invoking"
+          - "P2 instantiated: Verify via CloudWatch, not just status"
+          - "P20 instantiated: VPC? Cold start? Memory limits?"
+
+# =============================================================================
+# DERIVATION CHAINS (Common Patterns)
+# =============================================================================
+# These show how principles combine to address specific problem classes.
+
+derivation_chains:
+
+  verification_chain:
+    description: "How to verify something is correct"
+    chain:
+      - P1_defensive_programming: "First, ensure failures are visible"
+      - P2_progressive_evidence: "Then, progress through evidence layers"
+      - P20_execution_boundary: "Remember: verify in actual execution context"
+      - P25_universal_property: "For universal claims, enumerate and verify all"
+
+  domain_entry_chain:
+    description: "How to work correctly in a new domain"
+    chain:
+      - P35_instantiation_discipline: "First, instantiate principles for domain"
+      - P1_defensive_programming: "Validate assumptions before acting"
+      - P20_execution_boundary: "Understand where code runs in this domain"
+      - P2_progressive_evidence: "Verify results through domain-appropriate layers"
+
+  sameness_verification_chain:
+    description: "How to verify A matches B"
+    chain:
+      - P25_universal_property: "Decompose into layers (elements, appearance, spatial, behavior)"
+      - P35_instantiation_discipline: "Instantiate verification for each layer"
+      - P2_progressive_evidence: "Progress through evidence until Layer 4 (behavior)"
+      - P20_execution_boundary: "For behavior, must execute, not just read code"
+
+# =============================================================================
+# USAGE INDEX (Discoverability)
+# =============================================================================
+# When should each principle be consulted?
+
+usage_index:
+
+  triggers:
+    # Situations that trigger principle consultation
+
+    entering_new_domain:
+      principles: [P35_instantiation_discipline]
+      reason: "New domain = need to instantiate abstract principles"
+
+    verifying_correctness:
+      principles: [P2_progressive_evidence, P25_universal_property]
+      reason: "Correctness claims need evidence hierarchy + full enumeration"
+
+    handling_errors:
+      principles: [P1_defensive_programming]
+      reason: "Error handling must be visible and explicit"
+
+    reading_vs_running_code:
+      principles: [P20_execution_boundary]
+      reason: "Static analysis ≠ runtime verification"
+
+    claiming_sameness:
+      principles: [P25_universal_property, P2_progressive_evidence]
+      reason: "Sameness = universal property across 4 layers"
+
+  keywords:
+    # Keywords that suggest principle relevance
+
+    validate: [P1_defensive_programming, P2_progressive_evidence]
+    verify: [P2_progressive_evidence, P25_universal_property]
+    check: [P2_progressive_evidence, P20_execution_boundary]
+    test: [P2_progressive_evidence, P20_execution_boundary]
+    match: [P25_universal_property]
+    same: [P25_universal_property]
+    all: [P25_universal_property]
+    every: [P25_universal_property]
+    new_domain: [P35_instantiation_discipline]
+    unfamiliar: [P35_instantiation_discipline]
+    error: [P1_defensive_programming]
+    fail: [P1_defensive_programming]
+    works: [P20_execution_boundary]
+    runs: [P20_execution_boundary]
+
+# =============================================================================
+# META: ABOUT THIS SCHEMA
+# =============================================================================
+
+meta:
+  purpose: |
+    This file serves as a "debugging log" for principle reasoning.
+    When Claude applies a principle, the derivation chain shows WHY.
+    When Claude is uncertain, the usage index helps discover relevant principles.
+
+  analogy: |
+    - Stack traces : Code execution :: Derivation chains : Principle application
+    - Dependency graph : Code modules :: Derivation graph : Principles
+    - Type system : Values :: This schema : Reasoning steps
+
+  benefits:
+    for_claude:
+      - "Can trace reasoning: WHY does this principle apply?"
+      - "Can discover: WHICH principles are relevant?"
+      - "Can verify: Did I apply the chain correctly?"
+    for_humans:
+      - "Can understand: WHY does Claude reason this way?"
+      - "Can debug: WHERE did reasoning go wrong?"
+      - "Can extend: HOW to add new principles?"
+
+  extension_protocol:
+    adding_axiom: |
+      1. Identify self-evident truth not derivable from existing axioms
+      2. Add to axioms section with justification
+      3. Update derived principles if they can now have simpler derivations
+
+    adding_derived: |
+      1. Identify the axioms it derives from
+      2. Write explicit reasoning chain
+      3. Add instantiation_domains with concrete examples
+      4. Update usage_index with triggers and keywords
+
+    adding_chain: |
+      1. Identify common pattern of principle application
+      2. Document the sequence and why each step
+      3. Add to derivation_chains section
+
+# =============================================================================
+# DOMAIN-SPECIFIC INSTANTIATIONS: n8n (N1-N16)
+# =============================================================================
+# These are instantiations of Tier-0 principles for the n8n workflow domain.
+# Full documentation: .claude/principles/n8n-workflow-principles.md
+
+n8n_instantiations:
+  source_file: ".claude/principles/n8n-workflow-principles.md"
+  skill_file: ".claude/skills/n8n-workflow-development/SKILL.md"
+
+  principles:
+    N1_explicit_node_references:
+      instantiates: P1_defensive_programming
+      statement: "$json reads from preceding node, not intended node"
+      domain_rule: "Use $('NodeName').item.json for explicit references"
+
+    N2_partial_update_destructiveness:
+      instantiates: P1_defensive_programming
+      statement: "API updateNode replaces parameters, not merges"
+      domain_rule: "Read-modify-write pattern for all node updates"
+
+    N3_cloud_environment_parity:
+      instantiates: P20_execution_boundary
+      statement: "n8n Cloud restricts $env, limits typeVersions"
+      domain_rule: "Verify environment before deployment"
+
+    N4_webhook_lifecycle:
+      instantiates: [P1_defensive_programming, P20_execution_boundary]
+      statement: "Webhooks require active workflow registration"
+      domain_rule: "Activate workflow before testing webhooks"
+
+    N5_output_verification:
+      instantiates: P2_progressive_evidence
+      statement: "HTTP 200 ≠ correct data"
+      domain_rule: "Verify at Layer 2+ (payload contents)"
+
+    N6_subworkflow_contracts:
+      instantiates: [P1_defensive_programming, P25_universal_property]
+      statement: "Sub-workflows may return partial/raw data"
+      domain_rule: "Defensive fallback chains for output handling"
+
+    N7_merge_node_semantics:
+      instantiates: P1_defensive_programming
+      statement: "Merge nodes can deadlock on partial branch execution"
+      domain_rule: "Don't use Merge for conditional single-branch paths"
+
+    N8_expression_vs_code:
+      instantiates: P1_defensive_programming
+      statement: "Complex logic fails silently in expressions"
+      domain_rule: "Use Code nodes for anything beyond simple field access"
+
+    N9_webhook_url_discovery:
+      instantiates: [P20_execution_boundary, P35_instantiation_discipline]
+      statement: "n8n Cloud subdomains require discovery"
+      domain_rule: "Use n8n_health_check(mode='diagnostic') before hardcoding URLs"
+
+    N10_invocation_methods:
+      instantiates: P35_instantiation_discipline
+      statement: "Match invocation method to trigger type"
+      domain_rule: "Check sub-workflow trigger before choosing HTTP or Execute Workflow"
+
+    N11_landing_page_format:
+      instantiates: P25_universal_property
+      statement: "WF-06b expects landing_page_package wrapper"
+      domain_rule: "Wrap content in landing_page_package key"
+
+    N12_visual_verification:
+      instantiates: P2_progressive_evidence
+      statement: "Deployment success ≠ visual correctness"
+      domain_rule: "Verify at Layer 4 (visual rendering)"
+
+    N13_orchestration_logic_separation:
+      instantiates: [P1_defensive_programming, P20_execution_boundary]
+      statement: "n8n orchestrates, Python handles logic"
+      domain_rule: "Two-Layer Architecture for testability"
+      child_skill: ".claude/skills/two-layer-n8n-architecture/"
+
+    N14_workflow_modularization:
+      instantiates: P1_defensive_programming
+      statement: "Large workflows are hard to debug"
+      domain_rule: "Decompose at 10+ nodes"
+      derives_from: N13_orchestration_logic_separation
+
+    N15_long_running_operations:
+      instantiates: P20_execution_boundary
+      statement: "Webhooks have timeout limits"
+      domain_rule: "Async pattern for >30s operations"
+      derives_from: N13_orchestration_logic_separation
+
+    N16_fault_isolation:
+      instantiates: [P2_progressive_evidence, P25_universal_property]
+      statement: "Test results classify fault location"
+      domain_rule: "Python tests pass + n8n fails = orchestration fault"
+      derives_from: N13_orchestration_logic_separation
+
+  derivation_graph: |
+    Core Principles
+    ├── P1 (Defensive Programming)
+    │   └── N1 (Explicit References) — never trust implicit data sources
+    │   └── N2 (Read-Modify-Write) — don't trust partial updates
+    │   └── N7 (Merge Semantics) — don't trust branch execution
+    │   └── N8 (Expression Limits) — don't trust complex expressions
+    ├── P2 (Progressive Evidence)
+    │   ├── N5 (Output Verification) — verify payload, not just status
+    │   └── N12 (Visual Verification) — verify rendering, not just deployment
+    ├── P20 (Execution Boundary)
+    │   ├── N3 (Environment Parity) — know WHERE code runs
+    │   ├── N4 (Webhook Lifecycle) — registration is runtime state
+    │   └── N9 (URL Discovery) — verify actual endpoint
+    ├── P25 (Universal Property)
+    │   └── N6 (Defensive Output) — handle all possible output shapes
+    └── P35 (Principle Instantiation)
+        └── All N-principles — abstract principles instantiated for n8n
+
+    n8n-Internal Derivations
+    └── N13 (Two-Layer Architecture)
+        ├── N14 (Modularization) — decompose for maintainability
+        ├── N15 (Async Pattern) — handle long operations
+        └── N16 (Fault Isolation) — test results classify faults

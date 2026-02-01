@@ -1,13 +1,19 @@
 ---
 name: n8n-workflow-development
 description: Build, debug, and maintain n8n workflows using the n8n MCP tools. Covers workflow creation, webhook management, chained sub-workflows, error diagnosis, and cloud deployment.
+domain: n8n
+tuple_binding:
+  slot: Strategy
+  effect: plan
 ---
 
-# n8n Workflow Development
+# n8n Workflow Development (L2: Methodologies)
+
+**Layer**: L2 (Methodologies - abstract approaches)
 
 **Focus**: Building and debugging n8n automation workflows via MCP tools
 
-**Source**: Patterns from WF-01 through WF-09 development (ss-automation project, 2026-01-27 through 2026-01-28)
+**Source**: Patterns from WF-01 through WF-09 development (ss-automation project)
 
 ---
 
@@ -24,6 +30,9 @@ Use n8n-workflow-development when:
 - Simple one-off API calls (use httpRequest directly)
 - Non-n8n automation (use appropriate tool)
 
+**Related Skills**:
+- [two-layer-n8n-architecture](../two-layer-n8n-architecture/) - Code-first development pattern
+
 ---
 
 ## Core Tools (n8n MCP)
@@ -38,153 +47,185 @@ Use n8n-workflow-development when:
 | `n8n_executions` | Get execution logs | Debugging errors |
 | `n8n_test_workflow` | Trigger workflow | Testing webhooks |
 | `n8n_validate_workflow` | Validate structure | Pre-deployment check |
+| `n8n_health_check` | Discover environment | Find cloud subdomain, env info |
 | `search_nodes` | Find node types | Discovering available nodes |
 | `get_node` | Node documentation | Understanding node parameters |
 
 ---
 
-## Workflow Creation Checklist
+## Checklists
 
-### Before Creating
-- [ ] Define the trigger type (webhook, schedule, manual)
-- [ ] Map the data flow: source → transformations → output
-- [ ] Identify sub-workflows that will be called
-- [ ] Decide on notification points (Slack, email)
+### Workflow Creation Checklist
 
-### Node Configuration
-- [ ] Every HTTP Request node has explicit `method` (don't rely on defaults)
-- [ ] Every node that sends a body has `sendBody: true`, `contentType`, `specifyBody`, and `jsonBody`
-- [ ] All webhook URLs use the correct host (cloud vs local)
+**Before Creating**:
+- [ ] Define trigger type (webhook, schedule, manual)
+- [ ] Map data flow: source → transformations → output
+- [ ] Identify sub-workflows needed
+- [ ] Decide notification points (Slack, email)
+
+**Node Configuration**:
+- [ ] HTTP Request nodes have explicit `method`
+- [ ] Body nodes have `sendBody: true`, `contentType`, `specifyBody`, `jsonBody`
+- [ ] Webhook URLs use correct host (cloud vs local)
 - [ ] No `$env` references (blocked on n8n Cloud)
 
-### Data Flow
-- [ ] Every node that consumes data from a non-adjacent node uses `$('NodeName').item.json`
-- [ ] Side-effect nodes (Slack, logging) don't break the data chain
-- [ ] Final output node references the data-assembling node, not a notification node
+**Data Flow**:
+- [ ] Non-adjacent data access uses `$('NodeName').item.json`
+- [ ] Side-effect nodes don't break data chain
+- [ ] Final output references data node, not notification node
 
-### Testing
-- [ ] Workflow is activated before testing webhooks
-- [ ] Test with actual payload, verify response contains data (not just HTTP 200)
-- [ ] Check execution logs for any node-level errors
-- [ ] Verify at Layer 2+ (actual data, not just status codes)
+**Testing**:
+- [ ] Workflow activated before testing webhooks
+- [ ] Verify response contains data (not just HTTP 200)
+- [ ] Check execution logs for node-level errors
+- [ ] Verify at Layer 2+ (actual data, not just status)
+
+### Node Update Checklist
+
+- [ ] Read current workflow before modifying
+- [ ] Use read-modify-write pattern (not partial update)
+- [ ] Include ALL existing parameters in update
+- [ ] Verify node still has expected parameters after update
+
+### Environment Checklist
+
+- [ ] Run `n8n_health_check(mode="diagnostic")` for cloud subdomain
+- [ ] Verify node typeVersions supported on target environment
+- [ ] Check Execute Workflow parameter format for typeVersion
+- [ ] Test on target environment (cloud vs local)
 
 ---
 
-## Debugging Workflow: Error Diagnosis Protocol
+## Decision Trees
 
-When a workflow fails, follow this sequence:
+### Error Diagnosis Decision Tree
+
+```
+Workflow failed?
+├─ Get error: n8n_executions(action="list", status="error")
+│
+├─ Check error message:
+│  ├─ "access to env vars" → Remove $env, use Variables
+│  ├─ "webhook not registered" → Activate workflow
+│  ├─ "JSON needs to be valid" → Fix $json reference
+│  ├─ "Cannot read property" → Check upstream produced data
+│  └─ All fields null → Fix final node reference
+│
+├─ Check node count:
+│  ├─ Fewer than expected → Merge node deadlock (N7)
+│  └─ Expected → Continue
+│
+└─ Fix and verify at Layer 2+
+```
+
+### Sub-Workflow Invocation Decision Tree
+
+```
+Need to call sub-workflow?
+│
+├─ Check sub-workflow trigger type:
+│  ├─ Execute Workflow Trigger → Use Execute Workflow node
+│  ├─ Webhook Trigger → Use HTTP Request node
+│  └─ Both triggers → Either works (prefer Execute Workflow)
+│
+├─ Check typeVersion compatibility:
+│  ├─ Execute Workflow v1.2+ → Use __rl format for workflowId
+│  └─ Execute Workflow v1.0 → Plain string OK
+│
+└─ Handle output defensively (may be partial)
+```
+
+### Expression vs Code Node Decision Tree
+
+```
+Need logic in n8n node?
+│
+├─ Simple field read? → Expression: $json.field
+├─ Simple fallback? → Expression: $json.field || 'default'
+├─ Multi-level fallback? → Code node
+├─ Conditional logic? → Code node
+├─ String building from multiple sources? → Code node
+└─ Data transformation (map/filter)? → Code node
+```
+
+---
+
+## Methodology: Error Diagnosis Protocol
 
 ### Step 1: Get the Error
+
 ```
 n8n_executions(action="list", workflowId="...", status="error", limit=1)
 n8n_executions(action="get", id="...", mode="error")
 ```
 
-### Step 2: Read the Error Context
-Key fields from error response:
-- `errorInfo.primaryError.message` — What went wrong
-- `errorInfo.primaryError.nodeName` — Which node failed
-- `errorInfo.upstreamContext.sampleItems` — What data the failing node received
-- `errorInfo.executionPath` — Which nodes succeeded before failure
+### Step 2: Read Error Context
 
-### Step 3: Common Error → Fix Mapping
+| Field | What It Tells You |
+|-------|-------------------|
+| `primaryError.message` | What failed |
+| `primaryError.nodeName` | Where it failed |
+| `upstreamContext.sampleItems` | Data the failing node received |
+| `executionPath` | Nodes that succeeded before failure |
 
-| Error Message | Root Cause | Fix |
-|---------------|------------|-----|
-| "access to env vars denied" | `$env` used on n8n Cloud | Hardcode values or use Variables |
-| "404 - webhook not registered" | Workflow inactive or wrong method | Activate workflow; check POST vs GET |
-| "JSON parameter needs to be valid JSON" | `$json` reads from wrong upstream node | Use `$('NodeName').item.json` |
-| "Cannot read property of undefined" | Referenced node output is empty | Check upstream node produced data |
-| All output fields are null | Final node reads from notification node | Fix to read from data node |
-| "The workflow execution data is empty" | Node typeVersion unsupported on target env | Downgrade typeVersion (e.g., googleSheets v4.7→v4.5) |
-| Sub-workflow returns unexpected schema | Merge/IF node short-circuits execution | Handle partial output defensively in caller (N6) |
-| Fewer nodes execute than expected | Merge node deadlock (one branch unfired) | Replace Merge with direct connections from both branches (N7) |
-| Set node expression produces empty string | Complex `\|\|` chain in `={{ }}` template | Move logic to Code node (N8) |
-| Execute Workflow "workflow not found" | workflowId wrong format for typeVersion | Use `__rl` resource locator format for v1.2+ (N3) |
+### Step 3: Classify and Fix
 
-### Step 4: Fix and Verify
-1. Read current workflow: `n8n_get_workflow(id, mode="full")`
-2. Identify the broken node parameters
-3. Apply fix with **complete parameters** (Principle N2)
-4. Re-test and verify at Layer 2+ (actual response data)
+See [troubleshooting.md](./docs/troubleshooting.md) for error→fix mapping.
+
+### Step 4: Verify at Layer 2+
+
+Don't just check HTTP 200 - verify actual response data exists.
 
 ---
 
-## Chained Workflow Pattern
+## Methodology: Two-Layer Fault Isolation
 
-When orchestrating multiple sub-workflows:
+**Core Insight**: Code tests guarantee logic correctness. When Python tests pass but n8n fails, fault is in orchestration layer.
 
-```
-Main Workflow (WF-07):
-  Webhook → Slack → Step1(WF-02) → Slack → Step2(WF-03) → Slack → Step3(WF-04) → Output
-```
+| Python Tests | n8n Workflow | Error Type | Debug Focus |
+|--------------|--------------|------------|-------------|
+| FAIL | - | **L1-Logic** | Python code |
+| PASS | FAIL | **L2-Orchestration** | n8n nodes |
+| PASS | PASS (E2E FAIL) | **L1↔L2-Contract** | Schemas |
 
-### Rules for Chained Workflows
-
-1. **Each sub-workflow must be active** with its webhook registered
-2. **Use explicit node references** for data between steps (never `$json` after a Slack node)
-3. **Pass data via JSON.stringify** for complex objects:
-   ```javascript
-   // Passing data to sub-workflow
-   jsonBody: `={{ JSON.stringify({
-     client_name: $('Step 1').item.json.client_name,
-     client_brief: $('Step 1').item.json.client_brief
-   }) }}`
-   ```
-4. **Accumulate data from prior steps** — later steps may need data from step 1 + step 2:
-   ```javascript
-   // Step 3 needs data from both Step 1 and Step 2
-   jsonBody: `={{ JSON.stringify({
-     client_name: $('Step 1').item.json.client_name,
-     client_brief: $('Step 1').item.json.client_brief,
-     copy_package: $('Step 2').item.json.copy_package
-   }) }}`
-   ```
+See [two-layer-n8n-architecture skill](../two-layer-n8n-architecture/) for full pattern.
 
 ---
 
-## n8n Expression Reference
+## Workflow Modularization Threshold
 
-### Safe Data Access Patterns
+| Node Count | Action |
+|------------|--------|
+| 1-10 | OK - keep as single workflow |
+| 11-15 | Consider decomposition |
+| 16-20 | Should decompose |
+| 20+ | Must decompose |
 
-```javascript
-// Read from specific named node (PREFERRED)
-$('Node Name').item.json.field
-$('Node Name').first().json.field
-
-// Read from webhook trigger
-$('My Webhook').first().json.body
-
-// Read from immediate previous node (ONLY if no intermediaries)
-$json.field
-
-// Stringify for HTTP body
-={{ JSON.stringify($('Node Name').item.json) }}
-
-// Build JSON object
-={{ JSON.stringify({
-  key1: $('Node A').item.json.value1,
-  key2: $('Node B').item.json.value2
-}) }}
-```
-
-### Dangerous Patterns (Avoid)
-
-```javascript
-// DANGEROUS: $json after a notification/logging node
-$json.client_name  // Reads {"data":"ok"} from Slack, not your data
-
-// DANGEROUS: Template literals with $json in chained pipelines
-"{{ $json.field }}"  // Same problem — reads from wrong upstream
-
-// DANGEROUS: $env on n8n Cloud
-$env.MY_VAR  // Blocked, throws "access to env vars denied"
-```
+**Decomposition criteria**:
+- Single Responsibility: Each sub-workflow does ONE thing
+- Clear Contract: Defined input/output JSON schema
+- Independent Testing: Can test sub-workflow in isolation
 
 ---
 
-## Load Principles
+## Long-Running Operation Threshold
 
-When working on n8n workflows, always load:
-- [n8n-workflow-principles.md](../../principles/n8n-workflow-principles.md) — N1-N8
-- [integration-principles.md](../../principles/integration-principles.md) — #4, #7, #8 (API integration)
+| Expected Duration | Pattern |
+|-------------------|---------|
+| < 10 seconds | Synchronous OK |
+| 10-30 seconds | Consider async |
+| > 30 seconds | Must use async |
+| > 2 minutes | Async + progress updates |
+
+**Async pattern**: Return job_id immediately, poll status endpoint.
+
+---
+
+## Load Principles & Docs
+
+**Principles** (L1 - WHY):
+- [n8n-workflow-principles.md](../../principles/n8n-workflow-principles.md) — N1-N16
+
+**Patterns** (L3 - HOW concrete):
+- [patterns.md](./docs/patterns.md) — Code examples
+- [troubleshooting.md](./docs/troubleshooting.md) — Error diagnosis
