@@ -2,7 +2,7 @@
 
 **Auto-discovered capabilities for specialized assistance.**
 
-This directory contains 14 Claude Code skills that provide focused expertise for common development tasks in your project. Skills are automatically discovered and invoked by Claude when relevant to the user's request.
+This directory contains 17 Claude Code skills that provide focused expertise for common development tasks in your project. Skills are automatically discovered and invoked by Claude when relevant to the user's request.
 
 ---
 
@@ -312,6 +312,40 @@ Claude: [Detects "review" + "performance" keywords]
 
 ---
 
+### 17. batch-processing-pipeline
+**Focus**: Patterns for robust batch data processing with Google Sheets, rate limiting, LLM APIs, and multi-tier orchestration
+
+**When Claude uses this**:
+- Processing hundreds/thousands of records through pipelines
+- Building multi-tier processing (T1 → T2 → T3 → Scoring)
+- Integrating Google Sheets as data source/sink
+- Handling rate limits with exponential backoff
+- LLM API timeout handling and graceful degradation
+
+**Files**:
+- `SKILL.md` - Anti-patterns, core patterns, scoring, verification levels
+
+**Example triggers**:
+- "Process these leads through multiple stages"
+- "Batch update Google Sheets"
+- "Handle rate limits in processing"
+- "Multi-tier data enrichment"
+
+**Anti-patterns documented**:
+- Sheet name doubling in A1 notation (`'Sheet'!'Sheet'!A1`)
+- Column name assumptions without validation
+- Fixed retry delays instead of exponential backoff
+- Silent LLM timeout failures
+
+**Source**: SS-85 Lead Enrichment & Qualification System (SS-86 → SS-90)
+
+**Complements**:
+- `google-sheets` - Sheets operations
+- `social-media-scraping` - Rate limiting patterns
+- `error-investigation` - Debugging failures
+
+---
+
 ## How Skills Work
 
 ### Auto-Discovery Process
@@ -585,6 +619,7 @@ CLAUDE.md says "fail fast and visibly." The code-review skill shows you 5 specif
 12. **speculative-pruning** - Dead code detection, stale file removal, chaos engineering
 13. **social-media-scraping** - Authenticated scraping, rate limiting, bot detection avoidance
 14. **n8n-workflow-development** - n8n MCP tools, webhook patterns, async workflows
+15. **batch-processing-pipeline** - Multi-tier processing, rate limiting, LLM integration
 
 ### Commands
 

@@ -404,6 +404,31 @@ spreadsheet.duplicate_sheet(source_sheet_id=ws.id, new_sheet_name="Copy")
 | `APIError: RATE_LIMIT_EXCEEDED` | Too many API calls | Add delays, use batch operations |
 | `FileNotFoundError` | credentials.json missing | Download from GCP Console |
 | `RefreshError` | Token expired | Re-download credentials |
+| `Unable to parse range: 'Sheet'!'Sheet'!A1` | Sheet name doubled in A1 notation | Use `rowcol_to_a1()`, see below |
+
+### Critical Bug: Sheet Name Doubling
+
+**Symptom**: `APIError: Unable to parse range: 'Tabellenblatt1'!'Tabellenblatt1'!AK780`
+
+**Root Cause**: Manually constructing A1 notation with sheet name when already in worksheet context.
+
+```python
+# ❌ BAD: Results in doubled sheet name
+cell = f"'{worksheet.title}'!A{row}"
+
+# ❌ BAD: String concatenation with sheet name
+range_str = f"'{sheet_name}'!{cell_range}"
+
+# ✅ GOOD: Use gspread utility function
+cell = gspread.utils.rowcol_to_a1(row, column)
+
+# ✅ GOOD: Let batch_update handle it
+worksheet.batch_update([
+    {"range": "A1", "values": [["value"]]}  # No sheet name needed
+])
+```
+
+**Best Practice**: When working with a worksheet object, the worksheet context is already established. Use simple cell references without sheet names.
 
 ### Retry Pattern
 
