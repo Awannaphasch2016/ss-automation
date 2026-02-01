@@ -1,11 +1,12 @@
 """
 Fulfillment Automation Module
 
-Handles post-deal automation workflows:
-- Auto2: Onboarding Call → Structured Client Brief
-- Auto3: Client Brief → Copy & Messaging Package
-- Auto4: Designer Agent → Page Spec → Website Draft
-- Auto5: Copy & Page → Ads & Tracking Bootstrap
+Handles post-deal automation workflows mapped to n8n WF-0N:
+- WF-02: Onboarding Call → Structured Client Brief
+- WF-03: Client Brief → Copy & Messaging Package
+- WF-04: Copy → Page Specification
+- WF-05: Everything → Campaign Structure
+- WF-06: Page Spec → Landing Page Code
 """
 
 from src.fulfillment.brief_extractor import (
@@ -13,26 +14,26 @@ from src.fulfillment.brief_extractor import (
     ExtractionResult,
     generate_followup_questions,
 )
-from src.fulfillment.auto2_orchestrator import (
+from src.fulfillment.wf02_extract_brief import (
     run_auto2,
     Auto2Result,
     emit_brief_extracted,
 )
-from src.fulfillment.auto3_copy_generator import (
+from src.fulfillment.wf03_generate_copy import (
     run_auto3,
     Auto3Result,
     CopyGenerator,
     CopyPackage,
     emit_copy_package_ready,
 )
-from src.fulfillment.auto4_page_spec import (
+from src.fulfillment.wf04_create_page_spec import (
     run_auto4,
     Auto4Result,
     PageSpecGenerator,
     PageSpec,
     emit_page_spec_ready,
 )
-from src.fulfillment.auto4_code_generator import (
+from src.fulfillment.wf06_generate_landing import (
     run_auto4_code,
     run_auto4_full,
     Auto4CodeResult,
@@ -40,7 +41,7 @@ from src.fulfillment.auto4_code_generator import (
     GeneratedPage,
     emit_page_generated,
 )
-from src.fulfillment.auto5_ads_bootstrap import (
+from src.fulfillment.wf05_bootstrap_campaign import (
     run_auto5,
     Auto5Result,
     CampaignGenerator,
@@ -50,30 +51,30 @@ from src.fulfillment.auto5_ads_bootstrap import (
 from src.fulfillment.schemas import CLIENT_BRIEF_SCHEMA, REQUIRED_BRIEF_FIELDS
 
 __all__ = [
-    # Auto2 Orchestrator
+    # WF-02: Extract Brief
     "run_auto2",
     "Auto2Result",
     "emit_brief_extracted",
-    # Auto3 Copy Generator
+    # WF-03: Generate Copy
     "run_auto3",
     "Auto3Result",
     "CopyGenerator",
     "CopyPackage",
     "emit_copy_package_ready",
-    # Auto4 Page Spec
+    # WF-04: Create Page Spec
     "run_auto4",
     "Auto4Result",
     "PageSpecGenerator",
     "PageSpec",
     "emit_page_spec_ready",
-    # Auto4 Code Generator
+    # WF-06: Generate Landing Page
     "run_auto4_code",
     "run_auto4_full",
     "Auto4CodeResult",
     "LandingPageCodeGenerator",
     "GeneratedPage",
     "emit_page_generated",
-    # Auto5 Ads Bootstrap
+    # WF-05: Bootstrap Campaign
     "run_auto5",
     "Auto5Result",
     "CampaignGenerator",

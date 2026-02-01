@@ -381,7 +381,7 @@ def run_auto4_full(
     Returns:
         Auto4CodeResult with generated page
     """
-    from src.fulfillment.auto4_page_spec import PageSpecGenerator
+    from src.fulfillment.wf04_create_page_spec import PageSpecGenerator
 
     logger.info(f"Running full Auto4 pipeline for {client_name}")
 

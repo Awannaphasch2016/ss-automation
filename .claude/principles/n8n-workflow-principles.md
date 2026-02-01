@@ -533,3 +533,184 @@ browser_snapshot(url)
 - [ ] Verify client-specific content appears (not generic placeholders)
 - [ ] If blank: check browser console for JavaScript errors
 - [ ] Document deployment URL in response for user verification
+
+---
+
+## Principle N13: Orchestration-Logic Separation (Two-Layer Architecture)
+
+**The problem**: n8n excels at visual orchestration but struggles with:
+- Complex business logic (multiple conditionals, state management)
+- Heavy computation (ML inference, large data processing)
+- Debugging (Code node errors are opaque)
+- Testing (no standard unit test framework for n8n Code nodes)
+
+**Source**: Research across n8n community patterns and experience with WF-01 through WF-07 debugging.
+
+**The rule**: Separate orchestration (n8n) from logic (external code).
+
+```
+┌─────────────────────────────────────────┐
+│     n8n (Orchestration Layer)           │
+│  ✓ Triggers (webhooks, schedules)       │
+│  ✓ Routing (IF, Switch, Merge)          │
+│  ✓ Simple transforms (Edit Fields)      │
+│  ✓ Notifications (Slack, email)         │
+│  ✓ Integration calls (HTTP Request)     │
+│  ✗ Complex logic (use external)         │
+│  ✗ Heavy computation (use external)     │
+└─────────────────────────────────────────┘
+                    ↓↑ HTTP/API
+┌─────────────────────────────────────────┐
+│     Python/FastAPI (Logic Layer)        │
+│  ✓ Complex business logic               │
+│  ✓ LLM calls with error handling        │
+│  ✓ Data validation and transformation   │
+│  ✓ Database operations                  │
+│  ✓ Unit testable with pytest            │
+└─────────────────────────────────────────┘
+```
+
+**Implementation Pattern**:
+```python
+# Python: Each step is an HTTP endpoint
+@app.post("/wf02/extract-brief")
+def extract_brief(request: BriefRequest) -> BriefResponse:
+    """Maps to n8n WF-02 HTTP Request node"""
+    transcript = request.transcript
+    brief = extract_structured_brief(transcript)
+    return BriefResponse(brief=brief, completeness=0.85)
+```
+
+```javascript
+// n8n: HTTP Request node calls Python endpoint
+{
+  "method": "POST",
+  "url": "https://api.example.com/wf02/extract-brief",
+  "sendBody": true,
+  "jsonBody": "={{ JSON.stringify($json) }}"
+}
+```
+
+**Benefits**:
+- Debug Python with standard tools (pytest, debugger, logs)
+- n8n workflow stays small and visual
+- Each layer does what it's best at
+- Clients see meaningful workflow graphs
+
+**Checklist**:
+- [ ] Complex logic (>10 lines) lives in Python, not n8n Code nodes
+- [ ] n8n calls Python via HTTP Request, not inline Code
+- [ ] Python endpoints have clear input/output contracts
+- [ ] Unit tests cover Python logic independently of n8n
+
+---
+
+## Principle N14: Workflow Modularization Threshold
+
+**The problem**: Workflows with 20+ nodes become:
+- Hard to debug (execution traces are long)
+- Difficult to maintain (changes ripple unexpectedly)
+- Slow to load in n8n editor
+- Prone to memory issues on n8n Cloud
+
+**Source**: n8n community consensus (5-10 nodes optimal), WF-07 with 45 nodes was problematic.
+
+**The rule**: When a workflow exceeds **10 nodes**, decompose into sub-workflows.
+
+**Decomposition criteria**:
+1. **Single Responsibility**: Each sub-workflow does ONE thing
+2. **Clear Contract**: Defined input/output JSON schema
+3. **Independent Testing**: Can test sub-workflow in isolation
+4. **Reusability**: Sub-workflow can be called from multiple parents
+
+**Example**:
+```
+BEFORE: WF-07 (45 nodes, monolithic)
+  Webhook → [45 nodes doing everything] → Response
+
+AFTER: WF-07 (8 nodes, orchestrator)
+  Webhook → Execute WF-02 → Execute WF-03 → Execute WF-04
+         → Execute WF-05 → Execute WF-06 → Assemble → Response
+
+Each sub-workflow: 8-12 nodes, single responsibility
+```
+
+**Threshold Guidelines**:
+| Node Count | Action |
+|------------|--------|
+| 1-10 | OK - keep as single workflow |
+| 11-15 | Consider decomposition |
+| 16-20 | Should decompose |
+| 20+ | Must decompose (maintenance nightmare) |
+
+**Checklist**:
+- [ ] Count nodes before adding more
+- [ ] At 10+ nodes, identify decomposition points
+- [ ] Each sub-workflow has clear name: `WF-0N: {Input} → {Output}`
+- [ ] Parent workflow is orchestrator only (routing, not logic)
+
+---
+
+## Principle N15: Long-Running Operation Pattern (Async Webhook)
+
+**The problem**: Webhooks have timeout limits:
+- Cloudflare: ~100 seconds
+- n8n Cloud: varies by plan
+- HTTP clients: typically 30-60 seconds
+
+Long-running operations (LLM chains, batch processing) exceed these limits.
+
+**Source**: WF-06 page generation occasionally times out on complex pages.
+
+**The rule**: Operations potentially exceeding **30 seconds** must use async pattern.
+
+**Async Webhook Pattern**:
+```
+Request:
+  Client → Webhook → Validate → Return {job_id, status_url}
+                   ↓
+           [Background Processing]
+                   ↓
+                Store Result
+
+Status Check:
+  Client → Status Webhook → Lookup job_id → Return {status, result?}
+```
+
+**Implementation in n8n**:
+```javascript
+// Immediate response node (Respond to Webhook)
+{
+  "responseCode": 202,
+  "responseBody": {
+    "job_id": "={{ $json.job_id }}",
+    "status_url": "/webhook/status/={{ $json.job_id }}",
+    "message": "Processing started"
+  }
+}
+
+// Background processing continues after response
+// Store result to database/file with job_id key
+
+// Status webhook returns result when ready
+{
+  "status": "completed",
+  "result": { ... }
+}
+```
+
+**Timeout Guidelines**:
+| Expected Duration | Pattern |
+|-------------------|---------|
+| < 10 seconds | Synchronous OK |
+| 10-30 seconds | Consider async |
+| > 30 seconds | Must use async |
+| > 2 minutes | Async + progress updates |
+
+**Checklist**:
+- [ ] Estimate operation duration before designing workflow
+- [ ] Add "Respond to Webhook" node for immediate response
+- [ ] Generate unique job_id for tracking
+- [ ] Store results with job_id key
+- [ ] Create status endpoint for polling
+- [ ] Consider callback webhook for push notification
