@@ -346,6 +346,62 @@ Claude: [Detects "review" + "performance" keywords]
 
 ---
 
+### 18. google-docs-access
+**Focus**: Access Google Docs content via WebFetch using export URL pattern
+
+**When Claude uses this**:
+- Reading credentials or config from Google Docs
+- Extracting data from shared documents
+- Fetching content from publicly shared Docs
+
+**Files**:
+- `SKILL.md` - Export URL pattern, redirect handling, format options
+
+**Example triggers**:
+- "Read this Google Doc"
+- "Get credentials from docs.google.com/..."
+- "Extract content from Google Doc"
+
+**Key Pattern**:
+1. Convert edit URL to export URL: `/edit` → `/export?format=txt`
+2. Follow redirect to `googleusercontent.com`
+3. Fetch accessible content
+
+**Complements**:
+- `google-sheets` - For Sheets access (use gspread instead)
+
+---
+
+### 19. url-semantic-transformation
+**Focus**: Transform protected URLs to accessible endpoints using semantic URL patterns
+
+**When Claude uses this**:
+- WebFetch fails due to authentication
+- Need raw/downloadable version of web content
+- Accessing content from cloud services (Google, GitHub, Dropbox)
+- Following redirects to final content
+
+**Files**:
+- `SKILL.md` - Transformation taxonomy, decision tree, examples
+
+**Example triggers**:
+- "Can't access this URL"
+- "WebFetch returns redirect"
+- "Need raw GitHub file"
+- "Download Dropbox link"
+
+**Transformation Types**:
+1. **Export**: `docs.google.com/.../edit` → `.../export?format=txt`
+2. **Raw**: `github.com/.../blob/...` → `raw.githubusercontent.com/...`
+3. **Query**: `dropbox.com/s/...?dl=0` → `...?dl=1`
+4. **API**: UI URL → API endpoint with configured auth
+5. **Redirect**: Follow redirects to accessible final URL
+
+**Specializations**:
+- `google-docs-access` - Google Docs/Sheets/Slides export pattern
+
+---
+
 ## How Skills Work
 
 ### Auto-Discovery Process
@@ -441,6 +497,11 @@ Skills use **progressive disclosure** to balance detail and navigability:
 | "Update n8n workflow" | n8n-workflow-development | Workflow CRUD operations |
 | "Webhook 404 error" | n8n-workflow-development | Webhook troubleshooting |
 | "n8n timeout issue" | n8n-workflow-development | Async webhook patterns |
+| "Read Google Doc" | google-docs-access | Export URL pattern |
+| "Get data from docs.google.com" | google-docs-access | Redirect handling |
+| "WebFetch auth failed" | url-semantic-transformation | URL transformation |
+| "Access raw GitHub file" | url-semantic-transformation | Raw transformation |
+| "Download Dropbox link" | url-semantic-transformation | Query transformation |
 
 ---
 
@@ -620,6 +681,8 @@ CLAUDE.md says "fail fast and visibly." The code-review skill shows you 5 specif
 13. **social-media-scraping** - Authenticated scraping, rate limiting, bot detection avoidance
 14. **n8n-workflow-development** - n8n MCP tools, webhook patterns, async workflows
 15. **batch-processing-pipeline** - Multi-tier processing, rate limiting, LLM integration
+16. **google-docs-access** - Access Google Docs via WebFetch using export URL pattern
+17. **url-semantic-transformation** - Transform protected URLs to accessible endpoints (export, raw, download, API)
 
 ### Commands
 
