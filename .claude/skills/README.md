@@ -2,7 +2,7 @@
 
 **Auto-discovered capabilities for specialized assistance.**
 
-This directory contains 12 Claude Code skills that provide focused expertise for common development tasks in your project. Skills are automatically discovered and invoked by Claude when relevant to the user's request.
+This directory contains 14 Claude Code skills that provide focused expertise for common development tasks in your project. Skills are automatically discovered and invoked by Claude when relevant to the user's request.
 
 ---
 
@@ -236,6 +236,82 @@ Claude: [Detects "review" + "performance" keywords]
 
 ---
 
+### 14. speculative-pruning
+**Focus**: Detect and remove stale, unused, and legacy files through chaos engineering techniques
+
+**When Claude uses this**:
+- Codebase cleanup and dead code removal
+- Post-migration or post-refactor cleanup
+- Technical debt sprints
+- Quarterly codebase hygiene checks
+- After team members depart (orphaned code)
+
+**Files**:
+- `SKILL.md` - Overview, 4-phase workflow, priority scoring
+- `TOOLS.md` - Tool reference (Knip, Vulture, git analysis)
+- `TOMBSTONE-PATTERN.md` - Runtime verification pattern
+- `WORKFLOW.md` - Step-by-step cleanup workflow
+
+**Example trigger**: "Clean up unused files in this codebase"
+
+**Command**: `/prune`
+
+**Complements**:
+- `refacter` - Complexity analysis pairs with pruning
+- `code-review` - Review before deletion
+
+---
+
+### 15. social-media-scraping
+**Focus**: Authenticated social media profile scraping with rate limiting, bot detection avoidance, and platform-specific patterns
+
+**When Claude uses this**:
+- Validating social media profile URLs (dead link detection)
+- Bulk checking if accounts exist/are accessible
+- Scraping profile data with proper authentication
+- Understanding platform-specific rate limits
+- Setting up CDP connection to logged-in browser
+
+**Files**:
+- `SKILL.md` - Overview, authentication methods, core patterns
+- `RATE-LIMITS.md` - Platform-specific limits (Facebook, LinkedIn, Instagram)
+
+**Example trigger**: "Check if these Facebook profiles are dead links"
+
+**Complements**:
+- `google-sheets` - Write results to Sheets
+- `python-env` - Credential management
+
+---
+
+### 16. n8n-workflow-development
+**Focus**: Build, debug, and maintain n8n workflows using n8n MCP tools
+
+**When Claude uses this**:
+- Creating or updating n8n workflows
+- Debugging webhook issues (404, timeouts)
+- Implementing async patterns for long-running workflows
+- Understanding n8n MCP tool parameter schemas
+
+**Files**:
+- `index.md` - Complete skill with checklists, anti-patterns, async webhook pattern
+
+**Example triggers**:
+- "Update this n8n workflow"
+- "Webhook returning 404"
+- "Workflow times out after 100 seconds"
+
+**Anti-patterns documented**:
+- `sourceNode`/`targetNode` → use `source`/`target`
+- Numeric indices → use string `"0"`
+- Missing `updates` wrapper in node updates
+- Path parameters in webhooks → use query parameters
+
+**Complements**:
+- `error-investigation` - Debugging workflow failures
+
+---
+
 ## How Skills Work
 
 ### Auto-Discovery Process
@@ -322,6 +398,15 @@ Skills use **progressive disclosure** to balance detail and navigability:
 | "Build landing page" | template-cloning | Template workflow |
 | "Optimize for conversion" | sales-landing-page | Psychological sequencing |
 | "Landing page structure" | sales-landing-page | 14-section framework |
+| "Clean up dead code" | speculative-pruning | Stale file detection, safe removal |
+| "Remove unused files" | speculative-pruning | Multi-signal dead code analysis |
+| "Codebase hygiene" | speculative-pruning | Chaos engineering cleanup |
+| "Scrape Facebook profiles" | social-media-scraping | Authenticated scraping, rate limits |
+| "Check dead links" | social-media-scraping | Profile validation, batch processing |
+| "Social media automation" | social-media-scraping | Platform limits, detection avoidance |
+| "Update n8n workflow" | n8n-workflow-development | Workflow CRUD operations |
+| "Webhook 404 error" | n8n-workflow-development | Webhook troubleshooting |
+| "n8n timeout issue" | n8n-workflow-development | Async webhook patterns |
 
 ---
 
@@ -497,6 +582,9 @@ CLAUDE.md says "fail fast and visibly." The code-review skill shows you 5 specif
 9. **google-sheets** - Google Sheets automation with gspread
 10. **template-cloning** - Clone templates, extract styles, config-driven content
 11. **sales-landing-page** - High-converting B2B pages, 14-section framework
+12. **speculative-pruning** - Dead code detection, stale file removal, chaos engineering
+13. **social-media-scraping** - Authenticated scraping, rate limiting, bot detection avoidance
+14. **n8n-workflow-development** - n8n MCP tools, webhook patterns, async workflows
 
 ### Commands
 
