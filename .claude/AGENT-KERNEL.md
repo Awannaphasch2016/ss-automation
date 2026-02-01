@@ -611,7 +611,14 @@ Each `/run` execution saves state to `.claude/state/runs/`:
 ├── CLAUDE.md              # Ground truth contract (Tier-0 principles)
 ├── AGENT-KERNEL.md        # This document (architecture overview)
 ├── kernel/                # Unified Ontological Framework
-│   └── schema.yaml        # Universal component signature & protocol
+│   ├── schema.yaml        # Universal component signature & protocol
+│   ├── axioms.yaml        # 8 self-evident truths (grounding layer)
+│   ├── principles.yaml    # Principle derivation graph (derives from axioms)
+│   ├── aspects.yaml       # Aspect registry (frame → concern bundles)
+│   ├── frames.yaml        # Frame detection patterns
+│   ├── executors.yaml     # Executor registry (agent patterns)
+│   ├── glossary.yaml      # Term definitions (source of truth for glossary)
+│   └── abstraction-levels.yaml
 ├── commands/              # Slash command definitions (Layer 0)
 │   ├── README.md          # Command index
 │   ├── metadata.yaml      # Command ontology and routing (v3.0)
@@ -674,101 +681,51 @@ docs/
 
 ## Glossary
 
-### Core Terms
+**Source of Truth**: `.claude/kernel/glossary.yaml`
 
-| Term | Definition |
-|------|------------|
-| **Agent Kernel** | The complete system of prompts, skills, commands, principles, and documentation that shapes Claude's reasoning |
-| **Command** | Slash-invokable operation that triggers a specific reasoning mode (e.g., `/explore`, `/validate`) |
-| **Skill** | Auto-discovered knowledge module for domain-specific expertise (e.g., `deployment`, `testing-workflow`) |
-| **Principle** | Decision-making rule that guides trade-off reasoning (organized in Tiers 0-3) |
-| **Spec** | Feature contract that defines acceptance criteria and invariants (instance of a DSLP) |
-| **DSLP** | Domain-Specific Language Protocol - defines vocabulary/grammar for specifications in a domain |
-| **Domain Pack** | Collection of schema, patterns, and backends that define a DSLP |
-| **Guide** | How-to documentation that bridges abstract rules to concrete actions |
-| **State** | Runtime tracking of verification status and convergence progress |
-| **Template** | Abstract structure with slots that children fill with prompts (agent-native class) |
+The glossary is maintained in `glossary.yaml` with rich metadata (disambiguation, cross-references, context-dependent meanings, derivation links). The tables below are a **quick reference**—see the YAML for full details.
 
-### Semantic Inheritance Terms
+### Quick Reference by Category
 
-| Term | Definition |
-|------|------------|
-| **Semantic Inheritance** | Agent-native inheritance where children have a "voice" to explain HOW they want to inherit |
-| **Template** | Abstract structure with slots - the agent equivalent of abstract classes |
-| **Slot** | Placeholder in a template that children fill with prompts - equivalent to abstract methods |
-| **Voice** | Child's explanation of inheritance intent - enables semantic merge resolution |
-| **MergeStrategy** | How to combine capabilities from multiple parents (sequential, parallel, interleave, etc.) |
-| **Directive** | Structural hint for merge: before, after, instead, wrap, filter, transform, interleave, extend |
-| **TemplateInstance** | Concrete component that extends templates with fills and voice |
-| **Template Expansion** | Process of resolving inheritance at prompt construction time (not runtime dispatch) |
+| Category | Key Terms |
+|----------|-----------|
+| **Core** | Agent Kernel, Command, Skill, Principle, Axiom, Spec, DSLP, Domain Pack, Template |
+| **Protocol** | Thinking Tuple, Gradient, Invariant, Convergence, Strategy, Check, Checkpoint |
+| **Ontology** | Entity, Property, Relation, Constraint, State, Event, Process, Context, Function, Identity, Modality |
+| **Architecture** | Layer, Frame, Aspect, Three-Layer Architecture, Domain Polymorphism |
+| **Structural** | Tier, Delta, Sameness, Derivation, Progressive Disclosure |
 
-### Protocol Terms
+### Context-Dependent Terms
 
-| Term | Definition |
-|------|------------|
-| **Thinking Tuple** | 5-component reasoning structure: (Constraints, Invariant, Principles, Strategy, Check) |
-| **Progressive Evidence** | 4-layer verification from surface (status codes) to ground truth (actual state) |
-| **Strategy Mode** | Command as a mode within Strategy pipeline, not independent tool |
-| **Invariant** | What must be true at the end of a task for it to be "done" |
-| **Convergence** | Progress toward satisfying all invariants (delta = 0) |
-| **Gradient** | Change in knowledge/understanding between iterations; used for termination decisions |
-| **Zero Gradient** | When 2+ iterations show no meaningful progress; indicates stuck state |
-| **Meta Command** | Command that controls execution of other commands (e.g., `/run` wraps `/step` in a loop) |
-| **RuntimeState** | Tracks loop progress: iteration count, gradient history, status |
+Some terms have **multiple meanings** depending on context. See `glossary.yaml` for disambiguation:
 
-### Metaphysical Primitives (Ontology Atoms)
+| Term | Contexts | Disambiguate By |
+|------|----------|-----------------|
+| **Layer** | Evidence (L1-L4), DSLP (L0-L2), Sameness (4 layers), Architecture | "evidence" → verification; "DSLP/spec" → architecture; "sameness/delta" → decomposition |
+| **Slot** | Template (placeholder), Tuple (5 components) | "template/fill" → inheritance; "Constraints/Invariant" → tuple |
+| **State** | Runtime (execution tracking), Ontology (discrete config) | ".claude/state" → runtime; "entity state" → ontological |
+| **Property** | Domain-agnostic (null), Domain-specific (X) | "name/version" → agnostic; "css_properties" → domain-specific |
 
-The Agent Kernel ontology is built on 11 irreducible primitives organized in three categories:
+### The 11 Metaphysical Primitives
 
-**Static Primitives** (What exists):
+The Agent Kernel ontology is built on 11 irreducible primitives:
 
-| Primitive | Definition | Example |
-|-----------|------------|---------|
-| **Entity** | A thing that exists | `Lambda`, `Component`, `Endpoint` |
-| **Property** | An attribute of an entity | `timeout=30`, `status=running` |
-| **Relation** | A connection between entities | `generates`, `contains`, `triggers` |
-| **Constraint** | A condition that must hold | preconditions, invariants, cardinality |
+| Category | Primitives |
+|----------|------------|
+| **Static** (what exists) | Entity, Property, Relation, Constraint |
+| **Dynamic** (what happens) | State, Event, Process, Context |
+| **Computational** (how to reason) | Function, Identity, Modality |
 
-**Dynamic Primitives** (What happens):
+### Traceable Derivation
 
-| Primitive | Definition | Example |
-|-----------|------------|---------|
-| **State** | A discrete configuration at a point in time | `pending`, `running`, `completed` |
-| **Event** | An instantaneous occurrence | `command_invoked`, `error_occurred` |
-| **Process** | An extended activity with ordered steps | `/analysis`, `/bug-hunt` sequences |
-| **Context** | Framing conditions for reasoning | domain, active principles, environment |
+The glossary follows the same pattern as principles:
 
-**Computational Primitives** (How to derive and reason):
+```
+axioms.yaml → principles.yaml → CLAUDE.md (principle derivation)
+glossary.yaml → AGENT-KERNEL.md (term definitions)
+```
 
-| Primitive | Definition | Example |
-|-----------|------------|---------|
-| **Function** | Input→output mapping evaluated at runtime | `gradient()`, `delta()`, `lerp()` |
-| **Identity** | Criteria for what makes an entity THE SAME across time or mutation | element identity in sameness tests |
-| **Modality** | Alternative worlds or perspectives for hypothetical reasoning | `/what-if` scenarios, counterfactuals |
-
-### Architecture Terms
-
-| Term | Definition |
-|------|------------|
-| **Three-Layer Architecture** | DSLP (Layer 2) → Specification (Layer 1) → Commands (Layer 0) |
-| **Unified Ontological Framework** | Common formal structure built on 11 metaphysical primitives (static: entity, property, relation, constraint; dynamic: state, event, process, context; computational: function, identity, modality) |
-| **Domain Polymorphism** | Properties can be domain-agnostic (null) or domain-specific (require domain X) |
-| **Investigative Process** | Domain-specific methods for discovering and verifying properties |
-| **Agent Protocol** | Typed message format for agent-to-agent communication |
-| **Message** | A Component with runtime context (source_agent, timestamp, payload) |
-| **Layer 2 (DSLP)** | Meta-layer defining vocabulary/grammar for a domain |
-| **Layer 1 (Spec)** | Instance of a DSLP - declarative desired state |
-| **Layer 0 (Command)** | Operation that creates, verifies, or implements a specification |
-| **Spec Command** | Command that operates on specifications using a specific DSLP |
-
-### Structural Terms
-
-| Term | Definition |
-|------|------------|
-| **Tier-0** | Core principles that apply to EVERY task (9 principles in CLAUDE.md) |
-| **Tier-1/2/3** | Context-specific principles loaded dynamically by task type |
-| **Progressive Disclosure** | Skill structure: SKILL.md (quick) → Supporting docs (detailed) |
-| **Hub-Spoke** | Multi-project pattern: central repo (hub) + service-specific repos (spokes) |
+Terms can link to axioms via `derives_from` and to principles via `defined_in`, connecting the glossary to the grounded reasoning graph.
 
 ---
 

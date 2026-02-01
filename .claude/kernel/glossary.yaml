@@ -1,0 +1,937 @@
+# Glossary - Single Source of Truth for Agent Kernel Terminology
+#
+# PURPOSE: This file is the authoritative definition of ALL Agent Kernel terms.
+# Human-readable glossary tables in AGENT-KERNEL.md are DERIVED from this file.
+#
+# ARCHITECTURE (Traceable Derivation):
+#   glossary.yaml (source) → AGENT-KERNEL.md tables (derived view)
+#
+# This follows the same pattern as:
+#   axioms.yaml (source) → principles.yaml (derives_from axioms)
+#
+# BENEFITS:
+#   1. DRY: Single source of truth, no sync issues
+#   2. Machine-readable: Tools can query terms, validate usage
+#   3. Rich metadata: Disambiguation, cross-references, context-dependence
+#   4. Generative: Human-readable tables generated automatically
+#   5. Traceable: Links to defining files, usage locations
+#
+# SCHEMA:
+#   Each term has:
+#     - definition: Human-readable explanation (THIS IS THE SUPERSET ELEMENT)
+#     - category: Grouping for organization
+#     - aliases: Alternative names/synonyms
+#     - defined_in: File(s) where this term is formally defined
+#     - used_in: Key files where term appears
+#     - disambiguation: What this term does NOT mean (prevents confusion)
+#     - related_terms: Cross-references to other glossary entries
+#     - context_dependent: true if meaning varies by context
+#     - meanings: (if context_dependent) Different meanings by context
+#     - components: (if applicable) Sub-parts of this term
+#     - derives_from: (if applicable) Link to axiom/principle this traces to
+
+version: "1.0"
+last_updated: "2026-02-01"
+
+# =============================================================================
+# CATEGORY INDEX
+# =============================================================================
+# Categories organize terms for navigation and generation:
+#   - core: Fundamental system components
+#   - semantic_inheritance: Template-based composition system
+#   - protocol: Thinking Tuple and execution protocol
+#   - ontology: Metaphysical primitives (11 atoms)
+#   - architecture: System structure and layers
+#   - structural: Organization patterns
+
+categories:
+  core:
+    display_name: "Core Terms"
+    description: "Fundamental Agent Kernel components"
+  semantic_inheritance:
+    display_name: "Semantic Inheritance Terms"
+    description: "Template-based agent-native composability"
+  protocol:
+    display_name: "Protocol Terms"
+    description: "Thinking Tuple and execution protocol"
+  ontology:
+    display_name: "Metaphysical Primitives"
+    description: "11 irreducible atoms of the ontology"
+  architecture:
+    display_name: "Architecture Terms"
+    description: "System structure and layers"
+  structural:
+    display_name: "Structural Terms"
+    description: "Organization patterns and conventions"
+
+# =============================================================================
+# TERMS
+# =============================================================================
+
+terms:
+
+  # ---------------------------------------------------------------------------
+  # CORE TERMS
+  # ---------------------------------------------------------------------------
+
+  Agent_Kernel:
+    canonical_name: "Agent Kernel"
+    category: core
+    definition: |
+      The complete system of prompts, skills, commands, principles, and documentation
+      that shapes Claude's reasoning. It is the cognitive operating system for AI-assisted
+      development.
+    aliases: ["Kernel", "AK"]
+    defined_in:
+      - ".claude/AGENT-KERNEL.md"
+      - ".claude/CLAUDE.md"
+    used_in:
+      - ".claude/commands/"
+      - ".claude/skills/"
+      - ".claude/kernel/"
+    disambiguation: |
+      NOT an operating system kernel (like Linux kernel).
+      NOT just CLAUDE.md (that's the Self layer).
+      The Agent Kernel is the ENTIRE cognitive infrastructure.
+    related_terms: ["Command", "Skill", "Principle", "Spec", "DSLP"]
+
+  Command:
+    canonical_name: "Command"
+    category: core
+    definition: |
+      Slash-invokable operation that triggers a specific reasoning mode.
+      Commands are modes within Strategy, not independent tools.
+    aliases: ["slash command", "mode"]
+    defined_in:
+      - ".claude/commands/metadata.yaml"
+      - ".claude/CLAUDE.md#27"
+    used_in:
+      - ".claude/commands/*.md"
+    disambiguation: |
+      NOT a shell command (like `ls` or `git`).
+      Commands are REASONING MODES, not external processes.
+    related_terms: ["Strategy", "Primitive", "Process", "Meta_Command"]
+    components:
+      types:
+        - primitive: "Irreducible operation (~17 commands)"
+        - process: "Ordered sequence of primitives"
+        - alias: "Different name for a primitive"
+        - meta: "Controls execution of other commands"
+        - domain_specialized: "Primitive bound to domain"
+        - output_mode: "Produces artifacts"
+        - utility: "Operational helpers"
+
+  Skill:
+    canonical_name: "Skill"
+    category: core
+    definition: |
+      Auto-discovered knowledge module for domain-specific expertise.
+      Skills contain checklists, patterns, and implementation guidance.
+    aliases: ["knowledge module"]
+    defined_in:
+      - ".claude/skills/README.md"
+    used_in:
+      - ".claude/skills/*/"
+    disambiguation: |
+      NOT a command (skills are expertise, commands are actions).
+      Skills are LOADED into context, commands are EXECUTED.
+    related_terms: ["Domain_Pack", "Aspect"]
+
+  Principle:
+    canonical_name: "Principle"
+    category: core
+    definition: |
+      Decision-making rule that guides trade-off reasoning.
+      Organized in Tiers 0-3 by applicability scope.
+    aliases: []
+    defined_in:
+      - ".claude/kernel/principles.yaml"
+      - ".claude/CLAUDE.md"
+    used_in:
+      - ".claude/principles/"
+    derives_from:
+      source: ".claude/kernel/axioms.yaml"
+      mechanism: "Each principle derives from one or more axioms"
+    disambiguation: |
+      NOT arbitrary guidelines. Principles have DERIVATION CHAINS back to axioms.
+      Tier-0 principles apply to EVERY task; Tier-1+ are context-specific.
+    related_terms: ["Axiom", "Aspect", "Tier"]
+
+  Axiom:
+    canonical_name: "Axiom"
+    category: core
+    definition: |
+      Self-evident truth that requires no proof. Axioms are the grounding layer
+      from which principles are derived. There are 8 axioms (A1-A8).
+    aliases: []
+    defined_in:
+      - ".claude/kernel/axioms.yaml"
+    used_in:
+      - ".claude/kernel/principles.yaml"
+    disambiguation: |
+      NOT derived from anything else. Axioms are PRIMITIVE truths.
+      Axioms justify themselves; principles derive from axioms.
+    related_terms: ["Principle", "Derivation"]
+
+  Spec:
+    canonical_name: "Spec"
+    category: core
+    definition: |
+      Feature contract that defines acceptance criteria and invariants.
+      A Spec is an instance of a DSLP - declarative desired state.
+    aliases: ["specification", "feature spec", "PRD"]
+    defined_in:
+      - ".claude/specs/README.md"
+    used_in:
+      - ".claude/specs/*/"
+    disambiguation: |
+      NOT just requirements. Specs are FORMAL CONTRACTS written in a DSLP.
+      Specs have invariants (what must be true) and constraints (what limits apply).
+    related_terms: ["DSLP", "Invariant", "Constraint"]
+
+  DSLP:
+    canonical_name: "DSLP"
+    category: core
+    definition: |
+      Domain-Specific Language Protocol. A meta-layer that defines the
+      vocabulary and grammar for specifications in a domain.
+      Specs are instances of DSLPs; commands operate on specs.
+    aliases: ["Domain-Specific Language Protocol", "DSL Protocol"]
+    defined_in:
+      - ".claude/domain_packs/registry.yaml"
+      - ".claude/CLAUDE.md#28"
+    used_in:
+      - ".claude/domain_packs/*/"
+    disambiguation: |
+      NOT the same as DSL (Domain-Specific Language).
+      DSLP defines the PROTOCOL for how DSLs are structured in Agent Kernel.
+    related_terms: ["Domain_Pack", "Spec", "Layer"]
+    components:
+      registered_dslps:
+        - feature_contract
+        - behavioral_invariant
+        - web_motion
+        - api_contract
+        - aws_architecture
+        - code_complexity
+
+  Domain_Pack:
+    canonical_name: "Domain Pack"
+    category: core
+    definition: |
+      Collection of schema, patterns, and backends that define a DSLP.
+      Contains L1 semantic schema, L2 pattern library, L3 backend mappings, L4 generators.
+    aliases: []
+    defined_in:
+      - ".claude/domain_packs/registry.yaml"
+    used_in:
+      - ".claude/domain_packs/*/"
+    related_terms: ["DSLP", "Layer"]
+
+  Guide:
+    canonical_name: "Guide"
+    category: core
+    definition: |
+      How-to documentation that bridges abstract rules to concrete actions.
+      Guides provide step-by-step instructions for applying principles.
+    aliases: ["implementation guide"]
+    defined_in:
+      - "docs/guides/README.md"
+    used_in:
+      - "docs/guides/*.md"
+    related_terms: ["Principle", "Skill"]
+
+  State:
+    canonical_name: "State"
+    category: core
+    definition: |
+      Runtime tracking of verification status and convergence progress.
+      Stored in .claude/state/ for session persistence.
+    aliases: ["RuntimeState"]
+    defined_in:
+      - ".claude/state/README.md"
+    used_in:
+      - ".claude/state/*/"
+    context_dependent: true
+    meanings:
+      runtime_state:
+        definition: "Execution tracking (iteration count, gradient history, status)"
+        context_clues: ["iteration", "gradient", "RuntimeState"]
+      ontology_state:
+        definition: "Discrete configuration at a point in time"
+        context_clues: ["pending", "running", "completed", "entity state"]
+    disambiguation: |
+      "State" has TWO meanings in Agent Kernel:
+      1. Runtime state (execution tracking in .claude/state/)
+      2. Ontological state (one of the 11 primitives)
+      Disambiguate by context: files/tracking = runtime; entities = ontological.
+    related_terms: ["Convergence", "Gradient"]
+
+  Template:
+    canonical_name: "Template"
+    category: core
+    definition: |
+      Abstract structure with slots that children fill with prompts.
+      The agent-native equivalent of abstract classes in OOP.
+    aliases: ["abstract template"]
+    defined_in:
+      - ".claude/templates/registry.yaml"
+    used_in:
+      - ".claude/commands/*.md"
+    disambiguation: |
+      NOT a code template (like Jinja or string interpolation).
+      Templates are REASONING STRUCTURES that define workflows.
+    related_terms: ["Slot", "Voice", "Semantic_Inheritance"]
+
+  # ---------------------------------------------------------------------------
+  # SEMANTIC INHERITANCE TERMS
+  # ---------------------------------------------------------------------------
+
+  Semantic_Inheritance:
+    canonical_name: "Semantic Inheritance"
+    category: semantic_inheritance
+    definition: |
+      Agent-native inheritance where children have a "voice" to explain HOW they
+      want to inherit from parents. Unlike OOP method dispatch, semantic inheritance
+      uses natural language intent to resolve merges.
+    aliases: []
+    defined_in:
+      - ".claude/CLAUDE.md#30"
+      - ".claude/templates/registry.yaml"
+    disambiguation: |
+      NOT traditional OOP inheritance (method dispatch at runtime).
+      Semantic inheritance happens at PROMPT CONSTRUCTION TIME.
+    related_terms: ["Template", "Slot", "Voice", "MergeStrategy"]
+
+  Slot:
+    canonical_name: "Slot"
+    category: semantic_inheritance
+    definition: |
+      Placeholder in a template that children fill with prompts.
+      Equivalent to abstract methods in OOP - children MUST provide fills.
+    aliases: []
+    defined_in:
+      - ".claude/templates/registry.yaml"
+    context_dependent: true
+    meanings:
+      template_slot:
+        definition: "Placeholder in a template for child content"
+        context_clues: ["template", "fill", "extends"]
+      tuple_slot:
+        definition: "One of the 5 components of Thinking Tuple"
+        context_clues: ["Constraints", "Invariant", "Aspects", "Strategy", "Check"]
+    disambiguation: |
+      "Slot" has TWO meanings:
+      1. Template slot (inheritance placeholder)
+      2. Tuple slot (one of 5 Thinking Tuple components)
+      Disambiguate by context: templates = inheritance; tuple = reasoning container.
+    related_terms: ["Template", "Voice", "Thinking_Tuple"]
+
+  Voice:
+    canonical_name: "Voice"
+    category: semantic_inheritance
+    definition: |
+      Child's explanation of inheritance intent. Voice enables semantic merge
+      resolution by expressing WHY and HOW the child wants to use parent capabilities.
+    aliases: []
+    defined_in:
+      - ".claude/CLAUDE.md#30"
+    disambiguation: |
+      NOT just overriding. Voice EXPLAINS intent, enabling semantic understanding.
+    related_terms: ["Directive", "MergeStrategy", "Semantic_Inheritance"]
+    components:
+      directives:
+        - before: "Child first, then parent"
+        - after: "Parent first, then child"
+        - instead: "Replace parent completely"
+        - wrap: "Child provides context, parent runs inside"
+        - filter: "Parent runs, child filters output"
+        - transform: "Parent runs, child transforms output"
+        - interleave: "Alternate parent and child steps"
+        - extend: "Parent + child additions"
+
+  MergeStrategy:
+    canonical_name: "MergeStrategy"
+    category: semantic_inheritance
+    definition: |
+      How to combine capabilities from multiple parents when a template extends
+      more than one base. Includes sequential, parallel, interleave strategies.
+    aliases: ["merge strategy"]
+    defined_in:
+      - ".claude/templates/registry.yaml"
+    related_terms: ["Voice", "Directive"]
+
+  Directive:
+    canonical_name: "Directive"
+    category: semantic_inheritance
+    definition: |
+      Structural hint for merge: before, after, instead, wrap, filter, transform,
+      interleave, extend. Part of the Voice specification.
+    aliases: []
+    defined_in:
+      - ".claude/CLAUDE.md#30"
+    related_terms: ["Voice", "MergeStrategy"]
+
+  # ---------------------------------------------------------------------------
+  # PROTOCOL TERMS
+  # ---------------------------------------------------------------------------
+
+  Thinking_Tuple:
+    canonical_name: "Thinking Tuple"
+    category: protocol
+    definition: |
+      5-component reasoning structure that is the universal kernel for all
+      reasoning episodes. The tuple is the OS; commands are apps running on it.
+    aliases: ["tuple", "cognitive tuple", "Tuple"]
+    defined_in:
+      - ".claude/CLAUDE.md#26"
+      - ".claude/kernel/schema.yaml"
+    disambiguation: |
+      NOT a generic programming tuple (like Python tuple).
+      Always refers to the specific 5-slot reasoning container:
+      (Constraints, Invariant, Aspects, Strategy, Check)
+    related_terms: ["Slot", "Strategy", "Invariant", "Constraints", "Check", "Aspects"]
+    components:
+      slots:
+        Constraints:
+          question: "What do we have/know?"
+          provides: "Facts, limits, context"
+        Invariant:
+          question: "What must be true at end?"
+          provides: "Termination condition"
+        Aspects:
+          question: "What concerns are active?"
+          provides: "Principles + Skills + Strategy bias"
+        Strategy:
+          question: "What modes to execute?"
+          provides: "Pipeline of command-modes"
+        Check:
+          question: "Did we satisfy invariant?"
+          provides: "Verification status (Layers 1-4)"
+
+  Progressive_Evidence:
+    canonical_name: "Progressive Evidence"
+    category: protocol
+    definition: |
+      4-layer verification from surface to ground truth. Evidence strengthens
+      as you progress through layers; never stop at weak evidence.
+    aliases: ["evidence layers", "verification layers"]
+    defined_in:
+      - ".claude/CLAUDE.md#2"
+      - ".claude/kernel/principles.yaml"
+    derives_from:
+      axioms: ["A2_verify_dont_assume", "A5_evidence_hierarchy"]
+    related_terms: ["Layer", "Check"]
+    components:
+      layers:
+        L1_surface:
+          description: "Status codes, exit codes"
+          strength: "weakest"
+        L2_content:
+          description: "Payloads, data structures"
+          strength: "medium"
+        L3_observability:
+          description: "Traces, logs"
+          strength: "strong"
+        L4_ground_truth:
+          description: "Actual state changes"
+          strength: "strongest"
+
+  Invariant:
+    canonical_name: "Invariant"
+    category: protocol
+    definition: |
+      What must be true at the end of a task for it to be "done".
+      The termination condition for reasoning - when all invariants hold, the task is complete.
+    aliases: []
+    defined_in:
+      - ".claude/commands/invariant.md"
+      - ".claude/invariants/"
+    disambiguation: |
+      NOT a general "thing that doesn't change".
+      In Agent Kernel, invariant = SUCCESS CRITERION for a task.
+    related_terms: ["Thinking_Tuple", "Convergence", "Check"]
+
+  Convergence:
+    canonical_name: "Convergence"
+    category: protocol
+    definition: |
+      Progress toward satisfying all invariants (delta = 0).
+      When convergence is achieved, the task is complete.
+    aliases: []
+    defined_in:
+      - ".claude/state/convergence/"
+    related_terms: ["Invariant", "Gradient", "Delta"]
+
+  Gradient:
+    canonical_name: "Gradient"
+    category: protocol
+    definition: |
+      Change in knowledge/understanding between iterations.
+      Used for termination decisions in /run - when gradient → 0, stop iterating.
+    aliases: ["learning gradient", "knowledge delta", "Δ"]
+    defined_in:
+      - ".claude/commands/run.md"
+    disambiguation: |
+      NOT mathematical gradient (∇f for optimization).
+      This is a DISCRETE measure: "did we learn something meaningful this iteration?"
+    related_terms: ["Zero_Gradient", "Convergence"]
+    components:
+      gradient_components:
+        - knowledge: "Did we discover new insights?"
+        - invariant: "Did we refine success criteria?"
+        - evidence: "Did we strengthen verification?"
+        - confidence: "Did our certainty change?"
+
+  Zero_Gradient:
+    canonical_name: "Zero Gradient"
+    category: protocol
+    definition: |
+      When 2+ iterations show no meaningful progress.
+      Indicates stuck state - either task is complete or approach needs change.
+    aliases: ["gradient → 0"]
+    defined_in:
+      - ".claude/commands/run.md"
+    related_terms: ["Gradient", "Terminal_Checkpoint"]
+
+  Strategy:
+    canonical_name: "Strategy"
+    category: protocol
+    definition: |
+      Pipeline of command-modes to execute. Strategy is the "action plan" slot
+      of the Thinking Tuple. Commands chain within Strategy.
+    aliases: []
+    defined_in:
+      - ".claude/CLAUDE.md#26"
+      - ".claude/CLAUDE.md#27"
+    related_terms: ["Command", "Thinking_Tuple"]
+
+  Meta_Command:
+    canonical_name: "Meta Command"
+    category: protocol
+    definition: |
+      Command that controls execution of other commands.
+      Example: /run wraps /step in a gradient-based loop.
+    aliases: ["meta"]
+    defined_in:
+      - ".claude/commands/metadata.yaml"
+    related_terms: ["Command", "Gradient"]
+
+  # ---------------------------------------------------------------------------
+  # ONTOLOGY TERMS (11 PRIMITIVES)
+  # ---------------------------------------------------------------------------
+
+  Entity:
+    canonical_name: "Entity"
+    category: ontology
+    definition: |
+      A thing that exists - the most basic ontological primitive.
+      Examples: Lambda, Component, Endpoint.
+    aliases: []
+    defined_in:
+      - ".claude/kernel/schema.yaml"
+    related_terms: ["Property", "Relation"]
+    primitive_category: static
+
+  Property:
+    canonical_name: "Property"
+    category: ontology
+    definition: |
+      An attribute of an entity - describes characteristics.
+      Examples: timeout=30, status=running.
+    aliases: ["attribute"]
+    defined_in:
+      - ".claude/kernel/schema.yaml"
+    context_dependent: true
+    meanings:
+      domain_agnostic:
+        definition: "Property that works in any domain (domain=null)"
+        examples: ["name", "version", "status"]
+      domain_specific:
+        definition: "Property that requires domain context (domain=X)"
+        examples: ["css_properties", "easing_function", "endpoint_schema"]
+    related_terms: ["Entity", "Constraint"]
+    primitive_category: static
+
+  Relation:
+    canonical_name: "Relation"
+    category: ontology
+    definition: |
+      A connection between entities - how things relate.
+      Examples: generates, contains, triggers.
+    aliases: []
+    defined_in:
+      - ".claude/kernel/schema.yaml"
+    related_terms: ["Entity"]
+    primitive_category: static
+
+  Constraint:
+    canonical_name: "Constraint"
+    category: ontology
+    definition: |
+      A condition that must hold - limits on what's valid.
+      Examples: preconditions, invariants, cardinality rules.
+    aliases: []
+    defined_in:
+      - ".claude/kernel/schema.yaml"
+    disambiguation: |
+      Related to but distinct from Invariant:
+      - Constraint: What CAN'T happen (limits)
+      - Invariant: What MUST be true (success condition)
+    related_terms: ["Invariant", "Thinking_Tuple"]
+    primitive_category: static
+
+  Event:
+    canonical_name: "Event"
+    category: ontology
+    definition: |
+      An instantaneous occurrence - something that happens at a point in time.
+      Examples: command_invoked, error_occurred.
+    aliases: []
+    defined_in:
+      - ".claude/kernel/schema.yaml"
+    related_terms: ["Process", "State"]
+    primitive_category: dynamic
+
+  Process:
+    canonical_name: "Process"
+    category: ontology
+    definition: |
+      An extended activity with ordered steps - something that unfolds over time.
+      Examples: /analysis, /bug-hunt command sequences.
+    aliases: []
+    defined_in:
+      - ".claude/kernel/schema.yaml"
+      - ".claude/commands/metadata.yaml"
+    related_terms: ["Event", "Command"]
+    primitive_category: dynamic
+
+  Context:
+    canonical_name: "Context"
+    category: ontology
+    definition: |
+      Framing conditions for reasoning - the "background" against which
+      reasoning happens. Examples: domain, active principles, environment.
+    aliases: []
+    defined_in:
+      - ".claude/kernel/schema.yaml"
+    related_terms: ["Aspects", "Frame"]
+    primitive_category: dynamic
+
+  Function:
+    canonical_name: "Function"
+    category: ontology
+    definition: |
+      Input→output mapping evaluated at runtime.
+      Examples: gradient(), delta(), lerp().
+    aliases: []
+    defined_in:
+      - ".claude/kernel/schema.yaml"
+    disambiguation: |
+      NOT a code function in the programming sense.
+      In the ontology, Function is a PRIMITIVE for runtime computation.
+    related_terms: ["Gradient"]
+    primitive_category: computational
+
+  Identity:
+    canonical_name: "Identity"
+    category: ontology
+    definition: |
+      Criteria for what makes an entity THE SAME across time or mutation.
+      Used in sameness testing to determine if two things are "the same element".
+    aliases: []
+    defined_in:
+      - ".claude/kernel/schema.yaml"
+    related_terms: ["Sameness"]
+    primitive_category: computational
+
+  Modality:
+    canonical_name: "Modality"
+    category: ontology
+    definition: |
+      Alternative worlds or perspectives for hypothetical reasoning.
+      Examples: /what-if scenarios, counterfactuals.
+    aliases: []
+    defined_in:
+      - ".claude/kernel/schema.yaml"
+    related_terms: ["What_If"]
+    primitive_category: computational
+
+  # ---------------------------------------------------------------------------
+  # ARCHITECTURE TERMS
+  # ---------------------------------------------------------------------------
+
+  Layer:
+    canonical_name: "Layer"
+    category: architecture
+    definition: |
+      A level in a hierarchical structure. CONTEXT-DEPENDENT term with
+      multiple distinct meanings in Agent Kernel.
+    aliases: []
+    context_dependent: true
+    meanings:
+      evidence_layer:
+        definition: "Strength level of verification evidence (L1-L4)"
+        values:
+          L1: "Surface (status codes)"
+          L2: "Content (payloads)"
+          L3: "Observability (logs)"
+          L4: "Ground truth (actual state)"
+        context_clues: ["evidence", "verification", "L1-L4", "progressive"]
+        defined_in: [".claude/CLAUDE.md#2"]
+      dslp_layer:
+        definition: "Architecture level in DSLP framework (L0-L2)"
+        values:
+          L0: "Commands (operations on specs)"
+          L1: "Specifications (instances of DSLPs)"
+          L2: "DSLPs (meta-layer defining vocab/grammar)"
+        context_clues: ["DSLP", "spec", "domain pack", "architecture"]
+        defined_in: [".claude/CLAUDE.md#28"]
+      sameness_layer:
+        definition: "Decomposition level for sameness verification"
+        values:
+          L1: "Elements (what exists)"
+          L2: "Appearance (how it looks)"
+          L3: "Spatial (how things relate)"
+          L4: "Behavior (how it responds)"
+        context_clues: ["sameness", "delta", "elements", "appearance", "spatial", "behavior"]
+        defined_in: [".claude/CLAUDE.md#25"]
+      abstraction_layer:
+        definition: "Cognitive architecture level"
+        values:
+          Self: "CLAUDE.md (identity)"
+          Memory: "Episodic/Semantic/Procedural"
+          Working: "Thinking Tuple"
+          Cognition: "Claude Code execution"
+        context_clues: ["consciousness", "memory", "self", "cognition"]
+        defined_in: [".claude/CLAUDE.md#33"]
+    disambiguation: |
+      "Layer" is HIGHLY CONTEXT-DEPENDENT in Agent Kernel.
+      ALWAYS check context to determine which meaning applies:
+      - Evidence context → L1-L4 strength levels
+      - DSLP context → L0-L2 architecture levels
+      - Sameness context → 4-layer decomposition
+      - Architecture context → Consciousness layers
+    related_terms: ["Progressive_Evidence", "DSLP", "Sameness"]
+
+  Three_Layer_Architecture:
+    canonical_name: "Three-Layer Architecture"
+    category: architecture
+    definition: |
+      DSLP (Layer 2) → Specification (Layer 1) → Commands (Layer 0).
+      The fundamental architecture of the DSLP framework.
+    aliases: ["L0-L1-L2"]
+    defined_in:
+      - ".claude/CLAUDE.md#28"
+    related_terms: ["DSLP", "Spec", "Command", "Layer"]
+
+  Domain_Polymorphism:
+    canonical_name: "Domain Polymorphism"
+    category: architecture
+    definition: |
+      Properties can be domain-agnostic (null) or domain-specific (require domain X).
+      Commands like /invariant detect domain and bind to appropriate investigative process.
+    aliases: []
+    defined_in:
+      - ".claude/CLAUDE.md#29"
+    related_terms: ["Property", "Investigative_Process"]
+
+  Investigative_Process:
+    canonical_name: "Investigative Process"
+    category: architecture
+    definition: |
+      Domain-specific methods for discovering and verifying properties.
+      Each domain defines its own investigative methods.
+    aliases: []
+    defined_in:
+      - ".claude/kernel/schema.yaml"
+    related_terms: ["Domain_Polymorphism"]
+
+  Agent_Protocol:
+    canonical_name: "Agent Protocol"
+    category: architecture
+    definition: |
+      Typed message format for agent-to-agent communication.
+      Enables parallel execution with formal result merging.
+    aliases: []
+    defined_in:
+      - ".claude/CLAUDE.md#29"
+    related_terms: ["Message"]
+
+  Message:
+    canonical_name: "Message"
+    category: architecture
+    definition: |
+      A Component with runtime context: source_agent, timestamp, payload.
+      Routes to Tuple slots via tuple_binding.
+    aliases: []
+    defined_in:
+      - ".claude/kernel/schema.yaml"
+    related_terms: ["Agent_Protocol", "Thinking_Tuple"]
+
+  Frame:
+    canonical_name: "Frame"
+    category: architecture
+    definition: |
+      Detected context that triggers Aspect loading.
+      Frames are detected via keyword matching at Iteration 0 of /step.
+    aliases: []
+    defined_in:
+      - ".claude/kernel/frames.yaml"
+    related_terms: ["Aspect", "Context"]
+
+  Aspect:
+    canonical_name: "Aspect"
+    category: architecture
+    definition: |
+      Cross-cutting concern bundle containing principles + skills + strategy bias.
+      Aspects are woven into the Tuple when their frames are detected.
+    aliases: []
+    defined_in:
+      - ".claude/kernel/aspects.yaml"
+    disambiguation: |
+      NOT aspect-oriented programming (AOP).
+      Aspects in Agent Kernel are CONCERN BUNDLES, not cross-cutting code injection.
+    related_terms: ["Frame", "Principle", "Skill", "Thinking_Tuple"]
+
+  # ---------------------------------------------------------------------------
+  # STRUCTURAL TERMS
+  # ---------------------------------------------------------------------------
+
+  Tier:
+    canonical_name: "Tier"
+    category: structural
+    definition: |
+      Applicability level for principles. Tier-0 applies to EVERY task;
+      Tier-1/2/3 are loaded dynamically by task type.
+    aliases: ["tier level"]
+    defined_in:
+      - ".claude/CLAUDE.md"
+    related_terms: ["Principle"]
+    components:
+      tiers:
+        Tier_0: "Core principles - ALWAYS apply"
+        Tier_1: "Domain-specific - loaded by domain"
+        Tier_2: "Task-specific - loaded by task type"
+        Tier_3: "Rare - loaded explicitly"
+
+  Progressive_Disclosure:
+    canonical_name: "Progressive Disclosure"
+    category: structural
+    definition: |
+      Skill structure pattern: SKILL.md (quick reference) → Supporting docs (detailed).
+      Minimizes token usage while enabling deep dives.
+    aliases: []
+    defined_in:
+      - ".claude/skills/README.md"
+    related_terms: ["Skill"]
+
+  Hub_Spoke:
+    canonical_name: "Hub-Spoke"
+    category: structural
+    definition: |
+      Multi-project pattern: central repo (hub) + service-specific repos (spokes).
+      Hub contains shared Agent Kernel; spokes extend with service-specific components.
+    aliases: []
+    defined_in:
+      - ".claude/AGENT-KERNEL.md"
+    related_terms: []
+
+  Delta:
+    canonical_name: "Delta"
+    category: structural
+    definition: |
+      Difference measure between expected and actual states.
+      In sameness testing: Δ = 0.1×Δ_elements + 0.3×Δ_appearance + 0.2×Δ_spatial + 0.4×Δ_behavior
+    aliases: ["Δ", "difference", "deviation"]
+    defined_in:
+      - ".claude/CLAUDE.md#25"
+      - ".claude/CLAUDE.md#28"
+    disambiguation: |
+      NOT a fixed formula. Delta calculation depends on context:
+      - Sameness: weighted 4-layer formula
+      - Convergence: progress toward invariants
+      - Gradient: change between iterations
+    related_terms: ["Convergence", "Gradient", "Sameness"]
+
+  Sameness:
+    canonical_name: "Sameness"
+    category: structural
+    definition: |
+      Universal property claim that "A matches B".
+      Requires 4-layer decomposition: elements, appearance, spatial, behavior.
+      Acceptance threshold: Δ ≤ 0.03 (97% match).
+    aliases: ["sameness verification", "sameness testing"]
+    defined_in:
+      - ".claude/CLAUDE.md#25"
+      - ".claude/skills/sameness-testing/"
+    related_terms: ["Layer", "Delta", "Identity"]
+
+  Derivation:
+    canonical_name: "Derivation"
+    category: structural
+    definition: |
+      The chain from axioms → principles showing WHY a principle exists.
+      Enables traceable reasoning and auditable decision-making.
+    aliases: ["derivation chain", "reasoning chain"]
+    defined_in:
+      - ".claude/kernel/principles.yaml"
+    related_terms: ["Axiom", "Principle"]
+
+  Checkpoint:
+    canonical_name: "Checkpoint"
+    category: protocol
+    definition: |
+      Synchronization point in /run where transient insight becomes durable knowledge.
+      5 types: User (blocking), Journal, Commit, Evolve, Terminal.
+    aliases: []
+    defined_in:
+      - ".claude/commands/run.md"
+    related_terms: ["Gradient", "Zero_Gradient"]
+    components:
+      checkpoint_types:
+        User: "Precision gate - blocking, requires user input"
+        Journal: "Episodic memory - logs to Blackboard (ADRs)"
+        Commit: "Artifact memory - signals git commit readiness"
+        Evolve: "Procedural memory - proposes Agent Kernel updates"
+        Terminal: "Convergence - evaluates if gradient → 0"
+
+# =============================================================================
+# GENERATION RULES
+# =============================================================================
+# Rules for generating human-readable glossary from this YAML
+
+generation:
+  target_file: ".claude/AGENT-KERNEL.md#glossary"
+
+  format:
+    category_header: "### {category.display_name}"
+    table_header: "| Term | Definition |"
+    table_row: "| **{term.canonical_name}** | {term.definition.first_sentence} |"
+
+  rules:
+    - "Use only first sentence of definition for table (brevity)"
+    - "Group terms by category in display_name order"
+    - "Context-dependent terms get disambiguating note in parentheses"
+    - "Exclude internal fields (defined_in, used_in, derives_from)"
+
+  order:
+    - core
+    - semantic_inheritance
+    - protocol
+    - ontology
+    - architecture
+    - structural
+
+# =============================================================================
+# VALIDATION
+# =============================================================================
+# Rules for validating glossary consistency
+
+validation:
+  rules:
+    - "Every related_term must exist as a term in this glossary"
+    - "Every defined_in path must exist in filesystem"
+    - "Every derives_from.axiom must exist in axioms.yaml"
+    - "Context-dependent terms must have meanings section"
+    - "Every category must be defined in categories section"
