@@ -1,13 +1,13 @@
 ---
 name: two-layer-n8n-architecture
-description: Design and implement code-first n8n workflows using Two-Layer Architecture pattern. Separates orchestration (n8n) from logic (Python/FastAPI).
+description: Design and implement code-first n8n workflows using Two-Layer Architecture pattern. Separates orchestration (n8n) from logic (Python/FastAPI). Uses TDD with Python as ground truth.
 ---
 
 # Two-Layer n8n Architecture
 
-**Focus**: Code-first development with n8n as visual orchestration layer
+**Focus**: Code-first development with n8n as visual orchestration layer. TDD makes Python the ground truth.
 
-**Source**: Research synthesis from n8n community patterns + ss-automation project learnings (WF-01 through WF-07)
+**Source**: Research synthesis from n8n community patterns + ss-automation project learnings (WF-01 through WF-09)
 
 **Parent Principle**: N13 (Orchestration-Logic Separation)
 
@@ -355,6 +355,329 @@ When refactoring existing n8n-heavy workflow to two-layer:
 
 ---
 
+## Fault Isolation Pattern
+
+**Core Insight**: Code tests guarantee logic correctness. When Python tests pass but n8n workflow fails, the fault is definitively in the orchestration layer.
+
+### Fault Classification Matrix
+
+| Python Tests | n8n Workflow | E2E Test | Error Type | Debug Focus |
+|--------------|--------------|----------|------------|-------------|
+| FAIL | - | - | **L1-Logic** | Python code |
+| PASS | FAIL | - | **L2-Orchestration** | n8n nodes, expressions |
+| PASS | PASS | FAIL | **L1↔L2-Contract** | Request/response schemas |
+| PASS | FAIL (env) | - | **L2-Environment** | URLs, credentials |
+| PASS | Intermittent | - | **L2-Timing** | Timeouts, retries |
+
+### Diagnostic Workflow
+
+```
+1. Run Python tests
+   ├─ FAIL → Fix Python logic (don't touch n8n)
+   └─ PASS → Continue
+
+2. Test n8n workflow
+   ├─ FAIL → Check error type:
+   │         ├─ 404/connection → Environment (wrong URL)
+   │         ├─ 500 from API → Logic (Python edge case)
+   │         ├─ $json null → Orchestration (bad reference)
+   │         └─ timeout → Timing (need async)
+   └─ PASS → Continue
+
+3. Run E2E test
+   ├─ FAIL → Contract mismatch (check schemas)
+   └─ PASS → System working
+```
+
+### Contract Tests
+
+```python
+# tests/fulfillment/test_wf02_contract.py
+def test_layer1_logic():
+    """L1: Business logic works."""
+    result = extract_brief("transcript...")
+    assert result.brief is not None
+
+def test_layer1_contract():
+    """L1↔L2: Endpoint accepts n8n-like request."""
+    response = client.post("/wf02/extract-brief", json={
+        "transcript": "...",  # Exact fields n8n sends
+        "client_name": "Test"
+    })
+    assert response.status_code == 200
+    assert "brief" in response.json()  # Field n8n expects
+```
+
+See **N16: Two-Layer Fault Isolation Pattern** for full details.
+
+---
+
+## TDD for Two-Layer Architecture
+
+**Core Insight**: TDD makes Python code the "ground truth" for business logic, providing versioned, testable contracts with fast CI/CD feedback.
+
+### Why TDD Fits Two-Layer
+
+| Aspect | Traditional n8n | Two-Layer + TDD |
+|--------|-----------------|-----------------|
+| **Ground truth** | Visual workflow (fragile) | Python tests (versioned) |
+| **Contract definition** | Implicit in nodes | Explicit in test cases |
+| **Regression detection** | Manual testing | Automated test suite |
+| **Debugging** | n8n execution logs (opaque) | Python stack traces (clear) |
+| **Refactoring** | Risky (no safety net) | Safe (tests catch breaks) |
+
+### Testing Pyramid for Two-Layer
+
+```
+                    ┌───────────────────┐
+                    │  E2E (n8n → Python)│  ← Few, slow, catches
+                    │  Webhook smoke     │    integration bugs
+                    └─────────┬─────────┘
+                              │
+              ┌───────────────┴───────────────┐
+              │  Integration (Python API)      │  ← API contract tests
+              │  TestClient, mock externals    │    (what n8n calls)
+              └───────────────┬───────────────┘
+                              │
+      ┌───────────────────────┴───────────────────────┐
+      │  Unit Tests (Python logic)                     │  ← TDD lives here
+      │  pytest, fast, comprehensive                   │    (ground truth)
+      └────────────────────────────────────────────────┘
+```
+
+### TDD Coverage vs n8n-Specific Issues
+
+TDD covers Python logic but **cannot** catch n8n-specific issues:
+
+| TDD Covers | TDD Does NOT Cover |
+|------------|-------------------|
+| ✅ Business logic | ❌ Node reference bugs (`$json`) |
+| ✅ Data processing | ❌ Merge/branch semantics (N7) |
+| ✅ API contracts | ❌ Webhook registration (N4) |
+| ✅ Error handling | ❌ Credential configuration |
+| ✅ Edge cases | ❌ n8n Cloud environment quirks (N3) |
+
+**Implication**: TDD + N1-N17 checklist = complete coverage.
+
+### TDD Workflow for Two-Layer
+
+```bash
+# 1. Write failing test (define contract)
+pytest tests/api/test_wf02.py -v  # FAIL
+
+# 2. Implement Python endpoint
+# Edit src/api/wf02_endpoints.py
+
+# 3. Run test again
+pytest tests/api/test_wf02.py -v  # PASS
+
+# 4. n8n becomes "thin orchestration"
+# HTTP Request node calls tested endpoint
+
+# 5. Supplement with n8n checklist
+# Review N1-N17 for orchestration issues
+```
+
+### Contract-First Test Pattern
+
+```python
+# tests/api/test_wf02_contract.py
+"""
+Tests define the contract BEFORE implementation.
+n8n will call these exact endpoints with these exact schemas.
+"""
+
+def test_extract_brief_contract():
+    """Contract: n8n sends transcript, expects brief + completeness."""
+    response = client.post("/wf02/extract-brief", json={
+        "transcript": "My landscaping business...",
+        "client_name": "Test Client"
+    })
+
+    assert response.status_code == 200
+    data = response.json()
+
+    # Contract: These fields MUST exist for n8n workflow
+    assert "brief" in data
+    assert "completeness" in data
+    assert isinstance(data.get("missing_fields"), list)
+
+def test_extract_brief_handles_empty_transcript():
+    """Edge case: Empty input should return meaningful error."""
+    response = client.post("/wf02/extract-brief", json={
+        "transcript": "",
+        "client_name": "Test"
+    })
+
+    # Contract: 422 with validation error, not 500
+    assert response.status_code == 422
+```
+
+### References to Testing Principles
+
+This TDD approach implements:
+
+- **#10 Testing Anti-Patterns Awareness**: Test outcomes (API response), not execution. Test sabotage verification (break endpoint, test should fail).
+- **#19 Cross-Boundary Contract Testing**: Tests verify n8n → Python boundary (what n8n sends, what it expects back).
+- **N16 Two-Layer Fault Isolation**: Python tests passing + n8n failing = orchestration fault (not logic).
+
+See [testing-principles](.claude/principles/testing-principles.md) for test tiers and anti-patterns.
+
+---
+
+## Four-Tier Testing Strategy (N18)
+
+The Two-Layer Architecture enables comprehensive testing through a four-tier pyramid.
+
+### Tier Overview
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  Tier 4: n8n Node (MCP + pin data)                      │
+│  Orchestration correctness, node config, expressions    │
+├─────────────────────────────────────────────────────────┤
+│  Tier 3: E2E Endpoint (TestClient)                      │
+│  HTTP contract, status codes, response schema           │
+├─────────────────────────────────────────────────────────┤
+│  Tier 2: Composition (pytest)                           │
+│  Integration between functions                          │
+├─────────────────────────────────────────────────────────┤
+│  Tier 1: Unit (pytest)                                  │
+│  Pure logic correctness                                 │
+└─────────────────────────────────────────────────────────┘
+```
+
+### Test Directory Structure
+
+```
+tests/
+├── fixtures/                    # SINGLE SOURCE OF TRUTH (N19)
+│   ├── wf02/
+│   │   ├── input.json           # Standard input for WF-02
+│   │   └── expected.json        # Expected output
+│   └── common/
+│       └── valid_client.json    # Shared fixtures
+├── conftest.py                  # Fixture loader
+├── unit/                        # Tier 1: Single functions
+│   └── test_extract_brief.py
+├── composition/                 # Tier 2: Functions together
+│   └── test_wf02_pipeline.py
+├── api/                         # Tier 3: API endpoints
+│   └── test_wf02_endpoint.py
+└── n8n/                         # Tier 4: n8n workflows
+    └── test_wf02_workflow.py
+```
+
+### Fixture Loader Pattern (N19)
+
+```python
+# tests/conftest.py
+import json
+from pathlib import Path
+from typing import Any
+
+FIXTURES_DIR = Path(__file__).parent / "fixtures"
+
+def load_fixture(path: str) -> Any:
+    """Load fixture from single source of truth."""
+    return json.loads((FIXTURES_DIR / path).read_text())
+
+@pytest.fixture
+def wf02_input():
+    return load_fixture("wf02/input.json")
+
+@pytest.fixture
+def wf02_expected():
+    return load_fixture("wf02/expected.json")
+```
+
+### Tier 1: Unit Tests
+
+```python
+# tests/unit/test_extract_brief.py
+from src.fulfillment.wf02 import extract_structured_brief
+
+def test_extract_brief_from_transcript(wf02_input):
+    """Tier 1: Pure function test."""
+    result = extract_structured_brief(wf02_input["transcript"])
+    assert result.brief is not None
+    assert 0 <= result.completeness <= 1
+```
+
+### Tier 2: Composition Tests
+
+```python
+# tests/composition/test_wf02_pipeline.py
+def test_full_pipeline(wf02_input):
+    """Tier 2: Multiple functions together."""
+    transcript = transcribe_audio(wf02_input["audio_path"])
+    brief = extract_structured_brief(transcript)
+    validated = validate_brief(brief)
+
+    assert validated.is_valid
+    assert brief.completeness > 0.8
+```
+
+### Tier 3: E2E Endpoint Tests
+
+```python
+# tests/api/test_wf02_endpoint.py
+from fastapi.testclient import TestClient
+
+def test_endpoint_contract(client, wf02_input):
+    """Tier 3: Full API contract test."""
+    response = client.post("/wf02/extract-brief", json=wf02_input)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert "brief" in data
+    assert "completeness" in data
+    assert isinstance(data.get("missing_fields"), list)
+```
+
+### Tier 4: n8n Workflow Tests (N20)
+
+```python
+# tests/n8n/test_wf02_workflow.py
+from tests.conftest import load_fixture
+
+def test_wf02_workflow_via_mcp():
+    """Tier 4: n8n workflow via MCP automation."""
+    # Load same fixture used by other tiers
+    input_data = load_fixture("wf02/input.json")
+    expected = load_fixture("wf02/expected.json")
+
+    # Trigger workflow via MCP
+    result = n8n_test_workflow(
+        workflowId="wf02-id",
+        data=input_data
+    )
+
+    # Inspect execution
+    execution = n8n_executions(
+        action="get",
+        id=result["executionId"],
+        mode="full"
+    )
+
+    # Verify output matches expected
+    output = execution["data"]["resultData"]["lastNodeExecutionData"]
+    assert output["brief"] == expected["brief"]
+```
+
+### Fault Diagnosis with Four Tiers
+
+| Tier 1 | Tier 2 | Tier 3 | Tier 4 | Fault Location |
+|--------|--------|--------|--------|----------------|
+| ✅ | ✅ | ✅ | ❌ | n8n orchestration (node config, expressions) |
+| ✅ | ✅ | ❌ | - | API contract (routes, middleware, serialization) |
+| ✅ | ❌ | - | - | Composition (function interaction, data flow) |
+| ❌ | - | - | - | Unit logic (algorithm, edge case) |
+
+**Rule**: Run all four tiers when debugging. The FIRST failing tier identifies fault location.
+
+---
+
 ## Related Principles
 
 | Principle | Relationship |
@@ -362,7 +685,14 @@ When refactoring existing n8n-heavy workflow to two-layer:
 | N13: Orchestration-Logic Separation | Parent principle |
 | N14: Workflow Modularization Threshold | Complementary |
 | N15: Long-Running Operation Pattern | For async steps |
+| N16: Two-Layer Fault Isolation | Testing/debugging strategy |
+| N17: Credential Management Separation | DRY secrets via Python endpoint |
+| N18: Four-Tier Testing Strategy | Testing pyramid for Two-Layer |
+| N19: DRY Test Fixtures | Single source of truth |
+| N20: MCP Testing Automation | Automated Tier 4 |
 | N4: $json Reference Dangers | Still applies in n8n layer |
+| #10: Testing Anti-Patterns | Test outcomes, sabotage verification |
+| #19: Cross-Boundary Testing | n8n → Python contract tests |
 
 ---
 

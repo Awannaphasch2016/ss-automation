@@ -1,0 +1,248 @@
+{
+  "client_name": "GreenLeaf Landscaping",
+  "job_id": "test-fixture-greenleaf-001",
+  "page_specification": {
+    "meta": {
+      "page_title": "Stop Mowing Every Weekend - Austin Landscape Design | GreenLeaf Landscaping",
+      "meta_description": "Award-winning Austin landscape design partners create beautiful, water-efficient yards with 2-year plant guarantee. No more weekend mowing. Free consultation.",
+      "favicon_concept": "Stylized green leaf icon in forest green on white background"
+    },
+    "design_tokens": {
+      "colors": {
+        "primary": "#228B22",
+        "secondary": "#8B4513",
+        "accent": "#32CD32",
+        "background": "#FEFEFE",
+        "text": "#2C3E50",
+        "text_muted": "#6B7280",
+        "success": "#10B981",
+        "error": "#EF4444"
+      },
+      "typography": {
+        "font_heading": "Playfair Display",
+        "font_body": "Source Sans Pro",
+        "scale": {
+          "h1": "3.5rem",
+          "h2": "2.5rem",
+          "h3": "1.75rem",
+          "body": "1.125rem",
+          "small": "0.875rem"
+        },
+        "line_height": "1.6"
+      },
+      "spacing": {
+        "section_padding": "80px",
+        "container_max_width": "1200px",
+        "grid_gap": "32px"
+      },
+      "borders": {
+        "radius_small": "6px",
+        "radius_medium": "12px",
+        "radius_large": "20px"
+      },
+      "shadows": {
+        "card": "0 4px 20px rgba(34, 139, 34, 0.1)",
+        "button": "0 4px 12px rgba(34, 139, 34, 0.3)"
+      }
+    },
+    "sections": [
+      "hero",
+      "trust_strip",
+      "emotional_reframe",
+      "problem_mirror",
+      "consequences",
+      "false_solutions",
+      "core_differentiator",
+      "outcomes",
+      "implementation_areas",
+      "process",
+      "social_proof",
+      "roi_urgency",
+      "faq",
+      "final_cta"
+    ],
+    "page_flow": "14-section psychological marketing framework"
+  },
+  "copy": {
+    "hero": {
+      "headline": "Stop Mowing Every Weekend - Get Your Dream Austin Landscape",
+      "subheadline": "Award-winning landscape design partners create beautiful, water-efficient yards that thrive in Texas heat",
+      "cta_text": "Get Your Free Design Consultation",
+      "cta_subtext": "2-year plant guarantee included"
+    },
+    "trust_strip": {
+      "headline": "Trusted by Austin Homeowners for 15 Years",
+      "stats": [
+        { "number": "500+", "label": "Completed Projects" },
+        { "number": "15", "label": "Years in Business" },
+        { "number": "3x", "label": "Austin Chronicle Best Landscaper" },
+        { "number": "2 Years", "label": "Plant Guarantee" }
+      ],
+      "logos_text": "Award-winning landscape design partners"
+    },
+    "emotional_reframe": {
+      "headline": "It's Not Your Fault - Traditional Landscaping Wasn't Built for Texas",
+      "content": "You've tried everything - watering schedules, fertilizers, different grass types. Nothing seems to work in our brutal Austin summers. The problem isn't you or your effort. Traditional landscaping methods simply weren't designed for Texas heat, water restrictions, and our unique climate challenges."
+    },
+    "problem_mirror": {
+      "headline": "Sound Familiar?",
+      "pain_points": [
+        {
+          "title": "Your lawn keeps dying despite constant watering",
+          "description": "Texas heat and water restrictions make it nearly impossible to keep traditional grass green and healthy"
+        },
+        {
+          "title": "You're spending every weekend mowing and maintaining",
+          "description": "Instead of enjoying your time off, you're stuck doing yard work that never seems to end"
+        },
+        {
+          "title": "Your yard looks embarrassing compared to neighbors",
+          "description": "Brown patches, dead plants, and overgrown areas make you avoid hosting gatherings at your home"
+        },
+        {
+          "title": "Water bills keep climbing with poor results",
+          "description": "You're paying more for water while your landscape still looks terrible"
+        }
+      ]
+    },
+    "consequences": {
+      "headline": "The Cost of Waiting Another Season",
+      "content": "Every month you delay costs you: wasted weekends, embarrassment when guests arrive, rising water bills, and watching your property value suffer. Your neighbors' yards get more beautiful while yours stays stuck in the same cycle.",
+      "cost_metric": "Average Austin homeowner wastes 200+ weekend hours per year on ineffective yard maintenance"
+    },
+    "false_solutions": {
+      "headline": "Why Most Solutions Don't Work",
+      "failed_approaches": [
+        {
+          "approach": "Hiring more mowing services",
+          "why_fails": "Doesn't fix the fundamental problem - traditional grass can't survive Texas heat"
+        },
+        {
+          "approach": "Buying drought-tolerant grass",
+          "why_fails": "Still requires significant water and weekly maintenance to look decent"
+        },
+        {
+          "approach": "DIY landscaping projects",
+          "why_fails": "Without expertise in native plants and xeriscaping, you're guessing and wasting money"
+        }
+      ]
+    },
+    "core_differentiator": {
+      "headline": "Why GreenLeaf's Approach Actually Works",
+      "content": "While other companies install the same grass and plants that will struggle in Texas heat, we take a fundamentally different approach. We're one of the only Austin companies fully certified in xeriscaping - designing landscapes that work WITH the Texas climate, not against it.",
+      "key_differences": [
+        "Certified xeriscaping expertise (most competitors aren't certified)",
+        "2-year plant guarantee (vs industry standard 90 days)",
+        "Native Texas plants that thrive without constant care",
+        "Water-efficient designs that save 40%+ on bills"
+      ]
+    },
+    "outcomes": {
+      "headline": "What Your Yard Will Look Like",
+      "before_after": {
+        "before": "Brown patches, dying plants, weekend mowing, embarrassing gatherings, climbing water bills",
+        "after": "Lush native landscape, plants thriving year-round, weekends free, neighbors asking for advice, 40% lower water bills"
+      },
+      "testimonials": [
+        {
+          "quote": "Our yard went from the neighborhood eyesore to the one everyone asks about. Haven't touched the mower in months.",
+          "name": "Sarah M.",
+          "title": "Cedar Park Homeowner",
+          "result": "Eliminated weekend yard work"
+        },
+        {
+          "quote": "After two summers of Texas heat, every single plant is still thriving. That 2-year guarantee isn't just marketing.",
+          "name": "Mike R.",
+          "title": "Round Rock Resident",
+          "result": "100% plant survival after 2 years"
+        }
+      ]
+    },
+    "implementation_areas": {
+      "headline": "What's Included in Your Transformation",
+      "inclusions": [
+        "On-site property assessment and consultation",
+        "Custom design recommendations for your space",
+        "Native Texas plant selection guidance",
+        "Water conservation strategy planning",
+        "Professional installation by certified team",
+        "2-year plant survival guarantee"
+      ]
+    },
+    "process": {
+      "headline": "Your Dream Landscape in 3 Simple Steps",
+      "steps": [
+        {
+          "number": "1",
+          "title": "Free Design Consultation",
+          "description": "We visit your property to understand your vision and assess water-efficient options"
+        },
+        {
+          "number": "2",
+          "title": "Custom Landscape Design",
+          "description": "Our certified xeriscaping experts create a detailed plan using native Texas plants"
+        },
+        {
+          "number": "3",
+          "title": "Professional Installation",
+          "description": "We transform your space and back every plant with our 2-year guarantee"
+        }
+      ]
+    },
+    "social_proof": {
+      "headline": "Join 500+ Happy Austin Homeowners",
+      "testimonial": {
+        "quote": "Our water bill dropped by 40% and the yard has never looked better. Best investment we've made in our home.",
+        "name": "Jennifer K.",
+        "title": "Lakeway Homeowner",
+        "result": "40% water bill reduction"
+      },
+      "trust_badges": [
+        "Austin Chronicle Best Landscaper (3x winner)",
+        "Certified Xeriscaping Professional",
+        "500+ Completed Austin Projects"
+      ]
+    },
+    "roi_urgency": {
+      "headline": "Get Started Before Spring Rush",
+      "content": "Spring is our busiest season - spots fill fast. Schedule your free consultation now to ensure your yard is transformed before the Texas summer heat arrives.",
+      "urgency_driver": "Limited spots available this month",
+      "roi_statement": "Average client saves 200+ weekend hours and $1,200/year in water bills"
+    },
+    "faq": {
+      "headline": "Common Questions About Your Austin Landscape",
+      "questions": [
+        {
+          "question": "Will the plants really survive in Texas heat and drought?",
+          "answer": "Absolutely. We specialize exclusively in native Texas plants and xeriscaping techniques. Our 2-year guarantee (vs 90 days from competitors) proves we stand behind plant survival."
+        },
+        {
+          "question": "How much maintenance will my new landscape require?",
+          "answer": "Minimal maintenance is the whole point. Our water-efficient designs eliminate weekend mowing and constant upkeep."
+        },
+        {
+          "question": "What makes GreenLeaf different from other landscape companies?",
+          "answer": "We're one of the only Austin companies fully certified in xeriscaping, we offer a 2-year plant guarantee vs 90 days, and we've been Austin Chronicle's Best Landscaper three years running."
+        },
+        {
+          "question": "How long does a typical project take?",
+          "answer": "Most residential projects are completed within 1-2 weeks. We'll give you an exact timeline during your free consultation."
+        },
+        {
+          "question": "Do you work in my area?",
+          "answer": "We serve the greater Austin area including Cedar Park, Round Rock, Lakeway, and surrounding suburbs within 30 miles."
+        }
+      ]
+    },
+    "final_cta": {
+      "headline": "Ready to Get Your Weekends Back?",
+      "subheadline": "Join 500+ Austin homeowners who chose beautiful, low-maintenance landscapes that thrive in Texas heat",
+      "cta_text": "Get My Free Design Consultation"
+    }
+  },
+  "messaging": {
+    "tone": "Casual but professional, friendly, approachable",
+    "language_preferences": ["Use 'your' and 'you' a lot", "landscape design partners"],
+    "language_taboos": ["landscaping services", "stock photos"]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "client_name": "Test Client",
+  "business_type": "Landscaping",
+  "location": "Austin, TX",
+  "contact_email": "test@example.com",
+  "services": ["Landscape Design", "Installation", "Maintenance"]
+}

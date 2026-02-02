@@ -1,0 +1,235 @@
+# n8n Workflow Contract Definitions
+# These contracts define the expected structure and behavior of n8n workflows
+# to prevent regressions during modifications.
+#
+# Contract Version: 1.0.0
+# Last Updated: 2026-02-01
+
+workflows:
+  # WF-06: Page Spec → Landing Page Generator
+  WF-06:
+    id: iwLkn6WnYNZ03Zsy
+    name: "WF-06: Page Spec → Landing Page (Async) v2"
+    description: "Generates React/Tailwind landing pages from page specifications"
+
+    # Required nodes that must exist
+    required_nodes:
+      - name: "Landing Page Webhook"
+        type: "n8n-nodes-base.webhook"
+        constraints:
+          - path: "generate-landing-page"
+          - httpMethod: "POST"
+
+      - name: "Prepare Page Spec"
+        type: "n8n-nodes-base.code"
+        description: "Extracts and normalizes input data for LLM"
+        output_schema:
+          required_fields:
+            - client_name
+            - design_tokens
+            - sections
+            - page_flow
+            - copy
+            - messaging
+
+      - name: "Generate React/Tailwind"
+        type: "n8n-nodes-base.httpRequest"
+        description: "LLM call to generate landing page component"
+        constraints:
+          - url_contains: "openrouter.ai"
+          - method: "POST"
+
+      - name: "Assemble Landing Page Package"
+        type: "n8n-nodes-base.code"
+        description: "Packages LLM output with metadata"
+        output_schema:
+          required_fields:
+            - client_name
+            - generated_at
+            - platform
+            - content
+
+      - name: "Store Job Result"
+        type: "n8n-nodes-base.code"
+        description: "Stores result for async retrieval"
+
+    # Data flow contracts - verify data propagates correctly
+    data_flow:
+      - source: "webhook_input.body.client_name"
+        must_reach:
+          - "Prepare Page Spec output.client_name"
+          - "Assemble Landing Page Package output.client_name"
+          - "Store Job Result output.landing_page_package.client_name"
+
+    # Output contracts - what the workflow must produce
+    output_contracts:
+      landing_page_package:
+        required_fields:
+          - client_name
+          - generated_at
+          - platform
+          - content
+        content_structure:
+          # Either parsed JSON or raw string
+          oneOf:
+            - component_name: string
+              component_code: string
+            - raw: string
+
+        # Landing page must follow 14-section marketing framework
+        marketing_framework:
+          description: "Generated landing pages must include these 14 sections in psychological order"
+          required_sections:
+            1:
+              name: "hero"
+              psychology: "Attention + Position"
+              must_accomplish: "Clear value prop in 3 seconds"
+            2:
+              name: "trust_strip"
+              psychology: "Credibility anchor"
+              must_accomplish: "Specific numbers, not vague claims"
+            3:
+              name: "emotional_reframe"
+              psychology: "Remove self-blame"
+              must_accomplish: "It's not your fault safety"
+            4:
+              name: "problem_mirror"
+              psychology: "Recognition"
+              must_accomplish: "This is exactly me moment"
+            5:
+              name: "consequences"
+              psychology: "Cost of inaction"
+              must_accomplish: "Make NOT buying painful"
+            6:
+              name: "false_solutions"
+              psychology: "Disqualify alternatives"
+              must_accomplish: "I tried that, didn't work"
+            7:
+              name: "core_differentiator"
+              psychology: "Why you're different"
+              must_accomplish: "Architecture vs execution distinction"
+            8:
+              name: "outcomes"
+              psychology: "Tangible results"
+              must_accomplish: "Concrete before/after"
+            9:
+              name: "implementation_areas"
+              psychology: "Scope clarity"
+              must_accomplish: "What's included"
+            10:
+              name: "process"
+              psychology: "How it works"
+              must_accomplish: "3-step simplicity"
+            11:
+              name: "social_proof"
+              psychology: "Testimonials"
+              must_accomplish: "Company logos + quotes"
+            12:
+              name: "roi_urgency"
+              psychology: "Decision pressure"
+              must_accomplish: "Cost-per-day of inaction"
+            13:
+              name: "faq"
+              psychology: "Objection handling"
+              must_accomplish: "Top 5-7 objections"
+            14:
+              name: "final_cta"
+              psychology: "Close"
+              must_accomplish: "Single clear action"
+
+          section_sequence_rule: "Section sequence matters more than section content"
+          skip_rule: "Skip a section = break the chain"
+
+    # Anti-patterns to detect
+    anti_patterns:
+      - name: "generic_client_name"
+        description: "Output contains generic 'Client' instead of actual client name"
+        detection: "content contains 'Welcome to Client' or component_name == 'ClientLandingPage'"
+        severity: "error"
+
+      - name: "missing_sections"
+        description: "Landing page missing required marketing sections"
+        detection: "less than 14 sections present"
+        severity: "error"
+
+      - name: "wrong_section_order"
+        description: "Sections not in psychological sequence"
+        detection: "sections out of defined order"
+        severity: "warning"
+
+  # WF-07: Main Orchestrator (for reference)
+  WF-07:
+    id: "j3qG7aRvXNM8kTpY"
+    name: "WF-07: Main Pipeline Orchestrator"
+    description: "Orchestrates WF-01 through WF-06"
+
+    required_nodes:
+      - name: "Main Webhook"
+        type: "n8n-nodes-base.webhook"
+
+      - name: "Execute WF-06"
+        type: "n8n-nodes-base.httpRequest"
+        description: "Calls WF-06 webhook"
+        constraints:
+          - url_contains: "generate-landing-page"
+
+    data_flow:
+      - source: "input.client_name"
+        must_reach:
+          - "WF-06 payload.client_name"
+
+# Test execution configuration
+test_config:
+  # How to verify contracts
+  verification_methods:
+    schema_validation:
+      enabled: true
+      tool: "jsonschema"
+
+    data_flow_tracing:
+      enabled: true
+      method: "execution_log_analysis"
+
+    section_detection:
+      enabled: true
+      method: "regex_pattern_matching"
+      patterns:
+        hero: "hero|headline|above.the.fold"
+        trust_strip: "trust|credibility|logo|client|partner"
+        emotional_reframe: "not.your.fault|understand|happens.to"
+        problem_mirror: "sound.familiar|recognize|struggling.with"
+        consequences: "cost.of|if.you.don't|continue.to"
+        false_solutions: "tried|doesn't.work|wrong.approach"
+        core_differentiator: "different|unique|approach|unlike"
+        outcomes: "results|outcome|before.after|achieve"
+        implementation_areas: "includes|features|you.get"
+        process: "how.it.works|step|process|simple"
+        social_proof: "testimonial|review|said|client.says"
+        roi_urgency: "roi|return|urgent|limited|now"
+        faq: "faq|question|asked|wonder"
+        final_cta: "get.started|contact|schedule|book"
+
+  # Sample payloads for testing
+  test_payloads:
+    minimal:
+      client_name: "Test Company"
+      page_specification:
+        design_tokens: {}
+        sections: []
+
+    complete:
+      client_name: "GreenLeaf Landscaping"
+      page_specification:
+        design_tokens:
+          colors:
+            primary: "#2D5A27"
+            secondary: "#8FBC8F"
+        sections:
+          - hero
+          - trust_strip
+          - problem
+          - solution
+          - benefits
+          - testimonials
+          - faq
+          - cta

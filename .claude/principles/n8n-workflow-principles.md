@@ -2,7 +2,7 @@
 
 **Load when**: Building, debugging, or modifying n8n workflows. Keywords: n8n, workflow, webhook, node, automation, pipeline.
 
-**Principles**: N1-N17 (n8n-specific)
+**Principles**: N1-N20 (n8n-specific)
 
 **Related skill**: [n8n-workflow-development](../skills/n8n-workflow-development/) — L2 methodologies, checklists, decision trees
 
@@ -35,6 +35,9 @@
 | N15 | Long-Running Operations | Async pattern for >30s operations |
 | N16 | Two-Layer Fault Isolation | Test results classify fault location |
 | N17 | Credential Management Separation | Doppler is ground truth, n8n fetches via Python |
+| N18 | Four-Tier Testing Strategy | Test function → composition → endpoint → n8n node |
+| N19 | DRY Test Fixtures | Single source of truth in tests/fixtures/ |
+| N20 | MCP Testing Automation | Automate Tier 4 with n8n_test_workflow + n8n_executions |
 
 ---
 
@@ -226,6 +229,138 @@ n8n Cloud and Python code use separate credential stores (n8n Credentials vs Dop
 
 ---
 
+## N18: Four-Tier Testing Strategy
+
+n8n lacks robust testing infrastructure. The Two-Layer Architecture enables comprehensive testing through a four-tier pyramid.
+
+**Problem**: n8n provides only data pinning and manual testing. No unit tests, no mocking, no CI integration.
+
+**Solution**: Four-tier testing pyramid where Python handles testable logic:
+
+| Tier | Scope | Tool | What It Tests |
+|------|-------|------|---------------|
+| **1. Unit** | Single function | pytest | Pure logic correctness |
+| **2. Composition** | Functions together | pytest | Integration between functions |
+| **3. E2E Endpoint** | Full API route | TestClient | HTTP contract, status codes, response schema |
+| **4. n8n Node** | Workflow execution | MCP + pin data | Orchestration correctness |
+
+**Fault Diagnosis Matrix**:
+
+| Tier 1 | Tier 2 | Tier 3 | Tier 4 | Fault Location |
+|--------|--------|--------|--------|----------------|
+| ✅ | ✅ | ✅ | ❌ | n8n orchestration (node config, expressions, connections) |
+| ✅ | ✅ | ❌ | - | API contract (routes, middleware, serialization) |
+| ✅ | ❌ | - | - | Composition (function interaction, data flow) |
+| ❌ | - | - | - | Unit logic (algorithm, edge case) |
+
+**Rule**: When debugging, run all four tiers. The FIRST failing tier identifies fault location.
+
+**Derived from**: N13 (Two-Layer Architecture) + N16 (Fault Isolation) + Core Principle #2 (Progressive Evidence).
+
+**See**: [two-layer-n8n-architecture](../skills/two-layer-n8n-architecture/) for TDD workflow.
+
+---
+
+## N19: DRY Test Fixtures (Single Source of Truth)
+
+Test data scattered across unit tests, API tests, and n8n pin data causes maintenance burden and inconsistency.
+
+**Problem**: Same test case exists in:
+- `tests/unit/test_func.py` (hardcoded dict)
+- `tests/api/test_endpoint.py` (different hardcoded dict)
+- n8n UI pin data (manual entry)
+
+When schema changes, all three must update. They drift.
+
+**Solution**: Single source of truth for test fixtures:
+
+```
+tests/
+├── fixtures/                    # SINGLE SOURCE OF TRUTH
+│   ├── wf02/
+│   │   ├── input.json           # Standard input for WF-02
+│   │   └── expected.json        # Expected output
+│   └── common/
+│       └── valid_client.json    # Shared fixtures
+├── conftest.py                  # Fixture loader
+├── unit/                        # Tier 1
+├── composition/                 # Tier 2
+├── api/                         # Tier 3
+└── n8n/                         # Tier 4
+```
+
+**Fixture Loader Pattern**:
+```python
+# tests/conftest.py
+FIXTURES_DIR = Path(__file__).parent / "fixtures"
+
+def load_fixture(path: str) -> Any:
+    return json.loads((FIXTURES_DIR / path).read_text())
+
+@pytest.fixture
+def wf02_input():
+    return load_fixture("wf02/input.json")
+```
+
+**Rule**: All test tiers load from `tests/fixtures/`. n8n UI pin data is for debugging only, not systematic testing.
+
+**Derived from**: Core Principle #23 (Configuration Variation) + N18 (Four-Tier Testing).
+
+---
+
+## N20: MCP Testing Automation
+
+Tier 4 (n8n node testing) can be automated via n8n MCP, not just manual pin data.
+
+**Problem**: Manual pin data testing is:
+- Not reproducible (UI state not in git)
+- Not CI-compatible
+- Tedious for regression testing
+
+**Solution**: Use n8n MCP tools for automated Tier 4 testing:
+
+```python
+# tests/n8n/test_wf02.py
+def test_wf02_processes_valid_input():
+    # Trigger workflow
+    result = n8n_test_workflow(
+        workflowId="wf02-id",
+        data=load_fixture("wf02/input.json")
+    )
+
+    # Inspect execution
+    execution = n8n_executions(
+        action="get",
+        id=result["executionId"],
+        mode="full"
+    )
+
+    # Verify output
+    assert execution["data"]["resultData"]["lastNodeExecutionData"] == expected
+```
+
+**MCP Capabilities for Testing**:
+
+| Capability | MCP Tool | Use Case |
+|------------|----------|----------|
+| Trigger workflow | `n8n_test_workflow` | Execute with test data |
+| Inspect execution | `n8n_executions(mode="full")` | Verify node outputs |
+| Validate config | `validate_workflow` | Check before deploy |
+| Check node state | `n8n_get_workflow` | Verify connections |
+
+**MCP Limitations** (use pin data instead):
+- Cannot execute isolated node
+- Cannot evaluate expression without execution
+- Cannot inject data mid-workflow
+
+**Rule**: Automate Tier 4 with MCP for happy paths. Use pin data for edge cases requiring mid-workflow inspection.
+
+**Derived from**: N18 (Four-Tier Testing) + Core Principle #20 (Execution Boundary).
+
+**See**: `tests/n8n/` for MCP test examples.
+
+---
+
 ## Derivation Graph
 
 ```
@@ -250,7 +385,10 @@ n8n-Specific Derivations
 │   ├── N14 (Modularization) — decompose for maintainability
 │   ├── N15 (Async Pattern) — handle long operations
 │   ├── N16 (Fault Isolation) — test results classify faults
-│   └── N17 (Credential Separation) — DRY secrets via Python endpoint
+│   ├── N17 (Credential Separation) — DRY secrets via Python endpoint
+│   └── N18 (Four-Tier Testing) — comprehensive testing pyramid
+│       ├── N19 (DRY Fixtures) — single source of truth
+│       └── N20 (MCP Automation) — automated Tier 4
 └── N8 (Expression Limits)
     └── N7 (Merge Semantics) — branch behavior is non-obvious
 ```
