@@ -1,6 +1,27 @@
 ---
 name: testing-workflow
 description: Write comprehensive tests following project conventions (tiers, patterns, anti-patterns). Use when writing tests, improving test coverage, fixing failing tests, or reviewing test quality.
+
+# Agent Kernel Protocol (Principle #29)
+domain: null
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Tests pass, sabotage verification succeeds (break code → test fails), coverage >80%, no anti-patterns present"
+entities:
+  - test
+  - test_tier
+  - fixture
+  - mock
+  - assertion
+  - test_marker
+relations:
+  - test_belongs_to_tier
+  - test_uses_fixture
+  - test_mocks_dependency
+  - test_asserts_outcome
+  - test_marked_with_category
+  - test_validates_component
 ---
 
 # Testing Workflow Skill

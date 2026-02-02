@@ -1,6 +1,30 @@
 ---
 name: "Task Managing"
 description: "Domain knowledge for effective task and project management. Includes classification heuristics (task vs project vs epic), priority frameworks (Eisenhower matrix), tagging taxonomies, dependency modeling, and sprint planning patterns. Use when organizing work, deciding granularity, or structuring backlogs."
+
+# Agent Kernel Protocol (Principle #29)
+domain: null
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Task classification matches duration/scope, priorities follow Eisenhower matrix, dependencies are acyclic"
+entities:
+  - task
+  - project
+  - epic
+  - initiative
+  - sprint
+  - milestone
+  - tag
+  - dependency
+relations:
+  - task_belongs_to_project
+  - project_part_of_epic
+  - task_blocks_task
+  - task_relates_to_task
+  - task_tagged_with_label
+  - task_assigned_to_user
+  - task_in_sprint
 ---
 
 # Task Managing Skill
@@ -8,6 +32,8 @@ description: "Domain knowledge for effective task and project management. Includ
 **Purpose**: Provide domain knowledge for intelligent task management decisions. This skill teaches WHAT to do, while commands like `/task-manager` handle HOW to do it.
 
 **Scope**: Tool-agnostic patterns that apply to Linear, Jira, GitHub Issues, Notion, or any task management system.
+
+**Linear Method Integration**: This skill incorporates best practices from the [Linear Method](https://linear.app/method) for high-velocity product development.
 
 ---
 
@@ -324,9 +350,126 @@ Skill invocation:
 
 ---
 
+## Linear Method Best Practices
+
+The following patterns are distilled from the [Linear Method](https://linear.app/method), a methodology for high-velocity product development.
+
+### Core Principles
+
+| Principle | Description | Implementation |
+|-----------|-------------|----------------|
+| **Scope issues small** | Issues should be completable in <1 week | If larger, decompose into sub-issues |
+| **Assign ownership** | Every issue and project has ONE owner | Don't leave issues unassigned |
+| **Work in cycles** | Use 2-week cycles for rhythm | Add issues to current cycle for commitment |
+| **Connect to goals** | Work traces to strategic objectives | Use Initiatives for 3-12 month goals |
+| **Mix work types** | Balance features with quality work | Include bugs, tech debt, improvements |
+| **Write specs** | Document before implementing | Link specs to issues |
+
+### Linear Hierarchy
+
+```
+Initiative (3-12 months)
+└── Project (2-8 weeks)
+    └── Issue (<1 week)
+        └── Sub-issue (if needed)
+```
+
+| Level | Duration | Team Size | Example |
+|-------|----------|-----------|---------|
+| **Initiative** | 3-12 months | Multiple teams | "Scale to Enterprise" |
+| **Project** | 2-8 weeks | 1-3 people | "Add SSO Authentication" |
+| **Issue** | <1 week | 1 person | "Implement SAML provider" |
+
+### Label Taxonomy (Linear-Specific)
+
+Use labels orthogonally across three dimensions:
+
+```yaml
+# Type labels (what kind of work)
+type:
+  - Bug          # Something broken (red)
+  - Feature      # New capability (purple)
+  - Improvement  # Enhance existing (blue)
+
+# Domain labels (area of codebase)
+domain:
+  - agent-kernel     # Cognitive architecture
+  - n8n              # Workflow automation
+  - fulfillment      # Order processing
+  - lead-enrichment  # Prospecting
+  - infrastructure   # DevOps/deployment
+
+# Status modifiers (special states)
+status:
+  - blocked       # External dependency (red)
+  - needs-review  # Ready for feedback (orange)
+  - ready         # All dependencies met (green)
+```
+
+### Workflow States Best Practice
+
+Linear's default workflow is optimized for velocity:
+
+| State | Type | Purpose |
+|-------|------|---------|
+| **Backlog** | backlog | Ideas, not committed |
+| **Todo** | unstarted | Committed, ready to start |
+| **In Progress** | started | Actively being worked |
+| **Done** | completed | Finished |
+| **Canceled** | canceled | Won't do |
+
+**Anti-pattern**: Too many states. Keep it simple—5 states is usually enough.
+
+### Cycle Planning
+
+Cycles create rhythm and predictability:
+
+```
+Week 1-2: Current Cycle (committed work)
+Week 3-4: Next Cycle (planned work)
+Backlog: Uncommitted ideas
+```
+
+**Cycle composition**:
+- 60% planned work (features, improvements)
+- 20% buffer (unexpected bugs, requests)
+- 20% stretch goals (nice-to-haves)
+
+### Project Health Signals
+
+| Signal | Healthy | Warning |
+|--------|---------|---------|
+| **Progress** | Issues completing weekly | No movement for 2+ weeks |
+| **Scope** | <10% scope change | >25% creep |
+| **Blockers** | 0-1 blocked issues | >20% blocked |
+| **Assignment** | All issues assigned | Orphaned issues |
+
+### Quick Commands Reference
+
+```bash
+# Project management
+/task-manager "create project: API Redesign"
+/task-manager "add SS-51 to project API Redesign"
+/task-manager "show project API Redesign"
+
+# Cycle management
+/task-manager "add SS-51 to current cycle"
+/task-manager "what's in this cycle?"
+
+# Label management
+/task-manager "label SS-51 agent-kernel"
+/task-manager "label SS-51 blocked"
+
+# Bulk operations
+/task-manager "move all backlog agent-kernel to project Consciousness Architecture"
+```
+
+---
+
 ## See Also
 
 - `/task-manager` - Command that uses this skill
 - `/decompose` - Breaking goals into tasks
 - `/feature` - Creating feature specs with task breakdown
+- [Linear Method](https://linear.app/method) - The full methodology
 - [Linear Documentation](https://linear.app/docs) - Tool-specific features

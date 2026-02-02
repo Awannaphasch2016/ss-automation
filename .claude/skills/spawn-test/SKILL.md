@@ -1,6 +1,29 @@
 ---
 name: spawn-test
 description: Test Claude Code configuration changes (hooks, MCP servers, settings) by spawning a fresh Claude instance and observing its behavior. Use when changes require a restart to take effect.
+
+# Agent Kernel Protocol (Principle #29)
+domain: testing_configuration
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Spawned instance executed test prompt AND configuration changes detected (hooks/MCP) AND structured report generated with tool usage analysis"
+entities:
+  - claude_instance
+  - configuration_file
+  - test_prompt
+  - execution_report
+  - hook
+  - mcp_server
+  - tool_invocation
+relations:
+  - instance_spawned_with_configuration
+  - configuration_contains_hooks
+  - configuration_contains_mcp_servers
+  - prompt_triggers_behavior
+  - behavior_invokes_tools
+  - report_captures_tool_usage
+  - report_detects_configuration_effects
 ---
 
 # Spawn Test Skill

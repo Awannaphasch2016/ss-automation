@@ -1,6 +1,25 @@
 ---
 name: "ReasoningBank Intelligence"
 description: "Implement adaptive learning with ReasoningBank for pattern recognition, strategy optimization, and continuous improvement. Use when building self-learning agents, optimizing workflows, or implementing meta-cognitive systems."
+
+# Agent Kernel Protocol (Principle #29)
+domain: meta_learning
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Strategies are recorded, patterns are recognized, and recommendations improve over time"
+entities:
+  - strategy
+  - pattern_observation
+  - meta_knowledge
+  - adaptive_agent
+  - performance_metric
+relations:
+  - records_experience
+  - recognizes_patterns
+  - optimizes_strategy
+  - transfers_knowledge
+  - learns_continuously
 ---
 
 # ReasoningBank Intelligence

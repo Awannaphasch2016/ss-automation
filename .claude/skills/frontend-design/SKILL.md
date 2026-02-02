@@ -2,6 +2,39 @@
 name: frontend-design
 description: Create distinctive, production-grade frontend interfaces with high design quality. Use this skill when the user asks to build web components, pages, artifacts, posters, or applications (examples include websites, landing pages, dashboards, React components, HTML/CSS layouts, or when styling/beautifying any web UI). Generates creative, polished code and UI design that avoids generic AI aesthetics.
 license: Complete terms in LICENSE.txt
+
+# Agent Kernel Protocol (Principle #29)
+domain: web_design
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Aesthetic direction defined, implementation matches vision, no generic AI patterns"
+entities:
+  - interface_component
+  - typography
+  - color_palette
+  - animation
+  - layout
+  - user_interaction
+relations:
+  - component_uses_typography
+  - palette_defines_theme
+  - animation_enhances_interaction
+  - layout_organizes_content
+  - design_matches_purpose
+  - aesthetic_avoids_generic
+properties:
+  domain_specific:
+    - font_family
+    - color_scheme
+    - spacing_system
+    - animation_timing
+    - design_tone
+constraints:
+  - no_generic_fonts
+  - no_cliched_colors
+  - aesthetic_must_be_intentional
+  - implementation_matches_complexity
 ---
 
 This skill guides creation of distinctive, production-grade frontend interfaces that avoid generic "AI slop" aesthetics. Implement real working code with exceptional attention to aesthetic details and creative choices.

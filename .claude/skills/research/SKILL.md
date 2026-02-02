@@ -1,6 +1,27 @@
 ---
 name: research
 description: Systematic investigation and root cause analysis. Use when debugging persistent issues, understanding complex systems, or before making architectural decisions.
+
+# Agent Kernel Protocol (Principle #29)
+domain: debugging_investigation
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Root cause identified AND hypothesis validated through ground truth (Layer 4 evidence) AND fix verified"
+entities:
+  - bug
+  - system
+  - hypothesis
+  - evidence
+  - boundary
+  - configuration
+relations:
+  - bug_occurs_in_system
+  - hypothesis_explains_bug
+  - evidence_supports_hypothesis
+  - boundary_constrains_execution
+  - configuration_affects_behavior
+  - fix_resolves_root_cause
 ---
 
 # Research Skill

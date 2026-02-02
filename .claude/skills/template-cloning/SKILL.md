@@ -5,6 +5,26 @@ depends_on: []  # No dependencies (foundational skill)
 complements:
   - sales-landing-page  # For conversion-optimized content structure
   - frontend-design     # For additional visual patterns
+
+# Agent Kernel Protocol (Principle #29)
+domain: frontend
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Build succeeds, all placeholder content replaced, theme matches reference, responsive at all breakpoints"
+entities:
+  - template
+  - component
+  - design_token
+  - config_file
+  - reference_site
+  - theme
+relations:
+  - template_cloned_from_source
+  - component_uses_design_token
+  - config_drives_component
+  - theme_extracted_from_reference
+  - design_token_applied_to_component
 ---
 
 # Template Cloning Skill

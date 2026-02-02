@@ -2,6 +2,27 @@
 name: webapp-testing
 description: Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs.
 license: Complete terms in LICENSE.txt
+
+# Agent Kernel Protocol (Principle #29)
+domain: frontend
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Server starts successfully, page loads to networkidle, selectors discovered, automation completes without errors"
+entities:
+  - server
+  - browser
+  - page
+  - selector
+  - automation_script
+  - screenshot
+relations:
+  - script_starts_server
+  - browser_loads_page
+  - page_contains_selector
+  - script_executes_automation
+  - automation_captures_screenshot
+  - selector_identifies_element
 ---
 
 # Web Application Testing

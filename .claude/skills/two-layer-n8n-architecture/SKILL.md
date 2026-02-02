@@ -1,6 +1,27 @@
 ---
 name: two-layer-n8n-architecture
 description: Design and implement code-first n8n workflows using Two-Layer Architecture pattern. Separates orchestration (n8n) from logic (Python/FastAPI). Uses TDD with Python as ground truth.
+
+# Agent Kernel Protocol (Principle #29)
+domain: n8n
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Python tests pass, n8n workflow executes successfully, E2E test validates contract, four-tier testing complete"
+entities:
+  - workflow
+  - endpoint
+  - workflow_step
+  - test_tier
+  - contract
+  - fixture
+relations:
+  - workflow_calls_endpoint
+  - endpoint_implements_step
+  - test_validates_endpoint
+  - workflow_conforms_to_contract
+  - fixture_used_by_test
+  - test_belongs_to_tier
 ---
 
 # Two-Layer n8n Architecture
@@ -416,6 +437,8 @@ See **N16: Two-Layer Fault Isolation Pattern** for full details.
 
 **Core Insight**: TDD makes Python code the "ground truth" for business logic, providing versioned, testable contracts with fast CI/CD feedback.
 
+**MANDATORY**: See [Test-First n8n Development Protocol (N25)](../n8n-workflow-development/SKILL.md#methodology-test-first-n8n-development-protocol-n25) for the required workflow. Tests MUST pass before pushing to n8n.
+
 ### Why TDD Fits Two-Layer
 
 | Aspect | Traditional n8n | Two-Layer + TDD |
@@ -461,6 +484,8 @@ TDD covers Python logic but **cannot** catch n8n-specific issues:
 
 ### TDD Workflow for Two-Layer
 
+**IMPORTANT**: This workflow is MANDATORY for all n8n changes involving Python logic. Do NOT skip to step 4.
+
 ```bash
 # 1. Write failing test (define contract)
 pytest tests/api/test_wf02.py -v  # FAIL
@@ -468,15 +493,20 @@ pytest tests/api/test_wf02.py -v  # FAIL
 # 2. Implement Python endpoint
 # Edit src/api/wf02_endpoints.py
 
-# 3. Run test again
+# 3. Run test again - MUST PASS BEFORE STEP 4
 pytest tests/api/test_wf02.py -v  # PASS
 
-# 4. n8n becomes "thin orchestration"
+# 4. ONLY NOW: Update n8n to call the tested endpoint
 # HTTP Request node calls tested endpoint
 
-# 5. Supplement with n8n checklist
-# Review N1-N17 for orchestration issues
+# 5. Run n8n execution to verify integration
+# n8n_test_workflow(...) or live trigger
+
+# 6. Update contracts.yaml if workflow structure changed
+# tests/n8n/contracts.yaml
 ```
+
+**Enforcement**: If step 3 fails, DO NOT proceed to step 4. Fix the Python code first.
 
 ### Contract-First Test Pattern
 

@@ -1,6 +1,25 @@
 ---
 name: mcp-integration
 description: MCP server integration using Occam's Razor escalation. Start minimal, escalate on failure, find limitation boundaries. Use when adding new MCP servers, debugging MCP adoption, or optimizing MCP configuration.
+
+# Agent Kernel Protocol (Principle #29)
+domain: mcp_integration
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "MCP tools are discoverable and Claude uses them spontaneously in appropriate contexts"
+entities:
+  - mcp_registration
+  - claude_instruction
+  - user_prompt_hook
+  - hook_script
+  - permission_grant
+relations:
+  - registers_mcp_server
+  - instructs_claude_intent
+  - enforces_protocol
+  - injects_context
+  - grants_permissions
 ---
 
 # MCP Integration Skill

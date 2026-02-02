@@ -1,6 +1,40 @@
 ---
 name: infrastructure-verification
 description: Verify AWS infrastructure configuration before deployment. Use when validating VPC endpoints, NAT Gateway capacity, security groups, or debugging network path issues that cause Lambda connection timeouts.
+
+# Agent Kernel Protocol (Principle #29)
+domain: aws_infrastructure
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "VPC endpoint verified, network path validated, failure pattern analyzed, infrastructure contract satisfied"
+entities:
+  - vpc_endpoint
+  - nat_gateway
+  - lambda_function
+  - route_table
+  - security_group
+  - subnet
+relations:
+  - lambda_depends_on_vpc_endpoint
+  - vpc_endpoint_attaches_to_route_table
+  - nat_gateway_routes_traffic
+  - security_group_controls_egress
+  - failure_pattern_indicates_bottleneck
+  - infrastructure_enables_application
+properties:
+  domain_specific:
+    - endpoint_state
+    - connection_limit
+    - route_table_id
+    - egress_rule
+    - failure_pattern_type
+constraints:
+  - vpc_endpoint_must_be_available
+  - route_tables_must_include_lambda_subnets
+  - deterministic_failure_indicates_infrastructure
+  - gateway_endpoints_free_for_s3_dynamodb
+  - verify_infrastructure_before_code_deployment
 ---
 
 # Infrastructure Verification Skill

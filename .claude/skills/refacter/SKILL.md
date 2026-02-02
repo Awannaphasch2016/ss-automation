@@ -1,6 +1,25 @@
 ---
 name: refacter
 description: Refacter code using complexity analysis and hotspot detection. Use when asked to refactor code, improve code quality, reduce complexity, or identify high-risk areas that need attention.
+
+# Agent Kernel Protocol (Principle #29)
+domain: code_refactoring
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Complexity metrics improved (cyclomatic/cognitive reduced) AND tests pass AND hotspot priority decreased"
+entities:
+  - code_module
+  - function
+  - complexity_metric
+  - hotspot
+  - refactoring_pattern
+relations:
+  - module_contains_function
+  - function_has_complexity
+  - hotspot_identified_by_churn_and_complexity
+  - pattern_reduces_complexity
+  - refactoring_preserves_behavior
 ---
 
 # Refacter Skill

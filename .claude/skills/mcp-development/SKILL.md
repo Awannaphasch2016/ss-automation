@@ -1,6 +1,24 @@
 ---
 name: mcp-development
 description: MCP server development patterns including bundling, npx distribution, versioning, and collective learning. Use when building new MCP servers or improving existing ones for distribution.
+
+# Agent Kernel Protocol (Principle #29)
+domain: mcp_development
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "MCP server builds, bundles resources, and publishes to npm successfully"
+entities:
+  - mcp_server
+  - bundled_resources
+  - npm_package
+  - cli_entry_point
+  - semantic_version
+relations:
+  - bundles_resources
+  - distributes_via_npx
+  - resolves_at_runtime
+  - versions_semantically
 ---
 
 # MCP Development Skill

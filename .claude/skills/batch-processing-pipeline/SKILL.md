@@ -1,6 +1,27 @@
 ---
 name: batch-processing-pipeline
 description: Patterns for robust batch data processing with Google Sheets, rate limiting, LLM APIs, and multi-tier orchestration
+
+# Agent Kernel Protocol (Principle #29)
+domain: batch_data_processing
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Multi-tier processing pipeline with checkpointing, batch records processed with rate limiting, API calls succeed with retry, progress tracked in data source"
+entities:
+  - batch_job
+  - processing_tier
+  - data_record
+  - api_client
+  - checkpoint
+  - rate_limiter
+relations:
+  - tier_processes_records
+  - record_has_status
+  - job_checkpoints_progress
+  - client_respects_rate_limits
+  - api_retries_with_backoff
+  - batch_writes_with_retry
 ---
 
 # Batch Processing Pipeline

@@ -1,6 +1,29 @@
 ---
 name: database-migration
 description: Database schema migration patterns for Aurora MySQL including reconciliation migrations, idempotent operations, and MySQL-specific gotchas.
+
+# Agent Kernel Protocol (Principle #29)
+domain: database_schema
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Migration executed successfully, schema verified matches expected state, idempotent operations used for unknown state, column comments added for semantic clarity, migration immutability preserved"
+entities:
+  - migration_file
+  - database_schema
+  - table
+  - column
+  - index
+  - constraint
+  - database_state
+relations:
+  - migration_modifies_schema
+  - table_has_columns
+  - column_has_semantic_meaning
+  - migration_is_idempotent
+  - schema_matches_code_expectations
+  - state_requires_reconciliation
+  - comment_clarifies_semantics
 ---
 
 # Database Migration Skill

@@ -3,6 +3,35 @@ name: google-docs-access
 description: Access Google Docs content via WebFetch using export URL pattern
 depends_on:
   - url-semantic-transformation
+
+# Agent Kernel Protocol (Principle #29)
+domain: google_api
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Export URL transformation applied, redirect followed, content retrieved"
+entities:
+  - google_doc
+  - export_url
+  - redirect_url
+  - webfetch_response
+  - sharing_permission
+relations:
+  - doc_transforms_to_export_url
+  - export_url_redirects_to_content
+  - webfetch_retrieves_content
+  - sharing_enables_access
+  - format_determines_output
+properties:
+  domain_specific:
+    - document_id
+    - export_format
+    - redirect_location
+    - sharing_mode
+constraints:
+  - doc_must_be_publicly_shared
+  - export_url_requires_redirect_follow
+  - txt_format_cleanest_for_extraction
 ---
 
 # Google Docs Access Pattern

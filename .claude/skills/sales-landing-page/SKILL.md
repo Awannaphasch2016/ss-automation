@@ -6,6 +6,27 @@ depends_on:
   - frontend-design   # For visual polish (optional)
 complements:
   - config-driven-content  # Content architecture pattern
+
+# Agent Kernel Protocol (Principle #29)
+domain: conversion_psychology
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "All 14 sections present in correct sequence AND each section accomplishes psychological goal AND CTAs placed strategically"
+entities:
+  - landing_page
+  - section
+  - psychological_goal
+  - visitor_state
+  - conversion_event
+  - objection
+relations:
+  - page_contains_sections
+  - section_achieves_goal
+  - section_sequences_before
+  - goal_transitions_visitor_state
+  - objection_blocks_conversion
+  - section_handles_objection
 ---
 
 # Sales Landing Page Skill

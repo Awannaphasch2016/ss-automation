@@ -1,6 +1,30 @@
 ---
 name: deployment
 description: Serverless deployment with zero-downtime, multi-environment strategies, and infrastructure validation. Use when deploying Lambda functions, managing environments, or troubleshooting deployment failures.
+
+# Agent Kernel Protocol (Principle #29)
+domain: serverless_deployment
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Deployment completed with zero-downtime (version+alias pattern), multi-layer validation passed (status codes, payloads, logs), secrets configured correctly, infrastructure matches code expectations, progressive evidence verified"
+entities:
+  - lambda_function
+  - deployment_environment
+  - function_version
+  - function_alias
+  - docker_image
+  - secret
+  - infrastructure_resource
+  - validation_layer
+relations:
+  - function_has_versions
+  - alias_points_to_version
+  - deployment_promotes_artifact
+  - environment_consumes_secrets
+  - validation_verifies_deployment
+  - infrastructure_matches_code
+  - logs_provide_evidence
 ---
 
 # Deployment Skill

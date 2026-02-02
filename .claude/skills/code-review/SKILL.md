@@ -1,6 +1,29 @@
 ---
 name: code-review
 description: Code review checklist covering security, performance, defensive programming, and testing anti-patterns. Use before merging PRs, after implementing features, or when reviewing code quality.
+
+# Agent Kernel Protocol (Principle #29)
+domain: code_quality
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "All checklist categories verified (correctness, security, performance, code quality, testing, documentation, boundary verification for distributed systems), no anti-patterns present, approval criteria met"
+entities:
+  - pull_request
+  - code_change
+  - test_suite
+  - execution_boundary
+  - security_vulnerability
+  - performance_bottleneck
+  - code_smell
+relations:
+  - pr_contains_changes
+  - change_affects_boundary
+  - test_covers_change
+  - code_follows_patterns
+  - function_validates_inputs
+  - error_fails_explicitly
+  - boundary_matches_contract
 ---
 
 # Code Review Skill

@@ -1,6 +1,27 @@
 ---
 name: url-semantic-transformation
 description: Transform protected URLs to accessible endpoints using semantic URL patterns (export, raw, download, API)
+
+# Agent Kernel Protocol (Principle #29)
+domain: null
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Transformed URL returns 200 status, content successfully extracted, format matches expected"
+entities:
+  - url
+  - service
+  - endpoint
+  - transformation_pattern
+  - format
+  - redirect
+relations:
+  - url_belongs_to_service
+  - service_supports_transformation
+  - url_transformed_to_endpoint
+  - endpoint_returns_format
+  - url_redirects_to_url
+  - transformation_follows_pattern
 ---
 
 # URL Semantic Transformation

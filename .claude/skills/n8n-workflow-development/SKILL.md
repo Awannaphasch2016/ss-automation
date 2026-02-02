@@ -80,6 +80,108 @@ Maintain awareness of:
 
 ---
 
+## Methodology: Test-First n8n Development Protocol (N25)
+
+**Core Principle**: Tests must pass BEFORE pushing changes to n8n. This ensures Python code state and n8n workflow state stay synchronized.
+
+**Why this matters**: Without this protocol, n8n changes happen immediately while tests never get written, causing code/test/n8n drift.
+
+### The Protocol
+
+```
+Request to change n8n workflow
+        ↓
+┌─────────────────────────────────────────┐
+│ STEP 0: Classify Change Layer           │
+│                                          │
+│ Does this change Python logic?           │
+│ ├─ YES → Full Test-First Protocol        │
+│ └─ NO → n8n Contract Check Only          │
+└─────────────────────────────────────────┘
+```
+
+### For Python Logic Changes (60% of cases)
+
+When the change involves Python code (`src/fulfillment/`, `src/drive/`, `src/api/`):
+
+```
+1. Write/update pytest (Tier 1-3)
+   └─ tests/unit/ or tests/api/
+        ↓
+2. Run pytest - MUST PASS before continuing
+   └─ pytest tests/ -v
+        ↓
+3. Implement Python code changes
+        ↓
+4. Run pytest again - MUST PASS
+        ↓
+5. Update n8n workflow to call new/changed endpoint
+   └─ n8n_update_partial_workflow(...)
+        ↓
+6. Run n8n execution - verify integration
+   └─ n8n_test_workflow(...) or n8n_executions(...)
+        ↓
+7. Update contracts.yaml if workflow structure changed
+```
+
+**Enforcement**: DO NOT call `n8n_update_*` until pytest passes.
+
+### For n8n-Only Changes (40% of cases)
+
+When the change is purely n8n (node references, expressions, credentials):
+
+```
+1. Update contracts.yaml with expected structure
+   └─ tests/n8n/contracts.yaml
+        ↓
+2. Make n8n change
+   └─ n8n_update_partial_workflow(...)
+        ↓
+3. Run n8n execution
+        ↓
+4. Verify output matches contract
+```
+
+**Why**: n8n-specific bugs (wrong `$json` reference, merge semantics, credential issues) can't be caught by Python tests. The contract serves as the "test".
+
+### Change Layer Classification
+
+| Bug/Change Type | Layer | Protocol |
+|-----------------|-------|----------|
+| Business logic error | Python | Full Test-First |
+| API contract mismatch | Python | Full Test-First |
+| New endpoint needed | Python | Full Test-First |
+| Wrong `$('NodeName')` reference | n8n | Contract Check |
+| Merge node deadlock (N7) | n8n | Contract Check |
+| Webhook not registered (N4) | n8n | Contract Check |
+| Credential configuration | n8n | Contract Check |
+| Expression syntax error | n8n | Contract Check |
+
+### Test-First Checklist
+
+Before ANY n8n change, verify:
+
+- [ ] **Classified**: Is this Python or n8n-only change?
+- [ ] **If Python**: Test file exists or created
+- [ ] **If Python**: `pytest tests/ -v` passes
+- [ ] **If n8n-only**: `contracts.yaml` updated
+- [ ] **After change**: n8n execution validates output
+- [ ] **After change**: Contract still matches workflow
+
+### Why Not Just Test in n8n?
+
+| n8n Execution | pytest |
+|---------------|--------|
+| Not repeatable (different data) | Repeatable |
+| Not in version control | Version controlled |
+| Not automated | CI/CD integrated |
+| Slow feedback (cloud latency) | Fast feedback |
+| Can't isolate logic bugs | Isolates logic layer |
+
+**Key insight**: n8n execution is Layer 4 (ground truth) verification, but it's not sufficient for regression detection or fault isolation.
+
+---
+
 ## Checklists
 
 ### Workflow Creation Checklist

@@ -1,6 +1,39 @@
 ---
 name: google-sheets
 description: Google Sheets automation using Python gspread library - reading, writing, formatting, and Service Account setup
+
+# Agent Kernel Protocol (Principle #29)
+domain: google_api
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Service account authenticated, sheet access verified, type conversion applied, batch operations used"
+entities:
+  - spreadsheet
+  - worksheet
+  - service_account
+  - credentials
+  - cell_range
+  - api_quota
+relations:
+  - service_account_authenticates_to_api
+  - credentials_grant_sheet_access
+  - python_types_convert_to_sheet_types
+  - batch_update_reduces_api_calls
+  - formatting_follows_data_write
+properties:
+  domain_specific:
+    - sheet_name
+    - cell_value
+    - number_format
+    - api_rate_limit
+    - row_count
+constraints:
+  - credentials_must_exist_before_auth
+  - sheet_must_be_shared_with_sa
+  - decimal_converts_to_float
+  - batch_operations_preferred_over_loops
+  - no_sheet_name_in_a1_notation_within_worksheet
 ---
 
 # Google Sheets Automation

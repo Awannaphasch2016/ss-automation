@@ -1,6 +1,25 @@
 ---
 name: "ReasoningBank with AgentDB"
 description: "Implement ReasoningBank adaptive learning with AgentDB's 150x faster vector database. Includes trajectory tracking, verdict judgment, memory distillation, and pattern recognition. Use when building self-learning agents, optimizing decision-making, or implementing experience replay systems."
+
+# Agent Kernel Protocol (Principle #29)
+domain: adaptive_learning
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Trajectories are stored with embeddings and retrieval returns relevant similar experiences"
+entities:
+  - trajectory
+  - pattern
+  - experience
+  - embedding
+  - verdict
+relations:
+  - tracks_trajectory
+  - judges_outcome
+  - distills_memory
+  - retrieves_similar
+  - reasons_with_context
 ---
 
 # ReasoningBank with AgentDB

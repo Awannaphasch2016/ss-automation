@@ -2,6 +2,25 @@
 name: pdf
 description: Comprehensive PDF manipulation toolkit for extracting text and tables, creating new PDFs, merging/splitting documents, and handling forms. When Claude needs to fill in a PDF form or programmatically process, generate, or analyze PDF documents at scale.
 license: Proprietary. LICENSE.txt has complete terms
+
+# Agent Kernel Protocol (Principle #29)
+domain: pdf_processing
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "PDF operations complete successfully with valid output documents"
+entities:
+  - pdf_document
+  - text_content
+  - table_data
+  - form_field
+  - metadata
+relations:
+  - extracts_text
+  - extracts_tables
+  - merges_documents
+  - splits_documents
+  - fills_forms
 ---
 
 # PDF Processing Guide

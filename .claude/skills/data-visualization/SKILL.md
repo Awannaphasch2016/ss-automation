@@ -2,6 +2,30 @@
 name: data-visualization
 description: Build mathematically correct, visually prominent data visualizations for time-series charts. Use this skill when creating charts with mathematical overlays (trendlines, patterns, indicators), fixing visual artifacts (wavy lines, domain mismatches), or validating chart correctness. Focuses on technical correctness and progressive validation, not aesthetic design.
 license: Project-specific skill
+
+# Agent Kernel Protocol (Principle #29)
+domain: time_series_visualization
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Mathematical overlays rendered correctly (domain-matched regression, no wavy lines), visual prominence achieved (shaded regions, layering), framework-native features used, validated through 4 layers (visual, code, edge cases, mathematical)"
+entities:
+  - chart
+  - time_axis
+  - data_series
+  - mathematical_overlay
+  - trendline
+  - shaded_region
+  - visual_layer
+  - regression_domain
+relations:
+  - chart_has_axis
+  - overlay_renders_on_chart
+  - trendline_matches_domain
+  - region_provides_prominence
+  - layer_orders_elements
+  - domain_matches_axis_type
+  - validation_verifies_correctness
 ---
 
 # Data Visualization Skill

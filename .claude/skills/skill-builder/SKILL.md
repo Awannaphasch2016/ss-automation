@@ -1,6 +1,29 @@
 ---
 name: "Skill Builder"
 description: "Create new Claude Code Skills with proper YAML frontmatter, progressive disclosure structure, and complete directory organization. Use when you need to build custom skills for specific workflows, generate skill templates, or understand the Claude Skills specification."
+
+# Agent Kernel Protocol (Principle #29)
+domain: skill_creation
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Valid YAML frontmatter (name + description) AND 4-level progressive disclosure structure AND skill directory properly organized"
+entities:
+  - skill
+  - yaml_frontmatter
+  - skill_directory
+  - markdown_section
+  - disclosure_level
+  - script
+  - resource
+relations:
+  - skill_has_frontmatter
+  - frontmatter_contains_metadata
+  - skill_organized_in_directory
+  - directory_contains_files
+  - section_belongs_to_level
+  - level_reveals_progressively
+  - script_supports_skill
 ---
 
 # Skill Builder

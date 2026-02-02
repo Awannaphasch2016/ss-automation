@@ -1,6 +1,23 @@
 ---
 name: python-env
 description: Python environment variable management using .env files and python-dotenv for simple projects
+
+# Agent Kernel Protocol (Principle #29)
+domain: python_configuration
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Environment variables load correctly and validation fails fast on missing required values"
+entities:
+  - env_file
+  - env_variable
+  - config_module
+  - validation_rule
+relations:
+  - loads_at_startup
+  - validates_required_vars
+  - provides_type_safe_access
+  - documents_via_example
 ---
 
 # Python Environment Variable Management

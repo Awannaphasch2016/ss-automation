@@ -1,6 +1,39 @@
 ---
 name: error-investigation
 description: AWS error investigation with multi-layer verification, CloudWatch analysis, and Lambda logging patterns. Use when debugging AWS service failures, investigating production errors, or troubleshooting Lambda functions.
+
+# Agent Kernel Protocol (Principle #29)
+domain: aws_diagnostics
+tuple_binding:
+  slot: Aspects
+  effect: methodology
+local_check: "Multi-layer verification completed (status codes, payloads, CloudWatch logs)"
+entities:
+  - lambda_function
+  - cloudwatch_logs
+  - error_message
+  - api_response
+  - vpc_endpoint
+  - nat_gateway
+relations:
+  - lambda_invokes_service
+  - service_returns_response
+  - logs_capture_execution
+  - error_indicates_failure
+  - vpc_routes_traffic
+  - nat_saturates_connections
+properties:
+  domain_specific:
+    - status_code
+    - response_payload
+    - log_level
+    - execution_duration
+    - connection_timeout
+constraints:
+  - status_200_not_sufficient_for_success
+  - cloudwatch_logs_required_for_verification
+  - logging_basicConfig_noop_in_lambda
+  - deterministic_failure_indicates_infrastructure
 ---
 
 # Error Investigation Skill
