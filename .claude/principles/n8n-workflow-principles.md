@@ -2,7 +2,7 @@
 
 **Load when**: Building, debugging, or modifying n8n workflows. Keywords: n8n, workflow, webhook, node, automation, pipeline.
 
-**Principles**: N1-N23 (n8n-specific)
+**Principles**: N1-N24 (n8n-specific)
 
 **Related skill**: [n8n-workflow-development](../skills/n8n-workflow-development/) — L2 methodologies, checklists, decision trees
 
@@ -41,6 +41,7 @@
 | N21 | Folders + Tags Organization | Folders for scope, Tags for metadata |
 | N22 | Workflow State Checkpointing | Hybrid native + git snapshots for recovery |
 | N23 | Visual Organization | Sticky notes + node positioning for client presentations |
+| N24 | Tags/Folders API Limitations | MCP addTag silently fails, Folders API not exposed |
 
 ---
 
@@ -641,6 +642,82 @@ Quick beautification command:
 
 ---
 
+## N24: Tags/Folders API Limitations (MCP Incomplete Operations)
+
+The n8n MCP `addTag` operation silently fails because it implements only half the required API flow. Folders have no public API at all.
+
+**Problem**: When using MCP to organize workflows with tags or folders:
+- `addTag` operation reports success but tags don't persist
+- No MCP operations exist for folder management
+- No error messages indicate what went wrong
+
+**Root Cause Analysis**:
+
+### Tags API (Two-Step Process)
+
+The n8n public API (v1.29.0+) requires a **two-step process** for tags:
+
+```bash
+# Step 1: Create tag (if doesn't exist)
+POST /api/v1/tags
+Body: {"name": "production"}
+Response: {"id": "abc123", "name": "production"}
+
+# Step 2: Assign tag to workflow using tag ID
+PUT /api/v1/workflows/{workflowId}/tags
+Body: [{"id": "abc123"}]
+```
+
+**MCP `addTag` only implements step 2**, passing a tag name instead of ID. The API silently ignores invalid IDs, causing the "success but no effect" behavior.
+
+**Workaround**: Use direct API calls via curl:
+
+```bash
+# Get API key from Doppler
+N8N_API_KEY=$(doppler secrets get N8N_API_KEY --plain)
+
+# Step 1: Create tag
+TAG_RESPONSE=$(curl -s -X POST "https://{instance}/api/v1/tags" \
+  -H "X-N8N-API-KEY: $N8N_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "production"}')
+TAG_ID=$(echo $TAG_RESPONSE | jq -r '.id')
+
+# Step 2: Assign to workflow
+curl -X PUT "https://{instance}/api/v1/workflows/{workflowId}/tags" \
+  -H "X-N8N-API-KEY: $N8N_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d "[{\"id\": \"$TAG_ID\"}]"
+```
+
+### Folders API (Not Exposed)
+
+| Feature | n8n UI | Public API | MCP |
+|---------|--------|------------|-----|
+| Create folders | ✅ | ❌ Not exposed | ❌ |
+| Move to folder | ✅ | ❌ Not exposed | ❌ |
+| List by folder | ✅ | ❌ Not exposed | ❌ |
+
+The internal API exists but is undocumented and will break with updates.
+
+**Recommendation**: Manage folders via n8n UI until public API is available.
+
+### API Versions Reference
+
+| Feature | n8n Version | Notes |
+|---------|-------------|-------|
+| Tags API | v1.29.0+ | Requires two-step process |
+| Current Cloud | v2.33.5 | Tags supported, Folders UI-only |
+| Folders | v1.85.0+ | UI only, no public API |
+
+**Rule**: Don't use MCP `addTag` operation. Use direct API calls for tags. Use n8n UI for folders.
+
+**Derived from**: Core Principle #2 (Progressive Evidence) — Layer 1 success (operation reported OK) didn't match Layer 4 reality (tag not persisted).
+
+**See**: [n8n-workflow-development skill](../skills/n8n-workflow-development/) for workaround examples.
+
+---
+
 ## Derivation Graph
 
 ```
@@ -672,6 +749,7 @@ n8n-Specific Derivations
 ├── N8 (Expression Limits)
 │   └── N7 (Merge Semantics) — branch behavior is non-obvious
 ├── N21 (Folders + Tags) — dual-axis organization for Claude scope control
-│   └── N23 (Visual Organization) — extends to workflow-level visual clarity
+│   ├── N23 (Visual Organization) — extends to workflow-level visual clarity
+│   └── N24 (API Limitations) — documents MCP/API gaps for tags/folders
 └── N22 (State Checkpointing) — hybrid n8n native + git for recovery
 ```

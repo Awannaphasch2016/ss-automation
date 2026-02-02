@@ -251,7 +251,7 @@ See [two-layer-n8n-architecture skill](../two-layer-n8n-architecture/) for full 
 ## Load Principles & Docs
 
 **Principles** (L1 - WHY):
-- [n8n-workflow-principles.md](../../principles/n8n-workflow-principles.md) — N1-N23
+- [n8n-workflow-principles.md](../../principles/n8n-workflow-principles.md) — N1-N24
 
 **Patterns** (L3 - HOW concrete):
 - [patterns.md](./docs/patterns.md) — Code examples
@@ -298,6 +298,58 @@ Use n8n's dual-axis organization to help Claude understand project scope.
 | "Ignore LinkedIn" | Exclude LinkedIn folder from context |
 
 **See**: N21 (Folders + Tags Organization) in principles.
+
+### API/MCP Limitations for Tags and Folders
+
+**CRITICAL**: The n8n MCP `addTag` operation is **incomplete** and will silently fail.
+
+#### Tags API Limitation
+
+The n8n public API (v1.29.0+) requires a **two-step process** for tags:
+
+```bash
+# Step 1: Create tag first (if doesn't exist)
+POST /api/v1/tags
+Body: {"name": "production"}
+Response: {"id": "abc123", "name": "production"}
+
+# Step 2: Assign tag to workflow using tag ID
+PUT /api/v1/workflows/{workflowId}/tags
+Body: [{"id": "abc123"}]
+```
+
+**MCP `addTag` only does step 2** with a tag name (not ID), causing silent failure.
+
+**Workaround**: Use direct API calls via curl or HTTP Request node:
+
+```bash
+# Create tags via direct API
+N8N_API_KEY=$(doppler secrets get N8N_API_KEY --plain)
+curl -X POST "https://{instance}/api/v1/tags" \
+  -H "X-N8N-API-KEY: $N8N_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "production"}'
+
+# Then assign to workflow
+curl -X PUT "https://{instance}/api/v1/workflows/{id}/tags" \
+  -H "X-N8N-API-KEY: $N8N_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '[{"id": "tag-id-from-step-1"}]'
+```
+
+#### Folders API Limitation
+
+| Feature | UI | Public API | MCP |
+|---------|-----|------------|-----|
+| Create folders | ✅ | ❌ Not exposed | ❌ |
+| Move to folder | ✅ | ❌ Not exposed | ❌ |
+| List by folder | ✅ | ❌ Not exposed | ❌ |
+
+**Folders are UI-only** - no public API support yet. The internal API exists but is undocumented and will break with updates.
+
+**Recommendation**: Use n8n UI for folder management until public API is available.
+
+**See**: N24 (Tags/Folders API Limitations) in principles.
 
 ---
 
