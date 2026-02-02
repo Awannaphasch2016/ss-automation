@@ -1,0 +1,268 @@
+# AWS Architecture Domain Pack - Patterns Library
+# Common AWS architecture patterns and best practices
+
+domain: aws_architecture
+version: 1.0.0
+
+# Serverless Patterns
+serverless_patterns:
+  api_lambda:
+    description: "REST API backed by Lambda functions"
+    components:
+      - api_gateway: REST
+      - lambda: "Handler functions"
+      - dynamodb: "Data store (optional)"
+    flow: "Client → API Gateway → Lambda → DynamoDB"
+    best_practices:
+      - "Use Lambda proxy integration"
+      - "Enable CORS at API Gateway level"
+      - "Use Lambda authorizer for auth"
+      - "Enable X-Ray tracing"
+
+  event_processor:
+    description: "Event-driven processing pipeline"
+    components:
+      - eventbridge: "Event router"
+      - sqs: "Buffer queue"
+      - lambda: "Processor"
+      - dynamodb: "State store"
+    flow: "Event → EventBridge → SQS → Lambda → DynamoDB"
+    best_practices:
+      - "Use SQS for decoupling"
+      - "Configure DLQ for failed messages"
+      - "Use batch processing when possible"
+
+  scheduled_job:
+    description: "Scheduled task execution"
+    components:
+      - eventbridge: "Scheduler"
+      - lambda: "Job executor"
+    flow: "EventBridge Rule (cron) → Lambda"
+    best_practices:
+      - "Use rate() for simple intervals"
+      - "Use cron() for complex schedules"
+      - "Enable retry on failure"
+
+  s3_trigger:
+    description: "S3 event processing"
+    components:
+      - s3: "Object storage"
+      - lambda: "Processor"
+    flow: "S3 Event → Lambda"
+    best_practices:
+      - "Filter by prefix/suffix"
+      - "Avoid recursive triggers"
+      - "Use S3 batch operations for large jobs"
+
+# Container Patterns
+container_patterns:
+  ecs_fargate:
+    description: "Containerized application on Fargate"
+    components:
+      - alb: "Load balancer"
+      - ecs_cluster: "Fargate cluster"
+      - ecs_service: "Application service"
+      - ecr: "Container registry"
+    flow: "Client → ALB → ECS Service → ECR"
+    best_practices:
+      - "Use Fargate for serverless containers"
+      - "Enable auto-scaling"
+      - "Use task IAM roles"
+
+  ecs_service_mesh:
+    description: "Microservices with App Mesh"
+    components:
+      - app_mesh: "Service mesh"
+      - ecs_services: "Multiple services"
+      - cloud_map: "Service discovery"
+    best_practices:
+      - "Use virtual nodes/services"
+      - "Enable mTLS"
+      - "Configure retry policies"
+
+# Database Patterns
+database_patterns:
+  aurora_serverless:
+    description: "Serverless relational database"
+    components:
+      - aurora_serverless: "Database"
+      - secrets_manager: "Credentials"
+    best_practices:
+      - "Use Data API for Lambda access"
+      - "Configure auto-pause"
+      - "Enable Query Editor"
+
+  dynamodb_single_table:
+    description: "Single-table DynamoDB design"
+    components:
+      - dynamodb: "Single table"
+      - gsi: "Access patterns"
+    best_practices:
+      - "Design for access patterns first"
+      - "Use composite sort keys"
+      - "Use sparse GSIs"
+      - "Enable DynamoDB Streams for CDC"
+
+  read_replica:
+    description: "Primary with read replicas"
+    components:
+      - rds_primary: "Write database"
+      - rds_replica: "Read replicas"
+    best_practices:
+      - "Route reads to replicas"
+      - "Use reader endpoint"
+      - "Monitor replica lag"
+
+# Networking Patterns
+networking_patterns:
+  three_tier_vpc:
+    description: "Classic 3-tier VPC architecture"
+    layers:
+      public:
+        - "NAT Gateway"
+        - "Bastion host (optional)"
+        - "ALB"
+      private:
+        - "Application servers"
+        - "Lambda (VPC)"
+      data:
+        - "RDS"
+        - "ElastiCache"
+    best_practices:
+      - "Use private subnets for compute"
+      - "Use VPC endpoints for AWS services"
+      - "Limit security group rules"
+
+  vpc_endpoints:
+    description: "Private AWS service access"
+    types:
+      gateway:
+        services: ["s3", "dynamodb"]
+        cost: "Free"
+      interface:
+        services: ["secrets-manager", "ssm", "sqs", "sns"]
+        cost: "Per hour + data"
+    best_practices:
+      - "Use gateway endpoints when available"
+      - "Restrict endpoint policies"
+
+# Security Patterns
+security_patterns:
+  least_privilege_iam:
+    description: "Minimal IAM permissions"
+    principles:
+      - "Start with no permissions"
+      - "Add only what's needed"
+      - "Use conditions when possible"
+      - "Prefer managed policies"
+    example:
+      effect: Allow
+      actions: ["s3:GetObject"]
+      resources: ["arn:aws:s3:::my-bucket/*"]
+      conditions:
+        StringEquals:
+          "aws:PrincipalTag/Environment": "production"
+
+  encryption_at_rest:
+    description: "Data encryption patterns"
+    services:
+      s3: "SSE-S3, SSE-KMS, SSE-C"
+      rds: "KMS encryption"
+      dynamodb: "AWS managed or CMK"
+      ebs: "KMS encryption"
+    best_practices:
+      - "Use KMS for sensitive data"
+      - "Enable key rotation"
+      - "Use separate keys per environment"
+
+  secrets_rotation:
+    description: "Automatic secrets rotation"
+    components:
+      - secrets_manager: "Secret storage"
+      - lambda: "Rotation function"
+    best_practices:
+      - "Enable automatic rotation"
+      - "Use 30-day rotation cycle"
+      - "Test rotation in staging"
+
+# Cost Optimization Patterns
+cost_patterns:
+  reserved_capacity:
+    description: "Reserved instances/savings plans"
+    options:
+      - savings_plans: "Flexible commitment"
+      - reserved_instances: "Specific instance types"
+      - spot_instances: "Interruptible workloads"
+    best_practices:
+      - "Use Savings Plans for flexibility"
+      - "Reserve steady-state workloads"
+      - "Use Spot for fault-tolerant work"
+
+  right_sizing:
+    description: "Optimize resource sizes"
+    tools:
+      - "AWS Compute Optimizer"
+      - "CloudWatch metrics"
+      - "Trusted Advisor"
+    best_practices:
+      - "Review utilization monthly"
+      - "Use Graviton instances"
+      - "Enable auto-scaling"
+
+# High Availability Patterns
+ha_patterns:
+  multi_az:
+    description: "Multi-AZ deployment"
+    components:
+      - "ALB across AZs"
+      - "Auto-scaling group"
+      - "RDS Multi-AZ"
+    best_practices:
+      - "Deploy in 2+ AZs"
+      - "Use health checks"
+      - "Configure failover"
+
+  multi_region:
+    description: "Multi-region deployment"
+    components:
+      - "Route 53 health checks"
+      - "DynamoDB Global Tables"
+      - "S3 Cross-Region Replication"
+    best_practices:
+      - "Use active-active when possible"
+      - "Configure automated failover"
+      - "Test DR regularly"
+
+# Observability Patterns
+observability_patterns:
+  centralized_logging:
+    description: "Centralized log aggregation"
+    components:
+      - cloudwatch_logs: "Log groups"
+      - kinesis_firehose: "Log streaming"
+      - s3: "Log archive"
+    best_practices:
+      - "Use structured JSON logs"
+      - "Set retention policies"
+      - "Enable log insights"
+
+  distributed_tracing:
+    description: "Request tracing across services"
+    components:
+      - xray: "Tracing"
+      - xray_sdk: "Instrumentation"
+    best_practices:
+      - "Enable tracing in all services"
+      - "Use trace IDs in logs"
+      - "Configure sampling rules"
+
+  alarm_strategy:
+    description: "CloudWatch alarm configuration"
+    alarm_types:
+      - static: "Fixed threshold"
+      - anomaly: "ML-based detection"
+      - composite: "Multiple conditions"
+    best_practices:
+      - "Alert on customer impact metrics"
+      - "Use anomaly detection for dynamic workloads"
+      - "Configure escalation paths"

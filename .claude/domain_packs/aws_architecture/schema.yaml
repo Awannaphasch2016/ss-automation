@@ -1,0 +1,237 @@
+# AWS Architecture Domain Pack - Semantic Schema
+# Defines the structure for representing AWS infrastructure specifications
+
+domain: aws_architecture
+version: 1.0.0
+description: Semantic schema for AWS infrastructure architecture specifications
+
+# Semantic Specification Structure
+semantic_spec:
+  architecture_type:
+    description: "High-level architecture pattern"
+    values:
+      - serverless           # Lambda, API Gateway, DynamoDB
+      - container            # ECS, EKS, Fargate
+      - traditional          # EC2, RDS, ELB
+      - hybrid               # Mix of serverless and containers
+      - event_driven         # EventBridge, SQS, SNS
+      - data_pipeline        # Kinesis, Glue, Athena
+
+  compute:
+    description: "Compute resource specification"
+    types:
+      lambda:
+        runtime: string       # python3.12, nodejs20.x
+        memory_mb: integer    # 128-10240
+        timeout_seconds: integer  # 1-900
+        architecture: string  # x86_64, arm64
+        vpc_config:
+          subnet_ids: [string]
+          security_group_ids: [string]
+        environment: object
+        layers: [string]      # Lambda layer ARNs
+
+      ecs_service:
+        cluster: string
+        task_definition: string
+        desired_count: integer
+        launch_type: string   # FARGATE, EC2
+        cpu: integer          # 256, 512, 1024, 2048, 4096
+        memory: integer       # MB
+        container:
+          image: string
+          port: integer
+          environment: object
+
+      ec2_instance:
+        instance_type: string
+        ami: string
+        key_pair: string
+        security_groups: [string]
+        subnet_id: string
+        user_data: string
+
+  storage:
+    description: "Storage resource specification"
+    types:
+      s3_bucket:
+        name: string
+        versioning: boolean
+        encryption: string    # AES256, aws:kms
+        lifecycle_rules: [object]
+        cors_config: object
+        public_access: boolean
+
+      dynamodb_table:
+        name: string
+        partition_key:
+          name: string
+          type: string        # S, N, B
+        sort_key:
+          name: string
+          type: string
+        billing_mode: string  # PAY_PER_REQUEST, PROVISIONED
+        gsi: [object]         # Global secondary indexes
+        stream: boolean
+
+      rds_instance:
+        engine: string        # mysql, postgres, aurora-mysql
+        instance_class: string
+        allocated_storage: integer
+        multi_az: boolean
+        vpc_security_groups: [string]
+        db_subnet_group: string
+
+      elasticache:
+        engine: string        # redis, memcached
+        node_type: string
+        num_cache_nodes: integer
+        parameter_group: string
+
+  networking:
+    description: "Networking resource specification"
+    types:
+      vpc:
+        cidr_block: string
+        enable_dns_hostnames: boolean
+        enable_dns_support: boolean
+
+      subnet:
+        cidr_block: string
+        availability_zone: string
+        map_public_ip: boolean
+        type: string          # public, private
+
+      nat_gateway:
+        subnet_id: string
+        allocation_id: string
+
+      vpc_endpoint:
+        service_name: string
+        endpoint_type: string # Interface, Gateway
+        subnet_ids: [string]
+        security_group_ids: [string]
+
+      security_group:
+        name: string
+        description: string
+        ingress: [object]
+        egress: [object]
+
+      route_table:
+        routes: [object]
+        subnet_associations: [string]
+
+  integration:
+    description: "Integration service specification"
+    types:
+      api_gateway:
+        type: string          # REST, HTTP, WebSocket
+        endpoints: [object]
+        authorizer: object
+        cors: object
+        throttling: object
+
+      sqs_queue:
+        name: string
+        fifo: boolean
+        visibility_timeout: integer
+        message_retention: integer
+        dead_letter_queue: string
+
+      sns_topic:
+        name: string
+        subscriptions: [object]
+
+      eventbridge_rule:
+        name: string
+        event_pattern: object
+        schedule: string      # cron or rate expression
+        targets: [object]
+
+      step_functions:
+        name: string
+        definition: object    # ASL definition
+        type: string          # STANDARD, EXPRESS
+
+  security:
+    description: "Security resource specification"
+    types:
+      iam_role:
+        name: string
+        assume_role_policy: object
+        managed_policies: [string]
+        inline_policies: [object]
+
+      iam_policy:
+        name: string
+        statements: [object]
+
+      secrets_manager:
+        name: string
+        description: string
+        rotation: boolean
+        rotation_lambda: string
+
+      kms_key:
+        alias: string
+        description: string
+        key_policy: object
+
+  monitoring:
+    description: "Monitoring and observability"
+    types:
+      cloudwatch_alarm:
+        metric_name: string
+        namespace: string
+        statistic: string
+        period: integer
+        threshold: number
+        comparison: string
+        actions: [string]
+
+      cloudwatch_log_group:
+        name: string
+        retention_days: integer
+
+      xray_tracing:
+        enabled: boolean
+        sampling_rate: number
+
+# Vocabulary
+vocabulary:
+  regions:
+    - us-east-1
+    - us-west-2
+    - eu-west-1
+    - ap-southeast-1
+
+  availability_zones:
+    pattern: "{region}[a-z]"
+
+  instance_families:
+    general: [t3, t4g, m5, m6i, m7g]
+    compute: [c5, c6i, c7g]
+    memory: [r5, r6i, r7g]
+    storage: [i3, d2]
+
+  lambda_runtimes:
+    - python3.12
+    - python3.11
+    - nodejs20.x
+    - nodejs18.x
+    - java21
+    - dotnet8
+
+# Quality Descriptors
+quality:
+  - highly_available: "Multi-AZ deployment"
+  - scalable: "Auto-scaling configured"
+  - secure: "Least privilege IAM, encryption at rest"
+  - cost_optimized: "Right-sized resources, reserved capacity"
+  - observable: "Logging, metrics, tracing enabled"
+
+notes:
+  - "Compatible with AWS CDK and Terraform"
+  - "Can generate IaC from semantic spec"
+  - "Follows AWS Well-Architected Framework"

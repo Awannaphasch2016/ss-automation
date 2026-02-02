@@ -1,0 +1,192 @@
+# API Contract Domain Pack - Backends
+# Implementation backends and code generation targets
+
+domain: api_contract
+version: 1.0.0
+
+# Output Format Backends
+output_formats:
+  openapi:
+    description: "OpenAPI 3.0 specification"
+    file_extension: ".yaml"
+    output_path: "openapi.yaml"
+    features:
+      - "Full schema definitions"
+      - "Example requests/responses"
+      - "Authentication schemes"
+      - "Server definitions"
+    tools:
+      - "Swagger UI for documentation"
+      - "Swagger Codegen for client SDKs"
+      - "Prism for mock servers"
+
+  postman:
+    description: "Postman collection"
+    file_extension: ".json"
+    output_path: "postman_collection.json"
+    features:
+      - "Pre-configured requests"
+      - "Environment variables"
+      - "Test scripts"
+
+  markdown:
+    description: "Human-readable API documentation"
+    file_extension: ".md"
+    output_path: "docs/api/*.md"
+    features:
+      - "Endpoint documentation"
+      - "Code examples"
+      - "Quick start guide"
+
+# Server Implementation Backends
+server_backends:
+  fastapi:
+    language: "Python"
+    framework: "FastAPI"
+    output_path: "src/api/"
+    generates:
+      - "routes/*.py - Route definitions"
+      - "schemas/*.py - Pydantic models"
+      - "dependencies.py - Auth/validation"
+    features:
+      - "Auto OpenAPI generation"
+      - "Type hints from schema"
+      - "Request validation"
+      - "Async support"
+
+  express:
+    language: "TypeScript"
+    framework: "Express.js"
+    output_path: "src/routes/"
+    generates:
+      - "routes/*.ts - Route handlers"
+      - "types/*.ts - TypeScript interfaces"
+      - "middleware/*.ts - Auth/validation"
+    features:
+      - "TypeScript types from schema"
+      - "Express middleware"
+      - "Zod validation"
+
+  flask:
+    language: "Python"
+    framework: "Flask"
+    output_path: "app/api/"
+    generates:
+      - "routes/*.py - Blueprint routes"
+      - "schemas/*.py - Marshmallow schemas"
+    features:
+      - "Blueprint organization"
+      - "Marshmallow validation"
+
+# Client SDK Backends
+client_backends:
+  typescript:
+    description: "TypeScript/JavaScript client"
+    output_path: "clients/typescript/"
+    generates:
+      - "client.ts - API client class"
+      - "types.ts - Response types"
+      - "index.ts - Exports"
+    features:
+      - "Fetch or Axios based"
+      - "Full type safety"
+      - "Error handling"
+
+  python:
+    description: "Python client"
+    output_path: "clients/python/"
+    generates:
+      - "client.py - API client class"
+      - "models.py - Dataclasses"
+      - "exceptions.py - Custom exceptions"
+    features:
+      - "httpx or requests based"
+      - "Dataclass models"
+      - "Retry logic"
+
+# Testing Backends
+test_backends:
+  pytest:
+    description: "Python API tests"
+    output_path: "tests/api/"
+    generates:
+      - "test_*.py - Endpoint tests"
+      - "conftest.py - Fixtures"
+    features:
+      - "Contract testing"
+      - "Response validation"
+      - "Auth fixtures"
+
+  jest:
+    description: "JavaScript API tests"
+    output_path: "tests/api/"
+    generates:
+      - "*.test.ts - Endpoint tests"
+      - "setup.ts - Test setup"
+    features:
+      - "Supertest integration"
+      - "Type-safe assertions"
+
+# Mock Server Backends
+mock_backends:
+  prism:
+    description: "Stoplight Prism mock server"
+    command: "prism mock openapi.yaml"
+    features:
+      - "Auto-generated responses"
+      - "Request validation"
+      - "Dynamic examples"
+
+  json_server:
+    description: "JSON Server for simple mocks"
+    output_path: "db.json"
+    features:
+      - "Quick setup"
+      - "CRUD operations"
+      - "Custom routes"
+
+# Validation Tools
+validation:
+  spectral:
+    description: "OpenAPI linting"
+    config: ".spectral.yaml"
+    rules:
+      - "operation-operationId"
+      - "operation-description"
+      - "oas3-valid-schema-example"
+
+  schemathesis:
+    description: "Property-based API testing"
+    command: "schemathesis run openapi.yaml"
+    features:
+      - "Fuzzing from schema"
+      - "Edge case discovery"
+      - "Contract verification"
+
+# Generation Pipeline
+pipeline:
+  steps:
+    - name: "parse_spec"
+      description: "Parse semantic specification"
+      input: "spec.yaml"
+      output: "parsed_spec"
+
+    - name: "validate_spec"
+      description: "Validate against schema"
+      input: "parsed_spec"
+      output: "validated_spec"
+
+    - name: "generate_openapi"
+      description: "Generate OpenAPI document"
+      input: "validated_spec"
+      output: "openapi.yaml"
+
+    - name: "generate_code"
+      description: "Generate server/client code"
+      input: "openapi.yaml"
+      output: "src/"
+
+    - name: "generate_tests"
+      description: "Generate test scaffolding"
+      input: "openapi.yaml"
+      output: "tests/"

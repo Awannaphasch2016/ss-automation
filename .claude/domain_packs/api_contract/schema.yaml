@@ -1,0 +1,171 @@
+# API Contract Domain Pack - Semantic Schema
+# Defines the structure for representing API specifications
+
+domain: api_contract
+version: 1.0.0
+description: Semantic schema for REST/GraphQL API contract specifications
+
+# Semantic Specification Structure
+semantic_spec:
+  api_type:
+    description: "High-level API category"
+    values:
+      - rest           # RESTful HTTP API
+      - graphql        # GraphQL API
+      - grpc           # gRPC API
+      - websocket      # WebSocket API
+      - webhook        # Webhook callback API
+
+  endpoint:
+    description: "API endpoint definition"
+    structure:
+      path: string              # URL path with parameters (e.g., /users/{id})
+      method: string            # HTTP method (GET, POST, PUT, DELETE, PATCH)
+      summary: string           # Brief description
+      description: string       # Detailed description
+      tags: [string]            # Grouping tags
+      deprecated: boolean       # Is endpoint deprecated
+
+  request:
+    description: "Request specification"
+    structure:
+      path_params:
+        - name: string
+          type: string          # string, integer, uuid
+          required: boolean
+          description: string
+      query_params:
+        - name: string
+          type: string
+          required: boolean
+          default: any
+          description: string
+      headers:
+        - name: string
+          required: boolean
+          description: string
+      body:
+        content_type: string    # application/json, multipart/form-data
+        schema: object          # JSON Schema or reference
+        required: boolean
+
+  response:
+    description: "Response specification"
+    structure:
+      status_code: integer      # HTTP status code
+      description: string
+      content_type: string
+      schema: object            # JSON Schema or reference
+      headers: [object]         # Response headers
+
+  authentication:
+    description: "Authentication requirements"
+    types:
+      - none                    # No auth required
+      - api_key:
+          location: header | query
+          name: string
+      - bearer_token:
+          format: jwt | opaque
+      - oauth2:
+          flows: [authorization_code, client_credentials, implicit]
+          scopes: [string]
+      - basic_auth: {}
+
+  rate_limit:
+    description: "Rate limiting specification"
+    structure:
+      requests_per_window: integer
+      window_seconds: integer
+      headers:
+        limit: string           # Header name for limit
+        remaining: string       # Header name for remaining
+        reset: string           # Header name for reset time
+
+  error_response:
+    description: "Standard error response format"
+    structure:
+      code: string              # Machine-readable error code
+      message: string           # Human-readable message
+      details: object           # Additional error details
+      trace_id: string          # Request trace identifier
+
+# Data Types
+data_types:
+  primitives:
+    - string
+    - integer
+    - number
+    - boolean
+    - null
+  formats:
+    - date                      # ISO 8601 date
+    - datetime                  # ISO 8601 datetime
+    - uuid                      # UUID v4
+    - email                     # Email address
+    - uri                       # URI
+    - hostname                  # Hostname
+    - ipv4                      # IPv4 address
+    - ipv6                      # IPv6 address
+  complex:
+    - array
+    - object
+    - oneOf                     # Union type
+    - allOf                     # Intersection type
+    - anyOf                     # Any of types
+
+# Validation Rules
+validation:
+  string:
+    min_length: integer
+    max_length: integer
+    pattern: string             # Regex pattern
+    enum: [string]              # Allowed values
+  number:
+    minimum: number
+    maximum: number
+    exclusive_minimum: boolean
+    exclusive_maximum: boolean
+    multiple_of: number
+  array:
+    min_items: integer
+    max_items: integer
+    unique_items: boolean
+
+# Vocabulary
+vocabulary:
+  http_methods:
+    - GET: "Retrieve resource(s)"
+    - POST: "Create resource"
+    - PUT: "Replace resource"
+    - PATCH: "Partial update"
+    - DELETE: "Remove resource"
+  status_codes:
+    success:
+      - 200: "OK"
+      - 201: "Created"
+      - 204: "No Content"
+    client_error:
+      - 400: "Bad Request"
+      - 401: "Unauthorized"
+      - 403: "Forbidden"
+      - 404: "Not Found"
+      - 409: "Conflict"
+      - 422: "Unprocessable Entity"
+      - 429: "Too Many Requests"
+    server_error:
+      - 500: "Internal Server Error"
+      - 502: "Bad Gateway"
+      - 503: "Service Unavailable"
+
+# Quality Descriptors
+quality:
+  - documented: "All endpoints have descriptions and examples"
+  - versioned: "API version in URL or header"
+  - consistent: "Follows naming conventions throughout"
+  - idempotent: "Safe operations are idempotent"
+
+notes:
+  - "Compatible with OpenAPI 3.0 specification"
+  - "Can generate OpenAPI YAML from semantic spec"
+  - "Supports both design-first and code-first approaches"

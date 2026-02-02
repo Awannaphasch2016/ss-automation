@@ -11,8 +11,8 @@
 # Every specification implicitly or explicitly uses a DSLP.
 # This registry makes the DSLP explicit.
 
-version: "1.1"
-last_updated: "2026-01-29"
+version: "1.2"
+last_updated: "2026-02-02"
 
 # =============================================================================
 # THE THREE-LAYER MODEL
@@ -151,29 +151,36 @@ dsls:
   # api_contract - API Design Language
   # ---------------------------------------------------------------------------
   api_contract:
-    description: "Language for describing API contracts"
-    purpose: "Express API specifications in a structured way"
+    description: "Language for describing REST/GraphQL API contracts"
+    purpose: "Express API specifications in a structured way, generate OpenAPI"
 
-    schema: null  # Uses OpenAPI/Swagger conventions
+    schema: domain_packs/api_contract/schema.yaml
+    patterns: domain_packs/api_contract/patterns.yaml
+    backends: domain_packs/api_contract/backends.yaml
 
     semantic_elements:
-      - endpoints: "URL patterns with methods"
-      - request_schema: "Input data structures"
-      - response_schema: "Output data structures"
-      - error_codes: "Error responses and meanings"
-      - authentication: "Auth requirements"
-      - rate_limits: "Throttling rules"
+      - api_type: [rest, graphql, grpc, websocket, webhook]
+      - endpoint: [path, method, summary, tags]
+      - request: [path_params, query_params, headers, body]
+      - response: [status_code, content_type, schema]
+      - authentication: [none, api_key, bearer_token, oauth2]
+      - rate_limit: [requests_per_window, window_seconds]
+      - error_response: [code, message, details, trace_id]
 
     spec_commands:
       create: /specify
       verify: /validate
+      generate: /architect
 
     output_artifacts:
-      - ".claude/specifications/api/*.md"
       - "openapi.yaml"
+      - "postman_collection.json"
+      - "docs/api/*.md"
+      - "src/api/"
+      - "clients/"
 
-    status: draft
-    maturity: experimental
+    status: active
+    maturity: production
 
   # ---------------------------------------------------------------------------
   # aws_architecture - AWS Infrastructure Language
@@ -182,26 +189,32 @@ dsls:
     description: "Language for describing AWS infrastructure patterns"
     purpose: "Express infrastructure intent, generate IaC"
 
-    schema: null  # To be created
-    patterns: null  # To be created
+    schema: domain_packs/aws_architecture/schema.yaml
+    patterns: domain_packs/aws_architecture/patterns.yaml
+    backends: domain_packs/aws_architecture/backends.yaml
 
     semantic_elements:
+      - architecture_type: [serverless, container, traditional, hybrid, event_driven, data_pipeline]
       - compute: [lambda, ecs, ec2, fargate]
-      - storage: [s3, aurora, dynamodb, elasticache]
-      - networking: [vpc, subnets, nat, endpoints]
-      - integration: [api_gateway, sqs, sns, eventbridge]
+      - storage: [s3, aurora, dynamodb, elasticache, rds]
+      - networking: [vpc, subnets, nat, endpoints, security_groups]
+      - integration: [api_gateway, sqs, sns, eventbridge, step_functions]
       - security: [iam, secrets_manager, kms]
+      - monitoring: [cloudwatch, xray]
 
     spec_commands:
       create: /architect
       verify: /validate
+      generate: /deploy
 
     output_artifacts:
-      - "terraform/*.tf"
-      - ".claude/architecture/*.md"
+      - "infrastructure/cdk/*.ts"
+      - "infrastructure/terraform/*.tf"
+      - "docs/architecture/*.md"
+      - "docs/diagrams/*.png"
 
-    status: planned
-    maturity: concept
+    status: active
+    maturity: production
 
   # ---------------------------------------------------------------------------
   # code_complexity - Code Quality Analysis Language

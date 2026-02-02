@@ -1,0 +1,280 @@
+# AWS Architecture Domain Pack - Backends
+# Implementation backends and code generation targets
+
+domain: aws_architecture
+version: 1.0.0
+
+# Infrastructure as Code Backends
+iac_backends:
+  cdk_typescript:
+    description: "AWS CDK with TypeScript"
+    language: "TypeScript"
+    output_path: "infrastructure/cdk/"
+    generates:
+      - "lib/*.ts - Stack definitions"
+      - "bin/app.ts - CDK app entry"
+      - "cdk.json - CDK configuration"
+    features:
+      - "Type-safe constructs"
+      - "L2/L3 abstractions"
+      - "Context-based configuration"
+    commands:
+      synth: "cdk synth"
+      deploy: "cdk deploy"
+      diff: "cdk diff"
+
+  cdk_python:
+    description: "AWS CDK with Python"
+    language: "Python"
+    output_path: "infrastructure/cdk/"
+    generates:
+      - "stacks/*.py - Stack definitions"
+      - "app.py - CDK app entry"
+      - "cdk.json - CDK configuration"
+    features:
+      - "Pythonic constructs"
+      - "Integration with existing Python code"
+
+  terraform:
+    description: "HashiCorp Terraform"
+    language: "HCL"
+    output_path: "infrastructure/terraform/"
+    generates:
+      - "main.tf - Main configuration"
+      - "variables.tf - Input variables"
+      - "outputs.tf - Output values"
+      - "modules/ - Reusable modules"
+    features:
+      - "Provider-agnostic"
+      - "State management"
+      - "Module ecosystem"
+    commands:
+      init: "terraform init"
+      plan: "terraform plan"
+      apply: "terraform apply"
+
+  cloudformation:
+    description: "AWS CloudFormation"
+    language: "YAML/JSON"
+    output_path: "infrastructure/cfn/"
+    generates:
+      - "template.yaml - Main template"
+      - "parameters/*.yaml - Parameter files"
+    features:
+      - "Native AWS"
+      - "Stack sets for multi-account"
+      - "Change sets for preview"
+
+  pulumi:
+    description: "Pulumi with TypeScript"
+    language: "TypeScript"
+    output_path: "infrastructure/pulumi/"
+    generates:
+      - "index.ts - Main program"
+      - "Pulumi.yaml - Project config"
+    features:
+      - "General-purpose language"
+      - "State management"
+      - "Policy as code"
+
+# Deployment Backends
+deployment_backends:
+  sam:
+    description: "AWS SAM for serverless"
+    output_path: "sam/"
+    generates:
+      - "template.yaml - SAM template"
+      - "samconfig.toml - Configuration"
+    features:
+      - "Local testing"
+      - "Simplified Lambda deployment"
+      - "Built-in API Gateway"
+    commands:
+      build: "sam build"
+      local: "sam local invoke"
+      deploy: "sam deploy --guided"
+
+  copilot:
+    description: "AWS Copilot for containers"
+    output_path: "copilot/"
+    generates:
+      - "manifest.yml - Service manifest"
+      - "environments/ - Environment configs"
+    features:
+      - "Opinionated ECS deployment"
+      - "Built-in CI/CD"
+      - "Environment management"
+    commands:
+      init: "copilot init"
+      deploy: "copilot deploy"
+
+# Diagram Generation
+diagram_backends:
+  drawio:
+    description: "Draw.io diagrams"
+    output_path: "docs/architecture/"
+    generates:
+      - "*.drawio - Editable diagrams"
+      - "*.png - Exported images"
+    features:
+      - "AWS icon library"
+      - "Editable in VS Code"
+
+  diagrams_python:
+    description: "Diagrams as code (Python)"
+    output_path: "docs/diagrams/"
+    generates:
+      - "*.py - Diagram code"
+      - "*.png - Generated images"
+    features:
+      - "Code-based diagrams"
+      - "Version controlled"
+      - "CI/CD integration"
+    example: |
+      from diagrams import Diagram
+      from diagrams.aws.compute import Lambda
+      from diagrams.aws.database import Dynamodb
+
+      with Diagram("Serverless"):
+          Lambda("Handler") >> Dynamodb("Table")
+
+  mermaid:
+    description: "Mermaid diagrams"
+    output_path: "docs/"
+    generates:
+      - "*.md - Markdown with diagrams"
+    features:
+      - "Inline in markdown"
+      - "GitHub rendering"
+    example: |
+      ```mermaid
+      graph LR
+          A[API Gateway] --> B[Lambda]
+          B --> C[DynamoDB]
+      ```
+
+# Documentation Backends
+documentation_backends:
+  readme:
+    description: "Architecture README"
+    output_path: "docs/architecture/"
+    generates:
+      - "README.md - Overview"
+      - "decisions/*.md - ADRs"
+    sections:
+      - "Overview diagram"
+      - "Component descriptions"
+      - "Security considerations"
+      - "Cost estimates"
+      - "Runbook links"
+
+  runbook:
+    description: "Operational runbooks"
+    output_path: "docs/runbooks/"
+    generates:
+      - "deployment.md - Deploy procedures"
+      - "incident.md - Incident response"
+      - "scaling.md - Scaling procedures"
+
+# Testing Backends
+testing_backends:
+  localstack:
+    description: "Local AWS emulation"
+    setup:
+      docker: "localstack/localstack"
+      config: "docker-compose.yml"
+    services:
+      - "Lambda"
+      - "S3"
+      - "DynamoDB"
+      - "SQS"
+      - "SNS"
+    commands:
+      start: "docker-compose up -d localstack"
+      aws: "aws --endpoint-url=http://localhost:4566"
+
+  moto:
+    description: "Python AWS mocking"
+    usage: "pytest fixtures"
+    example: |
+      @mock_dynamodb
+      def test_lambda_handler():
+          # DynamoDB is mocked
+          handler(event, context)
+
+  aws_sam_local:
+    description: "SAM local testing"
+    commands:
+      invoke: "sam local invoke FunctionName"
+      api: "sam local start-api"
+
+# Cost Estimation
+cost_backends:
+  infracost:
+    description: "Infrastructure cost estimation"
+    command: "infracost breakdown --path ."
+    features:
+      - "Terraform support"
+      - "PR comments"
+      - "Cost policies"
+
+  aws_pricing_api:
+    description: "AWS Pricing API queries"
+    usage: "Programmatic cost lookup"
+
+# Validation Tools
+validation:
+  cfn_lint:
+    description: "CloudFormation linting"
+    command: "cfn-lint template.yaml"
+
+  tflint:
+    description: "Terraform linting"
+    command: "tflint"
+
+  checkov:
+    description: "Security scanning"
+    command: "checkov -d ."
+    checks:
+      - "IAM policies"
+      - "Encryption"
+      - "Public access"
+      - "Logging"
+
+# Generation Pipeline
+pipeline:
+  steps:
+    - name: "parse_spec"
+      description: "Parse architecture specification"
+      input: "spec.yaml"
+      output: "parsed_spec"
+
+    - name: "validate_patterns"
+      description: "Validate against best practices"
+      input: "parsed_spec"
+      output: "validated_spec"
+      checks:
+        - "Security patterns applied"
+        - "HA requirements met"
+        - "Cost optimization considered"
+
+    - name: "generate_iac"
+      description: "Generate IaC code"
+      input: "validated_spec"
+      output: "infrastructure/"
+      backends: ["cdk", "terraform"]
+
+    - name: "generate_diagrams"
+      description: "Generate architecture diagrams"
+      input: "validated_spec"
+      output: "docs/architecture/"
+
+    - name: "estimate_cost"
+      description: "Estimate monthly costs"
+      input: "infrastructure/"
+      output: "cost_estimate.md"
+
+    - name: "security_scan"
+      description: "Run security checks"
+      input: "infrastructure/"
+      output: "security_report.md"

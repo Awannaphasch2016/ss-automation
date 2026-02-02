@@ -1,0 +1,222 @@
+# API Contract Domain Pack - Patterns Library
+# Common API design patterns and best practices
+
+domain: api_contract
+version: 1.0.0
+
+# RESTful Resource Patterns
+resource_patterns:
+  collection:
+    description: "CRUD operations on a collection"
+    endpoints:
+      - method: GET
+        path: "/{resources}"
+        purpose: "List all resources"
+        pagination: true
+        filtering: true
+      - method: POST
+        path: "/{resources}"
+        purpose: "Create new resource"
+        returns: 201
+
+  single_resource:
+    description: "CRUD operations on single resource"
+    endpoints:
+      - method: GET
+        path: "/{resources}/{id}"
+        purpose: "Get single resource"
+      - method: PUT
+        path: "/{resources}/{id}"
+        purpose: "Replace resource"
+      - method: PATCH
+        path: "/{resources}/{id}"
+        purpose: "Partial update"
+      - method: DELETE
+        path: "/{resources}/{id}"
+        purpose: "Delete resource"
+        returns: 204
+
+  nested_resource:
+    description: "Resources belonging to parent"
+    pattern: "/{parent}/{parent_id}/{children}"
+    example: "/users/{user_id}/orders"
+    max_nesting: 2
+
+# Pagination Patterns
+pagination:
+  offset_limit:
+    description: "Classic offset-based pagination"
+    params:
+      offset: "Number of items to skip"
+      limit: "Max items to return (default: 20, max: 100)"
+    response:
+      total: "Total count of items"
+      items: "Array of resources"
+    example:
+      request: "GET /users?offset=20&limit=10"
+      response:
+        total: 150
+        items: "[...]"
+
+  cursor_based:
+    description: "Cursor-based pagination for large datasets"
+    params:
+      cursor: "Opaque cursor from previous response"
+      limit: "Max items to return"
+    response:
+      items: "Array of resources"
+      next_cursor: "Cursor for next page (null if last)"
+      has_more: "Boolean indicating more pages"
+    when_to_use:
+      - "Large datasets (>10k items)"
+      - "Real-time data where offset would skip items"
+      - "Performance-critical endpoints"
+
+  page_based:
+    description: "Simple page number pagination"
+    params:
+      page: "Page number (1-indexed)"
+      per_page: "Items per page"
+    response:
+      page: "Current page"
+      total_pages: "Total pages"
+      items: "Array of resources"
+
+# Filtering Patterns
+filtering:
+  query_params:
+    description: "Filter via query parameters"
+    patterns:
+      - exact: "?status=active"
+      - comparison: "?price_gte=100&price_lte=500"
+      - array: "?status[]=active&status[]=pending"
+      - search: "?q=search+term"
+      - date_range: "?created_after=2024-01-01&created_before=2024-12-31"
+
+  operators:
+    eq: "Equal (default)"
+    ne: "Not equal"
+    gt: "Greater than"
+    gte: "Greater than or equal"
+    lt: "Less than"
+    lte: "Less than or equal"
+    in: "In array"
+    nin: "Not in array"
+    contains: "String contains"
+    starts_with: "String starts with"
+
+# Sorting Patterns
+sorting:
+  single_field:
+    pattern: "?sort=field_name"
+    direction: "?sort=-field_name (- for descending)"
+
+  multiple_fields:
+    pattern: "?sort=field1,-field2"
+    description: "Comma-separated, first takes priority"
+
+# Error Response Patterns
+error_patterns:
+  standard_error:
+    description: "Consistent error response format"
+    schema:
+      error:
+        code: "VALIDATION_ERROR"
+        message: "Human-readable message"
+        details:
+          field: "field_name"
+          reason: "Specific validation failure"
+        trace_id: "abc123"
+
+  validation_errors:
+    description: "Multiple field validation errors"
+    schema:
+      error:
+        code: "VALIDATION_ERROR"
+        message: "Request validation failed"
+        details:
+          - field: "email"
+            reason: "Invalid email format"
+          - field: "age"
+            reason: "Must be positive integer"
+
+# Versioning Patterns
+versioning:
+  url_path:
+    description: "Version in URL path"
+    pattern: "/api/v1/resources"
+    pros: ["Clear and explicit", "Easy to route"]
+    cons: ["URL changes between versions"]
+
+  header:
+    description: "Version in custom header"
+    pattern: "X-API-Version: 2024-01-15"
+    pros: ["Clean URLs", "Supports date-based versions"]
+    cons: ["Less discoverable"]
+
+  query_param:
+    description: "Version as query parameter"
+    pattern: "?api_version=1"
+    pros: ["Easy to test"]
+    cons: ["Pollutes query string"]
+
+# Authentication Patterns
+auth_patterns:
+  bearer_token:
+    description: "JWT or opaque token in Authorization header"
+    header: "Authorization: Bearer {token}"
+    refresh_flow:
+      - "POST /auth/refresh with refresh_token"
+      - "Returns new access_token"
+
+  api_key:
+    description: "Static API key for server-to-server"
+    locations:
+      header: "X-API-Key: {key}"
+      query: "?api_key={key}"
+    when_to_use: ["Internal services", "Third-party integrations"]
+
+# Rate Limiting Patterns
+rate_limit_patterns:
+  fixed_window:
+    description: "Fixed time window"
+    example: "100 requests per minute"
+    headers:
+      X-RateLimit-Limit: "100"
+      X-RateLimit-Remaining: "95"
+      X-RateLimit-Reset: "1640000000"
+
+  sliding_window:
+    description: "Rolling time window"
+    example: "100 requests in any 60-second period"
+    better_for: "Smoother rate limiting"
+
+  response_429:
+    description: "Rate limit exceeded response"
+    headers:
+      Retry-After: "60"
+    body:
+      error:
+        code: "RATE_LIMIT_EXCEEDED"
+        message: "Too many requests"
+        retry_after: 60
+
+# Naming Conventions
+naming:
+  resources:
+    - "Use plural nouns (users, orders, products)"
+    - "Use kebab-case for multi-word (order-items)"
+    - "Avoid verbs in resource names"
+
+  fields:
+    - "Use snake_case (created_at, user_id)"
+    - "Use consistent date format (ISO 8601)"
+    - "Boolean fields: is_*, has_*, can_*"
+
+  actions:
+    description: "Non-CRUD actions as sub-resources"
+    pattern: "POST /{resource}/{id}/{action}"
+    examples:
+      - "POST /orders/{id}/cancel"
+      - "POST /users/{id}/reset-password"
+      - "POST /documents/{id}/publish"
