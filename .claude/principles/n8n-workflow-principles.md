@@ -2,7 +2,7 @@
 
 **Load when**: Building, debugging, or modifying n8n workflows. Keywords: n8n, workflow, webhook, node, automation, pipeline.
 
-**Principles**: N1-N20 (n8n-specific)
+**Principles**: N1-N22 (n8n-specific)
 
 **Related skill**: [n8n-workflow-development](../skills/n8n-workflow-development/) — L2 methodologies, checklists, decision trees
 
@@ -38,6 +38,8 @@
 | N18 | Four-Tier Testing Strategy | Test function → composition → endpoint → n8n node |
 | N19 | DRY Test Fixtures | Single source of truth in tests/fixtures/ |
 | N20 | MCP Testing Automation | Automate Tier 4 with n8n_test_workflow + n8n_executions |
+| N21 | Folders + Tags Organization | Folders for scope, Tags for metadata |
+| N22 | Workflow State Checkpointing | Hybrid native + git snapshots for recovery |
 
 ---
 
@@ -361,6 +363,163 @@ def test_wf02_processes_valid_input():
 
 ---
 
+## N21: Folders + Tags Organization (Dual-Axis Workflow Management)
+
+n8n provides Folders and Tags as complementary organization tools. Using them together enables clear project boundaries AND cross-cutting workflow metadata.
+
+**Problem**: With 10+ workflows across multiple projects, Claude (via MCP) can accidentally mix up unrelated workflows or miss context about what needs attention.
+
+**Solution**: Use Folders for **project scope** and Tags for **workflow state/type**.
+
+### Folders (Project Boundaries)
+
+Folders answer: **"Which project am I working on?"**
+
+```
+📁 SS-Automation          ← Main fulfillment pipeline
+   ├── WF-01 through WF-10
+📁 LinkedIn               ← Separate project
+   ├── Research Bot
+   └── Auto-Responder
+📁 Sandbox                ← Test/experimental
+   └── TEST: *
+```
+
+**When to create a new folder**: New project, new client, or fundamentally different purpose.
+
+### Tags (Workflow Metadata)
+
+Tags answer: **"What is this workflow's status/type?"**
+
+| Tag | Purpose | Example |
+|-----|---------|---------|
+| `production` | Active in prod | WF-02, WF-03 |
+| `disabled` | Intentionally off | LinkedIn Auto-Responder |
+| `needs-fix` | Has known issues | WF-06b |
+| `utility` | Helper/sub-workflow | WF-10 |
+| `core` | Critical path | WF-02, WF-06 |
+| `test` | Test workflows | TEST: Slack Webhook |
+
+### Communication Protocol (How to Scope Claude)
+
+| You Say | Claude Understands |
+|---------|-------------------|
+| "Fix the fulfillment pipeline" | Look in `📁 SS-Automation` folder |
+| "What's broken?" | Filter by tag `needs-fix` |
+| "Don't touch LinkedIn stuff" | Ignore `📁 LinkedIn` folder |
+| "Which are deployed?" | Filter by tag `production` |
+| "Fix WF-06" | Check folder context + tags for dependencies |
+
+### MCP Usage
+
+```python
+# Filter by tag
+n8n_list_workflows(tags=["production"])     # Only active workflows
+n8n_list_workflows(tags=["needs-fix"])      # What needs attention
+
+# Combined with folder context (in prompt)
+"Look at SS-Automation folder, show workflows tagged needs-fix"
+```
+
+**Rule**: Folders define scope (WHERE to look). Tags describe state (WHAT to know about it).
+
+**Requirements**: Folders require n8n v1.85.0+ and Registered Community Edition or paid plan.
+
+**Derived from**: Core Principle #1 (Defensive Programming) - prevent accidental cross-project interference.
+
+---
+
+## N22: Workflow State Checkpointing (Hybrid Recovery Strategy)
+
+Workflows can be corrupted by manual editing, failed MCP updates, or accidental node deletions. n8n has native versioning, but long-term recovery needs git-based snapshots.
+
+**Problem**: Multiple recovery needs:
+- **Quick recovery**: "I just broke something, undo!"
+- **Long-term versioning**: "What did this workflow look like 3 months ago?"
+- **Milestone documentation**: "Snapshot the working state before major refactor"
+
+**Solution**: Hybrid approach using n8n native versioning + git JSON snapshots.
+
+### n8n Native Versioning (Quick Recovery)
+
+n8n automatically tracks workflow changes. Use MCP `n8n_workflow_versions` tool for recovery.
+
+| Mode | Purpose | Example |
+|------|---------|---------|
+| `list` | See version history | `n8n_workflow_versions(mode="list", workflowId="...")` |
+| `get` | Get specific version | `n8n_workflow_versions(mode="get", versionId=561)` |
+| `rollback` | Restore previous version | `n8n_workflow_versions(mode="rollback", workflowId="...")` |
+| `prune` | Keep N most recent | `n8n_workflow_versions(mode="prune", maxVersions=10)` |
+
+**Capabilities**:
+- Automatic tracking (every save creates version)
+- Complete workflow snapshot (nodes, connections, parameters)
+- One-command rollback with automatic backup
+- Version list with timestamps for audit
+
+**Limitations**:
+- Retention policy controlled by n8n (may prune old versions)
+- No commit messages or milestone markers
+- No cross-workflow correlation (what changed together?)
+
+### Git JSON Snapshots (Long-Term Versioning)
+
+For milestone documentation and long-term versioning, export workflow JSON to git.
+
+**Directory Structure**:
+```
+.claude/state/n8n-snapshots/
+├── wf01-client-onboarding.json
+├── wf02-page-spec-generation.json
+├── wf06-landing-page-generation.json
+└── ...
+```
+
+**When to Snapshot**:
+- Before major refactoring
+- After completing a fix (milestone)
+- Before experimenting with changes
+- When deploying to production
+
+**MCP Export Command**:
+```python
+# Get complete workflow JSON
+workflow = n8n_get_workflow(id="workflow-id", mode="full")
+# Save to git-tracked location
+write_file(f".claude/state/n8n-snapshots/{workflow_name}.json", workflow)
+```
+
+### Decision Matrix
+
+| Scenario | Use n8n Native | Use Git Snapshot |
+|----------|---------------|------------------|
+| Just broke something | ✅ `rollback` | |
+| Debugging yesterday's state | ✅ `get` | |
+| Pre-refactor backup | ✅ implicit | ✅ commit message |
+| Audit 3 months ago | | ✅ git history |
+| Team documentation | | ✅ PR description |
+| Cross-workflow change set | | ✅ single commit |
+
+### Checkpoint Triggers
+
+**Auto-checkpoint** (n8n native handles):
+- Every workflow save
+
+**Manual checkpoint** (git snapshot):
+- `/checkpoint "completed WF-06 14-section fix"` → exports all modified workflows with commit message
+- Before starting work: `git status` + snapshot if stale
+
+**Rule**: Use n8n native for quick recovery (within session). Use git snapshots for milestones and long-term versioning.
+
+**Implementation**:
+- Add `/checkpoint` command that exports modified workflows to git
+- Track last-checkpoint timestamp per workflow
+- Warn if workflow modified but not checkpointed in 24h
+
+**Derived from**: Core Principle #2 (Progressive Evidence) - snapshots are Layer 4 evidence of known-good state.
+
+---
+
 ## Derivation Graph
 
 ```
@@ -389,6 +548,8 @@ n8n-Specific Derivations
 │   └── N18 (Four-Tier Testing) — comprehensive testing pyramid
 │       ├── N19 (DRY Fixtures) — single source of truth
 │       └── N20 (MCP Automation) — automated Tier 4
-└── N8 (Expression Limits)
-    └── N7 (Merge Semantics) — branch behavior is non-obvious
+├── N8 (Expression Limits)
+│   └── N7 (Merge Semantics) — branch behavior is non-obvious
+├── N21 (Folders + Tags) — dual-axis organization for Claude scope control
+└── N22 (State Checkpointing) — hybrid n8n native + git for recovery
 ```

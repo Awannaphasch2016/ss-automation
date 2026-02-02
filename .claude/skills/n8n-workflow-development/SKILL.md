@@ -30,6 +30,33 @@ Use n8n-workflow-development when:
 - Simple one-off API calls (use httpRequest directly)
 - Non-n8n automation (use appropriate tool)
 
+---
+
+## Conversation Conventions
+
+### Implicit "Result" Reference
+
+When users ask about "result", "output", or "data" without specifying a workflow:
+- **Assume**: They mean the **latest workflow execution output**
+- **Default**: WF-07 (End-to-End Demo) is the master pipeline
+- **Focus**: The generated content/data, not workflow mechanics
+- **Include failures**: If execution failed, report error details
+
+**Examples**:
+- "What was the headline?" → Show headline from latest WF-07 output
+- "Show me the result" → Show generated data from most recent execution
+- "Did it work?" → Report success/failure of latest execution with key outputs
+
+**Why this matters**: Users care about what was produced, not which nodes ran. They expect you to track context across the conversation.
+
+### Execution Context Tracking
+
+Maintain awareness of:
+- Latest execution ID (e.g., #1382)
+- Which workflow was run (usually WF-07 for full pipeline)
+- Key outputs (landing page URL, Drive folder, Sheet URL)
+- Success/failure status
+
 **Related Skills**:
 - [two-layer-n8n-architecture](../two-layer-n8n-architecture/) - Code-first development pattern
 
@@ -224,8 +251,91 @@ See [two-layer-n8n-architecture skill](../two-layer-n8n-architecture/) for full 
 ## Load Principles & Docs
 
 **Principles** (L1 - WHY):
-- [n8n-workflow-principles.md](../../principles/n8n-workflow-principles.md) — N1-N16
+- [n8n-workflow-principles.md](../../principles/n8n-workflow-principles.md) — N1-N22
 
 **Patterns** (L3 - HOW concrete):
 - [patterns.md](./docs/patterns.md) — Code examples
 - [troubleshooting.md](./docs/troubleshooting.md) — Error diagnosis
+
+---
+
+## Workflow Organization (Folders + Tags)
+
+Use n8n's dual-axis organization to help Claude understand project scope.
+
+### Folder Structure (Project Boundaries)
+
+```
+📁 SS-Automation          ← "Look at fulfillment pipeline"
+   ├── WF-01 through WF-10
+📁 LinkedIn               ← "Don't touch this"
+   ├── Research Bot
+   └── Auto-Responder
+📁 Sandbox                ← "Test workflows"
+   └── TEST: *
+```
+
+**MCP filter**: Folders are scoped via prompt context, not MCP parameter.
+
+### Tag Strategy (Workflow Metadata)
+
+| Tag | Meaning | MCP Usage |
+|-----|---------|-----------|
+| `production` | Active/deployed | `n8n_list_workflows(tags=["production"])` |
+| `needs-fix` | Known issues | `n8n_list_workflows(tags=["needs-fix"])` |
+| `utility` | Helper workflow | Filter out from main list |
+| `core` | Critical path | Focus attention |
+| `test` | Test workflow | Exclude from production queries |
+| `disabled` | Intentionally off | Exclude from queries |
+
+### Scoping Claude's Attention
+
+| User Says | Claude Action |
+|-----------|---------------|
+| "Fix fulfillment" | Scope to SS-Automation folder |
+| "What's broken?" | Query `needs-fix` tag |
+| "List production workflows" | Query `production` tag |
+| "Ignore LinkedIn" | Exclude LinkedIn folder from context |
+
+**See**: N21 (Folders + Tags Organization) in principles.
+
+---
+
+## Workflow Recovery (State Checkpointing)
+
+Use hybrid approach: n8n native for quick recovery, git snapshots for milestones.
+
+### Quick Recovery (n8n Native)
+
+```python
+# List versions
+n8n_workflow_versions(mode="list", workflowId="abc123")
+
+# Get specific version
+n8n_workflow_versions(mode="get", versionId=561)
+
+# Rollback to previous version
+n8n_workflow_versions(mode="rollback", workflowId="abc123")
+```
+
+### Milestone Snapshots (Git)
+
+Before major refactoring, export workflow JSON:
+
+```python
+# Export workflow
+workflow = n8n_get_workflow(id="abc123", mode="full")
+# Save to git-tracked location
+# .claude/state/n8n-snapshots/wf06-landing-page.json
+```
+
+### When to Use Each
+
+| Scenario | n8n Native | Git Snapshot |
+|----------|------------|--------------|
+| Just broke something | ✅ | |
+| Pre-refactor backup | | ✅ |
+| Long-term audit | | ✅ |
+| Quick undo | ✅ | |
+
+**See**: N22 (Workflow State Checkpointing) in principles.
