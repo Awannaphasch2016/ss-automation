@@ -29,6 +29,8 @@ relations:
 
 composition:
   - skill: research
+  - skill: agent-kernel-management  # For Protocol compliance methodology
+  - command: kernel-manage          # For --fix mode automated remediation
 ---
 
 # Evolve Command
@@ -56,7 +58,9 @@ composition:
 /evolve docs             # Focus on documentation drift
 /evolve cli              # Focus on CLI command drift
 /evolve protocol         # Focus on Agent Kernel Protocol compliance
+/evolve protocol --fix   # Auto-fix Protocol compliance issues via /kernel-manage
 /evolve kernel           # Focus on Agent Kernel system coherence (recursive self-evolution)
+/evolve abstraction      # Focus on abstraction level discipline across kernel files
 ```
 
 ---
@@ -340,6 +344,60 @@ relations:
 
 ---
 
+### `protocol --fix` - Automated Protocol Remediation
+
+**Purpose**: Automatically fix Protocol compliance issues detected by `/evolve protocol` using `/kernel-manage`.
+
+**How it works**:
+```
+/evolve protocol --fix
+    ↓ (detects issues)
+For each issue:
+    ├─ NEW_PATTERN → /kernel-manage add principle "..."
+    ├─ STRUCTURAL_MISMATCH → /kernel-manage fix {file}
+    └─ DRIFT_NEGATIVE → /kernel-manage fix {file}
+    ↓
+Validation after each fix
+    ↓
+Summary report
+```
+
+**When to use**:
+- After `/evolve protocol` shows multiple non-compliant components
+- When batch-fixing Protocol signatures across many files
+- Before a major release to ensure kernel consistency
+
+**Example**:
+```bash
+/evolve protocol --fix
+```
+
+```
+Detected 12 non-compliant components.
+
+Fixing via /kernel-manage:
+  ✅ Fixed: .claude/commands/reflect.md (added tuple_binding, local_check)
+  ✅ Fixed: .claude/commands/journal.md (added entities, relations)
+  ✅ Fixed: .claude/skills/my-skill/SKILL.md (added domain)
+  ...
+
+Summary:
+  Fixed: 11
+  Failed: 1 (manual review needed: .claude/commands/custom.md)
+
+Run: /kernel-manage validate all
+```
+
+**Manual review cases**:
+When `/kernel-manage fix` cannot infer correct values, it:
+1. Uses defaults (slot: Strategy, effect: plan)
+2. Flags for manual review
+3. Reports in summary
+
+**See**: [/kernel-manage command](kernel-manage.md) for fix methodology.
+
+---
+
 ### `kernel` - Agent Kernel System Coherence (Recursive Self-Evolution)
 
 **Purpose**: Meta-evolution check - ensure the Agent Kernel system itself is coherent and self-consistent. This is where `/evolve` evolves itself.
@@ -356,12 +414,18 @@ relations:
 
 **Coherence checks**:
 
-1. **Ontology Completeness**:
+1. **Abstraction Level Discipline** (NEW):
+   - Content at correct layer per 5-Layer Model
+   - CLAUDE.md ≤ 300 lines (L1 only)
+   - No L2/L3 content leaked into L1
+   - Reference: `.claude/kernel/abstraction-levels.yaml`
+
+2. **Ontology Completeness**:
    - Every command type in metadata.yaml has corresponding .md file
    - Every .md file is registered in metadata.yaml
    - No orphaned commands
 
-2. **Protocol Consistency**:
+3. **Protocol Consistency**:
    - Schema in kernel/schema.yaml matches CLAUDE.md Principle #29
    - All components use same Protocol signature format
    - tuple_binding semantics are uniform
@@ -435,6 +499,115 @@ The kernel focus must:
 ```
 
 **Priority**: CRITICAL (meta-system integrity)
+
+---
+
+### `abstraction` - Abstraction Level Discipline
+
+**Purpose**: Verify that content in Agent Kernel files is at the correct abstraction level per the 5-Layer Model.
+
+**What it reviews**:
+- `.claude/CLAUDE.md` (Layer 1: Foundational Principles)
+- `.claude/kernel/*.yaml` (Layer 2: Methodologies)
+- `.claude/skills/*/SKILL.md` (Layer 2: Methodologies)
+- `.claude/skills/*/docs/` (Layer 3: Domain Knowledge)
+- `docs/guides/` (Layer 3: Domain Knowledge)
+- `.claude/commands/*.md` (Layer 4: Workflows)
+
+**5-Layer Model** (from `.claude/kernel/abstraction-levels.yaml`):
+```
+L1: Foundational Principles (CLAUDE.md) - WHY
+    Size limit: 5-20 lines per principle, ~300 lines total
+    Content: Core insights, decision triggers, references to L2/L3
+
+L2: Methodologies (skills/SKILL.md, kernel/*.yaml) - HOW (abstract)
+    Size limit: 100-300 lines per skill
+    Content: Decision trees, checklists, abstract patterns
+
+L3: Domain Knowledge (skills/docs/, docs/guides/) - HOW (concrete)
+    Size limit: Unbounded
+    Content: Code templates, concrete configs, examples
+
+L4: Workflows (commands/*.md) - WHAT
+    Size limit: 50-150 lines per command
+    Content: Step sequences, orchestration
+
+L5: Tactical Execution (runtime) - not stored
+```
+
+**Abstraction leak indicators**:
+
+**L3 content in L1**:
+- Concrete numbers (rate limits, timeouts)
+- Code blocks in CLAUDE.md
+- Platform-specific guidance
+- Exhaustive lists (>5 items)
+
+**L2 content in L1**:
+- Step-by-step procedures (>5 steps)
+- Decision trees with many branches
+- Checklists (>3 items)
+- Anti-pattern catalogs
+
+**What to check**:
+```bash
+# Check CLAUDE.md size (target: ~300 lines)
+wc -l .claude/CLAUDE.md
+
+# Find principles with code blocks
+grep -n '```' .claude/CLAUDE.md | head -20
+
+# Find principles over 20 lines
+awk '/^### [0-9]+\./{if(start){print start_line"-"NR-1": "NR-start_line" lines - "title} start=NR; start_line=NR; title=$0}' .claude/CLAUDE.md
+
+# Check kernel files for concrete values
+grep -E "[0-9]+\s*(seconds|minutes|hours|ms|profiles|requests)" .claude/kernel/*.yaml
+```
+
+**Example findings**:
+```
+CLAUDE.md (1433 lines) exceeds target (300 lines) - contains L2/L3 content
+
+Violations:
+- #25 Universal Property Verification: 142 lines (target: 15)
+  Contains: Full methodology, anti-patterns, domain examples
+  Fix: Extract to sameness-testing skill
+
+- #28 DSLP Framework: 170 lines (target: 15)
+  Contains: Full architecture guide
+  Fix: Extract to docs/dslp-architecture.md
+
+- #32 Cognitive Architecture: 100 lines (target: 15)
+  Contains: Architecture description
+  Fix: Extract to docs/guides/cognitive-architecture.md
+```
+
+**Proposed fix format**:
+```markdown
+## Layer Violation: {principle/file}
+
+**Current location**: CLAUDE.md (L1)
+**Current size**: {N} lines
+**Target size**: {M} lines
+
+**Violation type**: L2/L3 content in L1
+
+**Content to extract**:
+- {Methodology content → L2}
+- {Code examples → L3}
+- {Domain specifics → L3}
+
+**Keep in L1**:
+{Core insight in 5-15 lines}
+
+**Target locations**:
+- Methodology → .claude/skills/{skill}/SKILL.md
+- Examples → docs/guides/{guide}.md
+```
+
+**Reference**: `.claude/kernel/abstraction-levels.yaml`
+
+**Priority**: HIGH (affects cognitive load and token efficiency)
 
 ---
 
@@ -1261,6 +1434,7 @@ This ensures:
 - `/abstract` - Patterns that may need graduation
 - `/journal` - Documents that inform evolution
 - `/observe` - Evidence of actual practices
+- `/kernel-manage` - Automated Protocol compliance remediation (used by `--fix` mode)
 
 ---
 
