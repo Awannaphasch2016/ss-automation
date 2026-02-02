@@ -2,7 +2,7 @@
 
 **Load when**: Building, debugging, or modifying n8n workflows. Keywords: n8n, workflow, webhook, node, automation, pipeline.
 
-**Principles**: N1-N16 (n8n-specific)
+**Principles**: N1-N17 (n8n-specific)
 
 **Related skill**: [n8n-workflow-development](../skills/n8n-workflow-development/) — L2 methodologies, checklists, decision trees
 
@@ -34,6 +34,7 @@
 | N14 | Workflow Modularization | Decompose at 10+ nodes |
 | N15 | Long-Running Operations | Async pattern for >30s operations |
 | N16 | Two-Layer Fault Isolation | Test results classify fault location |
+| N17 | Credential Management Separation | Doppler is ground truth, n8n fetches via Python |
 
 ---
 
@@ -201,6 +202,30 @@ In Two-Layer Architecture, test results classify fault location. Python tests pa
 
 ---
 
+## N17: Credential Management Separation (DRY Secrets)
+
+n8n Cloud and Python code use separate credential stores (n8n Credentials vs Doppler). Hardcoding secrets in n8n leads to stale keys and duplicated maintenance.
+
+**Problem**: n8n Cloud blocks `$env` access, so secrets cannot be injected at runtime. n8n Variables (`$vars`) are read-only and managed in n8n UI—a second place to maintain secrets.
+
+**Solution**: Use Two-Layer Architecture for credentials:
+1. **Doppler** is the single source of truth for all secrets
+2. **Python** exposes a whitelist-based `/secrets/{name}` endpoint
+3. **n8n** calls Python to fetch secrets at runtime (WF-10)
+
+**Rule**: Never hardcode secrets in n8n workflows. Use WF-10 sub-workflow to fetch from Doppler via Python.
+
+**Implementation**:
+- Python: `GET /secrets/N8N_API_KEY` → returns value from Doppler
+- n8n: Execute Workflow (WF-10) with `{secret_name: "N8N_API_KEY"}`
+- Security: Whitelist of allowed secrets, never return all
+
+**Derived from**: Core Principle #23 (Configuration Variation) + N13 (Two-Layer Architecture).
+
+**See**: `src/api/secrets.py` for Python implementation, WF-10 for n8n workflow.
+
+---
+
 ## Derivation Graph
 
 ```
@@ -224,7 +249,8 @@ n8n-Specific Derivations
 ├── N13 (Two-Layer Architecture)
 │   ├── N14 (Modularization) — decompose for maintainability
 │   ├── N15 (Async Pattern) — handle long operations
-│   └── N16 (Fault Isolation) — test results classify faults
+│   ├── N16 (Fault Isolation) — test results classify faults
+│   └── N17 (Credential Separation) — DRY secrets via Python endpoint
 └── N8 (Expression Limits)
     └── N7 (Merge Semantics) — branch behavior is non-obvious
 ```
