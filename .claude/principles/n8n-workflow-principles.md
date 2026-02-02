@@ -2,7 +2,7 @@
 
 **Load when**: Building, debugging, or modifying n8n workflows. Keywords: n8n, workflow, webhook, node, automation, pipeline.
 
-**Principles**: N1-N22 (n8n-specific)
+**Principles**: N1-N23 (n8n-specific)
 
 **Related skill**: [n8n-workflow-development](../skills/n8n-workflow-development/) — L2 methodologies, checklists, decision trees
 
@@ -40,6 +40,7 @@
 | N20 | MCP Testing Automation | Automate Tier 4 with n8n_test_workflow + n8n_executions |
 | N21 | Folders + Tags Organization | Folders for scope, Tags for metadata |
 | N22 | Workflow State Checkpointing | Hybrid native + git snapshots for recovery |
+| N23 | Visual Organization | Sticky notes + node positioning for client presentations |
 
 ---
 
@@ -520,6 +521,126 @@ write_file(f".claude/state/n8n-snapshots/{workflow_name}.json", workflow)
 
 ---
 
+## N23: Visual Organization (Client Presentation Quality)
+
+Workflows can become visually cluttered, making them hard to present to clients or maintain. n8n provides sticky notes and node positioning for visual organization.
+
+**Problem**: Complex workflows with 15+ nodes lack visual structure:
+- No section boundaries visible
+- Node purpose unclear at glance
+- Hard to explain to non-technical stakeholders
+- Maintenance burden increases with visual chaos
+
+**Solution**: Use sticky notes as section dividers and organized node positioning for clear visual flow.
+
+### Sticky Notes for Section Labels
+
+n8n's `n8n-nodes-base.stickyNote` node provides visual documentation:
+
+| Property | Purpose | Example |
+|----------|---------|---------|
+| `content` | Markdown description | `## 📥 Input\n\nReceives incoming data.` |
+| `width` | Section width (px) | 500 |
+| `height` | Section height (px) | 300 |
+| `color` | Section color (1-5) | 2 (green) |
+
+**Color Semantics**:
+
+| Code | Color | Recommended Use |
+|------|-------|-----------------|
+| 1 | Yellow | Overview, highlights |
+| 2 | Green | Input, notifications |
+| 3 | Blue | Processing, output |
+| 4 | Purple | External API calls |
+| 5 | Gray | Branching, routing |
+
+### Section Detection Algorithm
+
+Classify nodes into logical sections for visual organization:
+
+```
+Trigger/Webhook → INPUT section
+IF/Switch/Merge → BRANCHING section
+HTTP Request    → API section
+Code/Set        → PROCESSING section
+Slack/Email     → NOTIFICATION section
+Final Code/Set  → OUTPUT section
+```
+
+### Layout Pattern
+
+Organize sections left-to-right with sticky notes behind node groups:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ## Workflow Name (Yellow - full width overview)                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌───────────────┐ ┌───────────────┐ ┌───────────────┐ ┌───────────────┐
+│ 📥 Input      │ │ ⚙️ Processing │ │ 🌐 API Calls  │ │ 📤 Output     │
+│ (Green)       │ │ (Blue)        │ │ (Purple)      │ │ (Blue)        │
+│               │ │               │ │               │ │               │
+│ [Trigger]     │ │ [Code]        │ │ [HTTP Req]    │ │ [Final Set]   │
+└───────────────┘ └───────────────┘ └───────────────┘ └───────────────┘
+```
+
+### MCP Operations for Visual Organization
+
+```python
+# Add sticky note section
+n8n_update_partial_workflow(
+    id="workflow-id",
+    operations=[{
+        "type": "addNode",
+        "node": {
+            "name": "📥 Input Section",
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [100, 150],
+            "parameters": {
+                "content": "## 📥 Input\n\nReceives and validates incoming data.",
+                "width": 500,
+                "height": 300,
+                "color": 2
+            }
+        }
+    }]
+)
+
+# Move node to organized position
+n8n_update_partial_workflow(
+    id="workflow-id",
+    operations=[{
+        "type": "moveNode",
+        "nodeName": "Webhook Trigger",
+        "position": [150, 250]
+    }]
+)
+```
+
+### Command: `/beautify-workflow`
+
+Quick beautification command:
+
+```bash
+/beautify-workflow WF-09           # By name pattern
+/beautify-workflow 61qxAjTDrUCeELc2 # By workflow ID
+```
+
+**What it does**:
+1. Analyzes workflow structure
+2. Detects logical sections
+3. Adds section sticky notes
+4. Organizes node positions
+5. Adds overview sticky note at top
+
+**Rule**: Beautify workflows before client presentations. Organize nodes into visual sections with descriptive sticky notes.
+
+**Derived from**: N21 (Folders + Tags) - extends organization from project-level to workflow-level visual clarity.
+
+**See**: [/beautify-workflow command](../commands/beautify-workflow.md) for full implementation.
+
+---
+
 ## Derivation Graph
 
 ```
@@ -551,5 +672,6 @@ n8n-Specific Derivations
 ├── N8 (Expression Limits)
 │   └── N7 (Merge Semantics) — branch behavior is non-obvious
 ├── N21 (Folders + Tags) — dual-axis organization for Claude scope control
+│   └── N23 (Visual Organization) — extends to workflow-level visual clarity
 └── N22 (State Checkpointing) — hybrid n8n native + git for recovery
 ```

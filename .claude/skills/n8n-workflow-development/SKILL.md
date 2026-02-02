@@ -251,7 +251,7 @@ See [two-layer-n8n-architecture skill](../two-layer-n8n-architecture/) for full 
 ## Load Principles & Docs
 
 **Principles** (L1 - WHY):
-- [n8n-workflow-principles.md](../../principles/n8n-workflow-principles.md) — N1-N22
+- [n8n-workflow-principles.md](../../principles/n8n-workflow-principles.md) — N1-N23
 
 **Patterns** (L3 - HOW concrete):
 - [patterns.md](./docs/patterns.md) — Code examples
@@ -339,3 +339,68 @@ workflow = n8n_get_workflow(id="abc123", mode="full")
 | Quick undo | ✅ | |
 
 **See**: N22 (Workflow State Checkpointing) in principles.
+
+---
+
+## Visual Organization (Client Presentations)
+
+Make workflows presentable for clients using sticky notes and organized layouts.
+
+### Quick Beautify
+
+Use the `/beautify-workflow` command:
+
+```bash
+/beautify-workflow WF-09           # Beautify by name
+/beautify-workflow 61qxAjTDrUCeELc2 # Beautify by ID
+```
+
+### Manual Sticky Note Addition
+
+```python
+# Add section sticky note via MCP
+n8n_update_partial_workflow({
+    id: "workflow-id",
+    operations: [{
+        type: "addNode",
+        node: {
+            name: "📥 Input Section",
+            type: "n8n-nodes-base.stickyNote",
+            position: [150, 150],
+            parameters: {
+                content: "## 📥 Input\n\nReceives and validates incoming data.",
+                width: 500,
+                height: 300,
+                color: 2  # Green
+            }
+        }
+    }]
+})
+```
+
+### Section Color Reference
+
+| Color | Code | Recommended Use |
+|-------|------|-----------------|
+| Yellow | 1 | Overview, highlights |
+| Green | 2 | Input, notifications |
+| Blue | 3 | Processing, output |
+| Purple | 4 | External API |
+| Gray | 5 | Branching, routing |
+
+### Section Layout Pattern
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ ## Workflow Overview (Yellow - spans full width)            │
+└─────────────────────────────────────────────────────────────┘
+
+┌───────────┐ ┌───────────┐ ┌───────────┐ ┌───────────┐
+│ 📥 Input  │ │ ⚙️ Process│ │ 🌐 API    │ │ 📤 Output │
+│ (Green)   │ │ (Blue)    │ │ (Purple)  │ │ (Blue)    │
+│           │ │           │ │           │ │           │
+│ [Nodes]   │ │ [Nodes]   │ │ [Nodes]   │ │ [Nodes]   │
+└───────────┘ └───────────┘ └───────────┘ └───────────┘
+```
+
+**See**: [/beautify-workflow command](../../commands/beautify-workflow.md) for full implementation.

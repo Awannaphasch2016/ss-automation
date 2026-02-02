@@ -615,6 +615,21 @@ spec_commands:
     slot: Check
     description: "Execute deployment with invariant verification"
 
+  beautify-workflow:
+    dslp: null  # No DSL, n8n domain-specific
+    operation: organize
+    slot: Strategy
+    domain: n8n
+    description: "Add visual organization to n8n workflows using sticky notes and node positioning"
+    local_check: "Workflow has section sticky notes and organized node layout"
+    mcp_tools:
+      - n8n_get_workflow
+      - n8n_update_partial_workflow
+    operations:
+      - addNode (sticky notes)
+      - moveNode (position organization)
+      - removeNode (clean existing stickies)
+
 # =============================================================================
 # OUTPUT MODES (Produce Artifacts, Not Tuple Operations)
 # =============================================================================
@@ -689,6 +704,22 @@ utilities:
   list-cli:
     category: discovery
     description: "List all dr CLI commands"
+
+  # Principle navigation (principle derivation graph)
+  trace-principle:
+    category: principle_navigation
+    description: "Navigate principle derivation graph - trace axioms, instantiate for domains"
+    source: ".claude/kernel/principles.yaml"
+    modes:
+      - derivation: "Trace principle to axioms"
+      - instantiation: "Get domain-specific application"
+      - axiom_query: "Find principles deriving from axiom"
+      - chain_query: "Show named derivation chain"
+      - anti_pattern: "List anti-patterns for principle"
+
+  check-principles:
+    category: principle_navigation
+    description: "Audit compliance with core principles"
 
   # Project
   new-project:
@@ -870,6 +901,54 @@ internal_modes:
   - evaluate_gradient  # Gradient evaluation for /run
   - sync_protocol      # Protocol compliance sync for /evolve protocol
   - check_coherence    # System coherence check for /evolve kernel
+  - frame              # Frame detection + aspect weaving (Iteration 0 of /step)
+
+# =============================================================================
+# FRAME MODE (Iteration 0 of /step)
+# =============================================================================
+#
+# The /frame mode is automatically invoked as Iteration 0 of every /step.
+# It performs frame detection and aspect weaving before normal execution.
+#
+# See: .claude/kernel/frames.yaml and .claude/kernel/aspects.yaml
+
+frame_mode:
+  type: internal_mode
+  iteration: 0                      # Always first in /step
+  slot: Constraints                 # Expands what we know about context
+  mode: detect_and_weave
+
+  description: |
+    Detect situational frames from prompt and weave matching aspects into Tuple.
+    Frame detection is the first cognitive act - it shapes all subsequent reasoning.
+
+  inputs:
+    prompt: "User's input text"
+    tuple_state: "Current Tuple (usually empty at Iteration 0)"
+
+  outputs:
+    detected_frames: "List of activated Frame objects"
+    activated_aspects: "List of Aspect objects from matching frames"
+    enriched_tuple: "Tuple with aspects woven into slots"
+
+  local_check: "Frames detected, aspects woven, Tuple enriched"
+
+  tuple_effects:
+    Constraints:
+      effect: expand
+      content: "[detected_frames, activated_aspects, frame_context]"
+
+    Principles:
+      effect: expand
+      content: "Union of all activated aspect.principles"
+
+    Strategy:
+      effect: inform
+      content: "aspect.strategy_bias hints for execution ordering"
+
+  registries:
+    frames: ".claude/kernel/frames.yaml"
+    aspects: ".claude/kernel/aspects.yaml"
 
 # =============================================================================
 # EXECUTION MODES (Session-Level Execution Context)
