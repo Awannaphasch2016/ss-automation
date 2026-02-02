@@ -1,0 +1,126 @@
+{
+  "hero": {
+    "headline": "Your Dream Yard Is 4 Weeks Away",
+    "subheadline": "See your transformation in 3D before we plant a single flower",
+    "cta_text": "Get Your Free Design Preview",
+    "cta_subtext": "No obligation • Takes 15 minutes"
+  },
+  "problem": {
+    "headline": "Tired of Looking at That Yard?",
+    "pain_points": [
+      {
+        "title": "Embarrassed by your curb appeal",
+        "description": "Your neighbors' yards look amazing while yours... doesn't"
+      },
+      {
+        "title": "No time for maintenance",
+        "description": "Weekends spent mowing instead of relaxing"
+      },
+      {
+        "title": "Burned by bad contractors",
+        "description": "Unreliable workers who don't show up or do shoddy work"
+      }
+    ],
+    "agitation": "Every day you wait, your property value sits stagnant while the neighbors enjoy their beautiful outdoor spaces."
+  },
+  "solution": {
+    "headline": "There's a Better Way",
+    "intro": "GreenLeaf combines artistic design with bulletproof project management",
+    "benefits": [
+      {
+        "title": "See It Before You Buy",
+        "description": "3D visualization lets you explore your new yard virtually",
+        "icon_suggestion": "eye"
+      },
+      {
+        "title": "Dedicated Project Manager",
+        "description": "One point of contact from design to completion",
+        "icon_suggestion": "user"
+      },
+      {
+        "title": "Native Plant Expertise",
+        "description": "Plants that thrive in Texas with minimal care",
+        "icon_suggestion": "leaf"
+      }
+    ]
+  },
+  "proof": {
+    "headline": "500+ Happy Homeowners",
+    "testimonials": [
+      {
+        "quote": "They transformed our backyard into a private retreat. We spend every evening outside now.",
+        "name": "Sarah M.",
+        "title": "Westlake Hills",
+        "result": "Backyard completed in 6 weeks"
+      },
+      {
+        "quote": "The 3D preview was amazing - I knew exactly what I was getting before signing.",
+        "name": "James P.",
+        "title": "Bee Cave",
+        "result": "Front yard transformation"
+      }
+    ],
+    "stats": [
+      {"number": "500+", "label": "Projects Completed"},
+      {"number": "4.9", "label": "Star Rating"},
+      {"number": "98%", "label": "On-Time Completion"}
+    ],
+    "logos_text": "As Featured In"
+  },
+  "how_it_works": {
+    "headline": "Your Path to a Stunning Yard",
+    "steps": [
+      {
+        "number": "1",
+        "title": "Free Consultation",
+        "description": "We visit your property and discuss your vision"
+      },
+      {
+        "number": "2",
+        "title": "3D Design Preview",
+        "description": "See exactly what your new yard will look like"
+      },
+      {
+        "number": "3",
+        "title": "Professional Installation",
+        "description": "Our team brings your design to life"
+      }
+    ]
+  },
+  "offer": {
+    "headline": "Start Your Transformation",
+    "description": "Complete landscape design and installation package",
+    "inclusions": [
+      "Free on-site consultation",
+      "3D design visualization",
+      "Native plant selection",
+      "Professional installation",
+      "1-year plant guarantee"
+    ],
+    "guarantee": "100% satisfaction or we'll make it right",
+    "cta_text": "Schedule Your Free Consultation",
+    "urgency": "Spring planting season books fast - secure your spot"
+  },
+  "faq": {
+    "headline": "Common Questions",
+    "questions": [
+      {
+        "question": "How much does landscaping cost?",
+        "answer": "Projects range from $5,000 for front yard refreshes to $50,000+ for complete outdoor living spaces. We provide detailed quotes after the free consultation."
+      },
+      {
+        "question": "How long does installation take?",
+        "answer": "Most projects complete in 4-8 weeks depending on scope. We provide a detailed timeline with your proposal."
+      },
+      {
+        "question": "Do you handle permits?",
+        "answer": "Yes, we handle all necessary permits and HOA approvals as part of our service."
+      }
+    ]
+  },
+  "final_cta": {
+    "headline": "Ready for the Yard You Deserve?",
+    "subheadline": "Join 500+ Austin homeowners who transformed their outdoor spaces",
+    "cta_text": "Get Your Free Design Preview"
+  }
+}

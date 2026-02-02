@@ -1,0 +1,54 @@
+{
+  "core_hook": {
+    "headline": "Your Dream Yard Is 4 Weeks Away",
+    "subheadline": "See exactly what your transformed outdoor space will look like before we plant a single flower",
+    "unique_mechanism": "3D Design Preview Technology"
+  },
+  "value_stack": [
+    {
+      "benefit": "Stunning 3D visualization of your new yard",
+      "proof": "Make changes before any work begins",
+      "emotion": "Confidence and excitement"
+    },
+    {
+      "benefit": "Low-maintenance plant selections",
+      "proof": "Native plants that thrive in Texas climate",
+      "emotion": "Relief from constant upkeep"
+    },
+    {
+      "benefit": "Increased property value",
+      "proof": "Average 15% boost in curb appeal value",
+      "emotion": "Pride in your investment"
+    }
+  ],
+  "objection_handling": [
+    {
+      "objection": "Previous landscapers were unreliable",
+      "response": "We assign a dedicated project manager and provide weekly updates",
+      "proof_point": "98% project completion rate on schedule"
+    },
+    {
+      "objection": "Not sure if it's worth the investment",
+      "response": "Quality landscaping is the #1 home improvement for ROI",
+      "proof_point": "Homes with professional landscaping sell 6x faster"
+    }
+  ],
+  "proof_angles": [
+    {
+      "type": "statistic",
+      "content": "500+ projects completed since 2012",
+      "usage_context": "Trust strip, about section"
+    },
+    {
+      "type": "testimonial",
+      "content": "They transformed our backyard into a private retreat",
+      "usage_context": "Social proof section"
+    }
+  ],
+  "voice_guidelines": {
+    "tone": "Professional yet friendly",
+    "power_words": ["transform", "stunning", "premium", "effortless"],
+    "forbidden_words": ["cheap", "basic", "simple"],
+    "sentence_style": "Mixed length, active voice"
+  }
+}
