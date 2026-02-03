@@ -1,0 +1,1172 @@
+[
+  {
+    "id": "demo-trigger",
+    "name": "Demo Start Webhook",
+    "type": "n8n-nodes-base.webhook",
+    "typeVersion": 2.1,
+    "position": [
+      250,
+      400
+    ],
+    "parameters": {
+      "httpMethod": "POST",
+      "path": "full-pipeline-demo",
+      "responseMode": "lastNode",
+      "responseData": "firstEntryJson"
+    },
+    "webhookId": "full-pipeline-demo",
+    "disabled": false
+  },
+  {
+    "id": "slack-start",
+    "name": "Slack: Pipeline Started",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      470,
+      400
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://hooks.slack.com/services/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",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={\n  \"text\": \":rocket: *Full Pipeline Demo Started*\\n\\n*Client:* {{ $json.body.client_name || 'Demo Client' }}\\n*Input:* {{ $json.body.transcript ? 'Transcript provided' : 'Audio URL provided' }}\\n\\n_Starting: Call \\u2192 Client Profile (WF-02)... Tracker URL will follow._\"\n}"
+    }
+  },
+  {
+    "id": "step1-brief",
+    "name": "Step 1: Extract Client Brief",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      910,
+      400
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://anakwannaphaschaiyong.app.n8n.cloud/webhook/interview-complete",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify($('Demo Start Webhook').first().json.body) }}"
+    }
+  },
+  {
+    "id": "save-step1",
+    "name": "Save Step 1 Output",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      1130,
+      400
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://anakwannaphaschaiyong.app.n8n.cloud/webhook/output/store",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify({ step: 1, step_name: 'Client Brief', client_name: $('Step 1: Extract Client Brief').item.json.client_name || 'Demo Client', data: { client_brief: $('Step 1: Extract Client Brief').item.json.client_brief, completeness_score: $('Step 1: Extract Client Brief').item.json.client_brief?.completeness_score } }) }}"
+    }
+  },
+  {
+    "id": "format-step1-tracker",
+    "name": "Format Step 1 Deliverable",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+      1240,
+      550
+    ],
+    "parameters": {
+      "jsCode": "const tracker = $('Format Deliverable Start').item.json._tracker;\nconst step1 = $('Step 1: Extract Client Brief').item.json;\nconst saved = $('Save Step 1 Output').item.json;\n\nreturn [{\n  json: {\n    Step: 'Step 1: Client Brief',\n    Status: 'Complete',\n    Timestamp: new Date().toISOString(),\n    Details: 'Business: ' + (step1.client_brief?.business_name || 'TBD'),\n    Data_Link: saved.view_url || '-',\n    _tracker: tracker\n  }\n}];"
+    }
+  },
+  {
+    "id": "update-tracker-step1",
+    "name": "Update Deliverable Step 1",
+    "type": "n8n-nodes-base.googleSheets",
+    "typeVersion": 4.5,
+    "position": [
+      1350,
+      550
+    ],
+    "parameters": {
+      "resource": "sheet",
+      "operation": "append",
+      "documentId": {
+        "__rl": true,
+        "mode": "id",
+        "value": "={{ $json._tracker.spreadsheetId }}"
+      },
+      "sheetName": {
+        "__rl": true,
+        "mode": "name",
+        "value": "Progress"
+      },
+      "columns": {
+        "mappingMode": "autoMapInputData",
+        "value": null
+      },
+      "options": {
+        "handlingExtraData": "ignoreIt"
+      }
+    },
+    "credentials": {
+      "googleSheetsOAuth2Api": {
+        "id": "c28431swDI9x5I2u",
+        "name": "Google Sheets account"
+      }
+    }
+  },
+  {
+    "id": "slack-step1",
+    "name": "Slack: Brief Complete",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      1460,
+      400
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://hooks.slack.com/services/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",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={\n  \"text\": \":white_check_mark: *Step 1 Complete: Client Brief Extracted*\\n\\n*Business:* {{ $('Step 1: Extract Client Brief').item.json.client_brief?.business_name || 'TBD' }}\\n*Completeness:* {{ $('Step 1: Extract Client Brief').item.json.client_brief?.completeness_score || 'N/A' }}%\\n\\n:chart_with_upwards_trend: *Track Progress:* <{{ $('Format Deliverable Start').item.json._tracker.spreadsheetUrl }}|View Live Tracker>\\n\\n_Continuing: Profile → Marketing Package (WF-03)..._\"\n}"
+    }
+  },
+  {
+    "id": "step2-copy",
+    "name": "Step 2: Generate Copy Package",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      1680,
+      400
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://anakwannaphaschaiyong.app.n8n.cloud/webhook/generate-copy",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify({ client_name: $('Step 1: Extract Client Brief').item.json.client_name, client_brief: $('Step 1: Extract Client Brief').item.json.client_brief }) }}"
+    }
+  },
+  {
+    "id": "save-step2",
+    "name": "Save Step 2 Output",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      1900,
+      400
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://anakwannaphaschaiyong.app.n8n.cloud/webhook/output/store",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify({ step: 2, step_name: 'Copy Package', client_name: $('Step 1: Extract Client Brief').item.json.client_name || 'Demo Client', data: { copy_package: $('Step 2: Generate Copy Package').item.json.copy_package } }) }}"
+    }
+  },
+  {
+    "id": "format-step2-tracker",
+    "name": "Format Step 2 Deliverable",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+      2010,
+      550
+    ],
+    "parameters": {
+      "jsCode": "const tracker = $('Format Deliverable Start').item.json._tracker;\nconst saved = $('Save Step 2 Output').item.json;\n\nreturn [{\n  json: {\n    Step: 'Step 2: Copy Package',\n    Status: 'Complete',\n    Timestamp: new Date().toISOString(),\n    Details: 'Generated messaging, landing page copy, ad variations',\n    Data_Link: saved.view_url || '-',\n    _tracker: tracker\n  }\n}];"
+    }
+  },
+  {
+    "id": "update-tracker-step2",
+    "name": "Update Deliverable Step 2",
+    "type": "n8n-nodes-base.googleSheets",
+    "typeVersion": 4.5,
+    "position": [
+      2120,
+      550
+    ],
+    "parameters": {
+      "resource": "sheet",
+      "operation": "append",
+      "documentId": {
+        "__rl": true,
+        "mode": "id",
+        "value": "={{ $json._tracker.spreadsheetId }}"
+      },
+      "sheetName": {
+        "__rl": true,
+        "mode": "name",
+        "value": "Progress"
+      },
+      "columns": {
+        "mappingMode": "autoMapInputData",
+        "value": null
+      },
+      "options": {
+        "handlingExtraData": "ignoreIt"
+      }
+    },
+    "credentials": {
+      "googleSheetsOAuth2Api": {
+        "id": "c28431swDI9x5I2u",
+        "name": "Google Sheets account"
+      }
+    }
+  },
+  {
+    "id": "slack-step2",
+    "name": "Slack: Copy Complete",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      2230,
+      400
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://hooks.slack.com/services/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",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={\n  \"text\": \":white_check_mark: *Step 2 Complete: Copy Package Generated*\\n\\n*Includes:*\\n• Messaging Foundation\\n• Landing Page Copy\\n• Meta Ad Variations\\n• Google RSA Copy\\n\\n:chart_with_upwards_trend: *Track Progress:* <{{ $('Format Deliverable Start').item.json._tracker.spreadsheetUrl }}|View Live Tracker>\\n\\n_Continuing: Copy → Page Spec (WF-04)..._\"\n}"
+    }
+  },
+  {
+    "id": "step3-pagespec",
+    "name": "Step 3: Generate Page Spec",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      2450,
+      400
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://anakwannaphaschaiyong.app.n8n.cloud/webhook/generate-page-spec",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify({ client_name: $('Step 2: Generate Copy Package').item.json.client_name, client_brief: $('Step 1: Extract Client Brief').item.json.client_brief, copy_package: $('Step 2: Generate Copy Package').item.json.copy_package }) }}"
+    }
+  },
+  {
+    "id": "save-step3",
+    "name": "Save Step 3 Output",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      2670,
+      400
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://anakwannaphaschaiyong.app.n8n.cloud/webhook/output/store",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify({ step: 3, step_name: 'Page Specification', client_name: $('Step 1: Extract Client Brief').item.json.client_name || 'Demo Client', data: { page_specification: $('Step 3: Generate Page Spec').item.json.page_specification } }) }}"
+    }
+  },
+  {
+    "id": "format-step3-tracker",
+    "name": "Format Step 3 Deliverable",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+      2780,
+      550
+    ],
+    "parameters": {
+      "jsCode": "const tracker = $('Format Deliverable Start').item.json._tracker;\nconst saved = $('Save Step 3 Output').item.json;\n\nreturn [{\n  json: {\n    Step: 'Step 3: Page Spec',\n    Status: 'Complete',\n    Timestamp: new Date().toISOString(),\n    Details: 'Design tokens, section layouts, imagery concepts',\n    Data_Link: saved.view_url || '-',\n    _tracker: tracker\n  }\n}];"
+    }
+  },
+  {
+    "id": "update-tracker-step3",
+    "name": "Update Deliverable Step 3",
+    "type": "n8n-nodes-base.googleSheets",
+    "typeVersion": 4.5,
+    "position": [
+      2890,
+      550
+    ],
+    "parameters": {
+      "resource": "sheet",
+      "operation": "append",
+      "documentId": {
+        "__rl": true,
+        "mode": "id",
+        "value": "={{ $json._tracker.spreadsheetId }}"
+      },
+      "sheetName": {
+        "__rl": true,
+        "mode": "name",
+        "value": "Progress"
+      },
+      "columns": {
+        "mappingMode": "autoMapInputData",
+        "value": null
+      },
+      "options": {
+        "handlingExtraData": "ignoreIt"
+      }
+    },
+    "credentials": {
+      "googleSheetsOAuth2Api": {
+        "id": "c28431swDI9x5I2u",
+        "name": "Google Sheets account"
+      }
+    }
+  },
+  {
+    "id": "slack-step3",
+    "name": "Slack: Page Spec Complete",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      3000,
+      400
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://hooks.slack.com/services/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",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={\n  \"text\": \":white_check_mark: *Step 3 Complete: Page Specification Generated*\\n\\n*Design System:*\\n• Design Tokens (colors, typography)\\n• Section Layouts\\n• Imagery Concepts\\n\\n:chart_with_upwards_trend: *Track Progress:* <{{ $('Format Deliverable Start').item.json._tracker.spreadsheetUrl }}|View Live Tracker>\\n\\n_Continuing: Everything → Campaigns (WF-05)..._\"\n}"
+    }
+  },
+  {
+    "id": "save-step4",
+    "name": "Save Step 4 Output",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      3440,
+      400
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://anakwannaphaschaiyong.app.n8n.cloud/webhook/output/store",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify({ step: 4, step_name: 'Campaign Structures', client_name: $('Step 1: Extract Client Brief').item.json.client_name || 'Demo Client', data: { campaign_package: $('Step 4: Generate Campaigns').item.json.campaign_package, summary: $('Step 4: Generate Campaigns').item.json.summary } }) }}"
+    }
+  },
+  {
+    "id": "format-step4-tracker",
+    "name": "Format Step 4 Deliverable",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+      3550,
+      550
+    ],
+    "parameters": {
+      "jsCode": "const tracker = $('Format Deliverable Start').item.json._tracker;\nconst saved = $('Save Step 4 Output').item.json;\nconst step4 = $('Step 4: Generate Campaigns').item.json;\n\nreturn [{\n  json: {\n    Step: 'Step 4: Campaigns',\n    Status: 'Complete',\n    Timestamp: new Date().toISOString(),\n    Details: 'Meta ads: ' + (step4.summary?.meta_ads || 0) + ', Google ad groups: ' + (step4.summary?.google_ad_groups || 0),\n    Data_Link: saved.view_url || '-',\n    _tracker: tracker\n  }\n}];"
+    }
+  },
+  {
+    "id": "update-tracker-step4",
+    "name": "Update Deliverable Step 4",
+    "type": "n8n-nodes-base.googleSheets",
+    "typeVersion": 4.5,
+    "position": [
+      3660,
+      550
+    ],
+    "parameters": {
+      "resource": "sheet",
+      "operation": "append",
+      "documentId": {
+        "__rl": true,
+        "mode": "id",
+        "value": "={{ $json._tracker.spreadsheetId }}"
+      },
+      "sheetName": {
+        "__rl": true,
+        "mode": "name",
+        "value": "Progress"
+      },
+      "columns": {
+        "mappingMode": "autoMapInputData",
+        "value": null
+      },
+      "options": {
+        "handlingExtraData": "ignoreIt"
+      }
+    },
+    "credentials": {
+      "googleSheetsOAuth2Api": {
+        "id": "c28431swDI9x5I2u",
+        "name": "Google Sheets account"
+      }
+    }
+  },
+  {
+    "id": "slack-step4",
+    "name": "Slack: Campaigns Complete",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      3770,
+      400
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://hooks.slack.com/services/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",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={\n  \"text\": \":white_check_mark: *Step 4 Complete: Campaign Structures Generated*\\n\\n*Includes:*\\n• Meta Ad Campaign Structures\\n• Google Ads Setup\\n• Tracking Configuration\\n\\n:chart_with_upwards_trend: *Track Progress:* <{{ $('Format Deliverable Start').item.json._tracker.spreadsheetUrl }}|View Live Tracker>\\n\\n_Assembling complete marketing package..._\"\n}"
+    }
+  },
+  {
+    "id": "assemble-final",
+    "name": "Assemble Final Package",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+      3990,
+      400
+    ],
+    "parameters": {
+      "jsCode": "const step1 = $('Step 1: Extract Client Brief').item.json;\nconst step2 = $('Step 2: Generate Copy Package').item.json;\nconst step3 = $('Step 3: Generate Page Spec').item.json;\nconst step4 = $('Step 4: Generate Campaigns').item.json;\nconst step5 = $('Step 5: Generate Landing Page').item.json;\nconst step6 = $('Step 6: Deploy to Vercel').item.json;\nconst tracker = $('Format Deliverable Start').item.json._tracker;\n\nconst viewUrls = {\n  step1_brief: $('Save Step 1 Output').item.json.view_url,\n  step2_copy: $('Save Step 2 Output').item.json.view_url,\n  step3_pagespec: $('Save Step 3 Output').item.json.view_url,\n  step4_campaigns: $('Save Step 4 Output').item.json.view_url,\n  tracker: tracker.spreadsheetUrl,\n  landing_page: step6.deployment_url || step6.url || 'N/A'\n};\n\nreturn [{\n  json: {\n    status: 'success',\n    workflow: 'WF-07: End-to-End Demo',\n    client_name: step1.client_name || 'Demo Client',\n    generated_at: new Date().toISOString(),\n    pipeline_complete: true,\n    tracker_id: tracker.spreadsheetId,\n    tracker_url: tracker.spreadsheetUrl,\n    landing_page_url: step6.deployment_url || step6.url || null,\n    view_urls: viewUrls,\n    deliverables: {\n      client_brief: step1.client_brief,\n      copy_package: step2.copy_package,\n      page_specification: step3.page_specification,\n      campaign_package: step4.campaign_package,\n      landing_page_package: step5.landing_page_package || step5\n    },\n    summary: {\n      brief_completeness: step1.client_brief?.completeness_score || 'N/A',\n      copy_sections: 4,\n      page_sections: step3.page_specification?.sections?.length || 0,\n      meta_ads: step4.summary?.meta_ads || 0,\n      google_ad_groups: step4.summary?.google_ad_groups || 0,\n      landing_page_deployed: !!step6.deployment_url\n    }\n  }\n}];"
+    }
+  },
+  {
+    "id": "archive-to-drive",
+    "name": "Archive to Google Drive",
+    "type": "n8n-nodes-base.executeWorkflow",
+    "typeVersion": 1.2,
+    "position": [
+      4210,
+      400
+    ],
+    "parameters": {
+      "source": "database",
+      "workflowId": {
+        "__rl": true,
+        "mode": "id",
+        "value": "61qxAjTDrUCeELc2"
+      }
+    },
+    "disabled": false
+  },
+  {
+    "id": "format-final-tracker",
+    "name": "Format Final Deliverable",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+      4320,
+      550
+    ],
+    "parameters": {
+      "jsCode": "const tracker = $('Format Deliverable Start').item.json._tracker;\nconst archive = $('Archive to Google Drive').item.json;\n\n// Handle multiple possible output formats from WF-09\nconst folderId = archive.folder_url ? null : (archive.root_id || archive.id || (archive.files && archive.files[0] && archive.files[0].id) || null);\nconst folderUrl = archive.folder_url || (folderId ? `https://drive.google.com/drive/folders/${folderId}` : '-');\n\nreturn [{\n  json: {\n    Step: 'PIPELINE COMPLETE',\n    Status: 'Done',\n    Timestamp: new Date().toISOString(),\n    Details: 'All deliverables generated and archived',\n    Data_Link: folderUrl,\n    _tracker: tracker\n  }\n}];"
+    }
+  },
+  {
+    "id": "update-tracker-final",
+    "name": "Update Deliverable Final",
+    "type": "n8n-nodes-base.googleSheets",
+    "typeVersion": 4.5,
+    "position": [
+      4430,
+      550
+    ],
+    "parameters": {
+      "resource": "sheet",
+      "operation": "append",
+      "documentId": {
+        "__rl": true,
+        "mode": "id",
+        "value": "={{ $json._tracker.spreadsheetId }}"
+      },
+      "sheetName": {
+        "__rl": true,
+        "mode": "name",
+        "value": "Progress"
+      },
+      "columns": {
+        "mappingMode": "autoMapInputData",
+        "value": null
+      },
+      "options": {
+        "handlingExtraData": "ignoreIt"
+      }
+    },
+    "credentials": {
+      "googleSheetsOAuth2Api": {
+        "id": "c28431swDI9x5I2u",
+        "name": "Google Sheets account"
+      }
+    }
+  },
+  {
+    "id": "slack-final",
+    "name": "Slack: Pipeline Complete",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      4540,
+      400
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://hooks.slack.com/services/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",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={\n  \"text\": \":tada: *FULL PIPELINE COMPLETE*\\n\\n*Client:* {{ $('Assemble Final Package').item.json.client_name }}\\n\\n:globe_with_meridians: *Live Landing Page:* <{{ $('Assemble Final Package').item.json.landing_page_url || 'N/A' }}|View Website>\\n\\n:chart_with_upwards_trend: *Live Tracker:* <{{ $('Assemble Final Package').item.json.tracker_url }}|View All Steps & Progress>\\n\\n:file_folder: *Archived to Google Drive*\\n• <{{ $('Archive to Google Drive').item.json.folder_url || 'https://drive.google.com/drive/folders/' + ($('Archive to Google Drive').item.json.root_id || $('Archive to Google Drive').item.json.id || '') }}|View Archive Folder>\\n\\n_From one call to complete marketing foundation with live website!_\"\n}"
+    }
+  },
+  {
+    "id": "output-final",
+    "name": "Output Final Package",
+    "type": "n8n-nodes-base.set",
+    "typeVersion": 3.4,
+    "position": [
+      4760,
+      400
+    ],
+    "parameters": {
+      "assignments": {
+        "assignments": [
+          {
+            "id": "status",
+            "name": "status",
+            "value": "={{ $('Assemble Final Package').item.json.status }}",
+            "type": "string"
+          },
+          {
+            "id": "workflow",
+            "name": "workflow",
+            "value": "={{ $('Assemble Final Package').item.json.workflow }}",
+            "type": "string"
+          },
+          {
+            "id": "client_name",
+            "name": "client_name",
+            "value": "={{ $('Assemble Final Package').item.json.client_name }}",
+            "type": "string"
+          },
+          {
+            "id": "tracker_url",
+            "name": "tracker_url",
+            "value": "={{ $('Assemble Final Package').item.json.tracker_url }}",
+            "type": "string"
+          },
+          {
+            "id": "landing_page_url",
+            "name": "landing_page_url",
+            "value": "={{ $('Assemble Final Package').item.json.landing_page_url }}",
+            "type": "string"
+          },
+          {
+            "id": "view_urls",
+            "name": "view_urls",
+            "value": "={{ $('Assemble Final Package').item.json.view_urls }}",
+            "type": "object"
+          },
+          {
+            "id": "deliverables",
+            "name": "deliverables",
+            "value": "={{ $('Assemble Final Package').item.json.deliverables }}",
+            "type": "object"
+          },
+          {
+            "id": "summary",
+            "name": "summary",
+            "value": "={{ $('Assemble Final Package').item.json.summary }}",
+            "type": "object"
+          },
+          {
+            "id": "archive_folder_url",
+            "name": "archive_folder_url",
+            "value": "={{ $('Archive to Google Drive').item.json.folder_url || 'https://drive.google.com/drive/folders/' + ($('Archive to Google Drive').item.json.root_id || $('Archive to Google Drive').item.json.id || ($('Archive to Google Drive').item.json.files && $('Archive to Google Drive').item.json.files[0] && $('Archive to Google Drive').item.json.files[0].id) || '') }}",
+            "type": "string"
+          },
+          {
+            "id": "archive_spreadsheet_url",
+            "name": "archive_spreadsheet_url",
+            "value": "={{ $('Archive to Google Drive').item.json.spreadsheet_url || $('Format Deliverable Start').item.json._tracker.spreadsheetUrl || '' }}",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "create-tracker",
+    "name": "Create Deliverable Tracker",
+    "type": "n8n-nodes-base.googleSheets",
+    "typeVersion": 4.5,
+    "position": [
+      360,
+      600
+    ],
+    "parameters": {
+      "resource": "spreadsheet",
+      "operation": "create",
+      "title": "={{ 'Deliverable Tracker - ' + ($json.body.client_name || 'Demo Client') + ' - ' + new Date().toISOString().split('T')[0] }}",
+      "sheetsUi": {
+        "sheetValues": [
+          {
+            "title": "Progress",
+            "hidden": false
+          }
+        ]
+      },
+      "options": {
+        "locale": "en_US"
+      }
+    },
+    "credentials": {
+      "googleSheetsOAuth2Api": {
+        "id": "c28431swDI9x5I2u",
+        "name": "Google Sheets account"
+      }
+    }
+  },
+  {
+    "id": "format-tracker-start",
+    "name": "Format Deliverable Start",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+      470,
+      600
+    ],
+    "parameters": {
+      "jsCode": "const tracker = $('Create Deliverable Tracker').first().json;\nconst webhook = $('Demo Start Webhook').first().json;\n\nreturn [{\n  json: {\n    Step: 'Pipeline Started',\n    Status: 'In Progress',\n    Timestamp: new Date().toISOString(),\n    Details: 'Client: ' + (webhook.body?.client_name || 'Demo Client'),\n    Data_Link: '-',\n    _tracker: {\n      spreadsheetId: tracker.spreadsheetId,\n      spreadsheetUrl: tracker.spreadsheetUrl\n    }\n  }\n}];"
+    }
+  },
+  {
+    "id": "init-tracker-headers",
+    "name": "Add Deliverable Start Row",
+    "type": "n8n-nodes-base.googleSheets",
+    "typeVersion": 4.5,
+    "position": [
+      580,
+      600
+    ],
+    "parameters": {
+      "operation": "appendOrUpdate",
+      "documentId": {
+        "__rl": true,
+        "mode": "id",
+        "value": "={{ $('Create Deliverable Tracker').item.json.spreadsheetId }}"
+      },
+      "sheetName": {
+        "__rl": true,
+        "mode": "name",
+        "value": "Progress"
+      },
+      "columns": {
+        "mappingMode": "defineBelow",
+        "value": {
+          "Step": "={{ $('Format Deliverable Start').item.json.Step }}",
+          "Status": "={{ $('Format Deliverable Start').item.json.Status }}",
+          "Timestamp": "={{ $('Format Deliverable Start').item.json.Timestamp }}",
+          "Details": "={{ $('Format Deliverable Start').item.json.Details }}",
+          "Data_Link": "={{ $('Format Deliverable Start').item.json.Data_Link }}"
+        },
+        "matchingColumns": [
+          "Step"
+        ],
+        "schema": [
+          {
+            "id": "Step",
+            "displayName": "Step",
+            "required": false,
+            "defaultMatch": true,
+            "canBeUsedToMatch": true,
+            "display": true,
+            "type": "string",
+            "removed": false
+          },
+          {
+            "id": "Status",
+            "displayName": "Status",
+            "required": false,
+            "defaultMatch": false,
+            "canBeUsedToMatch": true,
+            "display": true,
+            "type": "string",
+            "removed": false
+          },
+          {
+            "id": "Timestamp",
+            "displayName": "Timestamp",
+            "required": false,
+            "defaultMatch": false,
+            "canBeUsedToMatch": true,
+            "display": true,
+            "type": "string",
+            "removed": false
+          },
+          {
+            "id": "Details",
+            "displayName": "Details",
+            "required": false,
+            "defaultMatch": false,
+            "canBeUsedToMatch": true,
+            "display": true,
+            "type": "string",
+            "removed": false
+          },
+          {
+            "id": "Data_Link",
+            "displayName": "Data_Link",
+            "required": false,
+            "defaultMatch": false,
+            "canBeUsedToMatch": true,
+            "display": true,
+            "type": "string",
+            "removed": false
+          }
+        ]
+      },
+      "options": {}
+    },
+    "credentials": {
+      "googleSheetsOAuth2Api": {
+        "id": "c28431swDI9x5I2u",
+        "name": "Google Sheets account"
+      }
+    }
+  },
+  {
+    "id": "merge-tracker",
+    "name": "Merge Deliverable Init",
+    "type": "n8n-nodes-base.merge",
+    "typeVersion": 3.2,
+    "position": [
+      800,
+      500
+    ],
+    "parameters": {
+      "mode": "combine",
+      "combineBy": "combineAll",
+      "options": {}
+    }
+  },
+  {
+    "id": "init-headers",
+    "name": "Init Sheet Headers",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      415,
+      600
+    ],
+    "parameters": {
+      "method": "PUT",
+      "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $json.spreadsheetId }}/values/Progress!A1:E1?valueInputOption=RAW",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={\"values\": [[\"Step\", \"Status\", \"Timestamp\", \"Details\", \"Data_Link\"]]}",
+      "authentication": "predefinedCredentialType",
+      "nodeCredentialType": "googleSheetsOAuth2Api"
+    },
+    "credentials": {
+      "googleSheetsOAuth2Api": {
+        "id": "c28431swDI9x5I2u",
+        "name": "Google Sheets account"
+      }
+    }
+  },
+  {
+    "id": "step5-landingpage",
+    "name": "Step 5: Generate Landing Page",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      3990,
+      250
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://anakwannaphaschaiyong.app.n8n.cloud/webhook/generate-landing-page",
+      "authentication": "none",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify({ client_name: $('Demo Start Webhook').first().json.body?.client_name || $('Demo Start Webhook').first().json.client_name || 'MISSING_CLIENT', page_specification: $json }) }}"
+    }
+  },
+  {
+    "id": "slack-step5",
+    "name": "Slack: Landing Page Complete",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      4210,
+      250
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://hooks.slack.com/services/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",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={\n  \"text\": \":white_check_mark: *Step 5 Complete: Landing Page Generated*\\n\\n*Platforms:* {{ $('Step 5: Generate Landing Page').item.json.platforms_generated ? $('Step 5: Generate Landing Page').item.json.platforms_generated.join(', ') : 'HTML/CSS' }}\\n\\n:chart_with_upwards_trend: *Track Progress:* <{{ $('Format Deliverable Start').item.json._tracker.spreadsheetUrl }}|View Live Tracker>\\n\\n_Continuing: Landing Page → Vercel Deployment (WF-06b)..._\"\n}"
+    }
+  },
+  {
+    "id": "step6-deploy",
+    "name": "Step 6: Deploy to Vercel",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      4430,
+      250
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://anakwannaphaschaiyong.app.n8n.cloud/webhook/deploy-landing-page",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify({ client_name: $('Step 1: Extract Client Brief').item.json.client_name, landing_page_package: $('Extract Landing Page').item.json.landing_page_package }) }}"
+    }
+  },
+  {
+    "id": "slack-step6",
+    "name": "Slack: Deployed to Vercel",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      4650,
+      250
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://hooks.slack.com/services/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",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={\n  \"text\": \":white_check_mark: *Step 6 Complete: Landing Page Deployed*\\n\\n:globe_with_meridians: *Live URL:* <{{ $('Step 6: Deploy to Vercel').item.json.deployment_url }}|{{ $('Step 6: Deploy to Vercel').item.json.deployment_url }}>\\n\\n:chart_with_upwards_trend: *Track Progress:* <{{ $('Format Deliverable Start').item.json._tracker.spreadsheetUrl }}|View Live Tracker>\\n\\n_Assembling complete marketing package..._\"\n}"
+    }
+  },
+  {
+    "id": "format-step5-tracker",
+    "name": "Format Step 5 Deliverable",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+      4100,
+      400
+    ],
+    "parameters": {
+      "jsCode": "const tracker = $('Format Deliverable Start').item.json._tracker;\nconst step5 = $('Step 5: Generate Landing Page').item.json;\n\nreturn [{\n  json: {\n    Step: 'Step 5: Landing Page',\n    Status: 'Complete',\n    Timestamp: new Date().toISOString(),\n    Details: 'Platforms: ' + ((step5.platforms_generated && step5.platforms_generated.join(', ')) || 'HTML/CSS'),\n    Data_Link: '-',\n    _tracker: tracker\n  }\n}];"
+    }
+  },
+  {
+    "id": "update-tracker-step5",
+    "name": "Update Deliverable Step 5",
+    "type": "n8n-nodes-base.googleSheets",
+    "typeVersion": 4.5,
+    "position": [
+      4210,
+      400
+    ],
+    "parameters": {
+      "resource": "sheet",
+      "operation": "append",
+      "documentId": {
+        "__rl": true,
+        "mode": "id",
+        "value": "={{ $json._tracker.spreadsheetId }}"
+      },
+      "sheetName": {
+        "__rl": true,
+        "mode": "name",
+        "value": "Progress"
+      },
+      "columns": {
+        "mappingMode": "autoMapInputData",
+        "value": null
+      },
+      "options": {
+        "handlingExtraData": "ignoreIt"
+      }
+    },
+    "credentials": {
+      "googleSheetsOAuth2Api": {
+        "id": "c28431swDI9x5I2u",
+        "name": "Google Sheets account"
+      }
+    }
+  },
+  {
+    "id": "format-step6-tracker",
+    "name": "Format Step 6 Deliverable",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+      4540,
+      400
+    ],
+    "parameters": {
+      "jsCode": "const tracker = $('Format Deliverable Start').item.json._tracker;\nconst step6 = $('Step 6: Deploy to Vercel').item.json;\n\nreturn [{\n  json: {\n    Step: 'Step 6: Vercel Deploy',\n    Status: 'Complete',\n    Timestamp: new Date().toISOString(),\n    Details: 'Live URL: ' + (step6.deployment_url || 'pending'),\n    Data_Link: step6.deployment_url || '-',\n    _tracker: tracker\n  }\n}];"
+    }
+  },
+  {
+    "id": "update-tracker-step6",
+    "name": "Update Deliverable Step 6",
+    "type": "n8n-nodes-base.googleSheets",
+    "typeVersion": 4.5,
+    "position": [
+      4650,
+      400
+    ],
+    "parameters": {
+      "resource": "sheet",
+      "operation": "append",
+      "documentId": {
+        "__rl": true,
+        "mode": "id",
+        "value": "={{ $json._tracker.spreadsheetId }}"
+      },
+      "sheetName": {
+        "__rl": true,
+        "mode": "name",
+        "value": "Progress"
+      },
+      "columns": {
+        "mappingMode": "autoMapInputData",
+        "value": null
+      },
+      "options": {
+        "handlingExtraData": "ignoreIt"
+      }
+    },
+    "credentials": {
+      "googleSheetsOAuth2Api": {
+        "id": "c28431swDI9x5I2u",
+        "name": "Google Sheets account"
+      }
+    }
+  },
+  {
+    "id": "poll-job-status",
+    "name": "Poll Job Status",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      4050,
+      250
+    ],
+    "parameters": {
+      "method": "GET",
+      "url": "=https://anakwannaphaschaiyong.app.n8n.cloud/webhook/job-status?job_id={{ $('Step 5: Generate Landing Page').item.json.job_id }}",
+      "options": {
+        "timeout": 180000
+      }
+    }
+  },
+  {
+    "id": "check-job-complete",
+    "name": "Check Job Complete",
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2.2,
+    "position": [
+      4200,
+      250
+    ],
+    "parameters": {
+      "conditions": {
+        "options": {
+          "version": 2,
+          "leftValue": "",
+          "caseSensitive": true,
+          "typeValidation": "strict",
+          "rightValue": ""
+        },
+        "combinator": "and",
+        "conditions": [
+          {
+            "id": "job-complete-check",
+            "operator": {
+              "type": "string",
+              "operation": "equals"
+            },
+            "leftValue": "={{ $json.status }}",
+            "rightValue": "completed"
+          }
+        ]
+      }
+    },
+    "onError": "continueErrorOutput"
+  },
+  {
+    "id": "wait-before-retry",
+    "name": "Wait 10s",
+    "type": "n8n-nodes-base.wait",
+    "typeVersion": 1.1,
+    "position": [
+      4350,
+      350
+    ],
+    "parameters": {
+      "amount": 10,
+      "unit": "seconds"
+    }
+  },
+  {
+    "id": "extract-landing-page",
+    "name": "Extract Landing Page",
+    "type": "n8n-nodes-base.set",
+    "typeVersion": 3.4,
+    "position": [
+      4350,
+      150
+    ],
+    "parameters": {
+      "mode": "manual",
+      "duplicateItem": false,
+      "assignments": {
+        "assignments": [
+          {
+            "id": "lp-package",
+            "name": "landing_page_package",
+            "type": "object",
+            "value": "={{ $json.result.landing_page_package }}"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "step7-meta-ads",
+    "name": "Step 7: Create Meta Ads",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      4870,
+      250
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://anakwannaphaschaiyong.app.n8n.cloud/webhook/wf10-create-ads",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify({ client_name: $('Demo Start Webhook').first().json.body ? $('Demo Start Webhook').first().json.body.client_name : ($('Demo Start Webhook').first().json.client_name ? $('Demo Start Webhook').first().json.client_name : 'MISSING_CLIENT_NAME'), landing_page_url: $('Step 6: Deploy to Vercel').first().json.vercel_url ? $('Step 6: Deploy to Vercel').first().json.vercel_url : 'https://example.com', campaign: { name: ($('Demo Start Webhook').first().json.body ? $('Demo Start Webhook').first().json.body.client_name : $('Demo Start Webhook').first().json.client_name) + ' - Lead Gen', objective: 'OUTCOME_TRAFFIC', status: 'PAUSED' }, adset: { name: (($('Demo Start Webhook').first().json.body ? $('Demo Start Webhook').first().json.body.client_name : $('Demo Start Webhook').first().json.client_name) ? ($('Demo Start Webhook').first().json.body ? $('Demo Start Webhook').first().json.body.client_name : $('Demo Start Webhook').first().json.client_name).split(' ')[0] : 'Client') + ' - Austin Homeowners', daily_budget: 25.00, optimization_goal: 'LANDING_PAGE_VIEWS', status: 'PAUSED', targeting: { geo_locations: { cities: [{ key: '2418956', name: 'Austin', region: 'Texas' }] }, age_min: 30, age_max: 65 } }, ad: { name: (($('Demo Start Webhook').first().json.body ? $('Demo Start Webhook').first().json.body.client_name : $('Demo Start Webhook').first().json.client_name) ? ($('Demo Start Webhook').first().json.body ? $('Demo Start Webhook').first().json.body.client_name : $('Demo Start Webhook').first().json.client_name).split(' ')[0] : 'Client') + ' - Hero Ad v1', status: 'PAUSED', creative: { headline: 'Stop Mowing Every Weekend', message: 'Award-winning landscape design partners create beautiful, water-efficient yards that thrive in Texas heat.', description: 'Get Your Free Design Consultation' } } }) }}"
+    }
+  },
+  {
+    "id": "format-step7-tracker",
+    "name": "Format Step 7 Deliverable",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+      5090,
+      400
+    ],
+    "parameters": {
+      "jsCode": "const tracker = $('Format Deliverable Start').item.json._tracker;\nconst step7 = $input.first().json;\n\nreturn [{\n  json: {\n    Step: 'Step 7: Meta Ads',\n    Status: 'Complete',\n    Timestamp: new Date().toISOString(),\n    Details: 'Campaign ID: ' + (step7.ids ? step7.ids.campaign_id : 'N/A') + ', Ad ID: ' + (step7.ids ? step7.ids.ad_id : 'N/A'),\n    Data_Link: step7.meta_links ? step7.meta_links.campaign_url : '-',\n    _tracker: tracker\n  }\n}];"
+    }
+  },
+  {
+    "id": "update-tracker-step7",
+    "name": "Update Deliverable Step 7",
+    "type": "n8n-nodes-base.googleSheets",
+    "typeVersion": 4.5,
+    "position": [
+      5310,
+      400
+    ],
+    "parameters": {
+      "resource": "sheet",
+      "operation": "append",
+      "documentId": {
+        "__rl": true,
+        "mode": "id",
+        "value": "={{ $json._tracker.spreadsheetId }}"
+      },
+      "sheetName": {
+        "__rl": true,
+        "mode": "name",
+        "value": "Progress"
+      },
+      "columns": {
+        "mappingMode": "autoMapInputData",
+        "value": null
+      },
+      "options": {
+        "handlingExtraData": "ignoreIt"
+      }
+    },
+    "credentials": {
+      "googleSheetsOAuth2Api": {
+        "id": "c28431swDI9x5I2u",
+        "name": "Google Sheets account"
+      }
+    }
+  },
+  {
+    "id": "slack-step7",
+    "name": "Slack: Meta Ads Complete",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+      5530,
+      250
+    ],
+    "parameters": {
+      "method": "POST",
+      "url": "https://hooks.slack.com/services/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",
+      "sendBody": true,
+      "contentType": "json",
+      "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify({ text: ':white_check_mark: *Step 7: Meta Ads Complete*\\n\\n*Client:* ' + ($('Demo Start Webhook').first().json.body ? $('Demo Start Webhook').first().json.body.client_name : ($('Demo Start Webhook').first().json.client_name ? $('Demo Start Webhook').first().json.client_name : 'Unknown')) + '\\n*Campaign ID:* ' + ($json.ids ? $json.ids.campaign_id : 'N/A') + '\\n*Ad ID:* ' + ($json.ids ? $json.ids.ad_id : 'N/A') + '\\n\\n_All ads created in PAUSED state._' }) }}"
+    }
+  },
+  {
+    "id": "step4-campaigns",
+    "name": "Step 4: Generate Campaigns",
+    "type": "n8n-nodes-base.executeWorkflow",
+    "typeVersion": 1,
+    "position": [
+      3220,
+      400
+    ],
+    "parameters": {
+      "source": "database",
+      "workflowId": "Bw7q85zqCTFxWIr2",
+      "mode": "once",
+      "options": {
+        "waitForSubWorkflow": true
+      }
+    }
+  },
+  {
+    "id": "wrap-step4-data",
+    "name": "Prepare Step 4 Data",
+    "type": "n8n-nodes-base.code",
+    "typeVersion": 2,
+    "position": [
+      3110,
+      400
+    ],
+    "parameters": {
+      "jsCode": "// Wrap data in 'body' structure for WF-05 compatibility\n// WF-05's webhook expects $json.body.{field}\n// Execute Workflow passes $json.{field} directly\n\nconst step1 = $('Save Step 1 Output').first().json;\nconst step2 = $('Save Step 2 Output').first().json;\nconst step3 = $('Save Step 3 Output').first().json;\n\nreturn [{\n  json: {\n    body: {\n      client_name: step1.client_name,\n      client_brief: step1.client_brief,\n      copy_package: step2.copy_package,\n      page_spec: step3.page_specification\n    }\n  }\n}];"
+    }
+  }
+]
