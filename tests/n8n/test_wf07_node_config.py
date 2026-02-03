@@ -389,6 +389,66 @@ class TestPrepareStep4DataNode:
         )
 
 
+class TestOutputFinalPackageNode:
+    """
+    Validate Output Final Package includes Meta Ads Manager link.
+
+    Why: Users need direct link to view their created ads in Meta Ads Manager.
+    The Step 7 output returns campaign/ad IDs but not the Manager URL.
+    """
+
+    # Meta Ad Account ID (from WF-10 configuration)
+    META_AD_ACCOUNT_ID = "1088665025943592"
+
+    def test_assemble_final_package_references_step7(self, workflow_nodes):
+        """
+        Assemble Final Package should reference Step 7 output.
+
+        Why: Step 7 creates Meta Ads and returns campaign_id needed
+        to construct the Meta Ads Manager URL.
+        """
+        node = find_node_by_name(workflow_nodes, "Assemble Final Package")
+
+        if node is None:
+            pytest.skip("Assemble Final Package node not found")
+
+        params = node.get("parameters", {})
+        code = params.get("jsCode", "")
+
+        # Should reference Step 7 output
+        assert "Step 7" in code or "step7" in code.lower(), (
+            "Assemble Final Package should reference Step 7 output to include "
+            "Meta Ads campaign IDs in the final package."
+        )
+
+    def test_assemble_final_package_includes_meta_ads_manager_url(self, workflow_nodes):
+        """
+        Assemble Final Package should construct meta_ads_manager URL.
+
+        Why: Users need direct link to Meta Ads Manager to view their ads.
+        URL format: https://business.facebook.com/adsmanager/manage/campaigns?act={AD_ACCOUNT}&campaign_ids={CAMPAIGN_ID}
+        """
+        node = find_node_by_name(workflow_nodes, "Assemble Final Package")
+
+        if node is None:
+            pytest.skip("Assemble Final Package node not found")
+
+        params = node.get("parameters", {})
+        code = params.get("jsCode", "")
+
+        # Should include meta_ads_manager in view_urls
+        assert "meta_ads_manager" in code, (
+            "Assemble Final Package should include 'meta_ads_manager' URL in view_urls. "
+            "This provides users with direct access to their created ads."
+        )
+
+        # Should reference business.facebook.com/adsmanager
+        assert "business.facebook.com" in code or "adsmanager" in code, (
+            "Assemble Final Package should construct Meta Ads Manager URL "
+            "using business.facebook.com/adsmanager format."
+        )
+
+
 class TestWorkflowValidation:
     """High-level workflow validation tests."""
 
