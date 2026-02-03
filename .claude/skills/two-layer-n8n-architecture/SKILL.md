@@ -720,6 +720,9 @@ def test_wf02_workflow_via_mcp():
 | N18: Four-Tier Testing Strategy | Testing pyramid for Two-Layer |
 | N19: DRY Test Fixtures | Single source of truth |
 | N20: MCP Testing Automation | Automated Tier 4 |
+| N26: Topological Scope Testing | n8n scope differs from Python - test graph topology |
+| N27: Connection Contract Validation | Validate upstream output ⊇ downstream expectations |
+| N28: Sentinel Value Detection | N/A in required fields = contract violation |
 | N4: $json Reference Dangers | Still applies in n8n layer |
 | #10: Testing Anti-Patterns | Test outcomes, sabotage verification |
 | #19: Cross-Boundary Testing | n8n → Python contract tests |

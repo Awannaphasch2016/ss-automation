@@ -4,7 +4,7 @@
 
 **Keywords**: n8n, workflow, webhook, node, automation, pipeline.
 
-**Principles**: N1-N25 (distributed across 5 domain files)
+**Principles**: N1-N28 (distributed across 5 domain files)
 
 **Source**: Derived from WF-01 through WF-09 debugging sessions (2026-01-27 through 2026-01-28).
 
@@ -17,12 +17,12 @@
 | Node expressions, webhooks, merge behavior | [n8n-core-principles.md](n8n-core-principles.md) | N1-N8 |
 | Cloud deployment, URL discovery, Vercel | [n8n-deployment-principles.md](n8n-deployment-principles.md) | N9-N12 |
 | Two-Layer architecture, async, credentials | [n8n-architecture-principles.md](n8n-architecture-principles.md) | N13-N17 |
-| Testing, fixtures, test-first protocol | [n8n-testing-principles.md](n8n-testing-principles.md) | N18-N20, N25 |
+| Testing, fixtures, test-first protocol, scope, contracts | [n8n-testing-principles.md](n8n-testing-principles.md) | N18-N20, N25-N28 |
 | Folders, tags, visual organization | [n8n-organization-principles.md](n8n-organization-principles.md) | N21-N24 |
 
 ---
 
-## Quick Index (All 25 Principles)
+## Quick Index (All 28 Principles)
 
 | # | Principle | Domain File |
 |---|-----------|-------------|
@@ -51,6 +51,9 @@
 | N23 | Visual Organization | [organization](n8n-organization-principles.md) |
 | N24 | Tags/Folders API Limitations | [organization](n8n-organization-principles.md) |
 | N25 | Test-First n8n Development | [testing](n8n-testing-principles.md) |
+| N26 | Topological Scope Testing | [testing](n8n-testing-principles.md) |
+| N27 | Connection Contract Validation | [testing](n8n-testing-principles.md) |
+| N28 | Sentinel Value Detection | [testing](n8n-testing-principles.md) |
 
 ---
 
@@ -65,8 +68,8 @@ webhook URL, subdomain, cloud, Execute Workflow, sub-workflow, trigger, Vercel, 
 **Architecture (N13-N17)**:
 Two-Layer, orchestration, Python, FastAPI, modularization, async, timeout, credential, Doppler, secret
 
-**Testing (N18-N20, N25)**:
-pytest, test, fixture, MCP, n8n_test_workflow, pin data, four-tier, unit, composition, contract
+**Testing (N18-N20, N25-N28)**:
+pytest, test, fixture, MCP, n8n_test_workflow, pin data, four-tier, unit, composition, contract, scope, topological, $json, sentinel, N/A, data flow
 
 **Organization (N21-N24)**:
 folder, tag, sticky note, beautify, visual, checkpoint, version, rollback, API limitation
@@ -105,7 +108,10 @@ n8n Architecture Foundation (N13)
     └── N18 (Four-Tier Testing) [testing]
         ├── N19 (DRY Fixtures) [testing]
         ├── N20 (MCP Automation) [testing]
-        └── N25 (Test-First Protocol) [testing]
+        ├── N25 (Test-First Protocol) [testing]
+        └── N26 (Topological Scope Testing) [testing]
+            └── N27 (Connection Contract Validation) [testing]
+                └── N28 (Sentinel Value Detection) [testing]
 ```
 
 ---

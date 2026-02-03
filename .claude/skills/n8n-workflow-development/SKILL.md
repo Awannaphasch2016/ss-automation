@@ -496,6 +496,72 @@ workflow = n8n_get_workflow(id="abc123", mode="full")
 
 ---
 
+---
+
+## Understanding n8n Scope (Critical for Testing)
+
+**Key Insight**: n8n uses **topological scope** (defined by connections), not **lexical scope** (defined by code structure like Python). This fundamental difference requires specialized testing approaches.
+
+### Python Scope vs n8n Scope
+
+| Aspect | Python | n8n |
+|--------|--------|-----|
+| **Scope Model** | Lexical (code structure) | Topological (connection graph) |
+| **Variable Access** | Any variable in scope | Only from connected upstream nodes |
+| **Reference Syntax** | `variable_name` | `$json`, `$('Node Name').item.json` |
+| **Validation** | Type checker, linter | Requires graph traversal |
+
+### Data Flow Through Connections
+
+```
+┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│   Node A    │────>│   Node B    │────>│   Node C    │
+│ output: {x} │     │ input: $json│     │ input: $json│
+└─────────────┘     └─────────────┘     └─────────────┘
+
+Node B can ONLY access:
+- $json (from direct upstream = Node A)
+- $('Node A').item.json (explicit reference)
+
+Node B CANNOT access:
+- Node C's output (downstream)
+- Variables from Node D (not connected)
+```
+
+### Why This Matters for Testing
+
+Python tests validate code correctness but **cannot** validate:
+1. What data flows INTO a node via connections
+2. Whether `$json.field` references resolve to actual data
+3. Whether transformations preserve required fields
+
+**Example Bug** (Slack N/A issue):
+```
+[Step 7] outputs: {ids: {campaign_id, ad_id}}
+    ↓ (Format transforms to flat structure)
+[Format Step 7] outputs: {Step, Status, Details}  ← ids LOST
+    ↓
+[Update Sheet] outputs: {Step, Status, Details}
+    ↓
+[Slack] expects: $json.ids.campaign_id  ← N/A!
+```
+
+Python tests pass because the code is syntactically valid. The bug is in the **graph topology** (what connects to what).
+
+### Testing the Scope Gap
+
+To catch scope-related bugs, add these test types:
+
+| Test Type | What It Validates | Example |
+|-----------|-------------------|---------|
+| **Connection Contract** | Upstream output ⊇ downstream input expectations | Slack expects `ids` from upstream |
+| **Data Flow Tracing** | Field exists via upstream path | `ids.campaign_id` flows to Slack |
+| **Sentinel Detection** | N/A, -, null in required fields | No `N/A` in campaign_id |
+
+**See**: N26-N28 in [n8n-testing-principles](../../principles/n8n-testing-principles.md) for implementation details.
+
+---
+
 ## Visual Organization (Client Presentations)
 
 Make workflows presentable for clients using sticky notes and organized layouts.
