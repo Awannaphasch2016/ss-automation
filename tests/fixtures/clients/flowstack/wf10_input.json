@@ -1,6 +1,7 @@
 {
   "client_name": "Flowstack Systems",
   "landing_page_url": "https://flowstack-systems.vercel.app",
+  "image_url": "https://raw.githubusercontent.com/Awannaphasch2016/ss-automation/main/public/logos/flowstack.png",
   "campaign": {
     "name": "Flowstack - Scale Without Hiring",
     "objective": "OUTCOME_LEADS",
