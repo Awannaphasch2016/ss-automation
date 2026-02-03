@@ -157,26 +157,169 @@ workflows:
         detection: "sections out of defined order"
         severity: "warning"
 
-  # WF-07: Main Orchestrator (for reference)
+  # WF-07: Main Orchestrator (End-to-End Demo)
   WF-07:
-    id: "j3qG7aRvXNM8kTpY"
-    name: "WF-07: Main Pipeline Orchestrator"
-    description: "Orchestrates WF-01 through WF-06"
+    id: "s5hY6CdT1G8zhB3K"
+    name: "WF-07: End-to-End Demo Pipeline"
+    description: "Orchestrates Steps 1-7: Interview → Brief → Copy → Campaigns → Landing Page → Deploy → Meta Ads"
 
     required_nodes:
-      - name: "Main Webhook"
+      - name: "Demo Pipeline Webhook"
         type: "n8n-nodes-base.webhook"
 
-      - name: "Execute WF-06"
-        type: "n8n-nodes-base.httpRequest"
-        description: "Calls WF-06 webhook"
-        constraints:
-          - url_contains: "generate-landing-page"
+      - name: "Step 7: Create Meta Ads"
+        type: "n8n-nodes-base.executeWorkflow"
+        description: "Calls WF-10 to create Meta Ads campaign"
+        target_workflow_id: "w5K5GfWkiLHg3i7H"
+        output_schema:
+          required_fields:
+            - success
+            - ids.campaign_id
+            - ids.adset_id
+            - ids.creative_id
+            - ids.ad_id
+            - details.campaign_name
+            - details.landing_page_url
 
+      - name: "Format Step 7 Deliverable"
+        type: "n8n-nodes-base.code"
+        description: "Formats Meta Ads results for Google Sheet"
+        output_schema:
+          required_fields:
+            - Step
+            - Status
+            - Details
+
+      - name: "Update Deliverable Step 7"
+        type: "n8n-nodes-base.googleSheets"
+        description: "Appends Step 7 result to deliverable tracker"
+
+      - name: "Slack: Meta Ads Complete"
+        type: "n8n-nodes-base.slack"
+        description: "Notifies team of Meta Ads creation"
+
+    # Connection contracts (N27) - upstream.output ⊇ downstream.expectations
+    connection_contracts:
+      - source: "Step 7: Create Meta Ads"
+        target: "Slack: Meta Ads Complete"
+        description: "Slack needs campaign/ad IDs from Step 7"
+        expected_fields:
+          - path: "ids.campaign_id"
+            required: true
+            reason: "Display campaign ID in notification"
+          - path: "ids.ad_id"
+            required: true
+            reason: "Display ad ID in notification"
+          - path: "success"
+            required: true
+            reason: "Determine success/failure message"
+
+      - source: "Step 7: Create Meta Ads"
+        target: "Format Step 7 Deliverable"
+        description: "Format node needs IDs to construct Ads Manager URL"
+        expected_fields:
+          - path: "ids.campaign_id"
+            required: true
+            reason: "Construct Meta Ads Manager URL"
+          - path: "ids.ad_id"
+            required: true
+            reason: "Include in deliverable details"
+          - path: "details.campaign_name"
+            required: false
+            reason: "Optional display name"
+
+      - source: "Format Step 7 Deliverable"
+        target: "Update Deliverable Step 7"
+        description: "Google Sheets needs formatted row data"
+        expected_fields:
+          - path: "Step"
+            required: true
+            reason: "Identify which pipeline step"
+          - path: "Status"
+            required: true
+            reason: "Track completion status"
+          - path: "Details"
+            required: true
+            reason: "Include Meta Ads Manager link"
+
+    # Sentinel value detection (N28) - N/A in required fields = bug
+    sentinel_contracts:
+      "Slack: Meta Ads Complete":
+        required_fields:
+          - field: "campaign_id"
+            reason: "Step 7 succeeded, so campaign was created"
+            sentinels: ["N/A", "n/a", "-", ""]
+          - field: "ad_id"
+            reason: "Step 7 succeeded, so ad was created"
+            sentinels: ["N/A", "n/a", "-", ""]
+        optional_fields:
+          - field: "creative_id"
+            reason: "Not always displayed in notification"
+
+      "Format Step 7 Deliverable":
+        required_fields:
+          - field: "meta_ads_manager_url"
+            reason: "Campaign was created, URL can be constructed"
+            sentinels: ["-", "", "undefined"]
+          - field: "campaign_id"
+            reason: "Must be included in Details field"
+            sentinels: ["N/A", "-"]
+
+    # Data flow contracts - verify data propagates correctly
     data_flow:
       - source: "input.client_name"
         must_reach:
           - "WF-06 payload.client_name"
+
+      - source: "input.mock_data.industry"
+        must_reach:
+          - "Step 7 ad.creative.headline"
+        rule: "Mock data industry should appear in ad headline"
+
+      - source: "input.mock_data.target_audience"
+        must_reach:
+          - "Step 7 adset.targeting description"
+        rule: "Mock data target audience should inform ad targeting"
+
+      - source: "Step 7 output.ids.campaign_id"
+        must_reach:
+          - "Slack notification text"
+          - "Format Step 7 Details field"
+          - "Meta Ads Manager URL"
+        rule: "Campaign ID must flow to all downstream consumers"
+
+    # Topological scope rules (N26)
+    topological_rules:
+      - node: "Slack: Meta Ads Complete"
+        rule: "Must reference Step 7 explicitly, not bare $json"
+        correct_pattern: "$('Step 7: Create Meta Ads').first().json.ids"
+        incorrect_pattern: "$json.ids"
+        reason: "Immediate upstream is Google Sheets, not Step 7"
+
+      - node: "Format Step 7 Deliverable"
+        rule: "Must reference Step 7 for IDs"
+        correct_pattern: "$('Step 7: Create Meta Ads').first().json"
+        reason: "Cannot rely on $json which may be transformed"
+
+    # Anti-patterns to detect
+    anti_patterns:
+      - name: "slack_bare_json_ids"
+        description: "Slack uses $json.ids instead of explicit Step 7 reference"
+        detection: "$json.ids without $('Step 7')"
+        severity: "error"
+        fix: "Use $('Step 7: Create Meta Ads').first().json.ids"
+
+      - name: "sentinel_in_required_field"
+        description: "N/A, -, or empty in required field"
+        detection: "campaign_id == 'N/A' or ad_id == '-'"
+        severity: "error"
+        fix: "Trace upstream to find where data was lost"
+
+      - name: "hardcoded_ad_content"
+        description: "Step 7 uses hardcoded content instead of mock data"
+        detection: "'Stop Mowing Every Weekend' in ad headline"
+        severity: "error"
+        fix: "Use mock_data.industry and mock_data.target_audience"
 
 # Test execution configuration
 test_config:

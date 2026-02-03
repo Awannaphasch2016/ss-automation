@@ -1,0 +1,50 @@
+{
+  "_comment": "Canonical WF-10 input fixture - Facebook Ad creation payload. Generated from GreenLeaf canonical data.",
+  "_note": "Ad content should be derived from mock_data fields (industry, target_audience, campaign_goals), not hardcoded.",
+  "client_name": "GreenLeaf Landscaping",
+  "landing_page_url": "https://greenleaf-landscaping-anak-wannaphaschaiyongs-projects.vercel.app",
+  "mock_data": {
+    "_comment": "This data comes from WF-07 Step 1 (mock client interview). Ad content should use these fields.",
+    "industry": "Landscaping",
+    "target_audience": "Austin homeowners aged 30-65",
+    "campaign_goals": "Lead generation for design consultations"
+  },
+  "campaign": {
+    "name": "GreenLeaf Landscaping - Lead Gen",
+    "objective": "OUTCOME_TRAFFIC",
+    "status": "PAUSED",
+    "special_ad_categories": []
+  },
+  "adset": {
+    "name": "GreenLeaf - Austin Homeowners",
+    "daily_budget": 25.00,
+    "billing_event": "IMPRESSIONS",
+    "optimization_goal": "LANDING_PAGE_VIEWS",
+    "status": "PAUSED",
+    "targeting": {
+      "geo_locations": {
+        "cities": [
+          { "key": "2418956", "name": "Austin", "region": "Texas" },
+          { "key": "2376582", "name": "Cedar Park", "region": "Texas" },
+          { "key": "2396113", "name": "Round Rock", "region": "Texas" }
+        ]
+      },
+      "age_min": 30,
+      "age_max": 65,
+      "interests": [
+        { "id": "6003107902433", "name": "Home improvement" },
+        { "id": "6003273925817", "name": "Gardening" }
+      ]
+    }
+  },
+  "ad": {
+    "name": "GreenLeaf - Hero Ad v1",
+    "status": "PAUSED",
+    "creative": {
+      "_note": "These should be derived from mock_data, not hardcoded landscaping content",
+      "headline": "Discover Landscaping Excellence",
+      "message": "Helping Austin homeowners aged 30-65 achieve their outdoor living goals. Professional design consultation included.",
+      "description": "Get Your Free Design Consultation | GreenLeaf Landscaping"
+    }
+  }
+}

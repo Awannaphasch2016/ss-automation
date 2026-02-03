@@ -56,6 +56,26 @@ def valid_client():
     return load_fixture("common/valid_client.json")
 
 
+# --- WF-07 Step 7 Fixtures (N27 Connection Contracts) ---
+
+@pytest.fixture
+def wf10_input():
+    """WF-10 Meta Ads creation input fixture."""
+    return load_fixture("wf10/input.json")
+
+
+@pytest.fixture
+def wf10_expected():
+    """WF-10 expected output fixture."""
+    return load_fixture("wf10/expected_output.json")
+
+
+@pytest.fixture
+def canonical_wf10_output():
+    """Canonical WF-10 output for contract testing."""
+    return load_fixture("wf10/expected_output.json")
+
+
 # --- Utility Fixtures ---
 
 @pytest.fixture
