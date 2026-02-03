@@ -1,0 +1,185 @@
+{
+  "client_name": "GreenLeaf Landscaping",
+  "call_recording_url": "https://storage.googleapis.com/ss-demo/greenleaf-call.mp3",
+  "test_run": true,
+  "_comment": "Canonical webhook input for WF-07 testing. When test_run=true, workflow uses _fixture_data instead of calling LLMs.",
+  "_fixture_data": {
+    "step1_client_brief": {
+      "client_name": "GreenLeaf Landscaping",
+      "client_brief": {
+        "business_name": "GreenLeaf Landscaping",
+        "industry": "Landscaping",
+        "location": "Austin, TX",
+        "target_audience": "Austin homeowners looking for low-maintenance, water-efficient landscaping",
+        "unique_value_proposition": "Certified xeriscaping experts with 2-year plant guarantee",
+        "pain_points": [
+          "Lawns dying despite constant watering",
+          "Weekend hours wasted on yard maintenance",
+          "High water bills with poor results",
+          "Embarrassing yard compared to neighbors"
+        ],
+        "services": [
+          "Landscape design consultation",
+          "Xeriscaping installation",
+          "Native Texas plant selection",
+          "Water conservation planning"
+        ],
+        "credentials": [
+          "Austin Chronicle Best Landscaper (3x winner)",
+          "Certified Xeriscaping Professional",
+          "15 years in business",
+          "500+ completed projects"
+        ],
+        "completeness_score": 0.95
+      }
+    },
+    "step2_copy_package": {
+      "client_name": "GreenLeaf Landscaping",
+      "copy": {
+        "hero": {
+          "headline": "Stop Mowing Every Weekend - Get Your Dream Austin Landscape",
+          "subheadline": "Award-winning landscape design partners create beautiful, water-efficient yards that thrive in Texas heat",
+          "cta_text": "Get Your Free Design Consultation",
+          "cta_subtext": "2-year plant guarantee included"
+        },
+        "trust_strip": {
+          "headline": "Trusted by Austin Homeowners for 15 Years",
+          "stats": [
+            { "number": "500+", "label": "Completed Projects" },
+            { "number": "15", "label": "Years in Business" },
+            { "number": "3x", "label": "Austin Chronicle Best Landscaper" },
+            { "number": "2 Years", "label": "Plant Guarantee" }
+          ]
+        },
+        "emotional_reframe": {
+          "headline": "It's Not Your Fault - Traditional Landscaping Wasn't Built for Texas",
+          "content": "You've tried everything - watering schedules, fertilizers, different grass types. Nothing seems to work in our brutal Austin summers."
+        },
+        "problem_mirror": {
+          "headline": "Sound Familiar?",
+          "pain_points": [
+            {
+              "title": "Your lawn keeps dying despite constant watering",
+              "description": "Texas heat and water restrictions make it nearly impossible to keep traditional grass green and healthy"
+            },
+            {
+              "title": "You're spending every weekend mowing and maintaining",
+              "description": "Instead of enjoying your time off, you're stuck doing yard work that never seems to end"
+            }
+          ]
+        },
+        "core_differentiator": {
+          "headline": "Why GreenLeaf's Approach Actually Works",
+          "content": "We're one of the only Austin companies fully certified in xeriscaping - designing landscapes that work WITH the Texas climate, not against it.",
+          "key_differences": [
+            "Certified xeriscaping expertise",
+            "2-year plant guarantee",
+            "Native Texas plants",
+            "40%+ water bill savings"
+          ]
+        },
+        "final_cta": {
+          "headline": "Ready to Get Your Weekends Back?",
+          "subheadline": "Join 500+ Austin homeowners who chose beautiful, low-maintenance landscapes",
+          "cta_text": "Get My Free Design Consultation"
+        }
+      },
+      "messaging": {
+        "tone": "Casual but professional, friendly, approachable",
+        "language_preferences": ["Use 'your' and 'you' a lot", "landscape design partners"],
+        "language_taboos": ["landscaping services", "stock photos"]
+      }
+    },
+    "step3_page_spec": {
+      "client_name": "GreenLeaf Landscaping",
+      "page_specification": {
+        "meta": {
+          "page_title": "Stop Mowing Every Weekend - Austin Landscape Design | GreenLeaf Landscaping",
+          "meta_description": "Award-winning Austin landscape design partners create beautiful, water-efficient yards with 2-year plant guarantee. No more weekend mowing. Free consultation."
+        },
+        "design_tokens": {
+          "colors": {
+            "primary": "#228B22",
+            "secondary": "#8B4513",
+            "accent": "#32CD32",
+            "background": "#FEFEFE",
+            "text": "#2C3E50"
+          },
+          "typography": {
+            "font_heading": "Playfair Display",
+            "font_body": "Source Sans Pro"
+          }
+        },
+        "sections": [
+          "hero",
+          "trust_strip",
+          "emotional_reframe",
+          "problem_mirror",
+          "core_differentiator",
+          "outcomes",
+          "process",
+          "social_proof",
+          "faq",
+          "final_cta"
+        ],
+        "page_flow": "14-section psychological marketing framework"
+      }
+    },
+    "step4_campaigns": {
+      "client_name": "GreenLeaf Landscaping",
+      "campaigns": [
+        {
+          "name": "GreenLeaf - Awareness",
+          "objective": "brand_awareness",
+          "target_audience": "Austin homeowners 35-65, interested in home improvement",
+          "ad_sets": [
+            {
+              "name": "Homeowners - Weekend Warriors",
+              "targeting": {
+                "age_min": 35,
+                "age_max": 65,
+                "interests": ["Home improvement", "Gardening", "DIY"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GreenLeaf - Consideration",
+          "objective": "traffic",
+          "target_audience": "Austin homeowners who have shown interest in landscaping",
+          "ad_sets": [
+            {
+              "name": "Landscaping Interested",
+              "targeting": {
+                "age_min": 35,
+                "age_max": 65,
+                "interests": ["Landscaping", "Xeriscaping", "Water conservation"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "step5_landing_page": {
+      "client_name": "GreenLeaf Landscaping",
+      "job_id": "fixture-greenleaf-landing-page",
+      "status": "complete",
+      "landing_page_url": "https://greenleaf-landscaping.vercel.app",
+      "preview_url": "https://greenleaf-landscaping.vercel.app"
+    },
+    "step6_deployment": {
+      "client_name": "GreenLeaf Landscaping",
+      "deployment_url": "https://greenleaf-landscaping.vercel.app",
+      "status": "deployed",
+      "vercel_project_id": "prj_fixture_greenleaf"
+    },
+    "step7_meta_ads": {
+      "client_name": "GreenLeaf Landscaping",
+      "ads_manager_link": "https://business.facebook.com/adsmanager/manage/campaigns?act=123456789&nav_source=fixture",
+      "campaigns_created": 2,
+      "ad_sets_created": 4,
+      "ads_created": 8,
+      "status": "campaigns_ready"
+    }
+  }
+}
