@@ -1,0 +1,37 @@
+{
+  "client_name": "GreenLeaf Landscaping",
+  "landing_page_url": "https://greenleaf-landscaping.vercel.app",
+  "campaign": {
+    "name": "GreenLeaf Landscaping - Lead Gen",
+    "objective": "OUTCOME_TRAFFIC",
+    "status": "PAUSED"
+  },
+  "adset": {
+    "name": "GreenLeaf - Austin Homeowners",
+    "daily_budget": 25.00,
+    "optimization_goal": "LANDING_PAGE_VIEWS",
+    "status": "PAUSED",
+    "targeting": {
+      "geo_locations": {
+        "cities": [
+          { "key": "2418956", "name": "Austin", "region": "Texas" }
+        ]
+      },
+      "age_min": 30,
+      "age_max": 65,
+      "interests": [
+        { "id": "6003107902433", "name": "Home improvement" },
+        { "id": "6003273925817", "name": "Gardening" }
+      ]
+    }
+  },
+  "ad": {
+    "name": "GreenLeaf - Hero Ad v1",
+    "status": "PAUSED",
+    "creative": {
+      "headline": "Transform Your Austin Yard",
+      "message": "Premium landscaping design for Austin homeowners. 500+ projects completed. Free 3D visualization before any work begins.",
+      "description": "Get Your Free Design Consultation"
+    }
+  }
+}

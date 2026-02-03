@@ -1,0 +1,37 @@
+{
+  "client_name": "Flowstack Systems",
+  "client_brief": {
+    "business_name": "Flowstack Systems",
+    "industry": "Business Automation Consulting",
+    "location": "Munich, Germany",
+    "years_in_business": 5,
+    "product_service": "AI-powered business automation systems for scaling without hiring",
+    "price_range": "EUR 5,000 - EUR 50,000 per project",
+    "delivery_timeline": "4-12 weeks implementation, ongoing optimization",
+    "primary_persona": "SMB owners and operations managers 35-55",
+    "pain_points": [
+      "Cannot find qualified staff to hire",
+      "Manual processes eating up productive time",
+      "Growth limited by team capacity",
+      "High labor costs cutting into margins"
+    ],
+    "desires": [
+      "Scale revenue without proportional headcount growth",
+      "Automate repetitive operational tasks",
+      "Free up team for high-value work",
+      "Predictable, reliable business processes"
+    ],
+    "core_promise": "Scale your business without hiring - Skalieren ohne Neueinstellungen",
+    "unique_mechanism": "Custom AI automation systems built around your existing workflows",
+    "proof_points": [
+      "50+ German SMBs automated",
+      "Average 40% reduction in manual tasks",
+      "ISO 27001 certified processes",
+      "German-speaking support team"
+    ],
+    "voice": "Professional and precise",
+    "style": "German engineering quality, modern tech approach",
+    "forbidden_words": ["cheap", "quick fix", "one-size-fits-all"],
+    "completeness_score": 92
+  }
+}

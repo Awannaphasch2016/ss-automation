@@ -1,0 +1,34 @@
+{
+  "client_name": "GreenLeaf Landscaping",
+  "client_brief": {
+    "business_name": "GreenLeaf Landscaping",
+    "industry": "Landscaping Services",
+    "location": "Austin, TX",
+    "years_in_business": 12,
+    "product_service": "Premium residential landscaping design and maintenance",
+    "price_range": "$5,000 - $50,000",
+    "delivery_timeline": "4-8 weeks for design, ongoing for maintenance",
+    "primary_persona": "Affluent homeowners 40-65",
+    "pain_points": [
+      "Yard looks neglected compared to neighbors",
+      "No time to maintain landscaping",
+      "Previous contractors were unreliable"
+    ],
+    "desires": [
+      "Beautiful outdoor living space",
+      "Increase property value",
+      "Low-maintenance design"
+    ],
+    "core_promise": "Transform your yard into a stunning outdoor oasis",
+    "unique_mechanism": "3D design visualization before any work begins",
+    "proof_points": [
+      "500+ completed projects",
+      "4.9 star rating",
+      "Licensed and insured"
+    ],
+    "voice": "Professional yet friendly",
+    "style": "Sophisticated but approachable",
+    "forbidden_words": ["cheap", "basic", "simple"],
+    "completeness_score": 95
+  }
+}

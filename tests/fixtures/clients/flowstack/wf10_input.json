@@ -1,0 +1,37 @@
+{
+  "client_name": "Flowstack Systems",
+  "landing_page_url": "https://flowstack-systems.vercel.app",
+  "campaign": {
+    "name": "Flowstack - Scale Without Hiring",
+    "objective": "OUTCOME_LEADS",
+    "status": "PAUSED"
+  },
+  "adset": {
+    "name": "Flowstack - German SMB Owners",
+    "daily_budget": 50.00,
+    "optimization_goal": "LEAD_GENERATION",
+    "status": "PAUSED",
+    "targeting": {
+      "geo_locations": {
+        "countries": ["DE"]
+      },
+      "age_min": 35,
+      "age_max": 55,
+      "interests": [
+        "Business automation",
+        "Entrepreneurship",
+        "Small business management"
+      ],
+      "locales": [6]
+    }
+  },
+  "ad": {
+    "name": "Flowstack - Automation ROI Ad",
+    "status": "PAUSED",
+    "creative": {
+      "headline": "Skalieren ohne Neueinstellungen",
+      "message": "Struggling to find qualified staff? Our AI automation systems help German SMBs scale revenue without proportional headcount growth. 50+ businesses automated, 40% average reduction in manual tasks.",
+      "description": "Free Automation Assessment - Flowstack Systems"
+    }
+  }
+}
