@@ -1,0 +1,8 @@
+{
+  "id": "w5K5GfWkiLHg3i7H",
+  "name": "WF-10: Create Facebook Ads (Auto10)",
+  "nodes": 12,
+  "active": true,
+  "note": "Export created 2026-02-04. Full workflow JSON available via n8n MCP.",
+  "export_command": "mcp__n8n-mcp__n8n_get_workflow --id w5K5GfWkiLHg3i7H --mode full"
+}

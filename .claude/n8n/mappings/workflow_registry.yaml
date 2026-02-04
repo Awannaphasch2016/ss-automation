@@ -1,0 +1,135 @@
+# n8n Workflow Registry
+# Maps logical workflow names to account-specific IDs
+# Use this for account-agnostic references in tests and docs
+
+version: "1.0"
+last_updated: "2026-02-04"
+
+# Logical workflow names (use these in code/tests)
+workflows:
+  WF-01:
+    name: "Research → Insights (Interview Synthesis)"
+    description: "Process research interviews into insights"
+    accounts:
+      anak: "C6rEO0feLlNqJsVS"
+      claudio: null  # Not yet imported
+
+  WF-02:
+    name: "Call → Client Profile (Auto2)"
+    description: "Generate client profile from call transcripts"
+    accounts:
+      anak: "dBy8vUDRJzD6G3A7"
+      claudio: null
+
+  WF-03:
+    name: "Profile → Marketing Package (Auto3)"
+    description: "Generate marketing package from profile"
+    accounts:
+      anak: "IWlPN0pzR7Nn1TPI"
+      claudio: null
+
+  WF-04:
+    name: "Copy → Page Specification (Auto4)"
+    description: "Generate page spec from marketing copy"
+    accounts:
+      anak: "EHV0dbcx0qjyDyPn"
+      claudio: null
+
+  WF-05:
+    name: "Everything → Campaign Structure (Auto5)"
+    description: "Generate full campaign structure"
+    accounts:
+      anak: "Bw7q85zqCTFxWIr2"
+      claudio: null
+
+  WF-06:
+    name: "Page Spec → Landing Page (Async) v2"
+    description: "Generate landing page from spec (async with status webhook)"
+    accounts:
+      anak: "iwLkn6WnYNZ03Zsy"
+      claudio: null
+
+  WF-06b:
+    name: "Deploy Landing Page → Vercel"
+    description: "Deploy generated landing page to Vercel"
+    accounts:
+      anak: "iH9kg11eHcoNHQ6R"
+      claudio: null
+
+  WF-07:
+    name: "End-to-End Demo (Full Pipeline)"
+    description: "Master orchestrator - full automation pipeline"
+    accounts:
+      anak: "s5hY6CdT1G8zhB3K"
+      claudio: null
+    tags: ["production"]
+    priority: high  # This is the main workflow for marketing
+
+  WF-08:
+    name: "Output Viewer (Storage & Display)"
+    description: "Store and display workflow outputs"
+    accounts:
+      anak: "x6KSYKqD9Ef2I6mD"
+      claudio: null
+
+  WF-09:
+    name: "Archive to Google Drive"
+    description: "Archive outputs to Google Drive"
+    accounts:
+      anak: "61qxAjTDrUCeELc2"
+      claudio: null
+
+  WF-10:
+    name: "Create Facebook Ads (Auto10)"
+    description: "Create Meta/Facebook ad campaigns"
+    accounts:
+      anak: "w5K5GfWkiLHg3i7H"
+      claudio: null
+    priority: high  # Critical for marketing stage
+
+# Account configuration
+accounts:
+  anak:
+    n8n_url: "https://anakwannaphaschaiyong.app.n8n.cloud"
+    doppler_config: "dev_anak"
+    status: "active"
+    quota_reset: "monthly"
+
+  claudio:
+    n8n_url: null  # TBD when account created
+    doppler_config: "dev_claudio"
+    status: "pending_setup"
+    quota_reset: "monthly"
+
+# Credential portability notes
+credentials:
+  meta_ads:
+    portable: false
+    reason: "OAuth tokens are n8n-account-specific, must re-authorize"
+    setup_steps:
+      - "Go to n8n Credentials"
+      - "Create new Facebook Graph API credential"
+      - "Authorize via OAuth flow"
+      - "Update workflow nodes to use new credential ID"
+
+  google_sheets:
+    portable: true
+    reason: "Service account JSON can be imported"
+    setup_steps:
+      - "Export service account JSON from current credential"
+      - "Create new credential in target account"
+      - "Paste service account JSON"
+
+  doppler:
+    portable: true
+    reason: "Service token works across accounts"
+    setup_steps:
+      - "Use same Doppler service token"
+      - "Or create new service token for target account"
+
+# Webhook URL patterns
+# URLs change between accounts: https://{account}.app.n8n.cloud/webhook/{path}
+webhook_paths:
+  WF-06: "wf06-status"        # Status callback
+  WF-07: "wf07-demo"          # Main pipeline trigger
+  WF-10: "wf10-create-ads"    # Ad creation trigger
