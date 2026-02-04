@@ -74,6 +74,11 @@ class MockGoogleSheetsClient:
         logger.info(f"[MOCK] Created deliverables sheet with {len(deliverables)} items")
         return result
 
+    def init_tracker_headers(self, spreadsheet_id: str) -> dict:
+        """Initialize tracker headers (no-op in mock mode)."""
+        logger.info(f"[MOCK] Initialized headers for tracker {spreadsheet_id}")
+        return {"success": True}
+
 
 class GoogleSheetsClient:
     """
@@ -334,6 +339,23 @@ class GoogleSheetsClient:
 
         return {"updated_rows": updated}
 
+    def init_tracker_headers(self, spreadsheet_id: str) -> dict:
+        """
+        Initialize headers for a tracker spreadsheet.
+
+        Sets headers in row 1: Step, Status, Timestamp, Details, Data_Link
+
+        Args:
+            spreadsheet_id: Tracker spreadsheet ID
+
+        Returns:
+            Dict with success status
+        """
+        headers = ["Step", "Status", "Timestamp", "Details", "Data_Link"]
+        self.add_rows(spreadsheet_id, [headers], sheet_name="Progress", start_row=1)
+        logger.info(f"Initialized headers for tracker {spreadsheet_id}")
+        return {"success": True}
+
     def create_deliverables_sheet(
         self,
         client_name: str,
@@ -450,10 +472,15 @@ def create_sheets_client(
 
     Returns:
         Configured GoogleSheetsClient instance (or MockGoogleSheetsClient if mock mode)
+
+    Note:
+        Gracefully falls back to MockGoogleSheetsClient when credentials
+        aren't configured. This enables WF-07 to work in local development
+        without requiring Doppler secrets for every test run (P#1: Defensive Programming).
     """
     import os
 
-    # Check for mock mode
+    # Check for explicit mock mode
     if use_mock is None:
         use_mock = os.environ.get("SHEETS_USE_MOCK", "").lower() in ("true", "1", "yes")
 
@@ -468,10 +495,19 @@ def create_sheets_client(
     if credentials_json:
         return GoogleSheetsClientFromJson(credentials_json=credentials_json)
 
-    # Auto-detect from environment
-    creds_source, is_json = _get_credentials()
+    # Auto-detect from environment with graceful fallback
+    try:
+        creds_source, is_json = _get_credentials()
 
-    if is_json:
-        return GoogleSheetsClientFromJson(credentials_json=creds_source)
-    else:
-        return GoogleSheetsClient(credentials_file=creds_source)
+        if is_json:
+            return GoogleSheetsClientFromJson(credentials_json=creds_source)
+        else:
+            return GoogleSheetsClient(credentials_file=creds_source)
+    except ValueError as e:
+        # Graceful fallback: use mock when credentials not configured
+        # This enables local development without Doppler (P#1: Defensive Programming)
+        logger.warning(
+            f"Google credentials not configured, using mock client. "
+            f"For real Sheets: run with 'doppler run --'. Error: {e}"
+        )
+        return MockGoogleSheetsClient()

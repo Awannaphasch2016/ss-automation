@@ -47,6 +47,7 @@ class OutputStoreResponse(BaseModel):
     step: int
     step_name: str
     timestamp: str
+    view_url: str = Field(default="", description="URL to view the output")
 
 
 class OutputRetrieveResponse(BaseModel):
@@ -108,6 +109,7 @@ async def store_output(request: OutputStoreRequest):
             step=request.step,
             step_name=request.step_name,
             timestamp=timestamp,
+            view_url=f"http://localhost:8000/output/step/{request.step}/{request.client_name}",
         )
 
     except Exception as e:

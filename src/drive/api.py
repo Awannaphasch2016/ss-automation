@@ -96,6 +96,16 @@ class TrackerCreateResponse(BaseModel):
     spreadsheet_url: str
 
 
+class TrackerInitHeadersRequest(BaseModel):
+    """Request to initialize tracker headers."""
+    spreadsheet_id: str = Field(..., description="Tracker spreadsheet ID")
+
+
+class TrackerInitHeadersResponse(BaseModel):
+    """Response from tracker header initialization."""
+    success: bool
+
+
 class TrackerAppendRequest(BaseModel):
     """Request to append a row to tracker."""
     spreadsheet_id: str = Field(..., description="Tracker spreadsheet ID")
@@ -299,6 +309,32 @@ async def create_tracker(request: TrackerCreateRequest):
 
     except Exception as e:
         logger.error(f"Tracker creation failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/tracker/init-headers", response_model=TrackerInitHeadersResponse)
+async def init_tracker_headers(request: TrackerInitHeadersRequest):
+    """
+    Initialize headers for a tracker spreadsheet.
+
+    Sets headers: Step, Status, Timestamp, Details, Data_Link
+
+    This replaces the n8n "Init Sheet Headers" node that was calling
+    Google Sheets API directly.
+    """
+    try:
+        sheets = get_sheets_client()
+
+        logger.info(f"Initializing headers for tracker {request.spreadsheet_id}")
+
+        result = sheets.init_tracker_headers(
+            spreadsheet_id=request.spreadsheet_id,
+        )
+
+        return TrackerInitHeadersResponse(success=True)
+
+    except Exception as e:
+        logger.error(f"Tracker init headers failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 

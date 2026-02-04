@@ -343,3 +343,95 @@ class TestWF07IntegrationContract:
 
             # Should have called append 8 times
             assert mock_sheets_instance.append_tracker_row.call_count == 8
+
+
+# =============================================================================
+# Init Headers Tests (WF-07 Integration - POST create → init-headers flow)
+# =============================================================================
+
+class TestTier1InitHeadersSchema:
+    """Tier 1: Init headers request/response schemas."""
+
+    def test_init_headers_requires_spreadsheet_id(self, client):
+        """Init headers requires spreadsheet_id field."""
+        response = client.post("/drive/tracker/init-headers", json={})
+        assert response.status_code == 422
+        assert "spreadsheet_id" in str(response.json()["detail"])
+
+    def test_init_headers_accepts_valid_payload(self, client):
+        """Init headers accepts valid payload."""
+        with patch("src.drive.api.get_sheets_client") as mock_sheets:
+            mock_sheets_instance = MagicMock()
+            mock_sheets_instance.init_tracker_headers.return_value = {"success": True}
+            mock_sheets.return_value = mock_sheets_instance
+
+            response = client.post("/drive/tracker/init-headers", json={
+                "spreadsheet_id": "tracker123"
+            })
+
+            assert response.status_code == 200
+            data = response.json()
+            assert data["success"] is True
+
+
+class TestTier2InitHeaders:
+    """Tier 2: Init headers business logic."""
+
+    def test_init_headers_calls_sheets_client(self, client):
+        """Should call sheets client to initialize headers."""
+        with patch("src.drive.api.get_sheets_client") as mock_sheets:
+            mock_sheets_instance = MagicMock()
+            mock_sheets_instance.init_tracker_headers.return_value = {"success": True}
+            mock_sheets.return_value = mock_sheets_instance
+
+            response = client.post("/drive/tracker/init-headers", json={
+                "spreadsheet_id": "tracker123"
+            })
+
+            assert response.status_code == 200
+            mock_sheets_instance.init_tracker_headers.assert_called_once_with(
+                spreadsheet_id="tracker123"
+            )
+
+    def test_init_headers_handles_mock_spreadsheet(self, client):
+        """Should succeed for mock spreadsheet IDs."""
+        with patch("src.drive.api.get_sheets_client") as mock_sheets:
+            mock_sheets_instance = MagicMock()
+            mock_sheets_instance.init_tracker_headers.return_value = {"success": True}
+            mock_sheets.return_value = mock_sheets_instance
+
+            # Mock spreadsheet ID pattern
+            response = client.post("/drive/tracker/init-headers", json={
+                "spreadsheet_id": "mock_abc123def456"
+            })
+
+            assert response.status_code == 200
+
+
+class TestWF07InitHeadersContract:
+    """Contract tests for init-headers in WF-07 flow."""
+
+    def test_wf07_create_then_init_headers_flow(self, client):
+        """WF-07 creates tracker then initializes headers."""
+        with patch("src.drive.api.get_sheets_client") as mock_sheets:
+            mock_sheets_instance = MagicMock()
+            mock_sheets_instance.create_tracker.return_value = {
+                "spreadsheet_id": "tracker123",
+                "spreadsheet_url": "https://docs.google.com/spreadsheets/d/tracker123",
+            }
+            mock_sheets_instance.init_tracker_headers.return_value = {"success": True}
+            mock_sheets.return_value = mock_sheets_instance
+
+            # Step 1: Create tracker
+            create_response = client.post("/drive/tracker/create", json={
+                "client_name": "TDD Test Corp"
+            })
+            assert create_response.status_code == 200
+            tracker_id = create_response.json()["spreadsheet_id"]
+
+            # Step 2: Initialize headers (called by n8n "Init Sheet Headers" node)
+            init_response = client.post("/drive/tracker/init-headers", json={
+                "spreadsheet_id": tracker_id
+            })
+            assert init_response.status_code == 200
+            assert init_response.json()["success"] is True
