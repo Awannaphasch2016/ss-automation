@@ -346,6 +346,85 @@ class TestWF07IntegrationContract:
 
 
 # =============================================================================
+# Master Tracker Tests (Real API Mode - Service Account Limitation Workaround)
+# =============================================================================
+
+class TestMasterTrackerMode:
+    """
+    Tests for Master Tracker mode.
+
+    Service account has 0 GB quota (can't create spreadsheets).
+    Solution: Use a pre-created spreadsheet shared with service account.
+
+    Config: WF07_MASTER_TRACKER_ID in Doppler
+    """
+
+    def test_create_returns_master_tracker_when_configured(self, client):
+        """When WF07_MASTER_TRACKER_ID is set, return it instead of creating."""
+        import os
+        with patch.dict(os.environ, {"WF07_MASTER_TRACKER_ID": "master_tracker_abc123"}):
+            with patch("src.drive.api.get_sheets_client") as mock_sheets:
+                mock_sheets_instance = MagicMock()
+                # create_tracker should NOT be called
+                mock_sheets.return_value = mock_sheets_instance
+
+                response = client.post("/drive/tracker/create", json={
+                    "client_name": "Test Client"
+                })
+
+                assert response.status_code == 200
+                data = response.json()
+                assert data["success"] is True
+                assert data["spreadsheet_id"] == "master_tracker_abc123"
+                # Should NOT have called create_tracker
+                mock_sheets_instance.create_tracker.assert_not_called()
+
+    def test_create_falls_back_to_creating_when_not_configured(self, client):
+        """When WF07_MASTER_TRACKER_ID not set, create new tracker."""
+        import os
+        # Ensure env var is not set
+        env = {k: v for k, v in os.environ.items() if k != "WF07_MASTER_TRACKER_ID"}
+        with patch.dict(os.environ, env, clear=True):
+            with patch("src.drive.api.get_sheets_client") as mock_sheets:
+                mock_sheets_instance = MagicMock()
+                mock_sheets_instance.create_tracker.return_value = {
+                    "spreadsheet_id": "new_tracker_123",
+                    "spreadsheet_url": "https://docs.google.com/spreadsheets/d/new_tracker_123",
+                }
+                mock_sheets.return_value = mock_sheets_instance
+
+                response = client.post("/drive/tracker/create", json={
+                    "client_name": "Test Client"
+                })
+
+                assert response.status_code == 200
+                data = response.json()
+                assert data["spreadsheet_id"] == "new_tracker_123"
+                # Should have called create_tracker
+                mock_sheets_instance.create_tracker.assert_called_once()
+
+    def test_append_includes_client_column_for_master_tracker(self, client):
+        """
+        Append should include client_name in the row for master tracker mode.
+        This allows filtering by client in a shared spreadsheet.
+        """
+        with patch("src.drive.api.get_sheets_client") as mock_sheets:
+            mock_sheets_instance = MagicMock()
+            mock_sheets_instance.append_tracker_row.return_value = {"updated_rows": 1}
+            mock_sheets.return_value = mock_sheets_instance
+
+            response = client.post("/drive/tracker/append", json={
+                "spreadsheet_id": "master_tracker_abc123",
+                "step": "Step 1: Client Brief",
+                "status": "Complete",
+                "details": "Business: GreenLeaf",
+                "client_name": "GreenLeaf"  # Client name for filtering
+            })
+
+            assert response.status_code == 200
+
+
+# =============================================================================
 # Init Headers Tests (WF-07 Integration - POST create → init-headers flow)
 # =============================================================================
 

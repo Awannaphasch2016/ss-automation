@@ -284,14 +284,31 @@ async def archive_fulfillment(request: ArchiveRequest):
 @router.post("/tracker/create", response_model=TrackerCreateResponse)
 async def create_tracker(request: TrackerCreateRequest):
     """
-    Create a progress tracker spreadsheet for WF-07.
+    Create or return a progress tracker spreadsheet for WF-07.
 
-    Creates a spreadsheet with:
+    Master Tracker Mode (recommended for service accounts):
+    - If WF07_MASTER_TRACKER_ID is set, returns the pre-existing shared spreadsheet
+    - This bypasses service account 0 GB quota limitation
+    - All clients' data appends to the same spreadsheet (filter by Client column)
+
+    Create Mode (requires OAuth or full quota):
+    - Creates a new spreadsheet per client
     - "Progress" sheet with headers: Step, Status, Timestamp, Details, Data_Link
 
     This replaces the n8n Google Sheets "create" node with a single HTTP call.
     """
     try:
+        # Check for Master Tracker mode first
+        master_tracker_id = os.environ.get("WF07_MASTER_TRACKER_ID")
+        if master_tracker_id:
+            logger.info(f"Using master tracker {master_tracker_id} for {request.client_name}")
+            return TrackerCreateResponse(
+                success=True,
+                spreadsheet_id=master_tracker_id,
+                spreadsheet_url=f"https://docs.google.com/spreadsheets/d/{master_tracker_id}/edit",
+            )
+
+        # Fallback: Create new tracker (requires OAuth or full quota)
         sheets = get_sheets_client()
 
         logger.info(f"Creating tracker for {request.client_name}")

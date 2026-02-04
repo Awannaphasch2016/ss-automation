@@ -195,14 +195,37 @@ class TestUpdateDeliverableNodes:
 
 
 class TestPollJobStatusNode:
-    """Validate Poll Job Status node configuration."""
+    """Validate Poll Job Status node configuration.
+
+    Note: Poll Job Status uses HTTP Request node to avoid the 60-second
+    Code node timeout limit in n8n Cloud. HTTP Request nodes have longer
+    configurable timeouts (up to 300s).
+    """
+
+    def test_poll_job_status_is_http_request_node(self, workflow_nodes):
+        """
+        Poll Job Status should be an HTTP Request node.
+
+        Why: Code nodes in n8n Cloud have a 60-second timeout limit.
+        HTTP Request nodes can have longer timeouts (up to 300s),
+        which is needed for polling long-running jobs.
+        """
+        node = find_node_by_name(workflow_nodes, "Poll Job Status")
+
+        if node is None:
+            pytest.skip("Poll Job Status node not found")
+
+        assert node.get("type") == "n8n-nodes-base.httpRequest", (
+            f"Poll Job Status should be an HTTP Request node to avoid 60s Code timeout, "
+            f"got type: {node.get('type')}"
+        )
 
     def test_poll_job_status_has_adequate_timeout(self, workflow_nodes):
         """
-        Poll Job Status should have timeout >= 60s for WF-06 landing page generation.
+        Poll Job Status HTTP Request node should have timeout >= 60s.
 
         Why: WF-06 landing page generation can take 60-180 seconds.
-        A 30s timeout causes premature failure.
+        A short timeout causes premature failure.
         """
         node = find_node_by_name(workflow_nodes, "Poll Job Status")
 
@@ -211,20 +234,18 @@ class TestPollJobStatusNode:
 
         params = node.get("parameters", {})
         options = params.get("options", {})
-        timeout = options.get("timeout", 30000)  # Default 30s
+        timeout = options.get("timeout", 30000)  # Default is 30s
 
-        # Minimum 60s recommended, 180s preferred for safety margin
         assert timeout >= 60000, (
             f"Poll Job Status timeout is {timeout}ms but should be >= 60000ms (60s). "
             f"WF-06 landing page generation can take 60-180 seconds."
         )
 
-    def test_poll_job_status_has_url_configured(self, workflow_nodes):
+    def test_poll_job_status_has_job_status_url(self, workflow_nodes):
         """
-        Poll Job Status should have URL configured (not empty).
+        Poll Job Status HTTP Request node should call job-status endpoint.
 
-        Why: MCP partial updates can accidentally clear the URL field
-        when only updating timeout.
+        Why: Must call the correct endpoint for polling job completion.
         """
         node = find_node_by_name(workflow_nodes, "Poll Job Status")
 
@@ -234,17 +255,10 @@ class TestPollJobStatusNode:
         params = node.get("parameters", {})
         url = params.get("url", "")
 
-        assert url, (
-            f"Poll Job Status has empty URL. "
-            f"This is likely caused by a partial update that cleared the field."
+        # Should reference job-status endpoint
+        assert "job-status" in url, (
+            f"Poll Job Status should call job-status endpoint, got URL: {url}"
         )
-
-        # Should reference job_id from Step 5
-        assert "job_id" in url or "job-status" in url, (
-            f"Poll Job Status URL should reference job_id for status polling, "
-            f"got: {url}"
-        )
-
 
 class TestStep4ExecuteWorkflowNode:
     """
@@ -389,6 +403,101 @@ class TestPrepareStep4DataNode:
         )
 
 
+class TestSaveStepOutputNodes:
+    """
+    Validate Save Step Output nodes reference correct field names.
+
+    Why: Each sub-workflow returns data in a specific field name:
+    - WF-03 returns copy_package (not copy/messaging)
+    - WF-04 returns page_specification
+    - WF-05 returns campaign_package (not campaigns)
+
+    If Save nodes reference wrong fields, data is stored as empty {}.
+    Bug discovered: 2026-02-03 - Step 2 had empty data because it referenced
+    non-existent $json.copy instead of $json.copy_package.
+    """
+
+    EXPECTED_FIELD_MAPPINGS = {
+        "Save Step 2 Output": "copy_package",
+        "Save Step 3 Output": "page_specification",
+        "Save Step 4 Output": "campaign_package",
+    }
+
+    @pytest.mark.parametrize("node_name,expected_field", [
+        ("Save Step 2 Output", "copy_package"),
+        ("Save Step 3 Output", "page_specification"),
+        ("Save Step 4 Output", "campaign_package"),
+    ])
+    def test_save_node_references_correct_field(self, workflow_nodes, node_name, expected_field):
+        """
+        Save Step nodes should reference the correct output field from sub-workflows.
+
+        Why: Sub-workflow output field names must match what Save nodes expect.
+        Mismatch causes data to be stored as empty object {}.
+        """
+        node = find_node_by_name(workflow_nodes, node_name)
+
+        if node is None:
+            pytest.skip(f"{node_name} node not found")
+
+        params = node.get("parameters", {})
+        json_body = params.get("jsonBody", "")
+
+        assert expected_field in json_body, (
+            f"{node_name} should reference '{expected_field}' field, "
+            f"but it's not found in jsonBody. "
+            f"This causes data to be stored as empty {{}}. "
+            f"Current jsonBody: {json_body[:200]}..."
+        )
+
+    def test_save_step2_does_not_reference_wrong_fields(self, workflow_nodes):
+        """
+        Save Step 2 should NOT reference old incorrect field names.
+
+        Bug history: Previously referenced $json.copy and $json.messaging
+        which don't exist. WF-03 returns copy_package.
+        """
+        node = find_node_by_name(workflow_nodes, "Save Step 2 Output")
+
+        if node is None:
+            pytest.skip("Save Step 2 Output node not found")
+
+        params = node.get("parameters", {})
+        json_body = params.get("jsonBody", "")
+
+        # These are the OLD wrong field names
+        wrong_patterns = [".json.copy,", ".json.messaging"]
+
+        for pattern in wrong_patterns:
+            assert pattern not in json_body, (
+                f"Save Step 2 Output references incorrect field pattern '{pattern}'. "
+                f"WF-03 returns copy_package, not separate copy/messaging fields."
+            )
+
+    def test_save_step4_does_not_reference_wrong_fields(self, workflow_nodes):
+        """
+        Save Step 4 should NOT reference old incorrect field names.
+
+        Bug history: Previously referenced $json.campaigns which doesn't exist.
+        WF-05 returns campaign_package.
+        """
+        node = find_node_by_name(workflow_nodes, "Save Step 4 Output")
+
+        if node is None:
+            pytest.skip("Save Step 4 Output node not found")
+
+        params = node.get("parameters", {})
+        json_body = params.get("jsonBody", "")
+
+        # This is the OLD wrong field name
+        wrong_pattern = "campaigns: $json.campaigns"
+
+        assert wrong_pattern not in json_body, (
+            f"Save Step 4 Output references incorrect field 'campaigns'. "
+            f"WF-05 returns campaign_package, not campaigns."
+        )
+
+
 class TestOutputFinalPackageNode:
     """
     Validate Output Final Package includes Meta Ads Manager link.
@@ -447,6 +556,148 @@ class TestOutputFinalPackageNode:
             "Assemble Final Package should construct Meta Ads Manager URL "
             "using business.facebook.com/adsmanager format."
         )
+
+
+class TestStep7MetaAdsContent:
+    """
+    Validate Step 7: Create Meta Ads uses LLM-generated copy from Step 4.
+
+    Why: Step 4 (WF-05) generates rich campaign copy via LLM including:
+    - headline, primary_text, description, cta for Meta ads
+    - targeting, budget, optimization settings
+
+    Step 7 should use this generated content, NOT hardcoded placeholders.
+
+    Bug discovered: 2026-02-03 - Step 7 had hardcoded text:
+    - headline: "Discover Excellence" (generic)
+    - message: "Helping achieve goals with proven solutions." (generic)
+    - description: "Get Your Free Consultation" (generic)
+
+    Should use from campaign_package.meta_ads.ads[0].creative:
+    - headline: LLM-generated (e.g., "Transform Your Austin Yard Today")
+    - primary_text: LLM-generated (contextual pain points)
+    - description: LLM-generated (proof points)
+    """
+
+    # Hardcoded placeholders that should NOT be in Step 7
+    FORBIDDEN_HARDCODED_TEXT = [
+        "Discover Excellence",
+        "Helping achieve goals with proven solutions",
+        "Get Your Free Consultation",
+    ]
+
+    def test_step7_references_step4_campaign_data(self, workflow_nodes):
+        """
+        Step 7 should reference Step 4's campaign_package for ad content.
+
+        Why: Step 4 generates LLM-powered campaign copy. Step 7 must use it.
+        """
+        node = find_node_by_name(workflow_nodes, "Step 7: Create Meta Ads")
+
+        if node is None:
+            pytest.skip("Step 7: Create Meta Ads node not found")
+
+        params = node.get("parameters", {})
+        json_body = params.get("jsonBody", "")
+
+        # Should reference Step 4 output for creative content
+        assert "Step 4" in json_body or "campaign_package" in json_body, (
+            "Step 7 should reference Step 4's campaign_package for ad creative content. "
+            "Currently using hardcoded placeholders instead of LLM-generated copy."
+        )
+
+    def test_step7_does_not_have_hardcoded_headline(self, workflow_nodes):
+        """
+        Step 7 should NOT have hardcoded 'Discover Excellence' headline.
+
+        Why: This is a generic placeholder, not client-specific content.
+        """
+        node = find_node_by_name(workflow_nodes, "Step 7: Create Meta Ads")
+
+        if node is None:
+            pytest.skip("Step 7: Create Meta Ads node not found")
+
+        params = node.get("parameters", {})
+        json_body = params.get("jsonBody", "")
+
+        assert "Discover Excellence" not in json_body, (
+            "Step 7 has hardcoded headline 'Discover Excellence'. "
+            "Should use LLM-generated headline from Step 4: "
+            "$('Step 4: Generate Campaigns').first().json.campaign_package.meta_ads.ads[0].creative.headline"
+        )
+
+    def test_step7_does_not_have_hardcoded_message(self, workflow_nodes):
+        """
+        Step 7 should NOT have hardcoded generic message.
+
+        Why: "Helping achieve goals with proven solutions" is meaningless.
+        Should use LLM-generated primary_text that addresses client pain points.
+        """
+        node = find_node_by_name(workflow_nodes, "Step 7: Create Meta Ads")
+
+        if node is None:
+            pytest.skip("Step 7: Create Meta Ads node not found")
+
+        params = node.get("parameters", {})
+        json_body = params.get("jsonBody", "")
+
+        assert "Helping achieve goals" not in json_body, (
+            "Step 7 has hardcoded message 'Helping achieve goals with proven solutions'. "
+            "Should use LLM-generated primary_text from Step 4: "
+            "$('Step 4: Generate Campaigns').first().json.campaign_package.meta_ads.ads[0].creative.primary_text"
+        )
+
+    def test_step7_does_not_have_hardcoded_description(self, workflow_nodes):
+        """
+        Step 7 should NOT have hardcoded 'Get Your Free Consultation' description.
+
+        Why: Description should be proof points from client brief.
+        """
+        node = find_node_by_name(workflow_nodes, "Step 7: Create Meta Ads")
+
+        if node is None:
+            pytest.skip("Step 7: Create Meta Ads node not found")
+
+        params = node.get("parameters", {})
+        json_body = params.get("jsonBody", "")
+
+        # Allow "Free Consultation" in CTA but not in description field
+        # Check if it's in the description key specifically
+        assert "'description': 'Get Your Free Consultation'" not in json_body and \
+               "description: 'Get Your Free Consultation'" not in json_body, (
+            "Step 7 has hardcoded description 'Get Your Free Consultation'. "
+            "Should use LLM-generated description from Step 4: "
+            "$('Step 4: Generate Campaigns').first().json.campaign_package.meta_ads.ads[0].creative.description"
+        )
+
+    def test_step7_uses_dynamic_campaign_name(self, workflow_nodes):
+        """
+        Step 7 should use campaign name from Step 4, not hardcoded pattern.
+
+        Why: Step 4 generates contextual campaign names like
+        "GreenLeaf Landscaping - Austin Premium Services"
+        instead of generic "{client} - Lead Gen"
+        """
+        node = find_node_by_name(workflow_nodes, "Step 7: Create Meta Ads")
+
+        if node is None:
+            pytest.skip("Step 7: Create Meta Ads node not found")
+
+        params = node.get("parameters", {})
+        json_body = params.get("jsonBody", "")
+
+        # Should reference Step 4's campaign name OR use dynamic generation
+        # The issue is hardcoded "Lead Gen" suffix
+        if "campaign_package" in json_body and "meta_ads" in json_body:
+            # Good - using Step 4 data
+            pass
+        else:
+            # Check for hardcoded pattern
+            assert "' - Lead Gen'" not in json_body, (
+                "Step 7 has hardcoded campaign name pattern '- Lead Gen'. "
+                "Should use campaign name from Step 4: "
+                "$('Step 4: Generate Campaigns').first().json.campaign_package.meta_ads.campaign.name"
+            )
 
 
 class TestWorkflowValidation:

@@ -53,11 +53,10 @@ def canonical_client_name(canonical_brief):
 
 @pytest.fixture
 def canonical_webhook_input(canonical_client_name):
-    """Simulate canonical WF-07 webhook input."""
+    """Simulate canonical WF-07 webhook input (real processing mode)."""
     return {
         "client_name": canonical_client_name,
-        "call_recording_url": "https://storage.googleapis.com/ss-demo/greenleaf-call.mp3",
-        "test_run": True
+        "call_recording_url": "https://storage.googleapis.com/ss-demo/greenleaf-call.mp3"
     }
 
 
