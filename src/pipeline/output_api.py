@@ -209,6 +209,185 @@ async def generate_page_spec_mock(request: dict):
     }
 
 
+@router.post("/generate/campaigns")
+async def generate_campaigns_mock(request: dict):
+    """
+    Mock endpoint for campaign generation (Step 4).
+
+    Replaces WF-05's LLM calls to localhost:11434.
+    Returns complete campaign structures for Meta + Google + Tracking.
+
+    This matches WF-05's "Output Campaign Package" node structure.
+    """
+    client_name = request.get("client_name", "Demo Client")
+    client_brief = request.get("client_brief", {})
+    copy_package = request.get("copy_package", {})
+
+    logger.info(f"[MOCK] Generating campaign structures for {client_name}")
+
+    # Extract business context for realistic mock data
+    industry = client_brief.get("industry", "Business Services")
+    persona = client_brief.get("primary_persona", "target customers")
+    core_promise = client_brief.get("core_promise", "quality service")
+
+    # Generate Meta campaign structure
+    meta_campaign = {
+        "campaign": {
+            "name": f"{client_name} - Conversions Campaign",
+            "objective": "CONVERSIONS",
+            "budget_optimization": "CBO",
+            "daily_budget": 50
+        },
+        "ad_sets": [
+            {
+                "name": f"{client_name} - {persona}",
+                "targeting": {
+                    "age_min": 25,
+                    "age_max": 65,
+                    "genders": ["all"],
+                    "interests": [industry.lower(), "home improvement", "quality services"],
+                    "custom_audiences": []
+                },
+                "placements": ["facebook_feed", "instagram_feed", "instagram_stories"],
+                "optimization_goal": "CONVERSIONS"
+            }
+        ],
+        "ads": [
+            {
+                "name": f"{client_name} - Primary Ad",
+                "ad_set": f"{client_name} - {persona}",
+                "creative": {
+                    "primary_text": core_promise,
+                    "headline": f"Transform Your {industry}",
+                    "description": f"Trusted by {persona}",
+                    "cta": "LEARN_MORE"
+                }
+            },
+            {
+                "name": f"{client_name} - Social Proof Ad",
+                "ad_set": f"{client_name} - {persona}",
+                "creative": {
+                    "primary_text": f"Join thousands of satisfied customers",
+                    "headline": f"Why Choose {client_name}?",
+                    "description": "See the difference quality makes",
+                    "cta": "GET_QUOTE"
+                }
+            }
+        ]
+    }
+
+    # Generate Google campaign structure
+    google_campaign = {
+        "campaign": {
+            "name": f"{client_name} - Search Campaign",
+            "type": "SEARCH",
+            "bidding_strategy": "MAX_CONVERSIONS",
+            "daily_budget": 50
+        },
+        "ad_groups": [
+            {
+                "name": f"{client_name} - Brand",
+                "keywords": {
+                    "exact": [client_name.lower()],
+                    "phrase": [f"{industry.lower()} services", f"{industry.lower()} near me"],
+                    "broad": [industry.lower()]
+                },
+                "negative_keywords": ["free", "cheap", "diy"]
+            },
+            {
+                "name": f"{client_name} - Services",
+                "keywords": {
+                    "exact": [f"professional {industry.lower()}"],
+                    "phrase": [f"best {industry.lower()}", f"top {industry.lower()}"],
+                    "broad": [f"{industry.lower()} company"]
+                },
+                "negative_keywords": ["jobs", "careers", "salary"]
+            }
+        ],
+        "responsive_search_ads": [
+            {
+                "ad_group": f"{client_name} - Brand",
+                "headlines": [
+                    f"{client_name} - Official Site",
+                    core_promise[:30] if len(core_promise) > 30 else core_promise,
+                    f"Trusted {industry} Experts",
+                    f"Get a Free Quote Today"
+                ],
+                "descriptions": [
+                    f"Professional {industry} services you can trust. Contact us today!",
+                    f"Serving {persona} with quality and care. See why customers love us."
+                ],
+                "final_url": f"https://{client_name.lower().replace(' ', '-')}.com"
+            }
+        ],
+        "extensions": {
+            "sitelinks": [
+                {"text": "About Us", "url": "/about"},
+                {"text": "Services", "url": "/services"},
+                {"text": "Contact", "url": "/contact"},
+                {"text": "Reviews", "url": "/reviews"}
+            ],
+            "callouts": ["Free Estimates", "Licensed & Insured", "Satisfaction Guaranteed"],
+            "structured_snippets": {
+                "header": "Services",
+                "values": [industry, "Consultation", "Maintenance"]
+            }
+        }
+    }
+
+    # Generate tracking setup
+    tracking_setup = {
+        "meta_pixel": {
+            "standard_events": ["PageView", "ViewContent", "Lead", "Purchase"],
+            "custom_events": ["FormStart", "FormComplete", "PhoneClick"],
+            "parameters": {
+                "content_category": industry,
+                "content_name": client_name
+            }
+        },
+        "google_tag": {
+            "conversion_actions": [
+                {"name": "Lead Form Submit", "category": "LEAD", "value": 50},
+                {"name": "Phone Call", "category": "LEAD", "value": 75},
+                {"name": "Purchase", "category": "PURCHASE", "value": 0}
+            ],
+            "enhanced_conversions": True
+        },
+        "utm_templates": {
+            "meta": "utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.name}}",
+            "google": "utm_source=google&utm_medium=cpc&utm_campaign={{campaign.name}}"
+        },
+        "landing_page_tracking": {
+            "scroll_depth": True,
+            "form_interactions": True,
+            "cta_clicks": True
+        }
+    }
+
+    # Summary for quick reference
+    summary = {
+        "meta_ad_sets": len(meta_campaign["ad_sets"]),
+        "meta_ads": len(meta_campaign["ads"]),
+        "google_ad_groups": len(google_campaign["ad_groups"]),
+        "google_rsas": len(google_campaign["responsive_search_ads"])
+    }
+
+    # Return structure matching WF-05's "Output Campaign Package" node
+    return {
+        "success": True,
+        "status": "success",
+        "workflow": "WF-05: Everything → Campaign Structure",
+        "client_name": client_name,
+        "generated_at": datetime.now().isoformat(),
+        "campaign_package": {
+            "meta_ads": meta_campaign,
+            "google_ads": google_campaign,
+            "tracking": tracking_setup
+        },
+        "summary": summary
+    }
+
+
 @router.post("/generate/landing-page")
 async def generate_landing_page_mock(request: dict):
     """
@@ -300,6 +479,22 @@ async def create_meta_ads_mock(request: dict):
         "status": "PAUSED",
         "message": "Ads created in PAUSED state for review",
     }
+
+
+@router.post("/mock-slack")
+async def mock_slack_notification(request: dict):
+    """
+    Mock Slack webhook endpoint for local testing.
+
+    Accepts any payload and returns success.
+    Logs the message for debugging.
+    """
+    text = request.get("text", "No message")
+    # Extract first line as summary
+    summary = text.split("\n")[0][:80] if text else "Empty"
+    logger.info(f"[MOCK SLACK] {summary}")
+
+    return {"ok": True}
 
 
 @router.get("/client/{client_name}")

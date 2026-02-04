@@ -263,3 +263,145 @@ class TestWF07OutputContract:
             response = client.get(f"/output/step/{step}/{client_name}")
             assert response.status_code == 200
             assert response.json()["step"] == step
+
+
+# =============================================================================
+# Mock Generation Endpoint Tests (Step 4: Campaign Generation)
+# =============================================================================
+
+class TestStep4CampaignGenerationMock:
+    """
+    Tests for /output/generate/campaigns endpoint.
+
+    This mock replaces WF-05's LLM calls to localhost:11434.
+    Returns realistic campaign structures for Meta + Google + Tracking.
+    """
+
+    def test_generate_campaigns_returns_success(self, client):
+        """Should return success with campaign package."""
+        response = client.post("/output/generate/campaigns", json={
+            "client_name": "GreenLeaf Landscaping",
+            "client_brief": {
+                "business_name": "GreenLeaf Landscaping",
+                "industry": "Landscaping Services",
+                "core_promise": "Transform your yard"
+            },
+            "copy_package": {
+                "meta_ad_variations": [
+                    {"headline": "Test Headline", "primary_text": "Test text"}
+                ]
+            }
+        })
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["success"] is True
+        assert data["client_name"] == "GreenLeaf Landscaping"
+
+    def test_generate_campaigns_has_meta_structure(self, client):
+        """Should return Meta campaign structure."""
+        response = client.post("/output/generate/campaigns", json={
+            "client_name": "GreenLeaf Landscaping",
+            "client_brief": {"industry": "Landscaping"},
+            "copy_package": {}
+        })
+
+        assert response.status_code == 200
+        data = response.json()
+
+        # Verify Meta campaign structure
+        assert "campaign_package" in data
+        meta = data["campaign_package"]["meta_ads"]
+        assert "campaign" in meta
+        assert "ad_sets" in meta
+        assert "ads" in meta
+        assert meta["campaign"]["objective"] in ["CONVERSIONS", "TRAFFIC", "AWARENESS"]
+
+    def test_generate_campaigns_has_google_structure(self, client):
+        """Should return Google campaign structure."""
+        response = client.post("/output/generate/campaigns", json={
+            "client_name": "GreenLeaf Landscaping",
+            "client_brief": {"industry": "Landscaping"},
+            "copy_package": {}
+        })
+
+        assert response.status_code == 200
+        data = response.json()
+
+        # Verify Google campaign structure
+        google = data["campaign_package"]["google_ads"]
+        assert "campaign" in google
+        assert "ad_groups" in google
+        assert "responsive_search_ads" in google
+        assert google["campaign"]["type"] in ["SEARCH", "DISPLAY", "PMAX"]
+
+    def test_generate_campaigns_has_tracking_setup(self, client):
+        """Should return tracking configuration."""
+        response = client.post("/output/generate/campaigns", json={
+            "client_name": "GreenLeaf Landscaping",
+            "client_brief": {"industry": "Landscaping"},
+            "copy_package": {}
+        })
+
+        assert response.status_code == 200
+        data = response.json()
+
+        # Verify tracking setup
+        tracking = data["campaign_package"]["tracking"]
+        assert "meta_pixel" in tracking
+        assert "google_tag" in tracking
+        assert "utm_templates" in tracking
+
+    def test_generate_campaigns_has_summary(self, client):
+        """Should return summary with counts."""
+        response = client.post("/output/generate/campaigns", json={
+            "client_name": "GreenLeaf Landscaping",
+            "client_brief": {"industry": "Landscaping"},
+            "copy_package": {}
+        })
+
+        assert response.status_code == 200
+        data = response.json()
+
+        # Verify summary
+        assert "summary" in data
+        summary = data["summary"]
+        assert "meta_ad_sets" in summary
+        assert "meta_ads" in summary
+        assert "google_ad_groups" in summary
+        assert "google_rsas" in summary
+
+    def test_generate_campaigns_contract_wf05(self, client):
+        """
+        Contract test: Response matches WF-05 executeWorkflow expected output.
+
+        WF-07's Save Step 4 Output expects this structure from WF-05.
+        """
+        response = client.post("/output/generate/campaigns", json={
+            "client_name": "GreenLeaf Landscaping",
+            "client_brief": {
+                "business_name": "GreenLeaf Landscaping",
+                "industry": "Landscaping Services",
+                "primary_persona": "Affluent homeowners 40-65",
+                "core_promise": "Transform your yard"
+            },
+            "copy_package": {
+                "meta_ad_variations": [
+                    {"headline": "Transform Your Yard", "primary_text": "Expert landscaping"}
+                ]
+            },
+            "page_spec": {
+                "sections": ["hero", "features", "testimonials"]
+            }
+        })
+
+        assert response.status_code == 200
+        data = response.json()
+
+        # Contract: WF-05 Output Campaign Package node structure
+        assert data["status"] == "success"
+        assert data["workflow"] == "WF-05: Everything → Campaign Structure"
+        assert "client_name" in data
+        assert "generated_at" in data
+        assert "campaign_package" in data
+        assert "summary" in data
