@@ -65,6 +65,10 @@ app.include_router(drive_router)
 from src.api.secrets import router as secrets_router
 app.include_router(secrets_router)
 
+# Pipeline Output API (WF-07 step output storage)
+from src.pipeline.output_api import router as output_router
+app.include_router(output_router)
+
 
 # =============================================================================
 # Root endpoints
@@ -80,6 +84,10 @@ async def root():
         "endpoints": {
             "/drive/archive": "POST - Archive client fulfillment to Google Drive",
             "/drive/health": "GET - Check Drive/Sheets API connectivity",
+            "/drive/tracker/create": "POST - Create progress tracker spreadsheet",
+            "/drive/tracker/append": "POST - Append row to tracker",
+            "/output/store": "POST - Store step output",
+            "/output/step/{step}/{client}": "GET - Retrieve step output",
             "/secrets/{name}": "GET - Fetch secret from Doppler (whitelist-based)",
             "/secrets/health": "GET - Check Doppler connectivity",
             "/health": "GET - Overall API health",

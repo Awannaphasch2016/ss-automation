@@ -214,41 +214,58 @@ class GoogleDriveClient:
 # Factory function
 # =============================================================================
 
-def _get_credentials_file_path() -> str:
+def _get_credentials() -> tuple[str, bool]:
     """
-    Get Google service account credentials file path from environment.
+    Get Google service account credentials from environment.
 
-    Environment variable:
-        GOOGLE_SERVICE_CREDENTIALS_FILE: Absolute path to service account JSON file
+    Supports two modes:
+    1. File path (GOOGLE_SERVICE_CREDENTIALS_FILE): Path to JSON file
+    2. JSON string (GOOGLE_SERVICE_ACCOUNT_JSON): Inline JSON from Doppler
 
     Returns:
-        Path to service account JSON file
+        Tuple of (credentials_source, is_json_string)
+        - If file path: (path, False)
+        - If JSON string: (json_string, True)
 
     Raises:
-        ValueError: If GOOGLE_SERVICE_CREDENTIALS_FILE not set or file doesn't exist
+        ValueError: If no credentials configured
     """
     import os
     from pathlib import Path
 
-    file_path = os.environ.get("GOOGLE_SERVICE_CREDENTIALS_FILE")
-    if not file_path:
-        raise ValueError(
-            "GOOGLE_SERVICE_CREDENTIALS_FILE not configured. "
-            "Set it in Doppler to point to service account JSON file."
-        )
+    # Priority 1: Check for file path
+    file_path = os.environ.get("GOOGLE_SERVICE_CREDENTIALS_FILE", "")
+    if file_path:
+        path = Path(file_path)
+        if path.exists():
+            return str(path), False
+        # File specified but doesn't exist - continue to check JSON string
 
-    path = Path(file_path)
-    if not path.exists():
-        raise FileNotFoundError(
-            f"Google service account file not found: {file_path}. "
-            "Verify file exists and path is correct in Doppler."
-        )
+    # Priority 2: Check for JSON string (Doppler style)
+    json_string = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "")
+    if json_string:
+        return json_string, True
 
-    return str(path)
+    # Neither configured
+    raise ValueError(
+        "Google service account credentials not configured. "
+        "Set GOOGLE_SERVICE_CREDENTIALS_FILE (path) or "
+        "GOOGLE_SERVICE_ACCOUNT_JSON (JSON string) in environment."
+    )
+
+
+def _create_credentials_from_json_string(json_string: str):
+    """Create credentials object from JSON string."""
+    credentials = service_account.Credentials.from_service_account_info(
+        json.loads(json_string),
+        scopes=SCOPES,
+    )
+    return credentials
 
 
 def create_drive_client(
     credentials_file: str = None,
+    credentials_json: str = None,
     parent_folder_id: str = None,
 ) -> GoogleDriveClient:
     """
@@ -256,16 +273,13 @@ def create_drive_client(
 
     Args:
         credentials_file: Optional explicit path to service account JSON
+        credentials_json: Optional JSON string for service account
         parent_folder_id: Optional explicit folder ID (uses config if not provided)
 
     Returns:
         Configured GoogleDriveClient instance
     """
     import os
-
-    # Get credentials file path from environment
-    if credentials_file is None:
-        credentials_file = _get_credentials_file_path()
 
     # Get parent folder ID from environment
     if parent_folder_id is None:
@@ -276,7 +290,68 @@ def create_drive_client(
                 "Set it in Doppler after sharing folder with service account."
             )
 
-    return GoogleDriveClient(
-        credentials_file=credentials_file,
-        parent_folder_id=parent_folder_id,
-    )
+    # If explicit credentials provided, use them
+    if credentials_file:
+        return GoogleDriveClient(
+            credentials_file=credentials_file,
+            parent_folder_id=parent_folder_id,
+        )
+
+    if credentials_json:
+        return GoogleDriveClientFromJson(
+            credentials_json=credentials_json,
+            parent_folder_id=parent_folder_id,
+        )
+
+    # Auto-detect from environment
+    creds_source, is_json = _get_credentials()
+
+    if is_json:
+        return GoogleDriveClientFromJson(
+            credentials_json=creds_source,
+            parent_folder_id=parent_folder_id,
+        )
+    else:
+        return GoogleDriveClient(
+            credentials_file=creds_source,
+            parent_folder_id=parent_folder_id,
+        )
+
+
+class GoogleDriveClientFromJson(GoogleDriveClient):
+    """
+    Google Drive client initialized from JSON string instead of file.
+
+    Used when credentials are stored in Doppler as JSON string.
+    """
+
+    def __init__(self, credentials_json: str, parent_folder_id: str):
+        """
+        Initialize from JSON string.
+
+        Args:
+            credentials_json: Service account JSON as string
+            parent_folder_id: ID of parent folder
+        """
+        if not credentials_json:
+            raise ValueError(
+                "Google Drive credentials JSON is required. "
+                "Set GOOGLE_SERVICE_ACCOUNT_JSON in Doppler"
+            )
+
+        if not parent_folder_id:
+            raise ValueError(
+                "Parent folder ID is required. "
+                "Set GOOGLE_DRIVE_PARENT_FOLDER_ID in Doppler"
+            )
+
+        self.parent_folder_id = parent_folder_id
+
+        # Build credentials from JSON string
+        credentials = service_account.Credentials.from_service_account_info(
+            json.loads(credentials_json),
+            scopes=SCOPES,
+        )
+
+        # Build Drive API service
+        self._service = build("drive", "v3", credentials=credentials)
