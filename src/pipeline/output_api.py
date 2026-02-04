@@ -158,9 +158,29 @@ async def generate_copy_mock(request: dict):
 
     In production, this would call WF-03 or an LLM service.
     For local testing, returns stub data.
+
+    Accepts client_brief as either:
+    - string: Raw brief text (from webhook)
+    - dict: Structured brief with industry, core_promise, etc.
     """
     client_name = request.get("client_name", "Demo Client")
-    client_brief = request.get("client_brief", {})
+    client_brief_raw = request.get("client_brief", {})
+
+    # Normalize client_brief to dict format
+    if isinstance(client_brief_raw, str):
+        # String brief - extract what we can or use defaults
+        client_brief = {
+            "raw_brief": client_brief_raw,
+            "industry": "Business Services",
+            "core_promise": client_brief_raw[:100] if client_brief_raw else "Quality service",
+            "primary_persona": "target customers",
+            "pain_points": ["common challenges"],
+            "proof_points": ["500+ satisfied customers"],
+            "unique_mechanism": "our proven approach",
+            "business_name": client_name,
+        }
+    else:
+        client_brief = client_brief_raw if client_brief_raw else {}
 
     logger.info(f"[MOCK] Generating copy package for {client_name}")
 
@@ -220,10 +240,25 @@ async def generate_campaigns_mock(request: dict):
     Returns complete campaign structures for Meta + Google + Tracking.
 
     This matches WF-05's "Output Campaign Package" node structure.
+
+    Accepts client_brief as either:
+    - string: Raw brief text (from webhook)
+    - dict: Structured brief with industry, core_promise, etc.
     """
     client_name = request.get("client_name", "Demo Client")
-    client_brief = request.get("client_brief", {})
+    client_brief_raw = request.get("client_brief", {})
     copy_package = request.get("copy_package", {})
+
+    # Normalize client_brief to dict format
+    if isinstance(client_brief_raw, str):
+        client_brief = {
+            "raw_brief": client_brief_raw,
+            "industry": "Business Services",
+            "core_promise": client_brief_raw[:100] if client_brief_raw else "quality service",
+            "primary_persona": "target customers",
+        }
+    else:
+        client_brief = client_brief_raw if client_brief_raw else {}
 
     logger.info(f"[MOCK] Generating campaign structures for {client_name}")
 
@@ -443,22 +478,104 @@ async def get_job_status(job_id: str):
 
 
 @router.post("/deploy/landing-page")
-async def deploy_landing_page_mock(request: dict):
+async def deploy_landing_page(request: dict):
     """
-    Mock endpoint for Vercel deployment (Step 6).
+    Generate and deploy landing page (Step 6).
+
+    Uses real LLM-based landing page generator when OPENROUTER_API_KEY is configured.
+    Falls back to mock mode when credentials are missing.
+
+    Required Doppler secrets for live mode:
+    - OPENROUTER_API_KEY
+
+    Request body:
+    - client_name: Client/business name
+    - client_brief: Client brief from Step 1 (optional)
+    - copy_package: Copy package from Step 2 (optional)
+    - page_spec: Page spec from Step 3 (optional)
     """
+    from src.config import OPENROUTER_API_KEY
+
     client_name = request.get("client_name", "Demo Client")
+    client_brief = request.get("client_brief", {})
+    copy_package = request.get("copy_package", {})
+    page_spec = request.get("page_spec", {})
 
-    logger.info(f"[MOCK] Deploying landing page for {client_name}")
+    # Try real landing page generator
+    if OPENROUTER_API_KEY:
+        try:
+            from src.fulfillment.wf06_generate_landing import run_auto4_code
 
-    # Generate mock deployment URL
+            logger.info(f"[LIVE] Generating landing page for {client_name}")
+
+            # Extract design tokens from page_spec or use defaults
+            design_tokens = page_spec.get("design_tokens", {
+                "colors": {"primary": "#2563eb", "secondary": "#10b981", "accent": "#f59e0b"},
+                "typography": {"heading": "Inter", "body": "Inter"},
+            })
+
+            # Extract landing page copy or use defaults
+            landing_page_copy = copy_package.get("landing_page_copy", {
+                "hero_headline": f"Welcome to {client_name}",
+                "hero_subtext": "Your trusted partner",
+                "cta_text": "Get Started",
+            })
+
+            # Build brief summary for context
+            brief_summary = ""
+            if client_brief:
+                parts = []
+                if industry := client_brief.get("industry"):
+                    parts.append(f"Industry: {industry}")
+                if persona := client_brief.get("primary_persona"):
+                    parts.append(f"Target: {persona}")
+                if promise := client_brief.get("core_promise"):
+                    parts.append(f"Promise: {promise}")
+                brief_summary = "\n".join(parts)
+
+            # Generate real landing page
+            result = run_auto4_code(
+                client_name=client_name,
+                design_tokens=design_tokens,
+                landing_page_copy=landing_page_copy,
+                brief=client_brief if client_brief else None,
+                save_local=True,
+            )
+
+            logger.info(f"[LIVE] Landing page generated: {result.local_path}")
+
+            return {
+                "success": True,
+                "local_path": result.local_path,
+                "html": result.page.html_code,  # Return HTML for WF-06b deployment
+                "html_size": len(result.page.html_code),
+                "model": result.page.model,
+                "tokens_used": result.page.tokens,
+                "deployment_url": f"file://{result.local_path}",  # Local file URL
+                "status": "completed",  # Match polling pattern expectation
+                "mode": "live",
+            }
+        except Exception as e:
+            logger.error(f"[LIVE] Landing page generation failed: {e}")
+            logger.info(f"[FALLBACK] Falling back to mock mode for {client_name}")
+
+    # Mock mode when credentials not configured or generation fails
+    logger.info(f"[MOCK] Generating mock landing page for {client_name}")
+
     slug = client_name.lower().replace(" ", "-")
+    mock_html = f"""<!DOCTYPE html>
+<html><head><title>{client_name}</title></head>
+<body><h1>Welcome to {client_name}</h1><p>Mock landing page</p></body>
+</html>"""
 
     return {
         "success": True,
+        "html": mock_html,  # Return HTML for WF-06b deployment
+        "html_size": len(mock_html),
         "deployment_url": f"https://{slug}.vercel.app",
         "deployment_id": f"dpl_{slug[:8]}",
-        "status": "ready",
+        "status": "completed",  # Match polling pattern expectation
+        "mode": "mock",
     }
 
 

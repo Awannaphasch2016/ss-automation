@@ -624,3 +624,120 @@ n8n_update_partial_workflow({
 ```
 
 **See**: [/beautify-workflow command](../../commands/beautify-workflow.md) for full implementation.
+
+---
+
+## n8n Instance Switching (Local vs Cloud)
+
+Switch between multiple n8n instances (local development, cloud production) without manually editing config files.
+
+### Architecture
+
+```
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│ n8n-switch CLI  │────>│ ~/.config/      │────>│ n8n-mcp-launcher│
+│ (set target)    │     │ n8n-target      │     │ (read target)   │
+└─────────────────┘     └─────────────────┘     └────────┬────────┘
+                                                         │
+                                                         ▼
+                                              ┌─────────────────────┐
+                                              │   Doppler Config    │
+                                              ├─────────────────────┤
+                                              │ dev_anak → local    │
+                                              │ dev      → cloud    │
+                                              └────────┬────────────┘
+                                                       │
+                                                       ▼
+                                              ┌─────────────────────┐
+                                              │     n8n MCP         │
+                                              │ (loaded with creds) │
+                                              └─────────────────────┘
+```
+
+### Available Instances
+
+| Target | Doppler Config | n8n URL |
+|--------|----------------|---------|
+| `local` | `dev_anak` | `http://localhost:5678/api/v1` |
+| `cloud` | `dev` | `https://anakwannaphaschaiyong.app.n8n.cloud/api/v1` |
+
+### Switching Commands
+
+```bash
+# Switch to local n8n (for development, Two-Layer testing)
+n8n-switch local
+
+# Switch to cloud n8n (for production workflows)
+n8n-switch cloud
+
+# Check current target
+n8n-switch status
+
+# List all available targets
+n8n-switch list
+```
+
+### After Switching
+
+**Restart Claude Code** to pick up the new n8n target. The MCP server reads credentials from Doppler on startup.
+
+### Components
+
+| File | Purpose |
+|------|---------|
+| `~/.local/bin/n8n-switch` | CLI to switch between targets |
+| `~/.local/bin/n8n-mcp-launcher` | Wrapper that reads target and launches n8n-mcp with Doppler creds |
+| `~/.config/n8n-target` | Persists selected target (contains `dev_anak` or `dev`) |
+| `.mcp.json` (project) | MCP config uses launcher instead of hardcoded creds |
+
+### Why Switch?
+
+| Use Case | Target |
+|----------|--------|
+| Developing/testing Two-Layer Architecture | `local` |
+| Testing Python FastAPI integration | `local` |
+| Modifying production workflows | `cloud` |
+| Debugging production executions | `cloud` |
+| Offline development | `local` |
+
+### Local n8n Setup
+
+If local n8n isn't running:
+
+```bash
+cd ~/n8n-local
+docker compose up -d
+
+# Verify running
+curl http://localhost:5678/
+```
+
+**See**: `.claude/research/2026-02-04-self-hosted-n8n-setup.md` for full setup guide.
+
+### Adding New Instances
+
+To add a new n8n instance (e.g., staging):
+
+1. **Create Doppler config**:
+   ```bash
+   doppler configs create stg_n8n -p ss-automation
+   doppler secrets set N8N_API_URL="https://staging.n8n.example.com/api/v1" \
+     N8N_API_KEY="..." --config stg_n8n -p ss-automation
+   ```
+
+2. **Update n8n-switch script** (`~/.local/bin/n8n-switch`):
+   ```bash
+   staging|stg_n8n)
+       echo "stg_n8n" > "$TARGET_FILE"
+       echo "✓ Switched to STAGING n8n"
+       ;;
+   ```
+
+3. **Update n8n-mcp-launcher** (`~/.local/bin/n8n-mcp-launcher`):
+   ```bash
+   staging|stg_n8n)
+       DOPPLER_CONFIG="stg_n8n"
+       ;;
+   ```
+
+4. **Restart Claude Code** to apply changes.

@@ -405,3 +405,78 @@ class TestStep4CampaignGenerationMock:
         assert "generated_at" in data
         assert "campaign_package" in data
         assert "summary" in data
+
+
+# =============================================================================
+# Step 6: Landing Page Generation Endpoint Tests
+# =============================================================================
+
+class TestStep6LandingPageGeneration:
+    """
+    Tests for /output/deploy/landing-page endpoint.
+
+    Uses real LLM-based landing page generator when OPENROUTER_API_KEY is configured.
+    Falls back to mock mode when credentials are missing.
+    """
+
+    def test_deploy_landing_page_returns_success(self, client):
+        """Should return success regardless of mode."""
+        response = client.post("/output/deploy/landing-page", json={
+            "client_name": "Test Client"
+        })
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["success"] is True
+        assert "mode" in data  # Should indicate live or mock
+
+    def test_deploy_landing_page_mock_mode_structure(self, client):
+        """Mock mode should return expected structure."""
+        import os
+        from unittest.mock import patch
+
+        # Force mock mode by removing API key
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": ""}, clear=False):
+            # Need to reimport to pick up the change
+            import importlib
+            import src.config
+            importlib.reload(src.config)
+
+            response = client.post("/output/deploy/landing-page", json={
+                "client_name": "GreenLeaf Landscaping"
+            })
+
+            assert response.status_code == 200
+            data = response.json()
+            assert data["success"] is True
+            assert data["mode"] == "mock"
+            assert "deployment_url" in data
+            assert "greenleaf-landscaping" in data["deployment_url"].lower()
+
+    def test_deploy_landing_page_accepts_full_payload(self, client):
+        """Should accept full payload with brief, copy, and spec."""
+        response = client.post("/output/deploy/landing-page", json={
+            "client_name": "GreenLeaf Landscaping",
+            "client_brief": {
+                "industry": "Landscaping Services",
+                "primary_persona": "Affluent homeowners",
+                "core_promise": "Transform your yard"
+            },
+            "copy_package": {
+                "landing_page_copy": {
+                    "hero_headline": "Transform Your Outdoor Space",
+                    "hero_subtext": "Premium landscaping design",
+                    "cta_text": "Get Free Quote"
+                }
+            },
+            "page_spec": {
+                "design_tokens": {
+                    "colors": {"primary": "#2d5a27", "secondary": "#8bc34a"},
+                    "typography": {"heading": "Playfair Display", "body": "Open Sans"}
+                }
+            }
+        })
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["success"] is True
