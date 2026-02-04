@@ -21,8 +21,7 @@
       "age_min": 30,
       "age_max": 65,
       "interests": [
-        { "id": "6003107902433", "name": "Home improvement" },
-        { "id": "6003273925817", "name": "Gardening" }
+        { "id": "6003139266461", "name": "Luxury real estate" }
       ]
     }
   },
