@@ -27,6 +27,41 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
+# Default fallback image for Meta Ads when LLM-generated URLs are invalid
+# Using a Wikipedia Commons image that is publicly accessible and not blocked by robots.txt
+# IMPORTANT: URL must NOT contain special characters like parentheses as Meta API has issues with them
+DEFAULT_AD_IMAGE_URL = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Camponotus_flavomarginatus_ant.jpg/1200px-Camponotus_flavomarginatus_ant.jpg"
+
+# Known invalid image URL patterns that should trigger fallback
+INVALID_IMAGE_PATTERNS = [
+    "placeholder.com",
+    "example.com",
+    "via.placeholder",
+    "placehold.it",
+    "dummyimage.com",
+    "picsum.photos",  # Redirects and may be blocked
+]
+
+
+def validate_image_url(url: str) -> str:
+    """
+    Validate and potentially fix an image URL for Meta Ads.
+
+    Returns the original URL if valid, or DEFAULT_AD_IMAGE_URL if invalid.
+    """
+    if not url:
+        logger.info("No image URL provided, using default")
+        return DEFAULT_AD_IMAGE_URL
+
+    # Check for known invalid patterns
+    url_lower = url.lower()
+    for pattern in INVALID_IMAGE_PATTERNS:
+        if pattern in url_lower:
+            logger.warning(f"Invalid image URL pattern '{pattern}' detected, using default")
+            return DEFAULT_AD_IMAGE_URL
+
+    return url
+
 
 @dataclass
 class MetaAdsConfig:
@@ -332,17 +367,19 @@ class MetaAdsClient:
         self,
         client_name: str,
         landing_page_url: str,
-        campaign_data: Optional[dict] = None,
+        campaign_data: dict,
     ) -> dict:
         """
         Create a complete campaign bundle: Campaign → Ad Set → Creative → Ad.
 
         This is the main entry point for WF-07 Step 7.
+        Step 4 provides ALL required fields - this method just executes.
+        No hardcoded defaults - if required data is missing, we raise an error.
 
         Args:
             client_name: Client/business name
             landing_page_url: Landing page URL for ads
-            campaign_data: Optional campaign structure from Step 4
+            campaign_data: Campaign structure from Step 4 (REQUIRED)
 
         Returns:
             dict with all created IDs and Ads Manager URL
@@ -353,53 +390,103 @@ class MetaAdsClient:
         if not page_id:
             raise ValueError("META_PAGE_ID required for creating ads")
 
-        # Extract data from campaign_data or use defaults
-        meta_config = campaign_data.get("meta_ads", {}) if campaign_data else {}
-        campaign_config = meta_config.get("campaign", {})
-        ad_sets_config = meta_config.get("ad_sets", [{}])
-        ads_config = meta_config.get("ads", [{}])
+        # Extract meta_ads structure (required)
+        if not campaign_data:
+            raise ValueError("campaign_data is required. Step 4 must provide complete campaign structure.")
+
+        meta_ads = campaign_data.get("meta_ads") or campaign_data.get("campaign_package", {}).get("meta_ads")
+        if not meta_ads:
+            raise ValueError("campaign_data.meta_ads is required. Check Step 4 output structure.")
+
+        campaign_config = meta_ads.get("campaign", {})
+        ad_sets_config = meta_ads.get("ad_sets", [])
+        ads_config = meta_ads.get("ads", [])
+
+        if not campaign_config.get("name"):
+            raise ValueError("campaign.name is required from Step 4")
+        if not ad_sets_config:
+            raise ValueError("ad_sets is required from Step 4")
+        if not ads_config:
+            raise ValueError("ads is required from Step 4")
 
         # 1. Create Campaign with CBO (Campaign Budget Optimization)
-        campaign_name = campaign_config.get("name", f"{client_name} - Traffic Campaign")
         daily_budget_dollars = campaign_config.get("daily_budget", 50)
         campaign = self.create_campaign(
-            name=campaign_name,
+            name=campaign_config["name"],
             objective=campaign_config.get("objective", "OUTCOME_TRAFFIC"),
-            daily_budget=daily_budget_dollars * 100,  # Convert $ to cents
+            daily_budget=int(daily_budget_dollars * 100),  # Convert $ to cents
+            special_ad_categories=campaign_config.get("special_ad_categories", []),
         )
         campaign_id = campaign["campaign_id"]
 
-        # 2. Create Ad Set
-        adset_config = ad_sets_config[0] if ad_sets_config else {}
-        adset_name = adset_config.get("name", f"{client_name} - Primary Audience")
+        # 2. Create Ad Set (use ALL fields from Step 4)
+        adset_config = ad_sets_config[0]
+        if not adset_config.get("name"):
+            raise ValueError("ad_sets[0].name is required from Step 4")
 
-        # Build targeting from config
+        # Build targeting from Step 4 config
         targeting_config = adset_config.get("targeting", {})
         targeting = {
-            "geo_locations": {"countries": ["US"]},
+            "geo_locations": targeting_config.get("geo_locations", {"countries": ["US"]}),
             "age_min": targeting_config.get("age_min", 25),
             "age_max": targeting_config.get("age_max", 65),
         }
 
-        # Note: With CBO, budget is at campaign level, not ad set level
+        # Use billing_event, optimization_goal, bid_amount from Step 4 (not hardcoded)
         adset = self.create_ad_set(
             campaign_id=campaign_id,
-            name=adset_name,
+            name=adset_config["name"],
             daily_budget=None,  # Budget managed at campaign level (CBO)
+            billing_event=adset_config.get("billing_event", "IMPRESSIONS"),
+            optimization_goal=adset_config.get("optimization_goal", "LINK_CLICKS"),
+            bid_amount=int(adset_config.get("bid_amount", 2.00) * 100),  # Convert $ to cents
             targeting=targeting,
         )
         adset_id = adset["adset_id"]
 
-        # 3. Create Ad Creative
-        ad_config = ads_config[0] if ads_config else {}
+        # 3. Create Ad Creative (use RESOLVED text from Step 4, not IDs)
+        ad_config = ads_config[0]
         creative_config = ad_config.get("creative", {})
+
+        # Step 4 should have resolved IDs to actual text
+        headline = creative_config.get("headline")
+        primary_text = creative_config.get("primary_text")
+
+        # Check for unresolved ID references (indicates Step 4 didn't resolve)
+        if creative_config.get("headline_id") and not headline:
+            raise ValueError(
+                f"creative.headline is required. Found headline_id='{creative_config.get('headline_id')}' "
+                "but no resolved headline text. Ensure Step 4 resolved copy IDs."
+            )
+        if creative_config.get("primary_text_id") and not primary_text:
+            raise ValueError(
+                f"creative.primary_text is required. Found primary_text_id='{creative_config.get('primary_text_id')}' "
+                "but no resolved primary_text. Ensure Step 4 resolved copy IDs."
+            )
+
+        # Require headline and primary_text (core creative content)
+        if not headline:
+            raise ValueError(
+                "creative.headline is required. Step 4 must provide resolved headline text."
+            )
+        if not primary_text:
+            raise ValueError(
+                "creative.primary_text is required. Step 4 must provide resolved primary_text."
+            )
+
+        # Validate image URL - use fallback if LLM generated a placeholder URL
+        raw_image_url = creative_config.get("image_url")
+        validated_image_url = validate_image_url(raw_image_url)
+        if validated_image_url != raw_image_url:
+            logger.info(f"Replaced invalid image URL '{raw_image_url}' with default")
 
         creative = self.create_ad_creative(
             name=f"{client_name} - Primary Creative",
             page_id=page_id,
-            headline=creative_config.get("headline", f"Discover {client_name}"),
-            primary_text=creative_config.get("primary_text", f"Learn more about {client_name}"),
+            headline=headline,
+            primary_text=primary_text,
             link_url=landing_page_url,
+            image_url=validated_image_url,
             call_to_action=creative_config.get("cta", "LEARN_MORE"),
         )
         creative_id = creative["creative_id"]
@@ -433,4 +520,8 @@ class MetaAdsClient:
             "message": "Ads created in PAUSED state for review",
             "ads_manager_url": ads_manager_url,
             "mode": "live",
+            "copy_used": {
+                "headline": headline,
+                "primary_text": primary_text[:100] + "..." if len(primary_text) > 100 else primary_text,
+            },
         }
