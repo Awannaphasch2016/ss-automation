@@ -53,12 +53,48 @@ def validate_image_url(url: str) -> str:
         logger.info("No image URL provided, using default")
         return DEFAULT_AD_IMAGE_URL
 
-    # Check for known invalid patterns
     url_lower = url.lower()
+
+    # Check for known invalid patterns
     for pattern in INVALID_IMAGE_PATTERNS:
         if pattern in url_lower:
             logger.warning(f"Invalid image URL pattern '{pattern}' detected, using default")
             return DEFAULT_AD_IMAGE_URL
+
+    # Check for malformed URLs that LLMs generate (no proper domain)
+    # e.g., "https://placeholder-commercial-landscaping.jpg"
+    # This URL has no proper domain - the "domain" is just a filename
+    try:
+        from urllib.parse import urlparse
+        parsed = urlparse(url)
+        if parsed.scheme in ('http', 'https'):
+            domain = parsed.netloc.lower()
+            path = parsed.path.lower()
+
+            # If no domain
+            if not domain:
+                logger.warning(f"Malformed URL (no domain): {url}, using default")
+                return DEFAULT_AD_IMAGE_URL
+
+            # Check if domain looks like a filename (ends with image extension)
+            # e.g., "placeholder-commercial-landscaping.jpg" as domain
+            image_extensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.bmp']
+            for ext in image_extensions:
+                if domain.endswith(ext):
+                    logger.warning(f"Malformed URL (domain is a filename): {url}, using default")
+                    return DEFAULT_AD_IMAGE_URL
+
+            # Check if domain has "placeholder" in it
+            if 'placeholder' in domain:
+                logger.warning(f"Malformed URL (placeholder in domain): {url}, using default")
+                return DEFAULT_AD_IMAGE_URL
+
+            # If domain is just an extension
+            if domain.startswith('.'):
+                logger.warning(f"Malformed URL (invalid domain): {url}, using default")
+                return DEFAULT_AD_IMAGE_URL
+    except Exception as e:
+        logger.warning(f"URL parsing failed for {url}: {e}, using default")
 
     return url
 
