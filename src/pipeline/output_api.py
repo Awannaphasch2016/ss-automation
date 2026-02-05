@@ -151,24 +151,116 @@ async def retrieve_output(step: int, client_name: str):
 # In production, these call actual LLM services
 # =============================================================================
 
+@router.post("/fulfillment/extract-brief")
+async def extract_brief(request: dict):
+    """
+    Step 1: Extract structured client brief from interview transcript.
+
+    Modes:
+    - LIVE: Uses real LLM via OpenRouter when OPENROUTER_API_KEY configured
+    - MOCK: Returns template data when mock=true or MOCK_MODE=true
+    - FAIL: Returns 503 if no credentials and mock not requested
+
+    Request body:
+    - transcript: str (required) - Raw interview text
+    - mock: bool (optional) - Use mock mode
+    - client_name: str (optional) - Hint for client name
+
+    Output:
+    - client_name: str
+    - client_brief: dict (compatible with Step 2)
+    - mock: bool
+    - step: 1
+    - step_name: "Client Brief Extracted"
+    """
+    import os
+    from src.config import OPENROUTER_API_KEY
+
+    transcript = request.get("transcript")
+    if not transcript:
+        raise HTTPException(status_code=400, detail="transcript is required")
+
+    mock = request.get("mock", False) or os.getenv("MOCK_MODE") == "true"
+    client_name_hint = request.get("client_name")
+
+    logger.info(f"Extract brief request: mock={mock}, transcript_len={len(transcript)}")
+
+    # =========================================================================
+    # MOCK MODE: Explicit opt-in via mock=true or MOCK_MODE env var
+    # =========================================================================
+    if mock:
+        from src.fulfillment.wf01_extract_brief import extract_brief_from_transcript
+
+        logger.info(f"[MOCK] Extracting brief (explicit mock mode)")
+        result = extract_brief_from_transcript(
+            transcript=transcript,
+            mock=True,
+            client_name_hint=client_name_hint,
+        )
+        return result.to_dict()
+
+    # =========================================================================
+    # FAIL-FAST: Require credentials for live mode
+    # =========================================================================
+    if not OPENROUTER_API_KEY:
+        logger.error("[FAIL] OPENROUTER_API_KEY not configured for brief extraction")
+        raise HTTPException(
+            status_code=503,
+            detail="OPENROUTER_API_KEY not configured. Set mock=true in request or MOCK_MODE=true env var for testing.",
+        )
+
+    # =========================================================================
+    # LIVE MODE: Use real LLM
+    # =========================================================================
+    try:
+        from src.fulfillment.wf01_extract_brief import extract_brief_from_transcript
+
+        logger.info(f"[LIVE] Extracting brief from transcript")
+        result = extract_brief_from_transcript(
+            transcript=transcript,
+            mock=False,
+            client_name_hint=client_name_hint,
+        )
+        return result.to_dict()
+
+    except ValueError as e:
+        logger.error(f"[LIVE] Brief extraction failed (validation): {e}")
+        raise HTTPException(status_code=422, detail=str(e))
+    except RuntimeError as e:
+        logger.error(f"[LIVE] Brief extraction failed (API): {e}")
+        raise HTTPException(status_code=503, detail=str(e))
+    except Exception as e:
+        logger.error(f"[LIVE] Brief extraction failed (unexpected): {e}")
+        raise HTTPException(status_code=500, detail="Brief extraction failed")
+
+
 @router.post("/generate/copy")
-async def generate_copy_mock(request: dict):
+async def generate_copy(request: dict):
     """
-    Mock endpoint for copy package generation (Step 2).
+    Generate copy package (Step 2).
 
-    In production, this would call WF-03 or an LLM service.
-    For local testing, returns stub data.
+    Modes:
+    - LIVE: Uses real LLM via run_auto3() when OPENROUTER_API_KEY configured
+    - MOCK: Returns template data when mock=true or MOCK_MODE=true
+    - FAIL: Returns 503 if no credentials and mock not requested
 
-    Accepts client_brief as either:
-    - string: Raw brief text (from webhook)
-    - dict: Structured brief with industry, core_promise, etc.
+    Request body:
+    - client_name: Client/business name
+    - client_brief: Brief text (string) or structured brief (dict)
+    - mock: Optional boolean to force mock mode
     """
+    import os
+    from fastapi import HTTPException
+    from src.config import OPENROUTER_API_KEY
+
     client_name = request.get("client_name", "Demo Client")
     client_brief_raw = request.get("client_brief", {})
 
+    # Check for explicit mock mode (opt-in)
+    use_mock = request.get("mock", False) or os.getenv("MOCK_MODE") == "true"
+
     # Normalize client_brief to dict format
     if isinstance(client_brief_raw, str):
-        # String brief - extract what we can or use defaults
         client_brief = {
             "raw_brief": client_brief_raw,
             "industry": "Business Services",
@@ -182,72 +274,229 @@ async def generate_copy_mock(request: dict):
     else:
         client_brief = client_brief_raw if client_brief_raw else {}
 
-    logger.info(f"[MOCK] Generating copy package for {client_name}")
-
-    return {
-        "success": True,
-        "client_name": client_name,
-        "copy_package": {
-            "messaging_foundation": {
-                "headline": f"Transform Your {client_brief.get('industry', 'Business')} Today",
-                "subheadline": client_brief.get("core_promise", "Experience the difference"),
-                "value_propositions": client_brief.get("proof_points", ["Quality", "Trust", "Results"]),
-            },
-            "landing_page_copy": {
-                "hero_headline": f"{client_brief.get('business_name', 'We')} - {client_brief.get('core_promise', 'Your Success Partner')}",
-                "hero_subtext": f"For {client_brief.get('primary_persona', 'ambitious professionals')}",
-                "cta_text": "Get Started Today",
-            },
-            "meta_ad_variations": [
-                {"headline": f"Tired of {client_brief.get('pain_points', ['problems'])[0] if client_brief.get('pain_points') else 'problems'}?", "primary_text": client_brief.get("core_promise", "We can help")},
-                {"headline": f"Discover {client_brief.get('unique_mechanism', 'our approach')}", "primary_text": f"Join {client_brief.get('proof_points', ['500+'])[0] if client_brief.get('proof_points') else '500+'} satisfied customers"},
+    # =========================================================================
+    # MOCK MODE: Explicit opt-in via mock=true or MOCK_MODE env var
+    # =========================================================================
+    if use_mock:
+        logger.info(f"[MOCK] Generating copy package for {client_name} (explicit mock mode)")
+        # Build mock ad copy with full structure (headlines, descriptions, combinations)
+        mock_meta_ad_copy = {
+            "primary_text_variations": [
+                {"id": "pt_1", "style": "problem_solution", "text": client_brief.get("core_promise", "We can help solve your problems"), "hook_type": "question"},
+                {"id": "pt_2", "style": "social_proof", "text": f"Join {client_brief.get('proof_points', ['500+'])[0] if client_brief.get('proof_points') else '500+'} satisfied customers", "hook_type": "statement"},
+            ],
+            "headlines": [
+                {"id": "h_1", "text": f"Tired of {client_brief.get('pain_points', ['problems'])[0] if client_brief.get('pain_points') else 'problems'}?", "angle": "curiosity"},
+                {"id": "h_2", "text": f"Discover {client_brief.get('unique_mechanism', 'our approach')}", "angle": "benefit"},
+                {"id": "h_3", "text": f"Transform Your {client_brief.get('industry', 'Business')}", "angle": "benefit"},
+            ],
+            "descriptions": [
+                {"id": "d_1", "text": "Get started in minutes"},
+                {"id": "d_2", "text": "Proven results guaranteed"},
+                {"id": "d_3", "text": "Free consultation available"},
+            ],
+            "recommended_combinations": [
+                {"name": "Problem-Solution", "primary_text": "pt_1", "headline": "h_1", "description": "d_1", "rationale": "Hooks with pain point"},
+                {"name": "Social Proof", "primary_text": "pt_2", "headline": "h_2", "description": "d_2", "rationale": "Builds trust"},
             ],
         }
-    }
+        return {
+            "success": True,
+            "client_name": client_name,
+            "mode": "mock",
+            "copy_package": {
+                "messaging_foundation": {
+                    "headline": f"Transform Your {client_brief.get('industry', 'Business')} Today",
+                    "subheadline": client_brief.get("core_promise", "Experience the difference"),
+                    "value_propositions": client_brief.get("proof_points", ["Quality", "Trust", "Results"]),
+                },
+                "landing_page_copy": {
+                    "hero_headline": f"{client_brief.get('business_name', 'We')} - {client_brief.get('core_promise', 'Your Success Partner')}",
+                    "hero_subtext": f"For {client_brief.get('primary_persona', 'ambitious professionals')}",
+                    "cta_text": "Get Started Today",
+                },
+                # Full Meta ad copy (headlines, descriptions, combinations)
+                "meta_ad_copy": mock_meta_ad_copy,
+                # Full Google ad copy
+                "google_ad_copy": {
+                    "headlines": [{"id": "h_1", "text": client_brief.get("business_name", "Your Business"), "type": "brand"}],
+                    "descriptions": [{"id": "d_1", "text": client_brief.get("core_promise", "Quality service you can trust"), "focus": "benefit"}],
+                },
+                # Backward compatibility
+                "meta_ad_variations": mock_meta_ad_copy["primary_text_variations"],
+            },
+        }
+
+    # =========================================================================
+    # FAIL-FAST: Require credentials for live mode
+    # =========================================================================
+    if not OPENROUTER_API_KEY:
+        logger.error(f"[FAIL] OPENROUTER_API_KEY not configured for {client_name}")
+        raise HTTPException(
+            status_code=503,
+            detail="OPENROUTER_API_KEY not configured. Set mock=true in request or MOCK_MODE=true env var for testing.",
+        )
+
+    # =========================================================================
+    # LIVE MODE: Use real LLM via run_auto3()
+    # =========================================================================
+    try:
+        from src.fulfillment.wf03_generate_copy import run_auto3
+
+        logger.info(f"[LIVE] Generating copy package for {client_name}")
+        result = run_auto3(
+            client_name=client_name,
+            brief=client_brief,
+            save_local=False,
+        )
+
+        # Map run_auto3 output to API contract
+        # Preserve full ad copy objects for downstream steps (headlines, descriptions, combinations)
+        meta_ad_copy = result.copy_package.ad_copy_meta or {}
+        return {
+            "success": True,
+            "client_name": client_name,
+            "mode": "live",
+            "copy_package": {
+                "messaging_foundation": result.copy_package.messaging_foundation,
+                "landing_page_copy": result.copy_package.landing_page_copy,
+                # Full Meta ad copy (headlines, descriptions, combinations)
+                "meta_ad_copy": meta_ad_copy,
+                # Full Google ad copy (headlines, descriptions, extensions)
+                "google_ad_copy": result.copy_package.ad_copy_google or {},
+                # Backward compatibility: keep meta_ad_variations for existing n8n workflows
+                "meta_ad_variations": meta_ad_copy.get("primary_text_variations", []),
+            },
+            "tokens_used": result.copy_package.total_tokens,
+        }
+    except Exception as e:
+        logger.error(f"[LIVE] LLM generation failed for {client_name}: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"LLM generation failed: {str(e)}",
+        )
 
 
 @router.post("/generate/page-spec")
-async def generate_page_spec_mock(request: dict):
+async def generate_page_spec(request: dict):
     """
-    Mock endpoint for page spec generation (Step 3).
+    Generate page specification (Step 3).
 
-    In production, this would call WF-04 or an LLM service.
+    Modes:
+    - LIVE: Uses real LLM via run_auto4() when OPENROUTER_API_KEY configured
+    - MOCK: Returns template data when mock=true or MOCK_MODE=true
+    - FAIL: Returns 503 if no credentials and mock not requested
+
+    Request body:
+    - client_name: Client/business name
+    - client_brief: Brief from Step 1
+    - copy_package: Copy package from Step 2
+    - mock: Optional boolean to force mock mode
     """
+    import os
+    from fastapi import HTTPException
+    from src.config import OPENROUTER_API_KEY
+
     client_name = request.get("client_name", "Demo Client")
+    client_brief = request.get("client_brief", {})
+    copy_package = request.get("copy_package", {})
 
-    logger.info(f"[MOCK] Generating page spec for {client_name}")
+    # Check for explicit mock mode (opt-in)
+    use_mock = request.get("mock", False) or os.getenv("MOCK_MODE") == "true"
 
-    return {
-        "success": True,
-        "client_name": client_name,
-        "page_spec": {
-            "design_tokens": {
-                "colors": {"primary": "#2563eb", "secondary": "#10b981", "accent": "#f59e0b"},
-                "typography": {"heading": "Inter", "body": "Inter"},
-            },
-            "sections": ["hero", "features", "testimonials", "pricing", "cta", "footer"],
-            "imagery": ["hero_background", "feature_icons", "testimonial_photos"],
+    # =========================================================================
+    # MOCK MODE: Explicit opt-in
+    # =========================================================================
+    if use_mock:
+        logger.info(f"[MOCK] Generating page spec for {client_name} (explicit mock mode)")
+        return {
+            "success": True,
+            "client_name": client_name,
+            "mode": "mock",
+            "page_specification": {
+                "design_tokens": {
+                    "colors": {"primary": "#2563eb", "secondary": "#10b981", "accent": "#f59e0b"},
+                    "typography": {"heading": "Inter", "body": "Inter"},
+                },
+                "sections": ["hero", "features", "testimonials", "pricing", "cta", "footer"],
+                "imagery": ["hero_background", "feature_icons", "testimonial_photos"],
+            }
         }
-    }
+
+    # =========================================================================
+    # FAIL-FAST: Require credentials for live mode
+    # =========================================================================
+    if not OPENROUTER_API_KEY:
+        logger.error(f"[FAIL] OPENROUTER_API_KEY not configured for {client_name}")
+        raise HTTPException(
+            status_code=503,
+            detail="OPENROUTER_API_KEY not configured. Set mock=true in request or MOCK_MODE=true env var for testing.",
+        )
+
+    # =========================================================================
+    # LIVE MODE: Use real LLM via run_auto4()
+    # =========================================================================
+    try:
+        from src.fulfillment.wf04_create_page_spec import run_auto4
+
+        logger.info(f"[LIVE] Generating page spec for {client_name}")
+        # run_auto4 expects: client_name, brief, landing_page_copy
+        landing_page_copy = copy_package.get("landing_page_copy", {})
+        result = run_auto4(
+            client_name=client_name,
+            brief=client_brief,
+            landing_page_copy=landing_page_copy,
+            save_local=False,
+        )
+
+        # PageSpec is a dataclass, convert to dict
+        page_spec_dict = {
+            "design_tokens": result.page_spec.design_tokens,
+            "layout": result.page_spec.layout,
+            "sections": result.page_spec.sections,
+        } if hasattr(result.page_spec, 'design_tokens') else result.page_spec
+
+        return {
+            "success": True,
+            "client_name": client_name,
+            "mode": "live",
+            "page_specification": page_spec_dict,
+            "tokens_used": result.page_spec.total_tokens if hasattr(result.page_spec, 'total_tokens') else 0,
+        }
+    except Exception as e:
+        logger.error(f"[LIVE] LLM generation failed for {client_name}: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"LLM generation failed: {str(e)}",
+        )
 
 
 @router.post("/generate/campaigns")
-async def generate_campaigns_mock(request: dict):
+async def generate_campaigns(request: dict):
     """
-    Mock endpoint for campaign generation (Step 4).
+    Generate campaign structures (Step 4).
 
-    Replaces WF-05's LLM calls to localhost:11434.
-    Returns complete campaign structures for Meta + Google + Tracking.
+    Modes:
+    - LIVE: Uses real LLM via run_auto5() when OPENROUTER_API_KEY configured
+    - MOCK: Returns template data when mock=true or MOCK_MODE=true
+    - FAIL: Returns 503 if no credentials and mock not requested
 
-    This matches WF-05's "Output Campaign Package" node structure.
-
-    Accepts client_brief as either:
-    - string: Raw brief text (from webhook)
-    - dict: Structured brief with industry, core_promise, etc.
+    Request body:
+    - client_name: Client/business name
+    - client_brief: Brief from Step 1
+    - copy_package: Copy package from Step 2
+    - mock: Optional boolean to force mock mode
     """
+    import os
+    from fastapi import HTTPException
+    from src.config import OPENROUTER_API_KEY
+
     client_name = request.get("client_name", "Demo Client")
     client_brief_raw = request.get("client_brief", {})
     copy_package = request.get("copy_package", {})
+
+    # Check for explicit mock mode (opt-in)
+    use_mock = request.get("mock", False) or os.getenv("MOCK_MODE") == "true"
 
     # Normalize client_brief to dict format
     if isinstance(client_brief_raw, str):
@@ -260,54 +509,114 @@ async def generate_campaigns_mock(request: dict):
     else:
         client_brief = client_brief_raw if client_brief_raw else {}
 
-    logger.info(f"[MOCK] Generating campaign structures for {client_name}")
+    # =========================================================================
+    # LIVE MODE: Use real LLM via run_auto5()
+    # =========================================================================
+    if not use_mock and OPENROUTER_API_KEY:
+        try:
+            from src.fulfillment.wf05_bootstrap_campaign import run_auto5
+
+            logger.info(f"[LIVE] Generating campaign structures for {client_name}")
+            # run_auto5 expects: client_name, brief, ad_copy_meta, ad_copy_google
+            # Prefer meta_ad_copy (full structure) over meta_ad_variations (list only)
+            ad_copy_meta = copy_package.get("meta_ad_copy", copy_package.get("meta_ad_variations", {}))
+            ad_copy_google = copy_package.get("google_ad_copy", {})
+            image_urls = request.get("image_urls", [])
+            result = run_auto5(
+                client_name=client_name,
+                brief=client_brief,
+                ad_copy_meta=ad_copy_meta,
+                ad_copy_google=ad_copy_google,
+                save_local=False,
+                copy_package=copy_package,  # For ID resolution
+                image_urls=image_urls,  # From Step 5
+            )
+
+            # CampaignStructure is a dataclass with: meta_campaigns, google_campaigns, tracking_checklist
+            return {
+                "success": True,
+                "status": "success",
+                "workflow": "WF-05: Everything → Campaign Structure",
+                "client_name": client_name,
+                "mode": "live",
+                "generated_at": datetime.now().isoformat(),
+                "campaign_package": {
+                    "meta_ads": result.campaign_structure.meta_campaigns if hasattr(result.campaign_structure, 'meta_campaigns') else {},
+                    "google_ads": result.campaign_structure.google_campaigns if hasattr(result.campaign_structure, 'google_campaigns') else {},
+                    "tracking": result.campaign_structure.tracking_checklist if hasattr(result.campaign_structure, 'tracking_checklist') else {},
+                },
+                "tokens_used": result.campaign_structure.total_tokens if hasattr(result.campaign_structure, 'total_tokens') else 0,
+            }
+        except Exception as e:
+            logger.error(f"[LIVE] LLM generation failed for {client_name}: {e}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"LLM generation failed: {str(e)}",
+            )
+
+    # =========================================================================
+    # FAIL-FAST: Require credentials for live mode (if not mock)
+    # =========================================================================
+    if not use_mock and not OPENROUTER_API_KEY:
+        logger.error(f"[FAIL] OPENROUTER_API_KEY not configured for {client_name}")
+        raise HTTPException(
+            status_code=503,
+            detail="OPENROUTER_API_KEY not configured. Set mock=true in request or MOCK_MODE=true env var for testing.",
+        )
+
+    # =========================================================================
+    # MOCK MODE: Explicit opt-in
+    # =========================================================================
+    logger.info(f"[MOCK] Generating campaign structures for {client_name} (explicit mock mode)")
 
     # Extract business context for realistic mock data
     industry = client_brief.get("industry", "Business Services")
     persona = client_brief.get("primary_persona", "target customers")
     core_promise = client_brief.get("core_promise", "quality service")
 
-    # Generate Meta campaign structure
+    # Generate Meta campaign structure (API-ready format)
     meta_campaign = {
         "campaign": {
-            "name": f"{client_name} - Conversions Campaign",
-            "objective": "CONVERSIONS",
-            "budget_optimization": "CBO",
-            "daily_budget": 50
+            "name": f"{client_name} - Lead Gen Campaign",
+            "objective": "OUTCOME_LEADS",
+            "daily_budget": 50,
+            "special_ad_categories": []
         },
         "ad_sets": [
             {
-                "name": f"{client_name} - {persona}",
+                "name": f"{client_name} - {persona} 25-65",
+                "billing_event": "IMPRESSIONS",
+                "optimization_goal": "LANDING_PAGE_VIEWS",
+                "bid_amount": 2.00,
                 "targeting": {
+                    "geo_locations": {"countries": ["US"]},
                     "age_min": 25,
                     "age_max": 65,
-                    "genders": ["all"],
-                    "interests": [industry.lower(), "home improvement", "quality services"],
-                    "custom_audiences": []
-                },
-                "placements": ["facebook_feed", "instagram_feed", "instagram_stories"],
-                "optimization_goal": "CONVERSIONS"
+                    "genders": [1, 2],
+                    "_interests_removed": [industry.lower(), "home improvement"],
+                    "_interests_note": "Interests require manual setup in Ads Manager"
+                }
             }
         ],
         "ads": [
             {
                 "name": f"{client_name} - Primary Ad",
-                "ad_set": f"{client_name} - {persona}",
                 "creative": {
-                    "primary_text": core_promise,
                     "headline": f"Transform Your {industry}",
+                    "primary_text": core_promise,
                     "description": f"Trusted by {persona}",
-                    "cta": "LEARN_MORE"
+                    "cta": "LEARN_MORE",
+                    "image_url": "https://placeholder.com/ad-image.jpg"
                 }
             },
             {
                 "name": f"{client_name} - Social Proof Ad",
-                "ad_set": f"{client_name} - {persona}",
                 "creative": {
-                    "primary_text": f"Join thousands of satisfied customers",
                     "headline": f"Why Choose {client_name}?",
-                    "description": "See the difference quality makes",
-                    "cta": "GET_QUOTE"
+                    "primary_text": "Join thousands of satisfied customers who've experienced the difference.",
+                    "description": "See the difference",
+                    "cta": "GET_QUOTE",
+                    "image_url": "https://placeholder.com/ad-image-2.jpg"
                 }
             }
         ]
@@ -415,6 +724,7 @@ async def generate_campaigns_mock(request: dict):
         "status": "success",
         "workflow": "WF-05: Everything → Campaign Structure",
         "client_name": client_name,
+        "mode": "mock",
         "generated_at": datetime.now().isoformat(),
         "campaign_package": {
             "meta_ads": meta_campaign,
@@ -514,6 +824,11 @@ async def deploy_landing_page(request: dict):
                 "typography": {"heading": "Inter", "body": "Inter"},
             })
 
+            # Extract sections from page_spec (Step 3 output)
+            sections = page_spec.get("sections", [])
+            if sections:
+                logger.info(f"[LIVE] Using {len(sections)} sections from page_spec")
+
             # Extract landing page copy or use defaults
             landing_page_copy = copy_package.get("landing_page_copy", {
                 "hero_headline": f"Welcome to {client_name}",
@@ -533,13 +848,14 @@ async def deploy_landing_page(request: dict):
                     parts.append(f"Promise: {promise}")
                 brief_summary = "\n".join(parts)
 
-            # Generate real landing page
+            # Generate real landing page using Step 3 page_spec sections
             result = run_auto4_code(
                 client_name=client_name,
                 design_tokens=design_tokens,
                 landing_page_copy=landing_page_copy,
                 brief=client_brief if client_brief else None,
                 save_local=True,
+                sections=sections if sections else None,
             )
 
             logger.info(f"[LIVE] Landing page generated: {result.local_path}")
@@ -563,9 +879,63 @@ async def deploy_landing_page(request: dict):
     logger.info(f"[MOCK] Generating mock landing page for {client_name}")
 
     slug = client_name.lower().replace(" ", "-")
+
+    # Extract sections from page_spec if available
+    sections = page_spec.get("sections", ["hero", "features", "testimonials", "cta", "footer"])
+    design_tokens = page_spec.get("design_tokens", {})
+    primary_color = design_tokens.get("colors", {}).get("primary", "#2563eb")
+
+    # Extract copy from copy_package if available
+    lp_copy = copy_package.get("landing_page_copy", {})
+    hero_headline = lp_copy.get("hero_headline", f"Welcome to {client_name}")
+    hero_subtext = lp_copy.get("hero_subtext", "Your trusted partner for success")
+    cta_text = lp_copy.get("cta_text", "Get Started")
+
+    # Build a more realistic mock HTML using page_spec sections
+    sections_html = ""
+    for section in sections:
+        if isinstance(section, dict):
+            section_type = section.get("type", section.get("name", "section"))
+            section_title = section.get("title", section_type.replace("_", " ").title())
+        else:
+            section_type = section
+            section_title = section.replace("_", " ").title()
+
+        sections_html += f"""
+    <section id="{section_type}" style="padding: 60px 20px; border-bottom: 1px solid #eee;">
+      <h2>{section_title}</h2>
+      <p>Content for {section_title} section.</p>
+    </section>"""
+
     mock_html = f"""<!DOCTYPE html>
-<html><head><title>{client_name}</title></head>
-<body><h1>Welcome to {client_name}</h1><p>Mock landing page</p></body>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{client_name}</title>
+  <style>
+    :root {{ --primary: {primary_color}; }}
+    * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+    body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; }}
+    .hero {{ background: linear-gradient(135deg, var(--primary), #1e40af); color: white; padding: 100px 20px; text-align: center; }}
+    .hero h1 {{ font-size: 2.5rem; margin-bottom: 1rem; }}
+    .hero p {{ font-size: 1.2rem; opacity: 0.9; margin-bottom: 2rem; }}
+    .cta-btn {{ background: white; color: var(--primary); padding: 15px 30px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }}
+    section h2 {{ color: var(--primary); margin-bottom: 1rem; }}
+    footer {{ background: #1f2937; color: white; padding: 40px 20px; text-align: center; }}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <h1>{hero_headline}</h1>
+    <p>{hero_subtext}</p>
+    <button class="cta-btn">{cta_text}</button>
+  </header>
+  {sections_html}
+  <footer>
+    <p>&copy; {client_name}. All rights reserved.</p>
+  </footer>
+</body>
 </html>"""
 
     return {
@@ -576,6 +946,7 @@ async def deploy_landing_page(request: dict):
         "deployment_id": f"dpl_{slug[:8]}",
         "status": "completed",  # Match polling pattern expectation
         "mode": "mock",
+        "sections_used": len(sections),
     }
 
 
@@ -600,6 +971,12 @@ async def create_meta_ads(request: dict):
     - campaign_data: Campaign structure from Step 4 (optional)
     """
     from src.meta.ads_client import MetaAdsClient
+
+    # Debug: Log exactly what we received
+    logger.info(f"[DEBUG] /create-ads received request keys: {list(request.keys())}")
+    logger.info(f"[DEBUG] campaign_data present: {request.get('campaign_data') is not None}")
+    if request.get("campaign_data"):
+        logger.info(f"[DEBUG] campaign_data keys: {list(request.get('campaign_data', {}).keys())}")
 
     client_name = request.get("client_name", "Demo Client")
     landing_page_url = request.get("landing_page_url", f"https://{client_name.lower().replace(' ', '-')}.vercel.app")

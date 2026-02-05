@@ -88,6 +88,7 @@ async def root():
             "/drive/tracker/append": "POST - Append row to tracker",
             "/output/store": "POST - Store step output",
             "/output/step/{step}/{client}": "GET - Retrieve step output",
+            "/output/fulfillment/extract-brief": "POST - Step 1: Extract client brief from transcript",
             "/secrets/{name}": "GET - Fetch secret from Doppler (whitelist-based)",
             "/secrets/health": "GET - Check Doppler connectivity",
             "/health": "GET - Overall API health",
