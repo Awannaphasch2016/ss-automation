@@ -272,9 +272,9 @@ async def run_full_pipeline(
         # =================================================================
         if workspace and workspace.folder_id:
             try:
-                # Put tracker in Reports folder if available
-                reports_folder_id = workspace.subfolders.get("05 - Reports & Analytics")
-                parent_folder = reports_folder_id or workspace.folder_id
+                # Put tracker in Deliverables folder if available
+                deliverables_folder_id = workspace.subfolders.get("04 - Deliverables")
+                parent_folder = deliverables_folder_id or workspace.folder_id
 
                 tracker_result = sheets_client.create_tracker(
                     client_name=client_name,
