@@ -114,21 +114,21 @@ class TestTier1CopyGeneratorUnit:
         """Should raise ValueError if API key not provided."""
         with patch.dict("os.environ", {}, clear=True):
             with patch("src.config.OPENROUTER_API_KEY", None):
-                from src.fulfillment.wf03_generate_copy import CopyGenerator
+                from src.fulfillment.generate_strategy import CopyGenerator
 
                 with pytest.raises(ValueError, match="OPENROUTER_API_KEY required"):
                     CopyGenerator(api_key=None)
 
     def test_init_accepts_custom_api_key(self):
         """Should accept custom API key."""
-        from src.fulfillment.wf03_generate_copy import CopyGenerator
+        from src.fulfillment.generate_strategy import CopyGenerator
 
         generator = CopyGenerator(api_key="test-key")
         assert generator.api_key == "test-key"
 
     def test_parse_json_handles_clean_json(self):
         """Should parse clean JSON correctly."""
-        from src.fulfillment.wf03_generate_copy import CopyGenerator
+        from src.fulfillment.generate_strategy import CopyGenerator
 
         generator = CopyGenerator(api_key="test-key")
         result = generator._parse_json('{"key": "value"}')
@@ -136,7 +136,7 @@ class TestTier1CopyGeneratorUnit:
 
     def test_parse_json_handles_markdown_wrapped(self):
         """Should parse JSON wrapped in markdown code blocks."""
-        from src.fulfillment.wf03_generate_copy import CopyGenerator
+        from src.fulfillment.generate_strategy import CopyGenerator
 
         generator = CopyGenerator(api_key="test-key")
         content = "```json\n{\"key\": \"value\"}\n```"
@@ -145,7 +145,7 @@ class TestTier1CopyGeneratorUnit:
 
     def test_parse_json_handles_extra_text(self):
         """Should extract JSON from response with extra text."""
-        from src.fulfillment.wf03_generate_copy import CopyGenerator
+        from src.fulfillment.generate_strategy import CopyGenerator
 
         generator = CopyGenerator(api_key="test-key")
         content = 'Here is the JSON:\n{"key": "value"}\nEnd of response.'
@@ -160,7 +160,7 @@ class TestTier1CopyGeneratorUnit:
         mock_post.return_value.json.return_value = mock_llm_response
         mock_post.return_value.raise_for_status = MagicMock()
 
-        from src.fulfillment.wf03_generate_copy import CopyGenerator
+        from src.fulfillment.generate_strategy import CopyGenerator
 
         generator = CopyGenerator(api_key="test-key")
         result, tokens = generator.generate_messaging_foundation(sample_brief)
@@ -189,7 +189,7 @@ class TestTier1JsonParsing:
 
     def test_parse_handles_nested_json(self):
         """Should handle deeply nested JSON structures."""
-        from src.fulfillment.wf03_generate_copy import CopyGenerator
+        from src.fulfillment.generate_strategy import CopyGenerator
 
         generator = CopyGenerator(api_key="test-key")
         nested = {
@@ -204,7 +204,7 @@ class TestTier1JsonParsing:
 
     def test_parse_handles_unicode(self):
         """Should handle Unicode characters."""
-        from src.fulfillment.wf03_generate_copy import CopyGenerator
+        from src.fulfillment.generate_strategy import CopyGenerator
 
         generator = CopyGenerator(api_key="test-key")
         content = '{"message": "Hello 🌿 GreenLeaf"}'
@@ -278,7 +278,7 @@ class TestTier2CopyPackageComposition:
         mock_post.return_value.raise_for_status = MagicMock()
         mock_post.return_value.json.side_effect = mock_responses
 
-        from src.fulfillment.wf03_generate_copy import CopyGenerator
+        from src.fulfillment.generate_strategy import CopyGenerator
 
         generator = CopyGenerator(api_key="test-key")
         package = generator.generate_full_package("Test Client", sample_brief)
@@ -296,7 +296,7 @@ class TestTier2CopyPackageComposition:
     @patch("requests.post")
     def test_copy_package_dataclass_is_complete(self, mock_post, sample_brief):
         """CopyPackage.is_complete should work correctly."""
-        from src.fulfillment.wf03_generate_copy import CopyPackage
+        from src.fulfillment.generate_strategy import CopyPackage
 
         # Complete package
         complete = CopyPackage(
@@ -308,7 +308,7 @@ class TestTier2CopyPackageComposition:
         )
 
         # Empty components means incomplete (Auto3Result.is_complete checks this)
-        from src.fulfillment.wf03_generate_copy import Auto3Result
+        from src.fulfillment.generate_strategy import Auto3Result
 
         result = Auto3Result(client_name="Test", copy_package=complete)
         assert result.is_complete is True
@@ -332,7 +332,7 @@ class TestTier2CopyPackageComposition:
 class TestTier3Auto3Orchestrator:
     """Tier 3: Test the run_auto3 orchestrator function."""
 
-    @patch("src.fulfillment.wf03_generate_copy.OPENROUTER_API_KEY", "test-key")
+    @patch("src.fulfillment.generate_strategy.OPENROUTER_API_KEY", "test-key")
     @patch("requests.post")
     def test_run_auto3_returns_result(self, mock_post, sample_brief):
         """run_auto3 should return Auto3Result with copy package."""
@@ -344,7 +344,7 @@ class TestTier3Auto3Orchestrator:
         mock_post.return_value.json.return_value = mock_response
         mock_post.return_value.raise_for_status = MagicMock()
 
-        from src.fulfillment.wf03_generate_copy import run_auto3
+        from src.fulfillment.generate_strategy import run_auto3
 
         result = run_auto3(
             client_name="GreenLeaf Landscaping",
@@ -355,7 +355,7 @@ class TestTier3Auto3Orchestrator:
         assert result.client_name == "GreenLeaf Landscaping"
         assert result.copy_package is not None
 
-    @patch("src.fulfillment.wf03_generate_copy.OPENROUTER_API_KEY", "test-key")
+    @patch("src.fulfillment.generate_strategy.OPENROUTER_API_KEY", "test-key")
     @patch("requests.post")
     def test_run_auto3_handles_drive_failure_gracefully(
         self, mock_post, sample_brief
@@ -368,7 +368,7 @@ class TestTier3Auto3Orchestrator:
         mock_post.return_value.json.return_value = mock_response
         mock_post.return_value.raise_for_status = MagicMock()
 
-        from src.fulfillment.wf03_generate_copy import run_auto3
+        from src.fulfillment.generate_strategy import run_auto3
 
         # Even with a fake folder ID, should not crash (just log error)
         result = run_auto3(
@@ -393,7 +393,7 @@ class TestTier3ContractValidation:
         mock_post.return_value.json.return_value = mock_llm_response
         mock_post.return_value.raise_for_status = MagicMock()
 
-        from src.fulfillment.wf03_generate_copy import CopyGenerator
+        from src.fulfillment.generate_strategy import CopyGenerator
 
         generator = CopyGenerator(api_key="test-key")
         messaging, _ = generator.generate_messaging_foundation(sample_brief)
@@ -413,7 +413,7 @@ class TestTier3ContractValidation:
         mock_post.return_value.json.return_value = mock_landing_page_response
         mock_post.return_value.raise_for_status = MagicMock()
 
-        from src.fulfillment.wf03_generate_copy import CopyGenerator
+        from src.fulfillment.generate_strategy import CopyGenerator
 
         generator = CopyGenerator(api_key="test-key")
 
@@ -446,7 +446,7 @@ class TestTier3ErrorHandling:
         import requests
         mock_post.side_effect = requests.exceptions.Timeout("LLM timeout")
 
-        from src.fulfillment.wf03_generate_copy import CopyGenerator
+        from src.fulfillment.generate_strategy import CopyGenerator
 
         generator = CopyGenerator(api_key="test-key")
 
@@ -462,7 +462,7 @@ class TestTier3ErrorHandling:
         }
         mock_post.return_value.raise_for_status = MagicMock()
 
-        from src.fulfillment.wf03_generate_copy import CopyGenerator
+        from src.fulfillment.generate_strategy import CopyGenerator
 
         generator = CopyGenerator(api_key="test-key")
 
@@ -476,7 +476,7 @@ class TestTier3ErrorHandling:
         mock_post.return_value.raise_for_status.side_effect = \
             requests.exceptions.HTTPError("401 Unauthorized")
 
-        from src.fulfillment.wf03_generate_copy import CopyGenerator
+        from src.fulfillment.generate_strategy import CopyGenerator
 
         generator = CopyGenerator(api_key="test-key")
 

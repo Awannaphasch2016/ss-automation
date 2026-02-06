@@ -1,18 +1,15 @@
 """
-Auto4 Code Generator: Page Spec + Copy → Actual HTML/CSS/JS
+Landing Page Generator: Strategy Package + Page Spec → HTML
 
-Generates production-ready landing pages directly from:
-1. Page specification (design tokens, sections)
-2. Landing page copy (from Auto3)
-3. Client brief (for context)
+Generates production-ready landing pages from strategy_package:
+1. Uses page_spec.design_tokens for colors, typography, spacing
+2. Uses page_spec.sections for 14-section layout
+3. Uses strategy_package.landing_page_copy for content
 
-Uses skills:
-- sales-landing-page: 14-section conversion framework
-- frontend-design: Production-grade aesthetics
+Does NOT need the raw brief - strategy_package has everything.
 
-Outputs:
-- index.html (self-contained with inline CSS/JS)
-- Event: PAGE_GENERATED (for deployment)
+Input: strategy_package (from generate_strategy) + page_spec (from create_page_spec)
+Output: index.html (self-contained with inline CSS/JS)
 """
 
 import json
@@ -47,6 +44,9 @@ LANDING_PAGE_CODE_PROMPT = """You are an expert frontend developer creating a hi
 ## Input: Client Brief (Context)
 {brief_summary}
 
+## Input: Page Structure (from Step 3 Specification)
+{sections_spec}
+
 ## Your Task
 Generate a COMPLETE, PRODUCTION-READY landing page as a single HTML file with:
 - All CSS inline in a <style> tag
@@ -57,8 +57,9 @@ Generate a COMPLETE, PRODUCTION-READY landing page as a single HTML file with:
 
 ## Requirements
 
-### 1. Structure (14-Section Framework)
-Follow this EXACT order for maximum conversion psychology:
+### 1. Page Structure
+Build the page using the sections specified above. If sections were provided from the page spec, use those.
+Otherwise, use the default 14-Section Framework for maximum conversion psychology:
 1. **Hero** - Attention + value prop (capture in 3 seconds)
 2. **Trust Strip** - Logos, stats, credibility (before they invest attention)
 3. **Emotional Reframe** - "It's not your fault" (remove self-blame, create safety)
@@ -117,8 +118,8 @@ class GeneratedPage:
 
 
 @dataclass
-class Auto4CodeResult:
-    """Result of Auto4 code generation."""
+class LandingResult:
+    """Result of landing page generation."""
 
     client_name: str
     page: GeneratedPage
@@ -130,11 +131,15 @@ class Auto4CodeResult:
         return bool(self.page.html_code)
 
 
+# Backward compatibility alias for result class
+Auto4CodeResult = LandingResult
+
+
 # =============================================================================
-# Code Generator
+# Landing Page Generator
 # =============================================================================
 
-class LandingPageCodeGenerator:
+class LandingPageGenerator:
     """Generate actual HTML/CSS/JS landing pages."""
 
     OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -163,6 +168,7 @@ class LandingPageCodeGenerator:
         design_tokens: dict,
         landing_page_copy: dict,
         brief_summary: str = "",
+        sections: list = None,
     ) -> GeneratedPage:
         """
         Generate complete HTML landing page.
@@ -172,17 +178,25 @@ class LandingPageCodeGenerator:
             design_tokens: Design tokens from page spec
             landing_page_copy: Copy JSON from Auto3
             brief_summary: Optional brief summary for context
+            sections: Optional list of sections from page spec (Step 3)
 
         Returns:
             GeneratedPage with HTML code
         """
         logger.info(f"Generating landing page code for {client_name}")
 
+        # Build sections spec from page_spec.sections if provided
+        if sections:
+            sections_spec = f"Use these sections in order:\n{json.dumps(sections, indent=2)}"
+        else:
+            sections_spec = "No specific sections provided - use the default 14-Section Framework below."
+
         # Build prompt
         prompt = LANDING_PAGE_CODE_PROMPT.format(
             design_tokens=json.dumps(design_tokens, indent=2),
             copy_json=json.dumps(landing_page_copy, indent=2),
             brief_summary=brief_summary or "Not provided",
+            sections_spec=sections_spec,
         )
 
         # Call LLM
@@ -250,8 +264,96 @@ class LandingPageCodeGenerator:
         return code.strip()
 
 
+# Backward compatibility alias
+LandingPageCodeGenerator = LandingPageGenerator
+
+
 # =============================================================================
-# Auto4 Code Orchestrator
+# Main Entry Point
+# =============================================================================
+
+def generate_landing(
+    client_name: str,
+    strategy_package: dict,
+    page_spec: dict,
+    save_local: bool = True,
+) -> LandingResult:
+    """
+    Generate landing page from strategy package and page spec.
+
+    Args:
+        client_name: Client name
+        strategy_package: Strategy package from generate_strategy
+            (must have landing_page_copy)
+        page_spec: Page spec from create_page_spec
+            (must have design_tokens and sections)
+        save_local: Save HTML locally (default True)
+
+    Returns:
+        LandingResult with generated page and paths
+    """
+    logger.info(f"Generating landing page for {client_name}")
+
+    # Extract from strategy_package
+    landing_page_copy = strategy_package.get("landing_page_copy", {})
+    if not landing_page_copy:
+        raise ValueError("strategy_package missing landing_page_copy")
+
+    # Extract from page_spec
+    design_tokens = page_spec.get("design_tokens", {})
+    sections = page_spec.get("sections", [])
+
+    if not design_tokens:
+        raise ValueError("page_spec missing design_tokens")
+
+    # Build brief summary from strategy for context
+    brief_summary = _build_strategy_summary(strategy_package)
+
+    # Generate code
+    generator = LandingPageGenerator()
+    page = generator.generate(
+        client_name=client_name,
+        design_tokens=design_tokens,
+        landing_page_copy=landing_page_copy,
+        brief_summary=brief_summary,
+        sections=sections,
+    )
+
+    result = LandingResult(
+        client_name=client_name,
+        page=page,
+    )
+
+    if save_local:
+        local_path = _save_page_local(client_name, page)
+        result.local_path = str(local_path)
+        logger.info(f"Page saved: {local_path}")
+
+    logger.info(f"Landing page generation complete for {client_name}")
+    return result
+
+
+def _build_strategy_summary(strategy_package: dict) -> str:
+    """Build context summary from strategy package."""
+    parts = []
+
+    # Extract from messaging_foundation if available
+    messaging = strategy_package.get("messaging_foundation", {})
+    if positioning := messaging.get("positioning", {}).get("statement"):
+        parts.append(f"Positioning: {positioning}")
+    if audience := messaging.get("audience", {}).get("primary_persona"):
+        parts.append(f"Target: {audience}")
+
+    # Extract from targeting if available
+    targeting = strategy_package.get("targeting", {})
+    if kpis := targeting.get("kpis", {}).get("primary", {}).get("metric"):
+        parts.append(f"Primary KPI: {kpis}")
+
+    return "\n".join(parts) if parts else "Context from strategy package"
+
+
+# =============================================================================
+# Backward Compatibility (deprecated)
 # =============================================================================
 
 def run_auto4_code(
@@ -260,6 +362,7 @@ def run_auto4_code(
     landing_page_copy: dict,
     brief: Optional[dict] = None,
     save_local: bool = True,
+    sections: Optional[list] = None,
 ) -> Auto4CodeResult:
     """
     Execute Auto4 code generation: Spec + Copy → HTML Page.
@@ -270,6 +373,7 @@ def run_auto4_code(
         landing_page_copy: Landing page copy from Auto3
         brief: Optional client brief for context
         save_local: Save HTML locally (default True)
+        sections: Optional list of sections from page spec (Step 3)
 
     Returns:
         Auto4CodeResult with generated page and paths
@@ -288,6 +392,7 @@ def run_auto4_code(
         design_tokens=design_tokens,
         landing_page_copy=landing_page_copy,
         brief_summary=brief_summary,
+        sections=sections,
     )
 
     result = Auto4CodeResult(
@@ -381,7 +486,7 @@ def run_auto4_full(
     Returns:
         Auto4CodeResult with generated page
     """
-    from src.fulfillment.wf04_create_page_spec import PageSpecGenerator
+    from src.fulfillment.create_page_spec import PageSpecGenerator
 
     logger.info(f"Running full Auto4 pipeline for {client_name}")
 

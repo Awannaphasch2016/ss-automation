@@ -18,7 +18,7 @@ from src.config import PROJECT_ROOT
 
 def main():
     """Test Auto4 code generation with existing sample data."""
-    from src.fulfillment.wf06_generate_landing import run_auto4_code, emit_page_generated
+    from src.fulfillment.generate_landing import run_auto4_code, emit_page_generated
 
     print("=" * 70)
     print("AUTO4 CODE GENERATOR TEST")

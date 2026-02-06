@@ -11,7 +11,7 @@ Tests cover:
 import pytest
 from unittest.mock import patch, MagicMock
 
-from src.fulfillment.wf01_extract_brief import (
+from src.fulfillment.extract_brief import (
     extract_brief_from_transcript,
     _parse_json,
     _get_mock_brief,
@@ -161,7 +161,7 @@ I hope this helps!'''
 class TestLiveExtraction:
     """Test live LLM extraction (mocked API calls)."""
 
-    @patch("src.fulfillment.wf01_extract_brief._call_openrouter")
+    @patch("src.fulfillment.extract_brief._call_openrouter")
     def test_live_extraction_success(self, mock_call):
         """Successful LLM extraction should return valid result."""
         mock_call.return_value = {
@@ -184,7 +184,7 @@ class TestLiveExtraction:
         assert result.mock is False
         assert result.extraction_confidence == "high"
 
-    @patch("src.fulfillment.wf01_extract_brief._call_openrouter")
+    @patch("src.fulfillment.extract_brief._call_openrouter")
     def test_live_extraction_missing_fields(self, mock_call):
         """Missing required fields should raise ValueError."""
         mock_call.return_value = {
@@ -201,11 +201,11 @@ class TestLiveExtraction:
                 mock=False,
             )
 
-    @patch("src.fulfillment.wf01_extract_brief.OPENROUTER_API_KEY", "")
+    @patch("src.fulfillment.extract_brief.OPENROUTER_API_KEY", "")
     def test_live_extraction_no_api_key(self):
         """Missing API key should raise RuntimeError."""
         # Need to reimport to pick up the patched value
-        from src.fulfillment.wf01_extract_brief import _call_openrouter
+        from src.fulfillment.extract_brief import _call_openrouter
 
         with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY not configured"):
             _call_openrouter("test prompt")

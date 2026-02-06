@@ -168,7 +168,7 @@ async def extract_brief(request: dict):
     - step: 1
     - step_name: "Client Brief Extracted"
     """
-    from src.fulfillment.wf01_extract_brief import extract_brief_from_transcript
+    from src.fulfillment.extract_brief import extract_brief_from_transcript
 
     transcript = request.get("transcript")
     if not transcript:
@@ -303,7 +303,7 @@ async def generate_copy(request: dict):
     # LIVE MODE: Use real LLM via run_auto3()
     # =========================================================================
     try:
-        from src.fulfillment.wf03_generate_copy import run_auto3
+        from src.fulfillment.generate_strategy import run_auto3
 
         logger.info(f"[LIVE] Generating copy package for {client_name}")
         result = run_auto3(
@@ -416,7 +416,7 @@ async def generate_page_spec(request: dict):
     # LIVE MODE: Use real LLM via run_auto4()
     # =========================================================================
     try:
-        from src.fulfillment.wf04_create_page_spec import run_auto4
+        from src.fulfillment.create_page_spec import run_auto4
 
         logger.info(f"[LIVE] Generating page spec for {client_name}")
         # run_auto4 expects: client_name, brief, landing_page_copy
@@ -495,7 +495,7 @@ async def generate_campaigns(request: dict):
     # =========================================================================
     if not use_mock and OPENROUTER_API_KEY:
         try:
-            from src.fulfillment.wf05_bootstrap_campaign import run_auto5
+            from src.fulfillment.create_campaigns import run_auto5
 
             logger.info(f"[LIVE] Generating campaign structures for {client_name}")
             # run_auto5 expects: client_name, brief, ad_copy_meta, ad_copy_google
@@ -795,7 +795,7 @@ async def deploy_landing_page(request: dict):
     # Try real landing page generator
     if OPENROUTER_API_KEY:
         try:
-            from src.fulfillment.wf06_generate_landing import run_auto4_code
+            from src.fulfillment.generate_landing import run_auto4_code
 
             logger.info(f"[LIVE] Generating landing page for {client_name}")
 

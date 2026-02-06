@@ -1,25 +1,22 @@
 """
-Auto3 Copy Generator: Client Brief → Copy & Messaging Package
+Strategy Generator: Client Brief → Complete Strategy Package
 
-Generates marketing copy from structured client brief:
+The SINGLE consumer of client brief. Transforms facts into strategic decisions:
 1. Messaging foundation (hooks, value stack, objection handling)
 2. Landing page copy (section-based)
 3. Ad copy packages (Meta, Google)
+4. Design direction (colors, typography, visual tone)
+5. Targeting (demographics, audiences, KPIs)
 
-Triggers:
-    - BRIEF_EXTRACTED event from Auto2
+Downstream steps (page_spec, campaigns, landing) use strategy_package only.
+They do NOT need the raw brief.
 
-Outputs:
-    - messaging_foundation.json
-    - landing_page_copy.json
-    - ad_copy_meta.json
-    - ad_copy_google.json
-    - Event: COPY_PACKAGE_READY (for Auto4)
+Follows Single Responsibility: WF01 extracts facts, this generates strategy.
 """
 
 import json
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
 import requests
@@ -210,14 +207,16 @@ Return ONLY valid JSON matching this schema:
       "id": "pt_1",
       "style": "string - story|problem_solution|social_proof|direct",
       "text": "string - primary text (125 chars visible, max 500)",
-      "hook_type": "string - question|statement|statistic|story"
+      "hook_type": "string - question|statement|statistic|story",
+      "angle": "PROFIT|TIME|SYSTEM"
     }}
   ],
   "headlines": [
     {{
       "id": "h_1",
       "text": "string - headline (max 40 chars)",
-      "angle": "string - benefit|curiosity|urgency|social_proof"
+      "headline_type": "A_result|B_mechanism|C_pain",
+      "angle": "PROFIT|TIME|SYSTEM"
     }}
   ],
   "descriptions": [
@@ -232,7 +231,8 @@ Return ONLY valid JSON matching this schema:
       "primary_text": "pt_X",
       "headline": "h_X",
       "description": "d_X",
-      "rationale": "string - why this combination works"
+      "rationale": "string - why this combination works",
+      "angle": "PROFIT|TIME|SYSTEM"
     }}
   ],
   "creative_directions": [
@@ -246,11 +246,9 @@ Return ONLY valid JSON matching this schema:
 
 ## Guidelines
 - Create 3-5 primary text variations with different hooks
-- Create 5-7 headlines testing different angles
+- Create 5-7 headlines testing different types (A, B, C mix) and angles
 - Create 3-4 descriptions
-- Recommend 3 strong combinations
-- Primary text first line is crucial (hook)
-- Use emojis sparingly if appropriate for brand
+- Recommend 3 strong combinations (each with single consistent angle)
 """
 
 AD_COPY_GOOGLE_PROMPT = """You are an expert Google Search ad copywriter.
@@ -313,9 +311,149 @@ Return ONLY valid JSON matching this schema:
 - Create 15 headlines (Google allows up to 15)
 - Create 4 descriptions (Google allows up to 4)
 - Headlines should include: brand, benefits, features, CTAs, keywords
-- At least 3 headlines should include likely search keywords
-- Descriptions should be benefit-focused with clear CTAs
-- Include relevant ad extensions
+"""
+
+DESIGN_DIRECTION_PROMPT = """You are an expert brand designer creating visual direction from a client brief.
+
+## Input: Client Brief
+{brief_json}
+
+## Input: Messaging Foundation (for tone alignment)
+{messaging_json}
+
+## Your Task
+Create design direction that aligns with the brand and target audience. This will guide page design and ad creatives.
+
+## Output Format
+Return ONLY valid JSON matching this schema:
+
+{{
+  "color_palette": {{
+    "primary": "string - hex color for main brand color",
+    "secondary": "string - hex color for accent",
+    "accent": "string - hex color for CTAs and highlights",
+    "background": "string - hex color for page background",
+    "text": "string - hex color for body text",
+    "text_muted": "string - hex color for secondary text",
+    "success": "string - hex color for positive states",
+    "error": "string - hex color for errors"
+  }},
+  "typography": {{
+    "font_heading": "string - Google Font name for headings",
+    "font_body": "string - Google Font name for body",
+    "scale": {{
+      "h1": "string - size like 3.5rem",
+      "h2": "string - size like 2.5rem",
+      "h3": "string - size like 1.75rem",
+      "body": "string - size like 1rem",
+      "small": "string - size like 0.875rem"
+    }},
+    "line_height": "string - like 1.6"
+  }},
+  "visual_tone": {{
+    "mood": "string - professional|friendly|bold|elegant|playful|technical",
+    "imagery_style": "string - photography|illustration|abstract|minimal",
+    "photo_direction": "string - describe ideal photo style and subjects",
+    "icon_style": "string - outline|filled|duotone"
+  }},
+  "spacing": {{
+    "section_padding": "string - like 80px",
+    "container_max_width": "string - like 1200px",
+    "grid_gap": "string - like 32px"
+  }},
+  "effects": {{
+    "border_radius": "string - like 8px",
+    "shadow_style": "string - none|subtle|medium|dramatic",
+    "animation_style": "string - none|subtle|playful"
+  }},
+  "rationale": "string - explain why these choices fit the brand and audience"
+}}
+
+## Guidelines
+- Colors should reflect industry norms while standing out
+- Typography should match voice_guidelines tone
+- Consider the target audience demographics when choosing visual style
+- Professional services: clean, trustworthy colors
+- Consumer products: vibrant, engaging colors
+- Tech: modern, minimal aesthetic
+"""
+
+TARGETING_PROMPT = """You are an expert digital marketing strategist creating audience targeting from a client brief.
+
+## Input: Client Brief
+{brief_json}
+
+## Your Task
+Create targeting specifications for Meta and Google ad platforms. Extract and expand on the audience information in the brief.
+
+## Output Format
+Return ONLY valid JSON matching this schema:
+
+{{
+  "audiences": {{
+    "primary": {{
+      "name": "string - audience name",
+      "description": "string - who they are",
+      "age_min": 18,
+      "age_max": 65,
+      "genders": ["all|male|female"],
+      "locations": {{
+        "countries": ["US"],
+        "regions": ["array of states/regions if applicable"],
+        "cities": ["array of cities if applicable"]
+      }},
+      "interests": ["array of interest keywords for Meta"],
+      "behaviors": ["array of behavior keywords for Meta"],
+      "income_level": "string - low|medium|high|affluent"
+    }},
+    "secondary": [
+      {{
+        "name": "string - audience segment name",
+        "description": "string - who they are",
+        "age_min": 18,
+        "age_max": 65,
+        "differentiation": "string - how this differs from primary"
+      }}
+    ]
+  }},
+  "google_keywords": {{
+    "branded": ["array of brand/company keywords"],
+    "non_branded": ["array of service/product keywords"],
+    "competitor": ["array of competitor keywords"],
+    "long_tail": ["array of specific long-tail keywords"]
+  }},
+  "kpis": {{
+    "primary": {{
+      "metric": "string - CPA|ROAS|CPL|CPC",
+      "target": "string - target value like $25 or 3.5x",
+      "rationale": "string - why this target"
+    }},
+    "secondary": [
+      {{
+        "metric": "string - CTR|CVR|Frequency",
+        "target": "string - target value",
+        "importance": "string - why track this"
+      }}
+    ]
+  }},
+  "budget_recommendation": {{
+    "daily_minimum": "number - minimum daily budget in dollars",
+    "daily_recommended": "number - recommended daily budget",
+    "monthly_minimum": "number - minimum monthly budget",
+    "rationale": "string - explain budget reasoning"
+  }},
+  "platform_split": {{
+    "meta_percentage": 60,
+    "google_percentage": 40,
+    "rationale": "string - why this split"
+  }}
+}}
+
+## Guidelines
+- Extract demographics from target_audience in brief
+- Suggest interests based on industry and audience
+- Set realistic KPIs based on industry benchmarks
+- Budget should consider market competitiveness
 """
 
 
@@ -324,55 +462,73 @@ Return ONLY valid JSON matching this schema:
 # =============================================================================
 
 @dataclass
-class CopyPackage:
-    """Complete copy package from Auto3."""
+class StrategyPackage:
+    """Complete strategy package - the ONLY output downstream steps need."""
 
     client_name: str
     messaging_foundation: dict
     landing_page_copy: dict
     ad_copy_meta: dict
     ad_copy_google: dict
+    design_direction: dict
+    targeting: dict
     model: str = ""
     total_tokens: int = 0
 
+    def to_dict(self) -> dict:
+        """Convert to dictionary for API response."""
+        return {
+            "client_name": self.client_name,
+            "messaging_foundation": self.messaging_foundation,
+            "landing_page_copy": self.landing_page_copy,
+            "ad_copy_meta": self.ad_copy_meta,
+            "ad_copy_google": self.ad_copy_google,
+            "design_direction": self.design_direction,
+            "targeting": self.targeting,
+        }
+
 
 @dataclass
-class Auto3Result:
-    """Result of Auto3 pipeline execution."""
+class StrategyResult:
+    """Result of strategy generation pipeline."""
 
     client_name: str
-    copy_package: CopyPackage
+    strategy: StrategyPackage
     drive_folder_url: Optional[str] = None
-    review_task_id: Optional[str] = None
 
     @property
     def is_complete(self) -> bool:
-        """Check if all copy components generated."""
+        """Check if all components generated."""
         return all([
-            self.copy_package.messaging_foundation,
-            self.copy_package.landing_page_copy,
-            self.copy_package.ad_copy_meta,
-            self.copy_package.ad_copy_google,
+            self.strategy.messaging_foundation,
+            self.strategy.landing_page_copy,
+            self.strategy.ad_copy_meta,
+            self.strategy.ad_copy_google,
+            self.strategy.design_direction,
+            self.strategy.targeting,
         ])
 
 
 # =============================================================================
-# Copy Generator
+# Strategy Generator
 # =============================================================================
 
-class CopyGenerator:
-    """Generate marketing copy from client brief using LLM."""
+class StrategyGenerator:
+    """Generate complete strategy package from client brief using LLM."""
 
     OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
     MAX_TOKENS = 4000
-    TEMPERATURE = 0.7  # Slightly creative for copy
+    TEMPERATURE = 0.7
 
     def __init__(self, api_key: str = None, model: str = None):
         self.api_key = api_key or OPENROUTER_API_KEY
         self.model = model or OPENROUTER_MODEL
 
         if not self.api_key:
-            raise ValueError("OPENROUTER_API_KEY required")
+            raise RuntimeError(
+                "OPENROUTER_API_KEY not configured. "
+                "Set it in Doppler: `doppler secrets set OPENROUTER_API_KEY`"
+            )
 
     @property
     def _headers(self) -> dict:
@@ -380,7 +536,7 @@ class CopyGenerator:
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
             "HTTP-Referer": "https://github.com/ss-automation",
-            "X-Title": "Copy Generator",
+            "X-Title": "Strategy Generator",
         }
 
     def _call_llm(self, prompt: str, system: str = None) -> tuple[dict, int]:
@@ -407,7 +563,6 @@ class CopyGenerator:
         content = data["choices"][0]["message"]["content"]
         tokens = data.get("usage", {}).get("total_tokens", 0)
 
-        # Parse JSON
         parsed = self._parse_json(content)
         return parsed, tokens
 
@@ -415,13 +570,11 @@ class CopyGenerator:
         """Parse JSON from LLM response."""
         content = content.strip()
 
-        # Strip markdown code blocks
         if content.startswith("```"):
             lines = content.split("\n")
             lines = [l for l in lines if not l.strip().startswith("```")]
             content = "\n".join(lines)
 
-        # Find JSON bounds
         start = content.find("{")
         end = content.rfind("}") + 1
         if start != -1 and end > start:
@@ -462,12 +615,27 @@ class CopyGenerator:
         )
         return self._call_llm(prompt, "You are an expert Google Ads copywriter. Output ONLY valid JSON.")
 
-    def generate_full_package(self, client_name: str, brief: dict) -> CopyPackage:
-        """Generate complete copy package from brief."""
-        logger.info(f"Generating full copy package for {client_name}")
+    def generate_design_direction(self, brief: dict, messaging: dict) -> tuple[dict, int]:
+        """Generate design direction from brief and messaging."""
+        logger.info("Generating design direction...")
+        prompt = DESIGN_DIRECTION_PROMPT.format(
+            brief_json=json.dumps(brief, indent=2),
+            messaging_json=json.dumps(messaging, indent=2),
+        )
+        return self._call_llm(prompt, "You are an expert brand designer. Output ONLY valid JSON.")
+
+    def generate_targeting(self, brief: dict) -> tuple[dict, int]:
+        """Generate targeting specifications from brief."""
+        logger.info("Generating targeting...")
+        prompt = TARGETING_PROMPT.format(brief_json=json.dumps(brief, indent=2))
+        return self._call_llm(prompt, "You are an expert digital marketing strategist. Output ONLY valid JSON.")
+
+    def generate_full_package(self, client_name: str, brief: dict) -> StrategyPackage:
+        """Generate complete strategy package from brief."""
+        logger.info(f"Generating full strategy package for {client_name}")
         total_tokens = 0
 
-        # Step 1: Messaging foundation
+        # Step 1: Messaging foundation (base for everything)
         messaging, tokens = self.generate_messaging_foundation(brief)
         total_tokens += tokens
 
@@ -475,91 +643,82 @@ class CopyGenerator:
         landing_page, tokens = self.generate_landing_page_copy(brief, messaging)
         total_tokens += tokens
 
-        # Step 3: Ad copy (can run in parallel conceptually, but sequential for simplicity)
+        # Step 3: Ad copy (depends on messaging)
         ad_meta, tokens = self.generate_ad_copy_meta(brief, messaging)
         total_tokens += tokens
 
         ad_google, tokens = self.generate_ad_copy_google(brief, messaging)
         total_tokens += tokens
 
-        logger.info(f"Copy package complete: {total_tokens} total tokens")
+        # Step 4: Design direction (depends on messaging for tone alignment)
+        design, tokens = self.generate_design_direction(brief, messaging)
+        total_tokens += tokens
 
-        return CopyPackage(
+        # Step 5: Targeting (independent, uses brief directly)
+        targeting, tokens = self.generate_targeting(brief)
+        total_tokens += tokens
+
+        logger.info(f"Strategy package complete: {total_tokens} total tokens")
+
+        return StrategyPackage(
             client_name=client_name,
             messaging_foundation=messaging,
             landing_page_copy=landing_page,
             ad_copy_meta=ad_meta,
             ad_copy_google=ad_google,
+            design_direction=design,
+            targeting=targeting,
             model=self.model,
             total_tokens=total_tokens,
         )
 
 
 # =============================================================================
-# Auto3 Orchestrator
+# Main Entry Point
 # =============================================================================
 
-def run_auto3(
+def generate_strategy(
     client_name: str,
     brief: dict,
-    drive_folder_id: Optional[str] = None,
-    clickup_list_id: Optional[str] = None,
     save_local: bool = True,
-) -> Auto3Result:
+) -> StrategyResult:
     """
-    Execute Auto3 pipeline: Brief → Copy Package.
+    Generate complete strategy package from client brief.
+
+    This is the SINGLE consumer of the brief. All downstream steps
+    (page_spec, campaigns, landing) use the strategy_package only.
 
     Args:
         client_name: Client name for file naming
-        brief: Structured client brief from Auto2
-        drive_folder_id: Optional Drive folder to save copy
-        clickup_list_id: Optional ClickUp list for review task
-        save_local: Save copy locally (default True)
+        brief: Structured client brief from extract_brief
+        save_local: Save strategy locally (default True)
 
     Returns:
-        Auto3Result with copy package and metadata
+        StrategyResult with complete strategy package
     """
-    logger.info(f"Starting Auto3 pipeline for {client_name}")
+    logger.info(f"Starting strategy generation for {client_name}")
 
-    # Generate copy package
-    generator = CopyGenerator()
-    copy_package = generator.generate_full_package(client_name, brief)
+    generator = StrategyGenerator()
+    strategy = generator.generate_full_package(client_name, brief)
 
-    result = Auto3Result(
+    result = StrategyResult(
         client_name=client_name,
-        copy_package=copy_package,
+        strategy=strategy,
     )
 
-    # Save locally
     if save_local:
-        _save_copy_local(client_name, copy_package)
+        _save_strategy_local(client_name, strategy)
 
-    # Save to Drive
-    if drive_folder_id:
-        try:
-            folder_url = _save_copy_to_drive(drive_folder_id, client_name, copy_package)
-            result.drive_folder_url = folder_url
-        except Exception as e:
-            logger.error(f"Failed to save to Drive: {e}")
-
-    # Create review task
-    if clickup_list_id:
-        try:
-            task_id = _create_review_task(clickup_list_id, client_name)
-            result.review_task_id = task_id
-        except Exception as e:
-            logger.error(f"Failed to create review task: {e}")
-
-    logger.info(f"Auto3 complete for {client_name}")
+    logger.info(f"Strategy generation complete for {client_name}")
     return result
 
 
-def _save_copy_local(client_name: str, package: CopyPackage):
-    """Save copy package to local output directory."""
+def _save_strategy_local(client_name: str, strategy: StrategyPackage):
+    """Save strategy package to local output directory."""
     from pathlib import Path
     from src.config import PROJECT_ROOT
 
-    output_dir = PROJECT_ROOT / "output" / "copy"
+    output_dir = PROJECT_ROOT / "output" / "strategy"
     output_dir.mkdir(parents=True, exist_ok=True)
 
     safe_name = "".join(c if c.isalnum() or c in "- " else "_" for c in client_name)
@@ -567,10 +726,12 @@ def _save_copy_local(client_name: str, package: CopyPackage):
 
     # Save each component
     files = {
-        f"{safe_name}_messaging.json": package.messaging_foundation,
-        f"{safe_name}_landing_page.json": package.landing_page_copy,
-        f"{safe_name}_ad_meta.json": package.ad_copy_meta,
-        f"{safe_name}_ad_google.json": package.ad_copy_google,
+        f"{safe_name}_messaging.json": strategy.messaging_foundation,
+        f"{safe_name}_landing_copy.json": strategy.landing_page_copy,
+        f"{safe_name}_ad_meta.json": strategy.ad_copy_meta,
+        f"{safe_name}_ad_google.json": strategy.ad_copy_google,
+        f"{safe_name}_design.json": strategy.design_direction,
+        f"{safe_name}_targeting.json": strategy.targeting,
     }
 
     for filename, content in files.items():
@@ -580,101 +741,20 @@ def _save_copy_local(client_name: str, package: CopyPackage):
         logger.info(f"Saved: {path}")
 
 
-def _save_copy_to_drive(folder_id: str, client_name: str, package: CopyPackage) -> str:
-    """Save copy package to Google Drive."""
-    from src.drive.drive_client import GoogleDriveClient
-
-    client = GoogleDriveClient()
-
-    # Find or create copy subfolder (02. Copy & Concepts)
-    subfolders = client.list_folder_contents(folder_id, file_type="folder")
-    copy_folder_id = None
-    for folder in subfolders:
-        if "copy" in folder["name"].lower():
-            copy_folder_id = folder["id"]
-            break
-
-    target_folder = copy_folder_id or folder_id
-
-    # Upload files
-    files = {
-        "messaging_foundation.json": package.messaging_foundation,
-        "landing_page_copy.json": package.landing_page_copy,
-        "ad_copy_meta.json": package.ad_copy_meta,
-        "ad_copy_google.json": package.ad_copy_google,
-    }
-
-    for filename, content in files.items():
-        client.create_file(
-            name=filename,
-            content=json.dumps(content, indent=2),
-            mime_type="application/json",
-            parent_folder_id=target_folder,
-        )
-
-    return f"https://drive.google.com/drive/folders/{target_folder}"
-
-
-def _create_review_task(list_id: str, client_name: str) -> str:
-    """Create copy review task in ClickUp."""
-    from src.pm.clickup_client import ClickUpClient
-
-    client = ClickUpClient()
-
-    description = f"""**Copy Package Ready for Review**
-
-The following copy has been generated for {client_name}:
-
-- [ ] Messaging Foundation - review hooks, value stack, objection handling
-- [ ] Landing Page Copy - review all sections for accuracy and tone
-- [ ] Meta Ad Copy - review primary text, headlines, descriptions
-- [ ] Google Ad Copy - review headlines, descriptions, extensions
-
-**Review Checklist:**
-1. Does the copy match the client brief?
-2. Is the tone consistent with brand guidelines?
-3. Are all claims accurate and provable?
-4. Are CTAs clear and compelling?
-
-Mark complete when copy is approved for design phase.
-"""
-
-    task = client.create_task(
-        list_id=list_id,
-        name=f"Copy Review - {client_name}",
-        description=description,
-    )
-
-    return task.task_id
-
-
 # =============================================================================
-# Event Emission
+# Backward Compatibility (deprecated, will be removed)
 # =============================================================================
 
-@dataclass
-class CopyPackageReadyEvent:
-    """Event emitted when Auto3 completes."""
-
-    event_type: str = "COPY_PACKAGE_READY"
-    client_name: str = ""
-    drive_folder_url: str = ""
-    has_landing_page: bool = False
-    has_ad_copy: bool = False
+# Old names for migration period
+CopyPackage = StrategyPackage
+Auto3Result = StrategyResult
+CopyGenerator = StrategyGenerator
+run_auto3 = generate_strategy
 
 
-def emit_copy_package_ready(result: Auto3Result) -> bool:
-    """Emit COPY_PACKAGE_READY event."""
-    event = CopyPackageReadyEvent(
-        client_name=result.client_name,
-        drive_folder_url=result.drive_folder_url or "",
-        has_landing_page=bool(result.copy_package.landing_page_copy),
-        has_ad_copy=bool(result.copy_package.ad_copy_meta),
-    )
-
-    logger.info(f"EVENT: {event.event_type}")
-    logger.info(f"  Client: {event.client_name}")
-    logger.info(f"  Landing Page: {event.has_landing_page}")
-    logger.info(f"  Ad Copy: {event.has_ad_copy}")
-
+def emit_copy_package_ready(result: StrategyResult) -> bool:
+    """Deprecated. Emit event when strategy is ready."""
+    logger.info(f"EVENT: STRATEGY_READY")
+    logger.info(f"  Client: {result.client_name}")
+    logger.info(f"  Complete: {result.is_complete}")
     return True
