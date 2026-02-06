@@ -5,6 +5,7 @@ Orchestrates all 7 fulfillment steps in sequence with:
 - Google Drive workspace creation
 - Google Sheets progress tracking
 - Error handling with Log & Stop semantics
+- Resume from specific step using saved JSON outputs
 
 Data Flow:
     POST /output/run-pipeline
@@ -23,23 +24,219 @@ Data Flow:
 Usage:
     from src.pipeline.pipeline_runner import run_full_pipeline
 
+    # Run full pipeline
     result = await run_full_pipeline(
         transcript="Interview transcript...",
         config_overrides={"skip_meta_ads": True},
     )
-    print(result.workspace.folder_url)
-    print(result.workspace.tracker_url)
+
+    # Resume from step 7 (loads saved outputs for steps 1-6)
+    result = await run_full_pipeline(
+        client_name="Greenleaf Landscaping",
+        start_from_step=7,
+    )
 """
 
+import json
 import logging
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
 from typing import Optional
 
 from src.fulfillment_config import FulfillmentConfig, load_config, get_config_summary
 
 logger = logging.getLogger(__name__)
+
+# Output directories
+OUTPUT_DIR = Path(__file__).parent.parent.parent / "output"
+
+
+# =============================================================================
+# Resume Helpers - Load saved step outputs
+# =============================================================================
+
+
+def _safe_client_name(name: str) -> str:
+    """Convert client name to safe filename format."""
+    return name.lower().replace(" ", "_").replace("-", "_")
+
+
+def _load_json(path: Path) -> Optional[dict]:
+    """Load JSON file, return None if not found."""
+    if not path.exists():
+        logger.warning(f"File not found: {path}")
+        return None
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except Exception as e:
+        logger.error(f"Failed to load {path}: {e}")
+        return None
+
+
+def load_saved_brief(client_name: str) -> Optional[dict]:
+    """Load saved brief from Step 1."""
+    safe_name = _safe_client_name(client_name)
+    path = OUTPUT_DIR / "briefs" / f"{safe_name}_brief.json"
+    return _load_json(path)
+
+
+def load_saved_strategy(client_name: str) -> Optional[dict]:
+    """
+    Load saved strategy package from Step 2.
+
+    Reconstructs strategy_package from individual component files.
+    """
+    safe_name = _safe_client_name(client_name)
+    strategy_dir = OUTPUT_DIR / "strategy"
+
+    # Load all strategy components
+    components = {
+        "targeting": _load_json(strategy_dir / f"{safe_name}_targeting.json"),
+        "messaging": _load_json(strategy_dir / f"{safe_name}_messaging.json"),
+        "landing_page_copy": _load_json(strategy_dir / f"{safe_name}_landing_copy.json"),
+        "ad_copy_meta": _load_json(strategy_dir / f"{safe_name}_ad_meta.json"),
+        "ad_copy_google": _load_json(strategy_dir / f"{safe_name}_ad_google.json"),
+        "design_direction": _load_json(strategy_dir / f"{safe_name}_design.json"),
+    }
+
+    # Check if we have the essential components
+    if not components["targeting"] or not components["messaging"]:
+        logger.warning(f"Missing essential strategy components for {client_name}")
+        return None
+
+    return components
+
+
+def load_saved_page_spec(client_name: str) -> Optional[dict]:
+    """Load saved page spec from Step 3."""
+    safe_name = _safe_client_name(client_name)
+    path = OUTPUT_DIR / "page_specs" / f"{safe_name}_page_spec.json"
+    return _load_json(path)
+
+
+def load_saved_campaigns(client_name: str) -> Optional[dict]:
+    """Load saved campaigns from Step 4."""
+    safe_name = _safe_client_name(client_name)
+    campaigns_dir = OUTPUT_DIR / "campaigns"
+
+    meta = _load_json(campaigns_dir / f"{safe_name}_meta_campaigns.json")
+    google = _load_json(campaigns_dir / f"{safe_name}_google_campaigns.json")
+    tracking = _load_json(campaigns_dir / f"{safe_name}_tracking.json")
+
+    if not meta and not google:
+        logger.warning(f"No campaign files found for {client_name}")
+        return None
+
+    return {
+        "meta_campaigns": meta or {},
+        "google_campaigns": google or {},
+        "tracking": tracking or {},
+    }
+
+
+def load_saved_landing_page(client_name: str) -> Optional[tuple[str, str]]:
+    """
+    Load saved landing page HTML from Step 5.
+
+    Returns:
+        Tuple of (html_content, local_path) or None if not found.
+    """
+    safe_name = _safe_client_name(client_name)
+    pages_dir = OUTPUT_DIR / "pages" / safe_name
+    html_path = pages_dir / "index.html"
+
+    if not html_path.exists():
+        logger.warning(f"Landing page not found: {html_path}")
+        return None
+
+    try:
+        with open(html_path) as f:
+            html_content = f.read()
+        return html_content, str(html_path)
+    except Exception as e:
+        logger.error(f"Failed to load landing page: {e}")
+        return None
+
+
+def load_saved_deployment(client_name: str) -> Optional[str]:
+    """
+    Load saved deployment URL from Step 6.
+
+    Returns:
+        Deployment URL or None if not found.
+    """
+    safe_name = _safe_client_name(client_name)
+    metadata_path = OUTPUT_DIR / "pages" / safe_name / "metadata.json"
+    metadata = _load_json(metadata_path)
+
+    if not metadata:
+        return None
+
+    return metadata.get("deployment_url") or metadata.get("url")
+
+
+def load_all_saved_outputs(client_name: str, up_to_step: int) -> dict:
+    """
+    Load all saved outputs for steps before the given step.
+
+    Args:
+        client_name: Client name to load outputs for
+        up_to_step: Load outputs for steps 1 through (up_to_step - 1)
+
+    Returns:
+        Dict with loaded data for each step
+    """
+    outputs = {
+        "client_name": client_name,
+        "client_brief": None,
+        "strategy_package": None,
+        "page_spec": None,
+        "campaigns": None,
+        "html_content": None,
+        "local_path": None,
+        "deployment_url": None,
+    }
+
+    if up_to_step > 1:
+        brief = load_saved_brief(client_name)
+        if brief:
+            outputs["client_brief"] = brief
+            logger.info(f"Loaded saved brief for {client_name}")
+
+    if up_to_step > 2:
+        strategy = load_saved_strategy(client_name)
+        if strategy:
+            outputs["strategy_package"] = strategy
+            logger.info(f"Loaded saved strategy for {client_name}")
+
+    if up_to_step > 3:
+        page_spec = load_saved_page_spec(client_name)
+        if page_spec:
+            outputs["page_spec"] = page_spec
+            logger.info(f"Loaded saved page spec for {client_name}")
+
+    if up_to_step > 4:
+        campaigns = load_saved_campaigns(client_name)
+        if campaigns:
+            outputs["campaigns"] = campaigns
+            logger.info(f"Loaded saved campaigns for {client_name}")
+
+    if up_to_step > 5:
+        landing = load_saved_landing_page(client_name)
+        if landing:
+            outputs["html_content"], outputs["local_path"] = landing
+            logger.info(f"Loaded saved landing page for {client_name}")
+
+    if up_to_step > 6:
+        deployment_url = load_saved_deployment(client_name)
+        if deployment_url:
+            outputs["deployment_url"] = deployment_url
+            logger.info(f"Loaded saved deployment URL: {deployment_url}")
+
+    return outputs
 
 
 # =============================================================================
@@ -111,41 +308,66 @@ class PipelineResult:
 
 
 async def run_full_pipeline(
-    transcript: str,
+    transcript: Optional[str] = None,
+    client_name: Optional[str] = None,
     client_name_hint: Optional[str] = None,
     workspace_folder_id: Optional[str] = None,
     config_overrides: Optional[dict] = None,
+    start_from_step: int = 1,
 ) -> PipelineResult:
     """
     Run all 7 pipeline steps with Google Drive workspace and Sheets tracking.
 
+    Supports resuming from a specific step using previously saved outputs.
+
     Creates:
     1. Client workspace folder in Drive (template from config)
-    2. Progress tracker spreadsheet in Reports folder
+    2. Progress tracker spreadsheet in Deliverables folder
     3. Runs all fulfillment steps, logging progress to tracker
 
     Args:
-        transcript: Raw interview transcript text
-        client_name_hint: Optional hint for client name
+        transcript: Raw interview transcript text (required if start_from_step=1)
+        client_name: Client name (required if start_from_step > 1)
+        client_name_hint: Optional hint for client name extraction
         workspace_folder_id: Optional existing workspace folder ID (skip creation)
         config_overrides: Optional request-time configuration overrides
+        start_from_step: Step to start from (1-7). Steps before this are loaded from saved files.
 
     Returns:
         PipelineResult with workspace URLs and artifact statuses
+
+    Usage:
+        # Run full pipeline
+        result = await run_full_pipeline(transcript="...")
+
+        # Resume from step 7 (Meta Ads only)
+        result = await run_full_pipeline(client_name="Greenleaf Landscaping", start_from_step=7)
 
     Error Handling:
         On any step failure: Log "Failed" to Sheets, stop pipeline, return partial results
     """
     start_time = time.time()
 
+    # Validate inputs
+    if start_from_step < 1 or start_from_step > 7:
+        raise ValueError("start_from_step must be between 1 and 7")
+
+    if start_from_step == 1 and not transcript:
+        raise ValueError("transcript is required when start_from_step=1")
+
+    if start_from_step > 1 and not client_name:
+        raise ValueError("client_name is required when start_from_step > 1")
+
     # Load config with overrides
     config = load_config(overrides=config_overrides)
     logger.info(f"Pipeline config: {get_config_summary(config)}")
+    if start_from_step > 1:
+        logger.info(f"Resuming from step {start_from_step} for client: {client_name}")
 
     # Initialize result with pending artifacts
     result = PipelineResult(
         success=False,
-        client_name="Unknown",
+        client_name=client_name or "Unknown",
         artifacts={
             "brief": ArtifactStatus(status="pending"),
             "strategy": ArtifactStatus(status="pending"),
@@ -159,7 +381,6 @@ async def run_full_pipeline(
 
     # Track state across steps
     tracker_spreadsheet_id: Optional[str] = None
-    client_name: Optional[str] = None
     client_brief: Optional[dict] = None
     strategy_package: Optional[dict] = None
     page_spec: Optional[dict] = None
@@ -167,6 +388,23 @@ async def run_full_pipeline(
     html_content: Optional[str] = None
     local_path: Optional[str] = None
     deployment_url: Optional[str] = None
+
+    # Load saved outputs if resuming from a later step
+    if start_from_step > 1:
+        saved = load_all_saved_outputs(client_name, start_from_step)
+        client_brief = saved.get("client_brief")
+        strategy_package = saved.get("strategy_package")
+        page_spec = saved.get("page_spec")
+        campaigns = saved.get("campaigns")
+        html_content = saved.get("html_content")
+        local_path = saved.get("local_path")
+        deployment_url = saved.get("deployment_url")
+
+        # Mark skipped steps as "loaded"
+        step_artifacts = ["brief", "strategy", "page_spec", "campaigns", "landing_page", "vercel_deployment"]
+        for i, artifact in enumerate(step_artifacts, 1):
+            if i < start_from_step:
+                result.artifacts[artifact] = ArtifactStatus(status="loaded", data_link="(from saved file)")
 
     def log_to_tracker(step: str, status: str, details: str = "", data_link: str = "-"):
         """Log step progress to tracker spreadsheet."""
@@ -209,34 +447,37 @@ async def run_full_pipeline(
         # =================================================================
         # Step 1: Extract Brief
         # =================================================================
-        step_start = time.time()
-        logger.info("Step 1: Extracting brief from transcript...")
+        if start_from_step <= 1:
+            step_start = time.time()
+            logger.info("Step 1: Extracting brief from transcript...")
 
-        from src.fulfillment.extract_brief import extract_brief_from_transcript
+            from src.fulfillment.extract_brief import extract_brief_from_transcript
 
-        try:
-            brief_result = extract_brief_from_transcript(
-                transcript=transcript,
-                client_name_hint=client_name_hint,
-            )
-            client_name = brief_result.client_name
-            client_brief = brief_result.client_brief
-            result.client_name = client_name
+            try:
+                brief_result = extract_brief_from_transcript(
+                    transcript=transcript,
+                    client_name_hint=client_name_hint,
+                )
+                client_name = brief_result.client_name
+                client_brief = brief_result.client_brief
+                result.client_name = client_name
 
-            result.artifacts["brief"] = ArtifactStatus(
-                status="completed",
-                duration_ms=int((time.time() - step_start) * 1000),
-            )
-            logger.info(f"Step 1 complete: {client_name}")
+                result.artifacts["brief"] = ArtifactStatus(
+                    status="completed",
+                    duration_ms=int((time.time() - step_start) * 1000),
+                )
+                logger.info(f"Step 1 complete: {client_name}")
 
-        except Exception as e:
-            logger.error(f"Step 1 failed: {e}")
-            result.artifacts["brief"] = ArtifactStatus(status="failed", error=str(e))
-            result.failed_at_step = 1
-            result.errors.append(f"Step 1 (Extract Brief) failed: {e}")
-            _mark_remaining_skipped(result.artifacts, "strategy")
-            result.total_duration_ms = int((time.time() - start_time) * 1000)
-            return result
+            except Exception as e:
+                logger.error(f"Step 1 failed: {e}")
+                result.artifacts["brief"] = ArtifactStatus(status="failed", error=str(e))
+                result.failed_at_step = 1
+                result.errors.append(f"Step 1 (Extract Brief) failed: {e}")
+                _mark_remaining_skipped(result.artifacts, "strategy")
+                result.total_duration_ms = int((time.time() - start_time) * 1000)
+                return result
+        else:
+            logger.info(f"Step 1: Skipped (loaded from saved file)")
 
         # =================================================================
         # Step 0a (continued): Create workspace with client name
@@ -297,193 +538,208 @@ async def run_full_pipeline(
         # =================================================================
         # Step 2: Generate Strategy
         # =================================================================
-        step_start = time.time()
-        logger.info("Step 2: Generating strategy package...")
-        log_to_tracker("Step 2: Generate Strategy", "In Progress", "Generating copy and strategy...")
+        if start_from_step <= 2:
+            step_start = time.time()
+            logger.info("Step 2: Generating strategy package...")
+            log_to_tracker("Step 2: Generate Strategy", "In Progress", "Generating copy and strategy...")
 
-        from src.fulfillment.generate_strategy import generate_strategy
+            from src.fulfillment.generate_strategy import generate_strategy
 
-        try:
-            strategy_result = generate_strategy(
-                client_name=client_name,
-                brief=client_brief,
-                save_local=True,
-            )
-            strategy_package = strategy_result.strategy.to_dict()
+            try:
+                strategy_result = generate_strategy(
+                    client_name=client_name,
+                    brief=client_brief,
+                    save_local=True,
+                )
+                strategy_package = strategy_result.strategy.to_dict()
 
-            result.artifacts["strategy"] = ArtifactStatus(
-                status="completed",
-                duration_ms=int((time.time() - step_start) * 1000),
-            )
-            log_to_tracker("Step 2: Generate Strategy", "Completed", "Strategy package generated")
-            logger.info("Step 2 complete")
+                result.artifacts["strategy"] = ArtifactStatus(
+                    status="completed",
+                    duration_ms=int((time.time() - step_start) * 1000),
+                )
+                log_to_tracker("Step 2: Generate Strategy", "Completed", "Strategy package generated")
+                logger.info("Step 2 complete")
 
-        except Exception as e:
-            logger.error(f"Step 2 failed: {e}")
-            result.artifacts["strategy"] = ArtifactStatus(status="failed", error=str(e))
-            result.failed_at_step = 2
-            result.errors.append(f"Step 2 (Generate Strategy) failed: {e}")
-            log_to_tracker("Step 2: Generate Strategy", "Failed", str(e))
-            _mark_remaining_skipped(result.artifacts, "page_spec")
-            result.total_duration_ms = int((time.time() - start_time) * 1000)
-            return result
+            except Exception as e:
+                logger.error(f"Step 2 failed: {e}")
+                result.artifacts["strategy"] = ArtifactStatus(status="failed", error=str(e))
+                result.failed_at_step = 2
+                result.errors.append(f"Step 2 (Generate Strategy) failed: {e}")
+                log_to_tracker("Step 2: Generate Strategy", "Failed", str(e))
+                _mark_remaining_skipped(result.artifacts, "page_spec")
+                result.total_duration_ms = int((time.time() - start_time) * 1000)
+                return result
+        else:
+            logger.info(f"Step 2: Skipped (loaded from saved file)")
 
         # =================================================================
         # Step 3: Create Page Spec
         # =================================================================
-        step_start = time.time()
-        logger.info("Step 3: Creating page specification...")
-        log_to_tracker("Step 3: Create Page Spec", "In Progress", "Generating page specification...")
+        if start_from_step <= 3:
+            step_start = time.time()
+            logger.info("Step 3: Creating page specification...")
+            log_to_tracker("Step 3: Create Page Spec", "In Progress", "Generating page specification...")
 
-        from src.fulfillment.create_page_spec import create_page_spec
+            from src.fulfillment.create_page_spec import create_page_spec
 
-        try:
-            page_spec_result = create_page_spec(
-                client_name=client_name,
-                strategy_package=strategy_package,
-                save_local=True,
-            )
-            page_spec = page_spec_result.page_spec.spec
+            try:
+                page_spec_result = create_page_spec(
+                    client_name=client_name,
+                    strategy_package=strategy_package,
+                    save_local=True,
+                )
+                page_spec = page_spec_result.page_spec.spec
 
-            sections_count = len(page_spec.get("sections", []))
-            result.artifacts["page_spec"] = ArtifactStatus(
-                status="completed",
-                duration_ms=int((time.time() - step_start) * 1000),
-            )
-            log_to_tracker("Step 3: Create Page Spec", "Completed", f"{sections_count} sections")
-            logger.info(f"Step 3 complete: {sections_count} sections")
+                sections_count = len(page_spec.get("sections", []))
+                result.artifacts["page_spec"] = ArtifactStatus(
+                    status="completed",
+                    duration_ms=int((time.time() - step_start) * 1000),
+                )
+                log_to_tracker("Step 3: Create Page Spec", "Completed", f"{sections_count} sections")
+                logger.info(f"Step 3 complete: {sections_count} sections")
 
-        except Exception as e:
-            logger.error(f"Step 3 failed: {e}")
-            result.artifacts["page_spec"] = ArtifactStatus(status="failed", error=str(e))
-            result.failed_at_step = 3
-            result.errors.append(f"Step 3 (Create Page Spec) failed: {e}")
-            log_to_tracker("Step 3: Create Page Spec", "Failed", str(e))
-            _mark_remaining_skipped(result.artifacts, "campaigns")
-            result.total_duration_ms = int((time.time() - start_time) * 1000)
-            return result
+            except Exception as e:
+                logger.error(f"Step 3 failed: {e}")
+                result.artifacts["page_spec"] = ArtifactStatus(status="failed", error=str(e))
+                result.failed_at_step = 3
+                result.errors.append(f"Step 3 (Create Page Spec) failed: {e}")
+                log_to_tracker("Step 3: Create Page Spec", "Failed", str(e))
+                _mark_remaining_skipped(result.artifacts, "campaigns")
+                result.total_duration_ms = int((time.time() - start_time) * 1000)
+                return result
+        else:
+            logger.info(f"Step 3: Skipped (loaded from saved file)")
 
         # =================================================================
         # Step 4: Create Campaigns
         # =================================================================
-        step_start = time.time()
-        logger.info("Step 4: Creating campaign structures...")
-        log_to_tracker("Step 4: Create Campaigns", "In Progress", "Generating campaign structures...")
+        if start_from_step <= 4:
+            step_start = time.time()
+            logger.info("Step 4: Creating campaign structures...")
+            log_to_tracker("Step 4: Create Campaigns", "In Progress", "Generating campaign structures...")
 
-        from src.fulfillment.create_campaigns import create_campaigns
+            from src.fulfillment.create_campaigns import create_campaigns
 
-        try:
-            campaign_result = create_campaigns(
-                client_name=client_name,
-                strategy_package=strategy_package,
-                save_local=True,
-            )
-            campaigns = {
-                "meta_campaigns": campaign_result.campaigns.meta_campaigns,
-                "google_campaigns": campaign_result.campaigns.google_campaigns,
-                "tracking": campaign_result.campaigns.tracking_checklist,
-            }
+            try:
+                campaign_result = create_campaigns(
+                    client_name=client_name,
+                    strategy_package=strategy_package,
+                    save_local=True,
+                )
+                campaigns = {
+                    "meta_campaigns": campaign_result.campaigns.meta_campaigns,
+                    "google_campaigns": campaign_result.campaigns.google_campaigns,
+                    "tracking": campaign_result.campaigns.tracking_checklist,
+                }
 
-            result.artifacts["campaigns"] = ArtifactStatus(
-                status="completed",
-                duration_ms=int((time.time() - step_start) * 1000),
-            )
-            log_to_tracker("Step 4: Create Campaigns", "Completed", "Meta + Google campaigns")
-            logger.info("Step 4 complete")
+                result.artifacts["campaigns"] = ArtifactStatus(
+                    status="completed",
+                    duration_ms=int((time.time() - step_start) * 1000),
+                )
+                log_to_tracker("Step 4: Create Campaigns", "Completed", "Meta + Google campaigns")
+                logger.info("Step 4 complete")
 
-        except Exception as e:
-            logger.error(f"Step 4 failed: {e}")
-            result.artifacts["campaigns"] = ArtifactStatus(status="failed", error=str(e))
-            result.failed_at_step = 4
-            result.errors.append(f"Step 4 (Create Campaigns) failed: {e}")
-            log_to_tracker("Step 4: Create Campaigns", "Failed", str(e))
-            _mark_remaining_skipped(result.artifacts, "landing_page")
-            result.total_duration_ms = int((time.time() - start_time) * 1000)
-            return result
+            except Exception as e:
+                logger.error(f"Step 4 failed: {e}")
+                result.artifacts["campaigns"] = ArtifactStatus(status="failed", error=str(e))
+                result.failed_at_step = 4
+                result.errors.append(f"Step 4 (Create Campaigns) failed: {e}")
+                log_to_tracker("Step 4: Create Campaigns", "Failed", str(e))
+                _mark_remaining_skipped(result.artifacts, "landing_page")
+                result.total_duration_ms = int((time.time() - start_time) * 1000)
+                return result
+        else:
+            logger.info(f"Step 4: Skipped (loaded from saved file)")
 
         # =================================================================
         # Step 5: Generate Landing HTML
         # =================================================================
-        step_start = time.time()
-        logger.info("Step 5: Generating landing page HTML...")
-        log_to_tracker("Step 5: Generate Landing", "In Progress", "Generating HTML...")
+        if start_from_step <= 5:
+            step_start = time.time()
+            logger.info("Step 5: Generating landing page HTML...")
+            log_to_tracker("Step 5: Generate Landing", "In Progress", "Generating HTML...")
 
-        from src.fulfillment.generate_landing import generate_landing
+            from src.fulfillment.generate_landing import generate_landing
 
-        try:
-            landing_result = generate_landing(
-                client_name=client_name,
-                strategy_package=strategy_package,
-                page_spec=page_spec,
-                save_local=True,
-            )
-            html_content = landing_result.page.html_code
-            local_path = landing_result.local_path
+            try:
+                landing_result = generate_landing(
+                    client_name=client_name,
+                    strategy_package=strategy_package,
+                    page_spec=page_spec,
+                    save_local=True,
+                )
+                html_content = landing_result.page.html_code
+                local_path = landing_result.local_path
 
-            html_size = len(html_content)
-            result.artifacts["landing_page"] = ArtifactStatus(
-                status="completed",
-                data_link=local_path,
-                duration_ms=int((time.time() - step_start) * 1000),
-            )
-            log_to_tracker(
-                "Step 5: Generate Landing",
-                "Completed",
-                f"{html_size} bytes HTML",
-                local_path or "-",
-            )
-            logger.info(f"Step 5 complete: {html_size} bytes")
+                html_size = len(html_content)
+                result.artifacts["landing_page"] = ArtifactStatus(
+                    status="completed",
+                    data_link=local_path,
+                    duration_ms=int((time.time() - step_start) * 1000),
+                )
+                log_to_tracker(
+                    "Step 5: Generate Landing",
+                    "Completed",
+                    f"{html_size} bytes HTML",
+                    local_path or "-",
+                )
+                logger.info(f"Step 5 complete: {html_size} bytes")
 
-        except Exception as e:
-            logger.error(f"Step 5 failed: {e}")
-            result.artifacts["landing_page"] = ArtifactStatus(status="failed", error=str(e))
-            result.failed_at_step = 5
-            result.errors.append(f"Step 5 (Generate Landing) failed: {e}")
-            log_to_tracker("Step 5: Generate Landing", "Failed", str(e))
-            _mark_remaining_skipped(result.artifacts, "vercel_deployment")
-            result.total_duration_ms = int((time.time() - start_time) * 1000)
-            return result
+            except Exception as e:
+                logger.error(f"Step 5 failed: {e}")
+                result.artifacts["landing_page"] = ArtifactStatus(status="failed", error=str(e))
+                result.failed_at_step = 5
+                result.errors.append(f"Step 5 (Generate Landing) failed: {e}")
+                log_to_tracker("Step 5: Generate Landing", "Failed", str(e))
+                _mark_remaining_skipped(result.artifacts, "vercel_deployment")
+                result.total_duration_ms = int((time.time() - start_time) * 1000)
+                return result
+        else:
+            logger.info(f"Step 5: Skipped (loaded from saved file)")
 
         # =================================================================
         # Step 6: Deploy to Vercel
         # =================================================================
-        step_start = time.time()
-        logger.info("Step 6: Deploying to Vercel...")
-        log_to_tracker("Step 6: Deploy Vercel", "In Progress", "Deploying to Vercel...")
+        if start_from_step <= 6:
+            step_start = time.time()
+            logger.info("Step 6: Deploying to Vercel...")
+            log_to_tracker("Step 6: Deploy Vercel", "In Progress", "Deploying to Vercel...")
 
-        from src.platforms.vercel_client import VercelClient
+            from src.platforms.vercel_client import VercelClient
 
-        try:
-            vercel_client = VercelClient()
-            project_name = f"{config.landing_page.project_prefix}{client_name.lower().replace(' ', '-')}"
+            try:
+                vercel_client = VercelClient()
+                project_name = f"{config.landing_page.project_prefix}{client_name.lower().replace(' ', '-')}"
 
-            deploy_result = vercel_client.deploy_html(
-                project_name=project_name,
-                html_content=html_content,
-                production=True,
-            )
-
-            if deploy_result.success:
-                deployment_url = deploy_result.url
-                result.artifacts["vercel_deployment"] = ArtifactStatus(
-                    status="completed",
-                    data_link=deployment_url,
-                    duration_ms=int((time.time() - step_start) * 1000),
+                deploy_result = vercel_client.deploy_html(
+                    project_name=project_name,
+                    html_content=html_content,
+                    production=True,
                 )
-                log_to_tracker("Step 6: Deploy Vercel", "Completed", "Production", deployment_url)
-                logger.info(f"Step 6 complete: {deployment_url}")
-            else:
-                raise Exception(deploy_result.error or "Deployment failed")
 
-        except Exception as e:
-            logger.error(f"Step 6 failed: {e}")
-            result.artifacts["vercel_deployment"] = ArtifactStatus(status="failed", error=str(e))
-            result.failed_at_step = 6
-            result.errors.append(f"Step 6 (Deploy Vercel) failed: {e}")
-            log_to_tracker("Step 6: Deploy Vercel", "Failed", str(e))
-            _mark_remaining_skipped(result.artifacts, "meta_ads")
-            result.total_duration_ms = int((time.time() - start_time) * 1000)
-            return result
+                if deploy_result.success:
+                    deployment_url = deploy_result.url
+                    result.artifacts["vercel_deployment"] = ArtifactStatus(
+                        status="completed",
+                        data_link=deployment_url,
+                        duration_ms=int((time.time() - step_start) * 1000),
+                    )
+                    log_to_tracker("Step 6: Deploy Vercel", "Completed", "Production", deployment_url)
+                    logger.info(f"Step 6 complete: {deployment_url}")
+                else:
+                    raise Exception(deploy_result.error or "Deployment failed")
+
+            except Exception as e:
+                logger.error(f"Step 6 failed: {e}")
+                result.artifacts["vercel_deployment"] = ArtifactStatus(status="failed", error=str(e))
+                result.failed_at_step = 6
+                result.errors.append(f"Step 6 (Deploy Vercel) failed: {e}")
+                log_to_tracker("Step 6: Deploy Vercel", "Failed", str(e))
+                _mark_remaining_skipped(result.artifacts, "meta_ads")
+                result.total_duration_ms = int((time.time() - start_time) * 1000)
+                return result
+        else:
+            logger.info(f"Step 6: Skipped (loaded from saved file)")
 
         # =================================================================
         # Step 7: Create Meta Ads (optional)
