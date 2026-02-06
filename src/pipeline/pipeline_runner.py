@@ -509,15 +509,11 @@ async def run_full_pipeline(
                     )
                     log_to_tracker("Step 7: Create Meta Ads", "Skipped", "Not configured")
                 else:
-                    # Build campaign data structure for Meta API
-                    meta_campaign_data = {
-                        "meta_ads": campaigns.get("meta_campaigns", {}),
-                    }
-
+                    # Pass campaign data directly (already has meta_ads wrapper from Step 4)
                     ads_result = meta_client.create_campaign_bundle(
                         client_name=client_name,
                         landing_page_url=deployment_url,
-                        campaign_data=meta_campaign_data,
+                        campaign_data=campaigns.get("meta_campaigns", {}),
                         copy_package=strategy_package,
                     )
 
