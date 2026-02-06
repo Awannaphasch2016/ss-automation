@@ -473,9 +473,16 @@ class MetaAdsClient:
                 continue
 
             # Build targeting from Step 4 config
+            # Note: LLM generates city/region names but Meta API needs numeric keys
+            # For now, we only use countries (which accept 2-letter codes)
             targeting_config = adset_config.get("targeting", {})
+            geo_locations = targeting_config.get("geo_locations", {})
+
+            # Sanitize geo_locations: only keep countries (cities/regions need numeric keys)
+            sanitized_geo = {"countries": geo_locations.get("countries", ["US"])}
+
             targeting = {
-                "geo_locations": targeting_config.get("geo_locations", {"countries": ["US"]}),
+                "geo_locations": sanitized_geo,
                 "age_min": targeting_config.get("age_min", 25),
                 "age_max": targeting_config.get("age_max", 65),
             }
