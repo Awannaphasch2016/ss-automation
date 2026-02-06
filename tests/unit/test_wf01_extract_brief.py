@@ -14,33 +14,51 @@ from unittest.mock import patch, MagicMock
 from src.fulfillment.extract_brief import (
     extract_brief_from_transcript,
     _parse_json,
-    _get_mock_brief,
     BriefExtractionResult,
 )
 
 
-class TestMockBriefExtraction:
-    """Test mock mode brief extraction."""
+class TestBriefExtraction:
+    """Test brief extraction with mocked LLM calls."""
 
-    def test_mock_brief_returns_valid_structure(self):
-        """Mock brief should have all required fields."""
+    @patch("src.fulfillment.extract_brief._call_openrouter")
+    def test_brief_returns_valid_structure(self, mock_call):
+        """Brief should have all required fields."""
+        mock_call.return_value = {
+            "choices": [{
+                "message": {
+                    "content": '''{"client_name": "Test Co", "client_brief": {"business_name": "Test Co", "industry": "Tech", "core_promise": "We help you grow", "primary_persona": "Business owners", "pain_points": ["Pain 1"], "proof_points": ["Proof 1"], "unique_mechanism": "Our process"}, "extraction_confidence": "high", "missing_fields": []}'''
+                }
+            }],
+            "model": "anthropic/claude-sonnet-4",
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50},
+        }
+
         result = extract_brief_from_transcript(
             transcript="Test transcript",
-            mock=True,
         )
 
         assert isinstance(result, BriefExtractionResult)
-        assert result.mock is True
         assert result.step == 1
         assert result.step_name == "Client Brief Extracted"
         assert result.client_name is not None
         assert result.client_brief is not None
 
-    def test_mock_brief_has_step2_flat_fields(self):
-        """Mock brief should have flat fields for Step 2 compatibility."""
+    @patch("src.fulfillment.extract_brief._call_openrouter")
+    def test_brief_has_step2_flat_fields(self, mock_call):
+        """Brief should have flat fields for Step 2 compatibility."""
+        mock_call.return_value = {
+            "choices": [{
+                "message": {
+                    "content": '''{"client_name": "Test Co", "client_brief": {"business_name": "Test Co", "industry": "Tech", "core_promise": "We help", "primary_persona": "Owners", "pain_points": ["Pain 1", "Pain 2"], "proof_points": ["Proof 1", "Proof 2"], "unique_mechanism": "Process"}, "extraction_confidence": "high", "missing_fields": []}'''
+                }
+            }],
+            "model": "anthropic/claude-sonnet-4",
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50},
+        }
+
         result = extract_brief_from_transcript(
             transcript="Test transcript",
-            mock=True,
         )
 
         brief = result.client_brief
@@ -58,48 +76,21 @@ class TestMockBriefExtraction:
         assert isinstance(brief["pain_points"], list)
         assert isinstance(brief["proof_points"], list)
 
-    def test_mock_brief_has_agency_copywriting_fields(self):
-        """Mock brief should have extended fields for agency-copywriting skill."""
-        result = extract_brief_from_transcript(
-            transcript="Test transcript",
-            mock=True,
-        )
-
-        brief = result.client_brief
-
-        # Agency-copywriting extended fields
-        assert "company" in brief
-        assert "target_audience" in brief
-        assert "outcomes" in brief
-        assert "proof" in brief
-        assert "mechanism" in brief
-        assert "offer" in brief
-        assert "differentiator" in brief
-
-        # Verify nested structure
-        assert "name" in brief["company"]
-        assert "primary_persona" in brief["target_audience"]
-        assert "primary" in brief["outcomes"]
-        assert "clients_served" in brief["proof"]
-        assert "name" in brief["mechanism"]
-        assert "included" in brief["offer"]
-
-    def test_mock_brief_uses_client_name_hint(self):
-        """Mock brief should use client_name_hint when provided."""
-        result = extract_brief_from_transcript(
-            transcript="Test transcript",
-            mock=True,
-            client_name_hint="Custom Client Name",
-        )
-
-        assert result.client_name == "Custom Client Name"
-        assert result.client_brief["business_name"] == "Custom Client Name"
-
-    def test_mock_brief_to_dict(self):
+    @patch("src.fulfillment.extract_brief._call_openrouter")
+    def test_brief_to_dict(self, mock_call):
         """to_dict() should return serializable dict."""
+        mock_call.return_value = {
+            "choices": [{
+                "message": {
+                    "content": '''{"client_name": "Test Co", "client_brief": {"business_name": "Test Co", "industry": "Tech"}, "extraction_confidence": "high", "missing_fields": []}'''
+                }
+            }],
+            "model": "anthropic/claude-sonnet-4",
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50},
+        }
+
         result = extract_brief_from_transcript(
             transcript="Test transcript",
-            mock=True,
         )
 
         data = result.to_dict()
@@ -107,10 +98,8 @@ class TestMockBriefExtraction:
         assert isinstance(data, dict)
         assert "client_name" in data
         assert "client_brief" in data
-        assert "mock" in data
         assert "step" in data
         assert "step_name" in data
-        assert data["mock"] is True
         assert data["step"] == 1
 
 
@@ -176,12 +165,10 @@ class TestLiveExtraction:
 
         result = extract_brief_from_transcript(
             transcript="Interview with Test Co...",
-            mock=False,
         )
 
         assert result.client_name == "Test Co"
         assert result.client_brief["business_name"] == "Test Co"
-        assert result.mock is False
         assert result.extraction_confidence == "high"
 
     @patch("src.fulfillment.extract_brief._call_openrouter")
@@ -198,7 +185,6 @@ class TestLiveExtraction:
         with pytest.raises(ValueError, match="Missing required fields"):
             extract_brief_from_transcript(
                 transcript="Interview transcript",
-                mock=False,
             )
 
     @patch("src.fulfillment.extract_brief.OPENROUTER_API_KEY", "")
@@ -219,7 +205,6 @@ class TestBriefExtractionResult:
         result = BriefExtractionResult(
             client_name="Test",
             client_brief={"key": "value"},
-            mock=False,
         )
 
         assert result.step == 1
@@ -232,7 +217,6 @@ class TestBriefExtractionResult:
         result = BriefExtractionResult(
             client_name="Test",
             client_brief={"key": "value"},
-            mock=False,
             model="test-model",
             input_tokens=100,
             output_tokens=50,
@@ -243,7 +227,6 @@ class TestBriefExtractionResult:
         # Should include public fields
         assert "client_name" in data
         assert "client_brief" in data
-        assert "mock" in data
         assert "step" in data
         assert "step_name" in data
         assert "extraction_confidence" in data
@@ -258,9 +241,20 @@ class TestBriefExtractionResult:
 class TestOutputCompatibility:
     """Test output compatibility with downstream steps."""
 
-    def test_step2_compatibility(self):
+    @patch("src.fulfillment.extract_brief._call_openrouter")
+    def test_step2_compatibility(self, mock_call):
         """Output should be compatible with Step 2's /generate/copy endpoint."""
-        result = _get_mock_brief()
+        mock_call.return_value = {
+            "choices": [{
+                "message": {
+                    "content": '''{"client_name": "Test Co", "client_brief": {"business_name": "Test Co", "industry": "Tech", "core_promise": "We help", "primary_persona": "Owners", "pain_points": ["Pain 1"], "proof_points": ["Proof 1"], "unique_mechanism": "Process"}, "extraction_confidence": "high", "missing_fields": []}'''
+                }
+            }],
+            "model": "anthropic/claude-sonnet-4",
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50},
+        }
+
+        result = extract_brief_from_transcript(transcript="Test transcript")
         brief = result.client_brief
 
         # Step 2 reads these fields from client_brief.get()
@@ -278,17 +272,39 @@ class TestOutputCompatibility:
         for field in required_fields:
             assert field in brief, f"Missing Step 2 required field: {field}"
 
-    def test_pain_points_is_array(self):
+    @patch("src.fulfillment.extract_brief._call_openrouter")
+    def test_pain_points_is_array(self, mock_call):
         """pain_points should be an array for Step 2 iteration."""
-        result = _get_mock_brief()
+        mock_call.return_value = {
+            "choices": [{
+                "message": {
+                    "content": '''{"client_name": "Test Co", "client_brief": {"business_name": "Test Co", "industry": "Tech", "pain_points": ["Pain 1", "Pain 2", "Pain 3"]}, "extraction_confidence": "high", "missing_fields": []}'''
+                }
+            }],
+            "model": "anthropic/claude-sonnet-4",
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50},
+        }
+
+        result = extract_brief_from_transcript(transcript="Test transcript")
         brief = result.client_brief
 
         assert isinstance(brief["pain_points"], list)
         assert len(brief["pain_points"]) > 0
 
-    def test_proof_points_is_array(self):
+    @patch("src.fulfillment.extract_brief._call_openrouter")
+    def test_proof_points_is_array(self, mock_call):
         """proof_points should be an array for Step 2 iteration."""
-        result = _get_mock_brief()
+        mock_call.return_value = {
+            "choices": [{
+                "message": {
+                    "content": '''{"client_name": "Test Co", "client_brief": {"business_name": "Test Co", "industry": "Tech", "proof_points": ["Proof 1", "Proof 2", "Proof 3"]}, "extraction_confidence": "high", "missing_fields": []}'''
+                }
+            }],
+            "model": "anthropic/claude-sonnet-4",
+            "usage": {"prompt_tokens": 100, "completion_tokens": 50},
+        }
+
+        result = extract_brief_from_transcript(transcript="Test transcript")
         brief = result.client_brief
 
         assert isinstance(brief["proof_points"], list)

@@ -1,0 +1,85 @@
+# Fulfillment Pipeline Configuration
+# ===================================
+#
+# This file contains tunable configuration for the fulfillment pipeline.
+# Values here can be overridden by request body parameters.
+#
+# Configuration Priority (highest wins):
+# 1. Request body               <- Per-run customization
+# 2. This config file           <- Behavior tuning
+# 3. Doppler secrets            <- Infrastructure defaults
+#
+# Secrets (API keys, tokens) MUST be in Doppler, not here.
+
+version: "1.0"
+
+# --- Pipeline Behavior ---
+pipeline:
+  # Google Drive folder template (LEADGEN_FUNNEL, WEB_B2B, NEW_BUSINESS)
+  service_type: "LEADGEN_FUNNEL"
+
+  # Skip Meta Ads creation (Step 7) - useful for testing
+  skip_meta_ads: false
+
+# --- Ad Campaign Structure ---
+ads:
+  # Number of campaigns to create
+  campaigns: 1
+
+  # Ad sets per campaign
+  adsets_per_campaign: 3
+
+  # Ads per ad set
+  ads_per_adset: 2
+
+  # Daily budget in USD
+  daily_budget_usd: 75
+
+  # Campaign objective (OUTCOME_LEADS, OUTCOME_TRAFFIC, OUTCOME_AWARENESS)
+  default_objective: "OUTCOME_LEADS"
+
+# --- Account IDs ---
+# Set to null to use Doppler environment variables as defaults.
+# Set explicit values here to override Doppler for all runs.
+accounts:
+  meta_ads:
+    # Falls back to: META_AD_ACCOUNT_ID
+    account_id: null
+    # Falls back to: META_PIXEL_ID
+    pixel_id: null
+    # Falls back to: META_BUSINESS_ID
+    business_id: null
+    # Falls back to: META_PAGE_ID
+    page_id: null
+
+  google:
+    # Falls back to: GOOGLE_DRIVE_PARENT_FOLDER_ID
+    drive_parent_folder_id: null
+
+  vercel:
+    # Falls back to: VERCEL_TEAM_ID
+    team_id: null
+    # Default domain for deployed landing pages
+    default_domain: "vercel.app"
+
+# --- Landing Page Settings ---
+landing_page:
+  # Project name prefix (e.g., "ss-greenleaf-landscaping")
+  project_prefix: "ss-"
+
+  # Use client's favicon if available (not yet implemented)
+  favicon_url: null
+
+# --- LLM Settings ---
+llm:
+  # LLM provider (openrouter)
+  provider: "openrouter"
+
+  # Model to use (falls back to OPENROUTER_MODEL env var)
+  model: "anthropic/claude-sonnet-4"
+
+  # Temperature for generation (0.0-1.0)
+  temperature: 0.7
+
+  # Max retries on LLM failure
+  max_retries: 3

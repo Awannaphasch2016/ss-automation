@@ -1,6 +1,6 @@
 """
 SS-Automation REST API
 
-Central API server for n8n Two-Layer Architecture.
-n8n orchestrates → Python handles logic.
+Fulfillment Pipeline API Server.
+Orchestrates transcript -> landing page -> Meta Ads pipeline.
 """

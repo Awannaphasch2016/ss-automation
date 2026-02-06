@@ -1,9 +1,9 @@
 """
-Meta Ads API Client for WF-07 Step 7
+Meta Ads API Client for Step 7
 
-Two-Layer Architecture (N13):
-- n8n orchestrates: triggers, routing, notifications
-- Python handles logic: Meta API calls, campaign creation
+Fulfillment Pipeline Architecture:
+- Called by pipeline_runner.py for end-to-end execution
+- FastAPI endpoint /create-ads for individual step testing
 
 Required Doppler Secrets:
 - META_APP_ID
@@ -17,7 +17,7 @@ Usage:
     if client.is_configured():
         result = client.create_campaign_bundle(campaign_data)
     else:
-        # Fall back to mock mode
+        raise ValueError("Meta Ads credentials not configured")
 """
 
 import logging

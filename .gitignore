@@ -96,3 +96,6 @@ kpii-*.json
 # Facebook session data (contains login cookies)
 facebook_session/
 facebook_cookies.json
+
+# Generated data and databases
+data/

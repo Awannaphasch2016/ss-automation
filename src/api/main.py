@@ -1,15 +1,17 @@
 """
-SS-Automation API Server
+SS-Automation Fulfillment Pipeline API Server
 
-Two-Layer Architecture (N13):
-- n8n handles orchestration: triggers, routing, notifications
-- Python handles logic: API calls, data processing, business logic
+Provides REST API for:
+- Full pipeline execution (transcript -> Meta Ads)
+- Individual step generation and testing
+- Google Drive workspace management
+- Progress tracking via Google Sheets
 
 Run:
-    uvicorn src.api.main:app --reload --port 8000
+    doppler run -- uvicorn src.api.main:app --reload --port 8000
 
     # Or with explicit host:
-    uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+    doppler run -- uvicorn src.api.main:app --host 0.0.0.0 --port 8000
 """
 
 import logging
@@ -38,15 +40,15 @@ async def lifespan(app: FastAPI):
 # Create FastAPI app
 app = FastAPI(
     title="SS-Automation API",
-    description="Two-Layer Architecture: Python logic layer for n8n orchestration",
+    description="Fulfillment Pipeline API: transcript -> landing page -> Meta Ads",
     version="1.0.0",
     lifespan=lifespan,
 )
 
-# CORS middleware for n8n webhook calls
+# CORS middleware for cross-origin requests
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # n8n can call from any origin
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -80,18 +82,35 @@ async def root():
     return {
         "name": "SS-Automation API",
         "version": "1.0.0",
-        "architecture": "Two-Layer (n8n orchestration + Python logic)",
+        "architecture": "Fulfillment Pipeline (transcript -> Meta Ads)",
         "endpoints": {
-            "/drive/archive": "POST - Archive client fulfillment to Google Drive",
-            "/drive/health": "GET - Check Drive/Sheets API connectivity",
-            "/drive/tracker/create": "POST - Create progress tracker spreadsheet",
-            "/drive/tracker/append": "POST - Append row to tracker",
-            "/output/store": "POST - Store step output",
-            "/output/step/{step}/{client}": "GET - Retrieve step output",
-            "/output/fulfillment/extract-brief": "POST - Step 1: Extract client brief from transcript",
-            "/secrets/{name}": "GET - Fetch secret from Doppler (whitelist-based)",
-            "/secrets/health": "GET - Check Doppler connectivity",
-            "/health": "GET - Overall API health",
+            "pipeline": {
+                "/output/run-pipeline": "POST - Run complete 7-step pipeline",
+            },
+            "generation": {
+                "/output/fulfillment/extract-brief": "POST - Step 1: Extract client brief",
+                "/output/generate/copy": "POST - Step 2: Generate strategy package",
+                "/output/generate/page-spec": "POST - Step 3: Create page specification",
+                "/output/generate/campaigns": "POST - Step 4: Create campaign structures",
+                "/output/generate/landing-page": "POST - Step 5: Generate landing page HTML",
+                "/output/deploy/landing-page": "POST - Step 6: Deploy to Vercel",
+                "/output/create-ads": "POST - Step 7: Create Meta Ads",
+            },
+            "storage": {
+                "/output/store": "POST - Store step output",
+                "/output/step/{step}/{client}": "GET - Retrieve step output",
+                "/output/client/{client}": "GET - List client outputs",
+            },
+            "drive": {
+                "/drive/archive": "POST - Archive client fulfillment to Google Drive",
+                "/drive/health": "GET - Check Drive/Sheets API connectivity",
+                "/drive/tracker/create": "POST - Create progress tracker spreadsheet",
+                "/drive/tracker/append": "POST - Append row to tracker",
+            },
+            "health": {
+                "/health": "GET - Overall API health",
+                "/secrets/health": "GET - Check Doppler connectivity",
+            },
         }
     }
 

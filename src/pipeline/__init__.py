@@ -1,7 +1,16 @@
 """
-Pipeline module for WF-07 step output management.
+Pipeline module for fulfillment pipeline management.
 
-Two-Layer Architecture:
-- n8n orchestrates: triggers, routing, notifications
-- Python handles logic: output storage, data processing
+Provides:
+- run_full_pipeline: End-to-end pipeline execution
+- output_api: REST endpoints for individual steps
+- Pipeline progress tracking via Google Sheets
 """
+
+from src.pipeline.pipeline_runner import run_full_pipeline, PipelineResult, WorkspaceInfo
+
+__all__ = [
+    "run_full_pipeline",
+    "PipelineResult",
+    "WorkspaceInfo",
+]

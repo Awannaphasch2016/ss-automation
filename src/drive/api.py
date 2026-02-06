@@ -1,13 +1,16 @@
 """
 REST API for Google Drive Archival
 
-Two-Layer Architecture (N13):
-- n8n orchestrates: triggers, routing, notifications
-- Python handles logic: Drive API, folder creation, sheet management
+Fulfillment Pipeline Architecture:
+- Python orchestrates all steps via pipeline_runner.py
+- FastAPI endpoints for individual step testing
+- Google Sheets tracking for progress visibility
 
 Endpoints:
 - POST /archive - Create client folder structure and deliverables sheet
 - GET /health - Health check for Drive API connectivity
+- POST /tracker/create - Create progress tracker spreadsheet
+- POST /tracker/append - Append row to tracker
 """
 
 import logging
@@ -79,7 +82,7 @@ class HealthResponse(BaseModel):
     parent_folder_name: Optional[str] = None
 
 
-# Tracker models (WF-07 integration)
+# Tracker models (pipeline progress tracking)
 class TrackerCreateRequest(BaseModel):
     """Request to create a progress tracker spreadsheet."""
     client_name: str = Field(..., description="Client/company name")
@@ -208,7 +211,7 @@ async def archive_fulfillment(request: ArchiveRequest):
     2. Fulfillment subfolder with timestamp
     3. Deliverables spreadsheet with all links
 
-    This replaces the 18-node WF-09 n8n workflow with a single HTTP call.
+    Consolidates folder and sheet creation into a single HTTP call.
     """
     try:
         drive = get_drive_client()
@@ -278,13 +281,13 @@ async def archive_fulfillment(request: ArchiveRequest):
 
 
 # =============================================================================
-# Tracker Endpoints (WF-07 Integration)
+# Tracker Endpoints (Pipeline Progress Tracking)
 # =============================================================================
 
 @router.post("/tracker/create", response_model=TrackerCreateResponse)
 async def create_tracker(request: TrackerCreateRequest):
     """
-    Create or return a progress tracker spreadsheet for WF-07.
+    Create or return a progress tracker spreadsheet for pipeline tracking.
 
     Master Tracker Mode (recommended for service accounts):
     - If WF07_MASTER_TRACKER_ID is set, returns the pre-existing shared spreadsheet
@@ -295,7 +298,7 @@ async def create_tracker(request: TrackerCreateRequest):
     - Creates a new spreadsheet per client
     - "Progress" sheet with headers: Step, Status, Timestamp, Details, Data_Link
 
-    This replaces the n8n Google Sheets "create" node with a single HTTP call.
+    Called by pipeline_runner.py Step 0b to create progress tracker.
     """
     try:
         # Check for Master Tracker mode first
@@ -336,8 +339,7 @@ async def init_tracker_headers(request: TrackerInitHeadersRequest):
 
     Sets headers: Step, Status, Timestamp, Details, Data_Link
 
-    This replaces the n8n "Init Sheet Headers" node that was calling
-    Google Sheets API directly.
+    Initialize headers for tracker spreadsheet.
     """
     try:
         sheets = get_sheets_client()
@@ -360,8 +362,7 @@ async def append_tracker_row(request: TrackerAppendRequest):
     """
     Append a progress row to a tracker spreadsheet.
 
-    This replaces the n8n Google Sheets "append" nodes with a single HTTP call.
-    WF-07 calls this after each step to track progress.
+    Called by pipeline_runner.py after each step to track progress.
     """
     try:
         sheets = get_sheets_client()

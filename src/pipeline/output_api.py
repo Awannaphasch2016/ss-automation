@@ -1,11 +1,26 @@
 """
-REST API for Pipeline Output Storage (WF-07 Integration)
+REST API for Fulfillment Pipeline
 
-Two-Layer Architecture (N13):
-- n8n orchestrates: triggers, routing, notifications
-- Python handles logic: output storage, retrieval
+Provides endpoints for:
+- Full pipeline execution (transcript -> Meta Ads)
+- Individual step generation (brief, strategy, page spec, campaigns, landing page)
+- Step output storage and retrieval
+- Deployment to Vercel and Meta Ads creation
+
+Architecture:
+- Python orchestrates all steps via pipeline_runner.py
+- FastAPI endpoints for individual step testing
+- Google Sheets tracking for progress visibility
 
 Endpoints:
+- POST /output/run-pipeline - Run complete 7-step pipeline
+- POST /output/fulfillment/extract-brief - Step 1
+- POST /output/generate/copy - Step 2
+- POST /output/generate/page-spec - Step 3
+- POST /output/generate/campaigns - Step 4
+- POST /output/generate/landing-page - Step 5
+- POST /output/deploy/landing-page - Step 6
+- POST /output/create-ads - Step 7
 - POST /output/store - Store step output
 - GET /output/step/{step}/{client_name} - Retrieve step output
 """
@@ -717,137 +732,48 @@ async def generate_campaigns(request: dict):
 
 
 @router.post("/generate/landing-page")
-async def generate_landing_page_mock(request: dict):
+async def generate_landing_page(request: dict):
     """
-    Mock endpoint for landing page generation (Step 5).
+    Generate landing page HTML (Step 5).
 
-    Returns a job_id for polling pattern compatibility.
-    """
-    client_name = request.get("client_name", "Demo Client")
+    Generates HTML using LLM - does NOT deploy.
+    Use /deploy/landing-page for deployment.
 
-    logger.info(f"[MOCK] Generating landing page for {client_name}")
-
-    # Return job_id for async pattern compatibility
-    import uuid
-    job_id = f"job_{uuid.uuid4().hex[:12]}"
-
-    # Store job result immediately (mock completes instantly)
-    _output_store[f"job_{job_id}"] = {
-        "status": "completed",
-        "result": {
-            "html": f"<html><head><title>{client_name}</title></head><body><h1>Welcome to {client_name}</h1></body></html>",
-            "platforms_generated": ["html", "vercel"],
-        }
-    }
-
-    return {
-        "success": True,
-        "job_id": job_id,
-        "status": "processing",
-    }
-
-
-@router.get("/job-status")
-async def get_job_status(job_id: str):
-    """
-    Check job status for async operations.
-    """
-    job_key = f"job_{job_id}"
-
-    if job_key in _output_store:
-        job = _output_store[job_key]
-        return {
-            "job_id": job_id,
-            "status": job.get("status", "completed"),
-            **job.get("result", {})
-        }
-
-    return {
-        "job_id": job_id,
-        "status": "not_found",
-    }
-
-
-@router.post("/deploy/landing-page")
-async def deploy_landing_page(request: dict):
-    """
-    Generate and deploy landing page to Vercel.
-
-    1. Generates HTML using LLM (OPENROUTER_API_KEY)
-    2. Deploys to Vercel (VERCEL_TOKEN)
-
-    Required Doppler secrets:
-    - OPENROUTER_API_KEY: For HTML generation
-    - VERCEL_TOKEN: For deployment to Vercel
+    Modes:
+    - LIVE: Uses real LLM when OPENROUTER_API_KEY configured
+    - MOCK: Returns simple HTML when mock=true or MOCK_MODE=true
+    - FAIL: Returns 503 if no credentials and mock not requested
 
     Request body:
     - client_name: Client/business name
-    - client_brief: Client brief from Step 1 (optional)
-    - copy_package: Copy package from Step 2 (optional)
-    - page_spec: Page spec from Step 3 (optional)
+    - client_brief: Client brief from Step 1 (optional context)
+    - copy_package: Copy package from Step 2 (required for copy)
+    - page_spec: Page spec from Step 3 (required for design)
+    - mock: Optional boolean to force mock mode
+
+    Output:
+    - success: bool
+    - html: str (generated HTML)
+    - local_path: str (where HTML was saved)
+    - tokens_used: int
+    - model: str
     """
+    import os
     from src.config import OPENROUTER_API_KEY
-    from src.platforms.vercel_client import VercelClient
 
     client_name = request.get("client_name", "Demo Client")
     client_brief = request.get("client_brief", {})
     copy_package = request.get("copy_package", {})
     page_spec = request.get("page_spec", {})
 
-    html_content = None
-    generation_mode = "mock"
-    local_path = None
-    tokens_used = 0
-    model_used = ""
+    # Check for explicit mock mode (opt-in)
+    use_mock = request.get("mock", False) or os.getenv("MOCK_MODE") == "true"
 
-    # Step 1: Generate HTML
-    if OPENROUTER_API_KEY:
-        try:
-            from src.fulfillment.generate_landing import run_auto4_code
-
-            logger.info(f"[LIVE] Generating landing page for {client_name}")
-
-            # Extract design tokens from page_spec or use defaults
-            design_tokens = page_spec.get("design_tokens", {
-                "colors": {"primary": "#2563eb", "secondary": "#10b981", "accent": "#f59e0b"},
-                "typography": {"heading": "Inter", "body": "Inter"},
-            })
-
-            # Extract sections from page_spec (Step 3 output)
-            sections = page_spec.get("sections", [])
-            if sections:
-                logger.info(f"[LIVE] Using {len(sections)} sections from page_spec")
-
-            # Extract landing page copy or use defaults
-            landing_page_copy = copy_package.get("landing_page_copy", {
-                "hero_headline": f"Welcome to {client_name}",
-                "hero_subtext": "Your trusted partner",
-                "cta_text": "Get Started",
-            })
-
-            # Generate real landing page
-            result = run_auto4_code(
-                client_name=client_name,
-                design_tokens=design_tokens,
-                landing_page_copy=landing_page_copy,
-                brief=client_brief if client_brief else None,
-                save_local=True,
-                sections=sections if sections else None,
-            )
-
-            html_content = result.page.html_code
-            local_path = result.local_path
-            tokens_used = result.page.tokens
-            model_used = result.page.model
-            generation_mode = "live"
-            logger.info(f"[LIVE] Landing page generated: {local_path}")
-
-        except Exception as e:
-            logger.error(f"[LIVE] Landing page generation failed: {e}")
-
-    # Fallback: Generate simple HTML if LLM failed
-    if not html_content:
-        logger.info(f"[MOCK] Generating simple landing page for {client_name}")
+    # =========================================================================
+    # MOCK MODE: Explicit opt-in
+    # =========================================================================
+    if use_mock:
+        logger.info(f"[MOCK] Generating landing page for {client_name} (explicit mock mode)")
         design_tokens = page_spec.get("design_tokens", {})
         primary_color = design_tokens.get("colors", {}).get("primary", "#2563eb")
         lp_copy = copy_package.get("landing_page_copy", {})
@@ -855,7 +781,7 @@ async def deploy_landing_page(request: dict):
         hero_subtext = lp_copy.get("hero_subtext", "Your trusted partner for success")
         cta_text = lp_copy.get("cta_text", "Get Started")
 
-        html_content = f"""<!DOCTYPE html>
+        mock_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -884,7 +810,117 @@ async def deploy_landing_page(request: dict):
 </body>
 </html>"""
 
-    # Step 2: Deploy to Vercel
+        return {
+            "success": True,
+            "client_name": client_name,
+            "mode": "mock",
+            "html": mock_html,
+            "html_size": len(mock_html),
+            "local_path": None,
+            "tokens_used": 0,
+            "model": "",
+        }
+
+    # =========================================================================
+    # FAIL-FAST: Require credentials for live mode
+    # =========================================================================
+    if not OPENROUTER_API_KEY:
+        logger.error(f"[FAIL] OPENROUTER_API_KEY not configured for {client_name}")
+        raise HTTPException(
+            status_code=503,
+            detail="OPENROUTER_API_KEY not configured. Set mock=true in request or MOCK_MODE=true env var for testing.",
+        )
+
+    # =========================================================================
+    # LIVE MODE: Use real LLM via generate_landing()
+    # =========================================================================
+    try:
+        from src.fulfillment.generate_landing import generate_landing
+
+        logger.info(f"[LIVE] Generating landing page for {client_name}")
+
+        # Build strategy_package dict from copy_package
+        # generate_landing expects strategy_package with landing_page_copy key
+        strategy_package = copy_package if copy_package else {}
+
+        result = generate_landing(
+            client_name=client_name,
+            strategy_package=strategy_package,
+            page_spec=page_spec,
+            save_local=True,
+        )
+
+        return {
+            "success": True,
+            "client_name": client_name,
+            "mode": "live",
+            "html": result.page.html_code,
+            "html_size": len(result.page.html_code),
+            "local_path": result.local_path,
+            "tokens_used": result.page.tokens,
+            "model": result.page.model,
+        }
+    except Exception as e:
+        logger.error(f"[LIVE] LLM generation failed for {client_name}: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Landing page generation failed: {str(e)}",
+        )
+
+
+@router.get("/job-status")
+async def get_job_status(job_id: str):
+    """
+    Check job status for async operations.
+    """
+    job_key = f"job_{job_id}"
+
+    if job_key in _output_store:
+        job = _output_store[job_key]
+        return {
+            "job_id": job_id,
+            "status": job.get("status", "completed"),
+            **job.get("result", {})
+        }
+
+    return {
+        "job_id": job_id,
+        "status": "not_found",
+    }
+
+
+@router.post("/deploy/landing-page")
+async def deploy_landing_page(request: dict):
+    """
+    Deploy landing page HTML to Vercel (Step 6).
+
+    Deploys provided HTML to Vercel - does NOT generate.
+    Use /generate/landing-page for generation.
+
+    Required Doppler secrets:
+    - VERCEL_TOKEN: For deployment to Vercel
+
+    Request body:
+    - client_name: Client/business name (required)
+    - html: HTML content to deploy (required)
+
+    Output:
+    - success: bool
+    - deployment_url: str (Vercel URL)
+    - deployment_id: str
+    """
+    from src.platforms.vercel_client import VercelClient
+
+    client_name = request.get("client_name")
+    html_content = request.get("html")
+
+    if not client_name:
+        raise HTTPException(status_code=400, detail="client_name is required")
+    if not html_content:
+        raise HTTPException(status_code=400, detail="html is required")
+
+    logger.info(f"Deploying landing page for {client_name} ({len(html_content)} bytes)")
+
     vercel_client = VercelClient()
     deploy_result = vercel_client.deploy_html(
         project_name=client_name,
@@ -896,14 +932,10 @@ async def deploy_landing_page(request: dict):
         "success": deploy_result.success,
         "deployment_url": deploy_result.url,
         "deployment_id": deploy_result.deployment_id,
-        "local_path": local_path,
-        "html": html_content,
+        "project_name": deploy_result.project_name,
         "html_size": len(html_content),
-        "tokens_used": tokens_used,
-        "model": model_used,
         "status": "completed" if deploy_result.success else "failed",
-        "generation_mode": generation_mode,
-        "deployment_mode": deploy_result.mode,
+        "mode": deploy_result.mode,
         "error": deploy_result.error,
     }
 
@@ -1044,3 +1076,76 @@ async def list_client_outputs(client_name: str):
         "outputs": outputs,
         "count": len(outputs),
     }
+
+
+# =============================================================================
+# Full Pipeline Endpoint
+# =============================================================================
+
+@router.post("/run-pipeline")
+async def run_pipeline(request: dict):
+    """
+    Run complete 7-step fulfillment pipeline.
+
+    Executes all steps from transcript to Meta Ads in sequence:
+    1. Extract Brief (transcript -> brief)
+    2. Generate Strategy (brief -> strategy_package)
+    3. Create Page Spec (strategy -> page_spec)
+    4. Create Campaigns (strategy -> campaigns)
+    5. Generate Landing HTML (page_spec + strategy -> html)
+    6. Deploy to Vercel (html -> deployment_url)
+    7. Create Meta Ads (campaigns + url -> ads_manager_url)
+
+    Creates Google Drive workspace and tracks progress in Sheets.
+
+    Request body:
+    - transcript: str (required) - Raw interview transcript
+    - client_name: str (optional) - Hint for client name
+    - workspace_folder_id: str (optional) - Use existing workspace
+    - config: dict (optional) - Override config values:
+        - skip_meta_ads: bool - Skip Step 7
+        - ads: {campaigns: int, adsets_per_campaign: int, ...}
+        - service_type: str - Drive folder template
+
+    Response:
+    - success: bool
+    - client_name: str
+    - workspace: {folder_url, tracker_url}
+    - artifacts: {step_name: {status, data_link, error}}
+    - errors: []
+    - failed_at_step: int (if failed)
+    - total_duration_ms: int
+
+    Error Handling:
+    On any step failure: Log to Sheets, stop pipeline, return partial results.
+    """
+    from src.pipeline.pipeline_runner import run_full_pipeline
+
+    transcript = request.get("transcript")
+    if not transcript:
+        raise HTTPException(status_code=400, detail="transcript is required")
+
+    client_name_hint = request.get("client_name")
+    workspace_folder_id = request.get("workspace_folder_id")
+    config_overrides = request.get("config")
+
+    logger.info(
+        f"Starting full pipeline: transcript_len={len(transcript)}, "
+        f"client_hint={client_name_hint}, config_overrides={bool(config_overrides)}"
+    )
+
+    try:
+        result = await run_full_pipeline(
+            transcript=transcript,
+            client_name_hint=client_name_hint,
+            workspace_folder_id=workspace_folder_id,
+            config_overrides=config_overrides,
+        )
+        return result.to_dict()
+
+    except Exception as e:
+        logger.error(f"Pipeline execution failed: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Pipeline execution failed: {str(e)}",
+        )
