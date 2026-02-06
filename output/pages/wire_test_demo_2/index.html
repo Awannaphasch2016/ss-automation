@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Wire Test Demo 2 - Your Trusted Partner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--gray-800);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            padding: 100px 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-alt {
+            background: var(--gray-100);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, var(--light) 0%, var(--white) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary)10, var(--secondary)10);
+            clip-path: polygon(30% 0%, 100% 0%, 100% 100%, 0% 100%);
+            z-index: -1;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .hero-text p {
+            font-size: 1.25rem;
+            color: var(--gray-600);
+            margin-bottom: 30px;
+        }
+
+        .hero-visual {
+            position: relative;
+            height: 500px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        /* Trust Strip */
+        .trust-strip {
+            padding: 60px 0;
+            background: var(--white);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .trust-logos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 40px;
+            align-items: center;
+        }
+
+        .trust-logo {
+            height: 60px;
+            background: var(--gray-200);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--gray-600);
+        }
+
+        /* Problem Mirror */
+        .problem-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .problem-item {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 16px;
+            border-left: 4px solid var(--accent);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .problem-item h4 {
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+
+        /* Process Steps */
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .process-step {
+            text-align: center;
+            position: relative;
+        }
+
+        .process-step::before {
+            content: counter(step);
+            counter-increment: step;
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .process-steps {
+            counter-reset: step;
+        }
+
+        .step-content {
+            background: var(--white);
+            padding: 40px 30px 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .testimonial {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .testimonial::before {
+            content: '"';
+            font-size: 4rem;
+            color: var(--secondary);
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-family: serif;
+        }
+
+        .testimonial-content {
+            margin-top: 20px;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 700;
+        }
+
+        .author-info h5 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .author-info p {
+            margin: 0;
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        /* FAQ */
+        .faq-list {
+            max-width: 800px;
+            margin: 60px auto 0;
+        }
+
+        .faq-item {
+            background: var(--white);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .faq-question {
+            padding: 25px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            background: var(--gray-100);
+            transition: all 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: var(--gray-200);
+        }
+
+        .faq-answer {
+            padding: 0 25px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            padding: 25px;
+            max-height: 200px;
+        }
+
+        .faq-toggle {
+            font-size: 1.5rem;
+            color: var(--primary);
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-toggle {
+            transform: rotate(45deg);
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 40px 20px;
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .section {
+                padding: 60px 0;
+            }
+
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .hero-visual {
+                height: 300px;
+                order: -1;
+            }
+
+            .problem-list,
+            .process-steps,
+            .testimonials,
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .trust-logos {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .text-primary { color: var(--primary); }
+        .text-secondary { color: var(--secondary); }
+        .text-accent { color: var(--accent); }
+        .mb-4 { margin-bottom: 2rem; }
+        .mt-4 { margin-top: 2rem; }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero section">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Welcome to Wire Test Demo 2</h1>
+                    <p>Your trusted partner</p>
+                    <a href="#cta" class="btn btn-primary">Get Started</a>
+                </div>
+                <div class="hero-visual">
+                    <span>Demo Preview</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <section class="trust-strip section">
+        <div class="container">
+            <div class="trust-logos">
+                <div class="trust-logo">Company A</div>
+                <div class="trust-logo">Company B</div>
+                <div class="trust-logo">Company C</div>
+                <div class="trust-logo">Company D</div>
+                <div class="trust-logo">Company E</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Emotional Reframe -->
+    <section class="section">
+        <div class="container">
+            <div class="text-center">
+                <h2>It's Not Your Fault</h2>
+                <p style="font-size: 1.2rem; color: var(--gray-600); max-width: 600px; margin: 0 auto;">You've been told that success is just about working harder. But the truth is, you've been given incomplete information. The system itself has been working against you.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Mirror -->
+    <section class="section section-alt">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h2>Does This Sound Familiar?</h2>
+                <p style="font-size: 1.1rem; color: var(--gray-600);">These are the exact symptoms our clients described before working with us</p>
+            </div>
+            <div class="problem-list">
+                <div class="problem-item">
+                    <h4>Feeling Overwhelmed</h4>
+                    <p>You're drowning in tasks and can't see a clear path forward. Every day feels like you're fighting fires instead of building something meaningful.</p>
+                </div>
+                <div class="problem-item">
+                    <h4>Lack of Clear Direction</h4>
+                    <p>You know you want to grow, but you're not sure what steps to take next. The advice you find online is either too generic or too complicated.</p>
+                </div>
+                <div class="problem-item">
+                    <h4>Inconsistent Results</h4>
+                    <p>Sometimes things work, sometimes they don't. You can't figure out what's causing the difference, making it impossible to scale reliably.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Consequences -->
+    <section class="section">
+        <div class="container">
+            <div class="text-center">
+                <h2>The Cost of Waiting</h2>
+                <p style="font-size: 1.2rem; color: var(--gray-600); max-width: 700px; margin: 0 auto 40px;">Every day you delay is another day your competitors gain ground. Here's what continued inaction really costs you:</p>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-number">$50K</span>
+                        <span class="stat-label">Average opportunity cost per year</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">18</span>
+                        <span class="stat-label">Months to catch up to competitors</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">73%</span>
+                        <span class="stat-label">More stress and burnout</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- False Solutions -->
+    <section class="section section-alt">
+        <div class="container">
+            <div class="text-center">
+                <h2>What Doesn't Work (And Why)</h2>
+                <p style="font-size: 1.1rem; color: var(--gray-600); margin-bottom: 60px;">You've probably tried these approaches. Here's why they failed:</p>
+                <div class="problem-list">
+                    <div class="problem-item">
+                        <h4>Generic Online Courses</h4>
+                        <p>One-size-fits-all solutions ignore your specific situation and industry nuances.</p>
+                    </div>
+                    <div class="problem-item">
+                        <h4>DIY Trial and Error</h4>
+                        <p>Wasting time and money on unproven strategies while competitors move ahead.</p>
+                    </div>
+                    <div class="problem-item">
+                        <h4>Hiring the Wrong Experts</h4>
+                        <p>Consultants who don't understand your business or deliver cookie-cutter solutions.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Differentiator -->
+    <section class="section">
+        <div class="container">
+            <div class="text-center">
+                <h2>Why Our Approach is Different</h2>
+                <p style="font-size: 1.2rem; color: var(--gray-600); max-width: 800px; margin: 0 auto;">We don't just give you tactics. We rebuild your entire system from the ground up, using a proven framework that's worked for over 500 businesses like yours.</p>
+                <div class="mt-4">
+                    <h3 class="text-primary">The Wire Test Methodology</h3>
+                    <p style="font-size: 1.1rem; color: var(--gray-600); max-width: 600px; margin: 20px auto;">A systematic approach that identifies your unique leverage points and builds sustainable growth engines, not quick fixes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Outcomes -->
+    <section class="section section-alt">
+        <div class="container">
+            <div class="text-center">
+                <h2>What You Can Expect</h2>
+                <p style="font-size: 1.1rem; color: var(--gray-600); margin-bottom: 60px;">Real results from real clients who implemented our system</p>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-number">300%</span>
+                        <span class="stat-label">Average revenue increase</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">90</span>
+                        <span class="stat-label">Days to see initial results</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">95%</span>
+                        <span class="stat-label">Client satisfaction rate</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">24/7</span>
+                        <span class="stat-label">Ongoing support access</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Implementation Areas -->
+    <section class="section">
+        <div class="container">
+            <div class="text-center">
+                <h2>Where This Applies</h2>
+                <p style="font-size: 1.1rem; color: var(--gray-600); margin-bottom: 60px;">Our methodology works across multiple areas of your business</p>
+                <div class="problem-list">
+                    <div class="problem-item">
+                        <h4>Revenue Generation</h4>
+                        <p>Systematic approaches to identify and capture new revenue streams while optimizing existing ones.</p>
+                    </div>
+                    <div class="problem-item">
+                        <h4>Operational Efficiency</h4>
+                        <p>Streamline processes, eliminate waste, and create systems that scale with your growth.</p>
+                    </div>
+                    <div class="problem-item">
+                        <h4>Team Performance</h4>
+                        <p>Build high-performing teams with clear accountability and motivation structures.</p>
+                    </div>
+                    <div class="problem-item">
+                        <h4>Market Positioning</h4>
+                        <p>Establish clear differentiation and competitive advantages in your market.</p>
+                    </div>
+                    <div class="problem-item">
+                        <h4>Customer Retention</h4>
+                        <p>Create loyalty systems that turn customers into advocates and recurring revenue.</p>
+                    </div>
+                    <div class="problem-item">
+                        <h4>Strategic Planning</h4>
+                        <p>Long-term vision with actionable short-term steps that compound over time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process -->
+    <section class="section section-alt">
+        <div class="container">
+            <div class="text-center">
+                <h2>Our Simple 3-Step Process</h2>
+                <p style="font-size: 1.1rem; color: var(--gray-600); margin-bottom: 20px;">From assessment to implementation to optimization</p>
+                <div class="process-steps">
+                    <div class="process-step">
+                        <div class="step-content">
+                            <h3>Analyze</h3>
+                            <p>Deep dive into your current situation, identify gaps, and map out opportunities using our proprietary assessment framework.</p>
+                        </div>
+                    </div>
+                    <div class="process-step">
+                        <div class="step-content">
+                            <h3>Implement</h3>
+                            <p>Roll out customized solutions with hands-on support, ensuring smooth adoption and immediate impact on your key metrics.</p>
+                        </div>
+                    </div>
+                    <div class="process-step">
+                        <div class="step-content">
+                            <h3>Optimize</h3>
+                            <p>Continuously refine and scale your systems based on real data, ensuring sustainable long-term growth and adaptation.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section class="section">
+        <div class="container">
+            <div class="text-center">
+                <h2>What Our Clients Say</h2>
+                <p style="font-size: 1.1rem; color: var(--gray-600); margin-bottom: 60px;">Real transformations from businesses just like yours</p>
+                <div class="testimonials">
+                    <div class="testimonial">
+                        <div class="testimonial-content">
+                            <p>"In 6 months, we went from struggling to break even to generating $2M in annual recurring revenue. The Wire Test methodology completely transformed how we approach business."</p>
+                        </div>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">JS</div>
+                            <div class="author-info">
+                                <h5>John Smith</h5>
+                                <p>CEO, TechStart Inc.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial">
+                        <div class="testimonial-content">
+                            <p>"Finally, a system that actually works. We've tried everything else, but this is the first approach that gave us predictable, scalable results."</p>
+                        </div>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">MJ</div>
+                            <div class="author-info">
+                                <h5>Maria Johnson</h5>
+                                <p>Founder, Growth Solutions</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial">
+                        <div class="testimonial-content">
+                            <p>"The ROI was immediate. Within 30 days, we had already recovered our investment and were seeing 40% month-over-month growth."</p>
+                        </div>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">DW</div>
+                            <div class="author-info">
+                                <h5>David Wilson</h5>
+                                <p>Director, Scale Ventures</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROI/Urgency -->
+    <section class="section section-alt">
+        <div class="container">
+            <div class="text-center">
+                <h2>The Cost of Waiting</h2>
+                <p style="font-size: 1.2rem; color: var(--gray-600); max-width: 700px; margin: 0 auto 40px;">Every month you delay costs you more than the investment itself. Here's the math:</p>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-number">$25K</span>
+                        <span class="stat-label">Average monthly opportunity cost</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">6X</span>
+                        <span class="stat-label">ROI in first 12 months</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">30</span>
+                        <span class="stat-label">Days to break even</span>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p style="font-size: 1.1rem; color: var(--accent); font-weight: 600;">Limited spots available this quarter - we only work with 12 clients at a time</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section">
+        <div class="container">
+            <div class="text-center">
+                <h2>Frequently Asked Questions</h2>
+                <p style="font-size: 1.1rem; color: var(--gray-600); margin-bottom: 40px;">Real questions from potential clients</p>
+            </div>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>How is this different from other consulting services?</span>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Unlike traditional consulting that gives you reports, we implement alongside you. We're invested in your success with skin in the game through performance-based components.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>What if this doesn't work for my industry?</span>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Our methodology has been proven across 47 different industries. We adapt our core framework to your specific market dynamics and competitive landscape.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>How long before I see results?</span>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Most clients see initial improvements within 30 days, significant changes by 90 days, and transformational results by 6 months. We track progress weekly.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>What's the investment required?</span>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Investment varies based on scope and company size. However, our average client sees 6x ROI in the first year. We'll discuss specific numbers on our discovery call.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Do you guarantee results?</span>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>We're so confident in our methodology that we offer a performance guarantee. If you don't see agreed-upon results within 90 days, we'll work for free until you do.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section id="cta" class="section section-alt">
+        <div class="container">
+            <div class="text-center">
+                <h2>Ready to Transform Your Business?</h2>
+                <p style="font-size: 1.2rem; color: var(--gray-600); max-width: 600px; margin: 0 auto 40px;">Join the businesses that have already transformed their trajectory. The only question is: will you be next?</p>
+                <a href="#" class="btn btn-primary" style="font-size: 20px; padding: 20px 40px; margin-right: 20px;">Get Started</a>
+                <a href="#" class="btn btn-secondary" style="font-size: 20px; padding: 20px 40px;">Schedule Discovery Call</a>
+                <div class="mt-4">
+                    <p style="color: var(--gray-600); font-size: 0.9rem;">No long-term contracts • Results guaranteed • Free initial consultation</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // FAQ Toggle functionality
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const faqItem = question.parentElement;
+                const isActive = faqItem.classList.contains('active');
+                
+                // Close all FAQ items
+                document.querySelectorAll('.faq-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // Open clicked item if it wasn't active
+                if (!isActive) {
+                    faqItem.classList.add('active');
+                }
+            });
+        });
+
+        // Add loading animation for hero
+        window.addEventListener('load', () => {
+            document.querySelector('.hero').classList.add('visible');
+        });
+    </script>
+</body>
+</html>

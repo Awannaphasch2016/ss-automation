@@ -276,6 +276,90 @@ aspects:
       mode: observe
       rationale: "Ground investigation in structured observation"
 
+  # ---------------------------------------------------------------------------
+  # Copywriting Guardrails Aspect
+  # ---------------------------------------------------------------------------
+  # Activated for marketing content generation
+  copywriting_guardrails:
+    description: "Cross-cutting concern for deterministic marketing copy generation"
+    frames:
+      - content_generation
+      - marketing
+
+    principles:
+      - name: framework_first
+        statement: "Fill frameworks, never invent structure—each agent fills a predefined structure"
+        verification: "Output follows predefined section order (AEPSPA for landing pages, HPMOC for ads)"
+
+      - name: no_superlatives_without_data
+        statement: "No 'best', 'leading', 'top' without verifiable metrics"
+        links_to: "Principle #1 (Defensive Programming) - applied to claims"
+        anti_pattern: "Using 'best-in-class' or 'leading' without data"
+
+      - name: claim_traceability
+        statement: "Every claim must trace to client profile data"
+        verification: "claim_source field populated for all claims"
+        anti_pattern: "Making claims without profile data reference"
+
+      - name: mechanism_required
+        statement: "No promises without explaining HOW"
+        anti_pattern: "Claiming '3x results' without explaining the process"
+
+      - name: angle_discipline
+        statement: "One angle per ad, never mix (PROFIT/TIME/SYSTEM)"
+        verification: "All claims belong to single angle's allowed_claims"
+
+    skills:
+      - agency-copywriting
+      - sales-landing-page
+
+    strategy_bias:
+      position: start
+      mode: design
+      rationale: "Guardrails must be loaded before any content generation"
+
+  # ---------------------------------------------------------------------------
+  # Rate Limiting Aspect
+  # ---------------------------------------------------------------------------
+  # Activated for web scraping and social media automation
+  rate_limiting:
+    description: "Cross-cutting concern for rate limiting, bot detection avoidance, and platform compliance"
+    frames:
+      - web_scraping
+
+    principles:
+      - name: authenticated_scraping
+        statement: "Logged-in vs logged-out content differs; use CDP connection to logged-in browser"
+        rationale: "Facebook/LinkedIn show different content to authenticated users"
+        anti_pattern: "Running Playwright unauthenticated and assuming results are accurate"
+
+      - name: randomized_delays
+        statement: "Never use fixed delays; randomize between min-max to avoid bot detection"
+        rationale: "Fixed timing creates detectable patterns"
+        verification: "Delay uses random.uniform(min, max), not sleep(fixed)"
+
+      - name: conservative_rate_limits
+        statement: "Start with most conservative limits; increase only after verification"
+        # Concrete metrics belong in domain skill, not abstract aspect
+        # See: .claude/skills/social-media-scraping/SKILL.md#rate-limits-by-platform
+        verification: "Check skill for platform-specific rate limits before implementation"
+
+      - name: warmup_session
+        statement: "New sessions need warmup; don't start scraping immediately"
+        rationale: "Sudden high activity triggers detection"
+
+      - name: checkpointing
+        statement: "Save progress frequently; assume scraping may be interrupted"
+        rationale: "Rate limits or blocks can terminate session"
+
+    skills:
+      - social-media-scraping  # Platform-specific patterns
+
+    strategy_bias:
+      position: early          # Rate limiting affects all design decisions
+      mode: design
+      rationale: "Rate constraints shape batch processing architecture"
+
 # =============================================================================
 # ASPECT WEAVING RULES
 # =============================================================================
@@ -303,6 +387,8 @@ weaving_rules:
   # Aspect priority (higher priority aspects weave first)
   priority_order:
     - defensive_coding            # Always foundational
+    - copywriting_guardrails      # Content constraints shape all copy
+    - rate_limiting               # Scraping constraints shape design
     - research_rigor              # Shape investigation approach
     - performance                 # Architectural constraints
     - accessibility               # Cross-cutting requirement
@@ -343,3 +429,45 @@ tuple_integration:
     Strategy_hints:
       source: "aspects[*].strategy_bias"
       sort_by: "weaving_rules.strategy_bias_order"
+
+# =============================================================================
+# INTEGRATION WITH PRINCIPLE DERIVATION GRAPH
+# =============================================================================
+#
+# Aspect principles can link to the formal derivation graph in principles.yaml:
+#
+#   principle.links_to: "Principle #N"  → Look up derivation in principles.yaml
+#
+# Benefits:
+#   1. Trace WHY a principle applies (follow derivation chain to axioms)
+#   2. Understand dependencies between principles
+#   3. Find related principles through shared axioms
+#   4. Debug reasoning by examining derivation chains
+#
+# Query patterns:
+#   - "Why does P1 apply?" → Read P1 derivation chain in principles.yaml
+#   - "What principles share axiom A2?" → Query derivations that reference A2
+#   - "How to verify P25 in this domain?" → Check instantiation_domains for domain
+
+principle_derivation:
+  axiom_file: ".claude/kernel/axioms.yaml"
+  graph_file: ".claude/kernel/principles.yaml"
+
+  link_format: "Principle #N"  # How aspects reference principles
+
+  # When a principle is applied, Claude can trace:
+  trace_protocol:
+    - step: "Identify active principle"
+      example: "defensive_programming → links_to 'Principle #1'"
+    - step: "Look up derivation"
+      example: "P1_defensive_programming.derives_from = [A1_fail_visibly, A3_explicit_over_implicit]"
+    - step: "Understand reasoning"
+      example: "GIVEN failures must be visible AND explicit > implicit THEREFORE fail fast and visibly"
+    - step: "Find domain instantiation"
+      example: "instantiation_domains.python = ['raise ValueError not return None']"
+
+  # Anti-pattern detection (from principles.yaml)
+  anti_pattern_check:
+    enabled: true
+    source: "principles.yaml.derivations[*].anti_patterns"
+    action: "Warn when code matches known anti-pattern"

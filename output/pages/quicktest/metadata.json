@@ -1,0 +1,6 @@
+{
+  "client_name": "QuickTest",
+  "model": "anthropic/claude-sonnet-4",
+  "tokens": 9727,
+  "html_chars": 33186
+}

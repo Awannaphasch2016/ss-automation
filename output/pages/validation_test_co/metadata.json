@@ -1,0 +1,6 @@
+{
+  "client_name": "Validation Test Co",
+  "model": "anthropic/claude-sonnet-4",
+  "tokens": 8304,
+  "html_chars": 27993
+}

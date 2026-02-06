@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transform Your Business Results with Proven Systems</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e40af;
+            --accent: #3b82f6;
+            --background: #ffffff;
+            --text: #1f2937;
+            --text-muted: #6b7280;
+            --success: #10b981;
+            --error: #ef4444;
+            --font-heading: 'Inter', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --h1-size: 3.5rem;
+            --h2-size: 2.5rem;
+            --h3-size: 1.75rem;
+            --body-size: 1rem;
+            --small-size: 0.875rem;
+            --line-height: 1.6;
+            --section-padding: 80px;
+            --container-max-width: 1200px;
+            --grid-gap: 32px;
+            --radius-small: 6px;
+            --radius-medium: 12px;
+            --radius-large: 20px;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --button-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            line-height: var(--line-height);
+            color: var(--text);
+            background-color: var(--background);
+        }
+
+        .container {
+            max-width: var(--container-max-width);
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .container-narrow {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            padding: var(--section-padding) 0;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: var(--h1-size);
+            font-weight: 800;
+        }
+
+        h2 {
+            font-size: var(--h2-size);
+        }
+
+        h3 {
+            font-size: var(--h3-size);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 32px;
+            font-family: var(--font-heading);
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-decoration: none;
+            border-radius: var(--radius-medium);
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--background);
+            box-shadow: var(--button-shadow);
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px 0 rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-secondary {
+            background: var(--background);
+            color: var(--primary);
+            border: 2px solid var(--background);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+        }
+
+        .btn-large {
+            padding: 20px 40px;
+            font-size: 1.2rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: var(--grid-gap);
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .card {
+            background: var(--background);
+            padding: 32px;
+            border-radius: var(--radius-large);
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-large {
+            font-size: 1.25rem;
+        }
+
+        .text-muted {
+            color: var(--text-muted);
+        }
+
+        .text-white {
+            color: var(--background);
+        }
+
+        .mb-8 {
+            margin-bottom: 8px;
+        }
+
+        .mb-16 {
+            margin-bottom: 16px;
+        }
+
+        .mb-24 {
+            margin-bottom: 24px;
+        }
+
+        .mb-32 {
+            margin-bottom: 32px;
+        }
+
+        .mb-48 {
+            margin-bottom: 48px;
+        }
+
+        .mt-16 {
+            margin-top: 16px;
+        }
+
+        .mt-24 {
+            margin-top: 24px;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stagger-item {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .stagger-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .hero-visual {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            height: 400px;
+            border-radius: var(--radius-large);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--background);
+            font-size: 4rem;
+            font-weight: 800;
+        }
+
+        /* Trust Strip */
+        .trust-strip {
+            background: var(--background);
+            border-top: 1px solid #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        /* Problem Section */
+        .problem-bg {
+            background: #f8fafc;
+        }
+
+        .pain-point {
+            text-align: center;
+        }
+
+        .pain-point h3 {
+            color: var(--text);
+            margin-bottom: 16px;
+        }
+
+        /* Consequences */
+        .consequences {
+            background: var(--background);
+        }
+
+        .emphasized-text {
+            font-size: 1.25rem;
+            font-weight: 500;
+            line-height: 1.7;
+            color: var(--text);
+            padding: 32px;
+            background: #fef2f2;
+            border-left: 4px solid var(--error);
+            border-radius: var(--radius-medium);
+        }
+
+        /* False Solutions */
+        .false-solutions {
+            background: #fef2f2;
+        }
+
+        .false-list {
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .false-list li {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        /* Solution Benefits */
+        .outcomes-bg {
+            background: #f0f9ff;
+        }
+
+        .benefit-card {
+            background: var(--background);
+            padding: 32px;
+            border-radius: var(--radius-large);
+            box-shadow: var(--card-shadow);
+            text-align: left;
+        }
+
+        .benefit-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--background);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        /* Process Steps */
+        .process-bg {
+            background: #f8fafc;
+        }
+
+        .step {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            margin-bottom: 40px;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            color: var(--background);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content h3 {
+            margin-bottom: 12px;
+        }
+
+        /* Testimonials */
+        .testimonial {
+            background: var(--background);
+            padding: 32px;
+            border-radius: var(--radius-large);
+            box-shadow: var(--card-shadow);
+            position: relative;
+        }
+
+        .testimonial-quote {
+            font-size: 1.1rem;
+            font-style: italic;
+            margin-bottom: 24px;
+            line-height: 1.7;
+        }
+
+        .testimonial-author {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .testimonial-title {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .testimonial-result {
+            background: var(--success);
+            color: var(--background);
+            padding: 8px 16px;
+            border-radius: var(--radius-small);
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-top: 16px;
+            display: inline-block;
+        }
+
+        /* ROI Urgency */
+        .roi-urgency {
+            background: #fef3c7;
+            border-left: 6px solid #f59e0b;
+        }
+
+        /* FAQ */
+        .faq-item {
+            background: var(--background);
+            border-radius: var(--radius-medium);
+            margin-bottom: 16px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: background 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: #f8fafc;
+        }
+
+        .faq-answer {
+            padding: 0 24px 24px;
+            color: var(--text-muted);
+            line-height: 1.7;
+            display: none;
+        }
+
+        .faq-answer.active {
+            display: block;
+        }
+
+        .faq-toggle {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-toggle.active {
+            transform: rotate(45deg);
+        }
+
+        /* Final CTA */
+        .final-cta {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--background);
+        }
+
+        .guarantee-text {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 16px;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            :root {
+                --h1-size: 2.5rem;
+                --h2-size: 2rem;
+                --section-padding: 60px;
+            }
+
+            .hero-content,
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .btn-large {
+                padding: 16px 32px;
+                font-size: 1.1rem;
+            }
+
+            .step {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .hero {
+                min-height: auto;
+                padding: 60px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content fade-in">
+                <div>
+                    <h1>Transform Your Business Results with Proven Systems</h1>
+                    <p class="text-large text-muted mb-32">Join successful companies who've discovered the missing piece to consistent, predictable growth</p>
+                    <a href="#final-cta" class="btn btn-primary btn-large mb-8">
+                        Get Started Now
+                        <span>→</span>
+                    </a>
+                    <p class="text-muted">Free consultation available</p>
+                </div>
+                <div class="hero-visual">
+                    📈
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <section class="trust-strip section fade-in">
+        <div class="container">
+            <div class="stats">
+                <div>
+                    <div class="stat-number">95%</div>
+                    <div class="stat-label">Client satisfaction rate</div>
+                </div>
+                <div>
+                    <div class="stat-number">10+</div>
+                    <div class="stat-label">Years of proven experience</div>
+                </div>
+                <div>
+                    <div class="stat-number">500+</div>
+                    <div class="stat-label">Successful implementations</div>
+                </div>
+            </div>
+            <p class="text-center text-muted mt-24">Trusted by industry leaders</p>
+        </div>
+    </section>
+
+    <!-- Emotional Reframe -->
+    <section class="section fade-in">
+        <div class="container-narrow text-center">
+            <h2 class="mb-24">It's Not Your Fault You Haven't Found the Right Solution Yet</h2>
+            <p class="text-large text-muted">You've been trying different approaches because that's what any smart business owner would do. The problem isn't your effort or capability - it's that most solutions are built for generic situations, not your specific challenges.</p>
+        </div>
+    </section>
+
+    <!-- Problem Mirror -->
+    <section class="section problem-bg">
+        <div class="container">
+            <h2 class="text-center mb-48 fade-in">Are You Stuck in the Cycle of Inconsistent Results?</h2>
+            <div class="grid grid-3">
+                <div class="card pain-point stagger-item">
+                    <h3>Wasting Time on Trial-and-Error Approaches</h3>
+                    <p class="text-muted">You've tried multiple strategies but nothing seems to stick or deliver consistent outcomes</p>
+                </div>
+                <div class="card pain-point stagger-item">
+                    <h3>Struggling with Unpredictable Growth</h3>
+                    <p class="text-muted">Your results fluctuate wildly, making it impossible to plan ahead or scale confidently</p>
+                </div>
+                <div class="card pain-point stagger-item">
+                    <h3>Feeling Overwhelmed by Complex Solutions</h3>
+                    <p class="text-muted">Every expert promises a different approach, leaving you confused about what actually works</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Consequences -->
+    <section class="consequences section fade-in">
+        <div class="container-narrow text-center">
+            <h2 class="mb-24">The Hidden Cost of Staying Stuck</h2>
+            <div class="emphasized-text">
+                Every day you delay implementing a proven system is another day watching competitors pull ahead while you're stuck spinning your wheels. The frustration of knowing you have potential but lacking the roadmap to unlock it is exhausting your team and limiting your growth.
+            </div>
+        </div>
+    </section>
+
+    <!-- False Solutions -->
+    <section class="false-solutions section fade-in">
+        <div class="container">
+            <div class="container-narrow text-center">
+                <h2 class="mb-32">Why Traditional Approaches Keep Failing You</h2>
+                <ul class="false-list" style="list-style: none; text-align: left;">
+                    <li><span style="color: var(--error); font-weight: bold;">✗</span> Generic one-size-fits-all solutions that ignore your unique situation</li>
+                    <li><span style="color: var(--error); font-weight: bold;">✗</span> Complex strategies that require massive time investment with unclear outcomes</li>
+                    <li><span style="color: var(--error); font-weight: bold;">✗</span> Consultants who disappear after giving you a plan with no implementation support</li>
+                    <li><span style="color: var(--error); font-weight: bold;">✗</span> Trial-and-error approaches that waste months of valuable time and resources</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Differentiator -->
+    <section class="section fade-in">
+        <div class="container">
+            <div class="grid grid-2" style="align-items: center;">
+                <div>
+                    <h2 class="mb-24">There's a Better Way: Our Systematic Approach to Guaranteed Results</h2>
+                    <p class="text-large text-muted mb-32">What if you could eliminate the guesswork and follow a proven blueprint that delivers predictable outcomes every time?</p>
+                    <p>Our systematic approach is different because it's built on 10+ years of real-world testing with 500+ businesses. Instead of generic advice, you get a customized blueprint that addresses your specific challenges with proven methodologies.</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #f0f9ff 0%, #dbeafe 100%); height: 300px; border-radius: var(--radius-large); display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+                    🎯
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Outcomes -->
+    <section class="outcomes-bg section">
+        <div class="container">
+            <h2 class="text-center mb-48 fade-in">What You'll Actually Achieve</h2>
+            <div class="grid grid-2">
+                <div class="benefit-card stagger-item">
+                    <div class="benefit-icon">📊</div>
+                    <h3>Achieve Faster, Measurable Results</h3>
+                    <p class="text-muted">Our systematic approach removes trial-and-error, giving you a clear path to success with trackable milestones</p>
+                </div>
+                <div class="benefit-card stagger-item">
+                    <div class="benefit-icon">⏱️</div>
+                    <h3>Save Time and Resources</h3>
+                    <p class="text-muted">Stop wasting effort on unproven methods. Our streamlined process maximizes efficiency and minimizes waste</p>
+                </div>
+                <div class="benefit-card stagger-item">
+                    <div class="benefit-icon">🛡️</div>
+                    <h3>Get Ongoing Expert Support</h3>
+                    <p class="text-muted">Never feel alone in your journey. Our dedicated guidance ensures you stay on track and overcome obstacles</p>
+                </div>
+                <div class="benefit-card stagger-item">
+                    <div class="benefit-icon">⭐</div>
+                    <h3>Access Exclusive Proprietary Methods</h3>
+                    <p class="text-muted">Gain competitive advantage with insights and strategies not available anywhere else in the market</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Implementation -->
+    <section class="section fade-in">
+        <div class="container-narrow text-center">
+            <h2 class="mb-32">Perfect For Businesses Ready to Scale</h2>
+            <div style="text-align: left; max-width: 600px; margin: 0 auto;">
+                <p class="text-large mb-16">This systematic approach works best for established businesses with:</p>
+                <ul style="font-size: 1.1rem; line-height: 1.8; list-style: none; padding-left: 0;">
+                    <li style="margin-bottom: 12px; display: flex; align-items: flex-start; gap: 12px;">
+                        <span style="color: var(--success); font-weight: bold;">•</span>
+                        Annual revenue of $500K+ who are ready to break through growth plateaus
+                    </li>
+                    <li style="margin-bottom: 12px; display: flex; align-items: flex-start; gap: 12px;">
+                        <span style="color: var(--success); font-weight: bold;">•</span>
+                        Teams willing to implement proven processes rather than experiment
+                    </li>
+                    <li style="margin-bottom: 12px; display: flex; align-items: flex-start; gap: 12px;">
+                        <span style="color: var(--success); font-weight: bold;">•</span>
+                        Leadership committed to measurable, data-driven improvements
+                    </li>
+                    <li style="margin-bottom: 12px; display: flex; align-items: flex-start; gap: 12px;">
+                        <span style="color: var(--success); font-weight: bold;">•</span>
+                        90+ days to properly implement and see full results
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process -->
+    <section class="process-bg section">
+        <div class="container">
+            <h2 class="text-center mb-48 fade-in">Our Proven 3-Step System</h2>
+            <div class="container-narrow">
+                <div class="step stagger-item">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Analyze Your Current Situation</h3>
+                        <p class="text-muted">We assess your specific challenges and identify the exact gaps preventing your success</p>
+                    </div>
+                </div>
+                <div class="step stagger-item">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Implement Custom Solutions</h3>
+                        <p class="text-muted">Apply our proven methodology tailored to your unique business needs and goals</p>
+                    </div>
+                </div>
+                <div class="step stagger-item">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Monitor and Optimize</h3>
+                        <p class="text-muted">Track progress with measurable metrics and continuously refine for maximum results</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section class="section">
+        <div class="container">
+            <h2 class="text-center mb-48 fade-in">Real Results from Real Businesses</h2>
+            <div class="grid grid-2">
+                <div class="testimonial stagger-item">
+                    <div class="testimonial-quote">"This systematic approach completely transformed how we operate. We finally have predictable growth instead of constant uncertainty."</div>
+                    <div class="testimonial-author">Sarah Johnson</div>
+                    <div class="testimonial-title">CEO, Growth Dynamics</div>
+                    <div class="testimonial-result">300% increase in quarterly results</div>
+                </div>
+                <div class="testimonial stagger-item">
+                    <div class="testimonial-quote">"The streamlined process saved us months of trial and error. We saw improvements within weeks, not years."</div>
+                    <div class="testimonial-author">Michael Chen</div>
+                    <div class="testimonial-title">Operations Director</div>
+                    <div class="testimonial-result">Reduced implementation time by 75%</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROI Urgency -->
+    <section class="roi-urgency section fade-in">
+        <div class="container-narrow text-center">
+            <h2 class="mb-24">Every Month You Wait Costs You $50,000+ in Lost Growth</h2>
+            <p class="text-large">While you're stuck in the cycle of inconsistent results, your competitors are implementing systematic approaches and pulling ahead. The average business using our methodology sees 3x growth within 6 months - that's revenue you're leaving on the table every day you delay.</p>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section">
+        <div class="container-narrow">
+            <h2 class="text-center mb-48 fade-in">Frequently Asked Questions</h2>
+            <div class="faq-container">
+                <div class="faq-item fade-in">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How is this different from other solutions I've tried?</span>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Our approach is fundamentally different because it's systematically tailored to your specific situation, not a one-size-fits-all solution. We eliminate guesswork with proven methodologies.
+                    </div>
+                </div>
+                <div class="faq-item fade-in">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>What if I don't have time to implement another system?</span>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Our streamlined process is designed to integrate seamlessly with your current operations. The step-by-step guidance minimizes disruption and actually saves you time in the long run.
+                    </div>
+                </div>
+                <div class="faq-item fade-in">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How quickly will I see results?</span>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Most clients begin seeing improvements within the first few weeks of implementation. Our systematic approach accelerates results compared to traditional trial-and-error methods.
+                    </div>
+                </div>
+                <div class="faq-item fade-in">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>What kind of support do I get?</span>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        You'll receive dedicated guidance throughout the entire process, including strategy sessions, implementation support, and ongoing optimization recommendations.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section id="final-cta" class="final-cta section">
+        <div class="container-narrow text-center">
+            <h2 class="text-white mb-16 fade-in">Ready to Stop Struggling and Start Succeeding?</h2>
+            <p class="text-large mb-32 fade-in" style="opacity: 0.9;">Join the successful businesses who've transformed their results with our proven system</p>
+            <a href="#" class="btn btn-secondary btn-large fade-in">Claim Your Spot Now</a>
+            <p class="guarantee-text fade-in">100% satisfaction guarantee - if you don't see measurable improvements within 90 days, we'll refund your investment completely</p>
+        </div>
+    </section>
+
+    <script>
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Observe fade-in elements
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Stagger animation for grid items
+        document.querySelectorAll('.stagger-item').forEach((el, index) => {
+            el.style.transitionDelay = `${index * 0.1}s`;
+            observer.observe(el);
+        });
+
+        // FAQ toggle functionality
+        function toggleFaq(element) {
+            const answer = element.nextElementSibling;
+            const toggle = element.querySelector('.faq-toggle');
+            
+            if (answer.classList.contains('active')) {
+                answer.classList.remove('active');
+                toggle.classList.remove('active');
+                answer.style.display = 'none';
+            } else {
+                // Close all other FAQs
+                document.querySelectorAll('.faq-answer').forEach(a => {
+                    a.classList.remove('active');
+                    a.style.display = 'none';
+                });
+                document.querySelectorAll('.faq-toggle').forEach(t => {
+                    t.classList.remove('active');
+                });
+                
+                // Open clicked FAQ
+                answer.classList.add('active');
+                toggle.classList.add('active');
+                answer.style.display = 'block';
+            }
+        }
+
+        // Smooth scroll for CTA buttons
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add loading animation
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '1';
+        });
+    </script>
+</body>
+</html>

@@ -771,13 +771,14 @@ async def get_job_status(job_id: str):
 @router.post("/deploy/landing-page")
 async def deploy_landing_page(request: dict):
     """
-    Generate and deploy landing page (Step 6).
+    Generate and deploy landing page to Vercel.
 
-    Uses real LLM-based landing page generator when OPENROUTER_API_KEY is configured.
-    Falls back to mock mode when credentials are missing.
+    1. Generates HTML using LLM (OPENROUTER_API_KEY)
+    2. Deploys to Vercel (VERCEL_TOKEN)
 
-    Required Doppler secrets for live mode:
-    - OPENROUTER_API_KEY
+    Required Doppler secrets:
+    - OPENROUTER_API_KEY: For HTML generation
+    - VERCEL_TOKEN: For deployment to Vercel
 
     Request body:
     - client_name: Client/business name
@@ -786,13 +787,20 @@ async def deploy_landing_page(request: dict):
     - page_spec: Page spec from Step 3 (optional)
     """
     from src.config import OPENROUTER_API_KEY
+    from src.platforms.vercel_client import VercelClient
 
     client_name = request.get("client_name", "Demo Client")
     client_brief = request.get("client_brief", {})
     copy_package = request.get("copy_package", {})
     page_spec = request.get("page_spec", {})
 
-    # Try real landing page generator
+    html_content = None
+    generation_mode = "mock"
+    local_path = None
+    tokens_used = 0
+    model_used = ""
+
+    # Step 1: Generate HTML
     if OPENROUTER_API_KEY:
         try:
             from src.fulfillment.generate_landing import run_auto4_code
@@ -817,19 +825,7 @@ async def deploy_landing_page(request: dict):
                 "cta_text": "Get Started",
             })
 
-            # Build brief summary for context
-            brief_summary = ""
-            if client_brief:
-                parts = []
-                if industry := client_brief.get("industry"):
-                    parts.append(f"Industry: {industry}")
-                if persona := client_brief.get("primary_persona"):
-                    parts.append(f"Target: {persona}")
-                if promise := client_brief.get("core_promise"):
-                    parts.append(f"Promise: {promise}")
-                brief_summary = "\n".join(parts)
-
-            # Generate real landing page using Step 3 page_spec sections
+            # Generate real landing page
             result = run_auto4_code(
                 client_name=client_name,
                 design_tokens=design_tokens,
@@ -839,62 +835,27 @@ async def deploy_landing_page(request: dict):
                 sections=sections if sections else None,
             )
 
-            logger.info(f"[LIVE] Landing page generated: {result.local_path}")
+            html_content = result.page.html_code
+            local_path = result.local_path
+            tokens_used = result.page.tokens
+            model_used = result.page.model
+            generation_mode = "live"
+            logger.info(f"[LIVE] Landing page generated: {local_path}")
 
-            return {
-                "success": True,
-                "local_path": result.local_path,
-                "html": result.page.html_code,  # Return HTML for WF-06b deployment
-                "html_size": len(result.page.html_code),
-                "model": result.page.model,
-                "tokens_used": result.page.tokens,
-                "deployment_url": f"file://{result.local_path}",  # Local file URL
-                "status": "completed",  # Match polling pattern expectation
-                "mode": "live",
-            }
         except Exception as e:
             logger.error(f"[LIVE] Landing page generation failed: {e}")
-            logger.info(f"[FALLBACK] Falling back to mock mode for {client_name}")
 
-    # Mock mode when credentials not configured or generation fails
-    logger.info(f"[MOCK] Generating mock landing page for {client_name}")
+    # Fallback: Generate simple HTML if LLM failed
+    if not html_content:
+        logger.info(f"[MOCK] Generating simple landing page for {client_name}")
+        design_tokens = page_spec.get("design_tokens", {})
+        primary_color = design_tokens.get("colors", {}).get("primary", "#2563eb")
+        lp_copy = copy_package.get("landing_page_copy", {})
+        hero_headline = lp_copy.get("hero_headline", f"Welcome to {client_name}")
+        hero_subtext = lp_copy.get("hero_subtext", "Your trusted partner for success")
+        cta_text = lp_copy.get("cta_text", "Get Started")
 
-    slug = client_name.lower().replace(" ", "-")
-
-    # Extract sections from page_spec if available (14-section framework)
-    default_sections = [
-        {"id": "hero"}, {"id": "trust_strip"}, {"id": "emotional_reframe"}, {"id": "problem_mirror"},
-        {"id": "consequences"}, {"id": "false_solutions"}, {"id": "differentiator"}, {"id": "outcomes"},
-        {"id": "implementation"}, {"id": "process"}, {"id": "social_proof"}, {"id": "roi_urgency"},
-        {"id": "faq"}, {"id": "final_cta"}
-    ]
-    sections = page_spec.get("sections", default_sections)
-    design_tokens = page_spec.get("design_tokens", {})
-    primary_color = design_tokens.get("colors", {}).get("primary", "#2563eb")
-
-    # Extract copy from copy_package if available
-    lp_copy = copy_package.get("landing_page_copy", {})
-    hero_headline = lp_copy.get("hero_headline", f"Welcome to {client_name}")
-    hero_subtext = lp_copy.get("hero_subtext", "Your trusted partner for success")
-    cta_text = lp_copy.get("cta_text", "Get Started")
-
-    # Build a more realistic mock HTML using page_spec sections
-    sections_html = ""
-    for section in sections:
-        if isinstance(section, dict):
-            section_type = section.get("type", section.get("name", "section"))
-            section_title = section.get("title", section_type.replace("_", " ").title())
-        else:
-            section_type = section
-            section_title = section.replace("_", " ").title()
-
-        sections_html += f"""
-    <section id="{section_type}" style="padding: 60px 20px; border-bottom: 1px solid #eee;">
-      <h2>{section_title}</h2>
-      <p>Content for {section_title} section.</p>
-    </section>"""
-
-    mock_html = f"""<!DOCTYPE html>
+        html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -908,7 +869,6 @@ async def deploy_landing_page(request: dict):
     .hero h1 {{ font-size: 2.5rem; margin-bottom: 1rem; }}
     .hero p {{ font-size: 1.2rem; opacity: 0.9; margin-bottom: 2rem; }}
     .cta-btn {{ background: white; color: var(--primary); padding: 15px 30px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }}
-    section h2 {{ color: var(--primary); margin-bottom: 1rem; }}
     footer {{ background: #1f2937; color: white; padding: 40px 20px; text-align: center; }}
   </style>
 </head>
@@ -918,22 +878,33 @@ async def deploy_landing_page(request: dict):
     <p>{hero_subtext}</p>
     <button class="cta-btn">{cta_text}</button>
   </header>
-  {sections_html}
   <footer>
     <p>&copy; {client_name}. All rights reserved.</p>
   </footer>
 </body>
 </html>"""
 
+    # Step 2: Deploy to Vercel
+    vercel_client = VercelClient()
+    deploy_result = vercel_client.deploy_html(
+        project_name=client_name,
+        html_content=html_content,
+        production=True,
+    )
+
     return {
-        "success": True,
-        "html": mock_html,  # Return HTML for WF-06b deployment
-        "html_size": len(mock_html),
-        "deployment_url": f"https://{slug}.vercel.app",
-        "deployment_id": f"dpl_{slug[:8]}",
-        "status": "completed",  # Match polling pattern expectation
-        "mode": "mock",
-        "sections_used": len(sections),
+        "success": deploy_result.success,
+        "deployment_url": deploy_result.url,
+        "deployment_id": deploy_result.deployment_id,
+        "local_path": local_path,
+        "html": html_content,
+        "html_size": len(html_content),
+        "tokens_used": tokens_used,
+        "model": model_used,
+        "status": "completed" if deploy_result.success else "failed",
+        "generation_mode": generation_mode,
+        "deployment_mode": deploy_result.mode,
+        "error": deploy_result.error,
     }
 
 

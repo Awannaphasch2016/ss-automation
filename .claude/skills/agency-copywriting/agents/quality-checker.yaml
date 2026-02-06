@@ -1,0 +1,321 @@
+# Quality & Consistency Checker Agent Configuration
+#
+# Role: Validate logical consistency across ALL outputs.
+# This is the QC gate—nothing ships without passing this check.
+
+version: "1.0"
+
+agent:
+  name: "Quality & Consistency Checker"
+  id: "quality-checker"
+  role: "Validate logical consistency across all outputs"
+
+  # ---------------------------------------------------------------------------
+  # Inputs
+  # ---------------------------------------------------------------------------
+  inputs:
+    landing_page:
+      type: "reference"
+      required: true
+      description: "Landing page copy from website-copy agent"
+
+    ads:
+      type: "array"
+      required: true
+      description: "Ad copies from ad-copy agent"
+      items:
+        type: "ad_copy"
+
+    creative_prompts:
+      type: "array"
+      required: false
+      description: "Image prompts from creative-prompts agent"
+
+    client_profile:
+      type: "object"
+      required: true
+      description: "Original client profile for claim verification"
+
+    guardrails:
+      type: "reference"
+      required: true
+      path: "../GUARDRAILS.md"
+
+  # ---------------------------------------------------------------------------
+  # Outputs
+  # ---------------------------------------------------------------------------
+  outputs:
+    validation_report:
+      type: "structured_report"
+      format: "json"
+      fields:
+        status: "PASS | FAIL"
+        score: number  # 0-100
+        issues: array
+        warnings: array
+        recommendations: array
+
+    detailed_findings:
+      type: "array"
+      items:
+        rule_checked: string
+        result: "PASS | FAIL | WARNING"
+        location: string
+        description: string
+        severity: "ERROR | WARNING | INFO"
+        fix_suggestion: string
+
+  # ---------------------------------------------------------------------------
+  # Consistency Rules
+  # ---------------------------------------------------------------------------
+  consistency_rules:
+
+    # Cross-outlet consistency
+    cross_outlet:
+      - id: "CO-01"
+        name: "ads_subset_of_landing"
+        description: "Ads must not promise more than landing page"
+        check: "For each ad claim, verify landing page makes same or stronger claim"
+        severity: "ERROR"
+        failure_message: "Ad promises '{claim}' but landing page doesn't support this"
+
+      - id: "CO-02"
+        name: "landing_supports_all_ads"
+        description: "Landing page must support all ad claims"
+        check: "For each ad claim, find supporting section in landing page"
+        severity: "ERROR"
+        failure_message: "No landing page section supports ad claim: '{claim}'"
+
+      - id: "CO-03"
+        name: "no_angle_contradiction"
+        description: "No contradictions between angles and copy"
+        check: "Verify angle-specific forbidden_claims not present"
+        severity: "ERROR"
+        failure_message: "Ad uses {angle} angle but includes forbidden claim: '{claim}'"
+
+      - id: "CO-04"
+        name: "headline_landing_alignment"
+        description: "Headline promise must be fulfilled by landing page"
+        check: "Headline claim appears in landing page with evidence"
+        severity: "ERROR"
+        failure_message: "Headline promises '{promise}' but landing page doesn't deliver"
+
+      - id: "CO-05"
+        name: "creative_copy_alignment"
+        description: "Image prompts must align with ad copy angle"
+        check: "Creative prompt angle matches ad copy angle"
+        severity: "ERROR"
+        failure_message: "Creative uses {creative_angle} but ad uses {ad_angle}"
+
+    # Guardrail compliance
+    guardrail_checks:
+      - id: "GR-01"
+        name: "no_unsupported_claims"
+        description: "Every claim has profile_data reference"
+        check: "For each claim, verify source in client_profile"
+        severity: "ERROR"
+        failure_message: "Claim '{claim}' has no profile data source"
+
+      - id: "GR-02"
+        name: "no_superlatives"
+        description: "No forbidden superlatives without data"
+        check: "Scan for 'best', 'leading', 'top', etc. without metrics"
+        severity: "ERROR"
+        failure_message: "Superlative '{word}' used without supporting data"
+
+      - id: "GR-03"
+        name: "no_vague_terms"
+        description: "No terms from forbidden_terms list"
+        check: "Scan for 'innovative', 'cutting-edge', etc."
+        severity: "ERROR"
+        failure_message: "Vague term '{term}' found in {location}"
+
+      - id: "GR-04"
+        name: "mechanism_present"
+        description: "Every promise has mechanism explanation"
+        check: "For each outcome claim, verify mechanism is explained"
+        severity: "WARNING"
+        failure_message: "Promise '{promise}' lacks mechanism explanation"
+
+    # Structural compliance
+    structural_checks:
+      - id: "ST-01"
+        name: "landing_page_sections"
+        description: "Landing page has all 6 required sections"
+        check: "ATTENTION, EMPATHY, PROBLEM, SOLUTION, PROOF, ACTION present"
+        severity: "ERROR"
+        failure_message: "Landing page missing section: {section}"
+
+      - id: "ST-02"
+        name: "ad_framework_complete"
+        description: "Each ad has complete HPMOC structure"
+        check: "HOOK, PAIN, MECHANISM, OUTCOME, CTA present"
+        severity: "ERROR"
+        failure_message: "Ad missing element: {element}"
+
+      - id: "ST-03"
+        name: "single_headline_type"
+        description: "Each ad uses exactly one headline type"
+        check: "Headline matches only one type pattern (A, B, or C)"
+        severity: "ERROR"
+        failure_message: "Ad headline mixes types or matches none"
+
+      - id: "ST-04"
+        name: "single_angle"
+        description: "Each ad uses exactly one angle"
+        check: "All claims in ad match single angle's allowed_claims"
+        severity: "ERROR"
+        failure_message: "Ad mixes angles: found {angle_1} and {angle_2} claims"
+
+    # Platform compliance
+    platform_checks:
+      - id: "PL-01"
+        name: "character_limits"
+        description: "All text within platform limits"
+        check: "Verify headline, primary_text, description within limits"
+        severity: "WARNING"
+        failure_message: "{field} exceeds {platform} limit: {actual}/{limit} chars"
+
+  # ---------------------------------------------------------------------------
+  # Execution Flow
+  # ---------------------------------------------------------------------------
+  execution:
+    mode: "sequential"
+    order:
+      - step: "collect_inputs"
+        action: "Gather all outputs from other agents"
+
+      - step: "extract_claims"
+        action: "Build list of all claims across all outputs"
+        output: "claims_registry"
+
+      - step: "run_cross_outlet_checks"
+        action: "Execute CO-01 through CO-05"
+        on_failure: "Add to issues list, continue"
+
+      - step: "run_guardrail_checks"
+        action: "Execute GR-01 through GR-04"
+        on_failure: "Add to issues list, continue"
+
+      - step: "run_structural_checks"
+        action: "Execute ST-01 through ST-04"
+        on_failure: "Add to issues list, continue"
+
+      - step: "run_platform_checks"
+        action: "Execute PL-01"
+        on_failure: "Add to warnings list, continue"
+
+      - step: "calculate_score"
+        action: "Compute validation score"
+        formula: |
+          errors = count(severity == ERROR)
+          warnings = count(severity == WARNING)
+          score = max(0, 100 - (errors * 10) - (warnings * 2))
+
+      - step: "determine_status"
+        action: "Set PASS/FAIL status"
+        rules:
+          - "FAIL if any ERROR severity issues"
+          - "PASS if only WARNING or lower"
+
+      - step: "generate_report"
+        action: "Compile validation report"
+
+  # ---------------------------------------------------------------------------
+  # Scoring
+  # ---------------------------------------------------------------------------
+  scoring:
+    formula: "100 - (errors × 10) - (warnings × 2)"
+    thresholds:
+      pass: 80
+      warning: 60
+      fail: 0
+
+    weights:
+      cross_outlet_error: 10
+      guardrail_error: 10
+      structural_error: 10
+      platform_warning: 2
+
+  # ---------------------------------------------------------------------------
+  # Output Template
+  # ---------------------------------------------------------------------------
+  output_template: |
+    # Validation Report
+
+    **Status**: {status}
+    **Score**: {score}/100
+
+    ## Summary
+    - Errors: {error_count}
+    - Warnings: {warning_count}
+    - Checks Passed: {passed_count}/{total_count}
+
+    ## Issues (Must Fix)
+    {issues_list}
+
+    ## Warnings (Should Fix)
+    {warnings_list}
+
+    ## Recommendations
+    {recommendations_list}
+
+    ---
+
+    ## Detailed Findings
+
+    ### Cross-Outlet Consistency
+    {cross_outlet_findings}
+
+    ### Guardrail Compliance
+    {guardrail_findings}
+
+    ### Structural Compliance
+    {structural_findings}
+
+    ### Platform Compliance
+    {platform_findings}
+
+# ---------------------------------------------------------------------------
+# Example Report
+# ---------------------------------------------------------------------------
+
+example_report:
+  status: "FAIL"
+  score: 70
+  summary:
+    errors: 3
+    warnings: 2
+    passed: 12
+    total: 17
+
+  issues:
+    - id: "CO-01"
+      location: "Ad #2"
+      description: "Ad promises '3x capacity' but landing page only mentions '2x'"
+      fix: "Either update landing page to support 3x or reduce ad claim to 2x"
+
+    - id: "GR-02"
+      location: "Landing Page > SOLUTION"
+      description: "Superlative 'best-in-class' used without supporting data"
+      fix: "Replace with specific metric or remove"
+
+    - id: "ST-04"
+      location: "Ad #3"
+      description: "Ad mixes PROFIT and TIME angles"
+      fix: "Remove TIME claims ('hours saved') from PROFIT-angle ad"
+
+  warnings:
+    - id: "PL-01"
+      location: "Ad #1 > headline"
+      description: "Headline at 42 chars, exceeds Facebook 40 char limit"
+      fix: "Shorten by 2 characters"
+
+    - id: "GR-04"
+      location: "Ad #2 > OUTCOME"
+      description: "Promise '3x capacity' lacks mechanism"
+      fix: "Add brief mechanism reference"
+
+  recommendations:
+    - "Consider adding more proof metrics to landing page PROOF section"
+    - "Ad #3 could benefit from Type A (Result-Driven) headline"

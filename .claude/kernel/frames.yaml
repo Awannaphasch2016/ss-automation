@@ -289,6 +289,74 @@ frames:
       - defensive_coding
       - test_coverage
 
+  # ---------------------------------------------------------------------------
+  # Content Generation / Marketing Frame
+  # ---------------------------------------------------------------------------
+  content_generation:
+    description: "Generating marketing content, ad copy, landing pages, or creative briefs"
+    keywords:
+      - copy
+      - copywriting
+      - ad
+      - ads
+      - headline
+      - landing page
+      - marketing
+      - campaign
+      - creative
+      - HPMOC
+      - AEPSPA
+      - angle
+      - PROFIT
+      - TIME
+      - SYSTEM
+
+    domain: marketing_content
+
+    investigative_process: copy_validation
+
+    activates_aspects:
+      - copywriting_guardrails
+
+  # ---------------------------------------------------------------------------
+  # Web Scraping / Social Media Automation Frame
+  # ---------------------------------------------------------------------------
+  web_scraping:
+    description: "Scraping web content or automating social media platforms"
+    keywords:
+      - scrape
+      - scraping
+      - crawl
+      - "dead link"
+      - "profile check"
+      - facebook
+      - linkedin
+      - instagram
+      - twitter
+      - "social media"
+      - automation
+      - playwright
+      - puppeteer
+      - selenium
+      - "rate limit"
+      - bot
+
+    domain: scraping
+
+    investigative_process: scraping_verification
+
+    # Extraction primitives for this frame
+    extraction_layers:
+      L1_elements: extract-structure    # DOM elements
+      L2_appearance: extract-style      # Page rendering
+      L3_spatial: null                  # Not applicable
+      L4_behavior: extract-behavior     # Rate limiting, detection patterns
+
+    activates_aspects:
+      - rate_limiting
+      - defensive_coding
+      - research_rigor
+
 # =============================================================================
 # FRAME DETECTION ALGORITHM
 # =============================================================================

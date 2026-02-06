@@ -1,0 +1,6 @@
+{
+  "client_name": "GreenLeaf",
+  "model": "anthropic/claude-sonnet-4",
+  "tokens": 15648,
+  "html_chars": 28980
+}

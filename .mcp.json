@@ -1,5 +1,9 @@
 {
   "mcpServers": {
+    "n8n": {
+      "command": "/home/anak/.local/bin/n8n-mcp-launcher",
+      "args": []
+    },
     "linear": {
       "command": "npx",
       "args": [

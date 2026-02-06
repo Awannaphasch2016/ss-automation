@@ -76,6 +76,17 @@ linear_awareness:
       intents: ["assign", "assignee", "who is working"]
       examples:
         - 'assign SS-57 to @anak'
+    initiatives:
+      intents: ["initiative", "goal", "objective", "strategic"]
+      examples:
+        - 'create initiative "Agent Kernel Evolution"'
+        - 'add project to initiative'
+    health:
+      intents: ["health", "status", "dashboard", "overview"]
+      examples:
+        - 'project health'
+        - 'show orphaned issues'
+        - 'issues without labels'
 
 # Agent Kernel Protocol (Principle #29)
 domain: null
@@ -586,6 +597,50 @@ query {
 /task-manager remind SS-X "2 days"            # Set reminder
 /task-manager attach SS-X "url-or-file"       # Create attachment
 /task-manager find "concept or topic"         # Semantic search
+
+# ─────────────────────────────────────────────────────────────
+# Health & Dashboard [Tier 3]
+# ─────────────────────────────────────────────────────────────
+/task-manager health                          # Overall project health
+/task-manager orphaned                        # Issues without project
+/task-manager unlabeled                       # Issues without labels
+/task-manager stale                           # No updates in 2+ weeks
+/task-manager blocked                         # All blocked issues
+```
+
+---
+
+## Linear Method Principles
+
+This command follows the [Linear Method](https://linear.app/method) for high-velocity product development:
+
+| Principle | How /task-manager Implements It |
+|-----------|--------------------------------|
+| **Scope issues small** | Suggests decomposition when task sounds >1 week |
+| **Assign ownership** | Prompts for assignee on creation |
+| **Work in cycles** | Supports cycle add/query operations |
+| **Connect to goals** | Projects → Initiatives hierarchy |
+| **Mix work types** | Label taxonomy: Bug, Feature, Improvement |
+
+### Label Taxonomy
+
+```yaml
+# Type (what kind of work)
+Bug          # Something broken (red)
+Feature      # New capability (purple)
+Improvement  # Enhance existing (blue)
+
+# Domain (area of codebase)
+agent-kernel     # Cognitive architecture
+n8n              # Workflow automation
+fulfillment      # Order processing
+lead-enrichment  # Prospecting
+infrastructure   # DevOps/deployment
+
+# Status modifier (special states)
+blocked       # External dependency (red)
+needs-review  # Ready for feedback (orange)
+ready         # All dependencies met (green)
 ```
 
 ---

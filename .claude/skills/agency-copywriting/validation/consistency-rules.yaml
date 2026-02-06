@@ -1,0 +1,377 @@
+# Consistency Rules - Quality & Consistency Checker
+#
+# Complete rule definitions for cross-outlet validation.
+# Used by quality-checker agent.
+
+version: "1.0"
+
+# =============================================================================
+# CROSS-OUTLET CONSISTENCY RULES
+# =============================================================================
+
+cross_outlet_rules:
+
+  # ---------------------------------------------------------------------------
+  # CO-01: Ads Subset of Landing Page
+  # ---------------------------------------------------------------------------
+  CO-01:
+    id: "CO-01"
+    name: "ads_subset_of_landing"
+    description: "Ads must not promise more than landing page"
+    severity: "ERROR"
+
+    check:
+      for_each: "ad.claims[]"
+      verify: "landing_page contains claim OR landing_page contains stronger_claim"
+
+    examples:
+      pass:
+        ad_claim: "22% margin improvement"
+        landing_page: "22% average margin improvement across 100+ clients"
+        reason: "Landing page supports ad claim with more context"
+
+      fail:
+        ad_claim: "3x capacity increase"
+        landing_page: "2x capacity with same team"
+        reason: "Ad promises 3x but landing page only claims 2x"
+
+    fix_guidance: |
+      Either:
+      1. Reduce ad claim to match landing page (preferred)
+      2. Update landing page to support ad claim (if data exists)
+
+  # ---------------------------------------------------------------------------
+  # CO-02: Landing Page Supports All Ads
+  # ---------------------------------------------------------------------------
+  CO-02:
+    id: "CO-02"
+    name: "landing_supports_all_ads"
+    description: "Landing page must support all ad claims"
+    severity: "ERROR"
+
+    check:
+      for_each: "ad.claims[]"
+      verify: "exists(landing_page.section where section.contains(claim))"
+
+    examples:
+      pass:
+        ad_claim: "Process architecture before automation"
+        landing_page_section: "SOLUTION"
+        found_text: "We build the architecture first, then automate"
+        reason: "Landing page SOLUTION section supports mechanism claim"
+
+      fail:
+        ad_claim: "24/7 support included"
+        landing_page: "(no mention of support)"
+        reason: "Ad mentions support but landing page doesn't cover it"
+
+    fix_guidance: |
+      Either:
+      1. Remove claim from ad
+      2. Add supporting section to landing page
+
+  # ---------------------------------------------------------------------------
+  # CO-03: No Angle Contradiction
+  # ---------------------------------------------------------------------------
+  CO-03:
+    id: "CO-03"
+    name: "no_angle_contradiction"
+    description: "No contradictions between angles and copy"
+    severity: "ERROR"
+
+    check:
+      for_each: "ad"
+      verify: |
+        ad.claims.all(claim =>
+          claim in angle[ad.selected_angle].allowed_claims
+          AND claim not in angle[ad.selected_angle].forbidden_claims
+        )
+
+    examples:
+      pass:
+        ad_angle: "PROFIT"
+        ad_claims: ["margin improvement", "ROI", "cost reduction"]
+        reason: "All claims are in PROFIT.allowed_claims"
+
+      fail:
+        ad_angle: "PROFIT"
+        ad_claims: ["margin improvement", "hours saved"]
+        reason: "'hours saved' is TIME angle, not PROFIT"
+
+    fix_guidance: |
+      Either:
+      1. Remove cross-angle claim
+      2. Split into two ads (one per angle)
+
+  # ---------------------------------------------------------------------------
+  # CO-04: Headline Landing Alignment
+  # ---------------------------------------------------------------------------
+  CO-04:
+    id: "CO-04"
+    name: "headline_landing_alignment"
+    description: "Headline promise must be fulfilled by landing page"
+    severity: "ERROR"
+
+    check:
+      for_each: "ad.headline"
+      verify: |
+        exists(landing_page.section where
+          section.content.supports(headline.promise)
+          AND section.content.has_evidence()
+        )
+
+    examples:
+      pass:
+        headline: "45% higher margins without more staff"
+        landing_page_section: "PROOF"
+        evidence: "22% average margin improvement" + client testimonials
+        reason: "Landing page provides evidence for margin claim"
+
+      fail:
+        headline: "Double your revenue in 90 days"
+        landing_page: "(no revenue doubling claim)"
+        reason: "Headline makes promise landing page doesn't support"
+
+    fix_guidance: |
+      Either:
+      1. Change headline to match landing page claims
+      2. Add supporting evidence to landing page (if data exists)
+
+  # ---------------------------------------------------------------------------
+  # CO-05: Creative Copy Alignment
+  # ---------------------------------------------------------------------------
+  CO-05:
+    id: "CO-05"
+    name: "creative_copy_alignment"
+    description: "Image prompts must align with ad copy angle"
+    severity: "ERROR"
+
+    check:
+      for_each: "creative_prompt"
+      verify: "creative_prompt.angle == corresponding_ad.angle"
+
+    examples:
+      pass:
+        ad_angle: "PROFIT"
+        creative_angle: "PROFIT"
+        creative_metaphor: "Upward trending margin graph"
+        reason: "Both ad and creative focus on financial outcomes"
+
+      fail:
+        ad_angle: "PROFIT"
+        creative_angle: "TIME"
+        creative_metaphor: "Clock with freed time"
+        reason: "Ad is about money, creative is about time"
+
+    fix_guidance: |
+      Update creative prompt to match ad angle:
+      - PROFIT: Financial visualizations
+      - TIME: Freedom/efficiency imagery
+      - SYSTEM: Control/dashboard visuals
+
+# =============================================================================
+# GUARDRAIL COMPLIANCE RULES
+# =============================================================================
+
+guardrail_rules:
+
+  # ---------------------------------------------------------------------------
+  # GR-01: No Unsupported Claims
+  # ---------------------------------------------------------------------------
+  GR-01:
+    id: "GR-01"
+    name: "no_unsupported_claims"
+    description: "Every claim has profile_data reference"
+    severity: "ERROR"
+
+    check:
+      for_each: "all_claims[]"
+      verify: "exists(client_profile.field where field.supports(claim))"
+
+    detection:
+      claims_to_check:
+        - Metric claims (numbers, percentages)
+        - Outcome claims (results, improvements)
+        - Proof claims (clients served, case studies)
+
+    examples:
+      pass:
+        claim: "100+ systems implemented"
+        profile_field: "proof.systems_implemented = 127"
+        reason: "Claim matches profile data"
+
+      fail:
+        claim: "Thousands of satisfied clients"
+        profile: "(no client count data)"
+        reason: "No profile data supports this claim"
+
+  # ---------------------------------------------------------------------------
+  # GR-02: No Superlatives Without Data
+  # ---------------------------------------------------------------------------
+  GR-02:
+    id: "GR-02"
+    name: "no_superlatives"
+    description: "No forbidden superlatives without supporting data"
+    severity: "ERROR"
+
+    forbidden_terms:
+      - best
+      - leading
+      - top
+      - premier
+      - "#1"
+      - world-class
+      - unmatched
+      - unparalleled
+
+    check:
+      scan: "all_text"
+      for_each: "forbidden_term found"
+      verify: "has_supporting_data(term_context)"
+
+    examples:
+      pass:
+        text: "#1 rated in G2 Winter 2024"
+        supporting_data: "G2 rating screenshot"
+        reason: "Superlative has verifiable source"
+
+      fail:
+        text: "Best-in-class automation"
+        supporting_data: null
+        reason: "No data supports 'best-in-class' claim"
+
+  # ---------------------------------------------------------------------------
+  # GR-03: No Vague Terms
+  # ---------------------------------------------------------------------------
+  GR-03:
+    id: "GR-03"
+    name: "no_vague_terms"
+    description: "No terms from forbidden_terms list"
+    severity: "ERROR"
+
+    forbidden_terms:
+      - innovative
+      - cutting-edge
+      - revolutionary
+      - game-changing
+      - disruptive
+      - synergy
+      - leverage (as verb)
+      - holistic
+      - seamless
+      - turnkey
+      - state-of-the-art
+
+    check:
+      scan: "all_text"
+      verify: "no forbidden_terms found"
+
+    replacement_guidance:
+      innovative: "Describe the specific innovation"
+      cutting-edge: "Name the specific technology/approach"
+      revolutionary: "Describe what changed and how"
+      seamless: "Describe the specific integration"
+
+  # ---------------------------------------------------------------------------
+  # GR-04: Mechanism Present
+  # ---------------------------------------------------------------------------
+  GR-04:
+    id: "GR-04"
+    name: "mechanism_present"
+    description: "Every promise has mechanism explanation"
+    severity: "WARNING"
+
+    check:
+      for_each: "outcome_claim"
+      verify: "exists(mechanism_explanation in proximity)"
+
+    examples:
+      pass:
+        claim: "3x capacity increase"
+        mechanism: "Process architecture handles exceptions, escalations, and handoffs automatically"
+        reason: "Explains HOW capacity increases"
+
+      fail:
+        claim: "Transform your agency"
+        mechanism: null
+        reason: "No explanation of how transformation happens"
+
+# =============================================================================
+# STRUCTURAL COMPLIANCE RULES
+# =============================================================================
+
+structural_rules:
+
+  ST-01:
+    id: "ST-01"
+    name: "landing_page_sections"
+    description: "Landing page has all 6 required sections"
+    severity: "ERROR"
+    required_sections:
+      - ATTENTION
+      - EMPATHY
+      - PROBLEM
+      - SOLUTION
+      - PROOF
+      - ACTION
+
+  ST-02:
+    id: "ST-02"
+    name: "ad_framework_complete"
+    description: "Each ad has complete HPMOC structure"
+    severity: "ERROR"
+    required_elements:
+      - HOOK
+      - PAIN
+      - MECHANISM
+      - OUTCOME
+      - CTA
+
+  ST-03:
+    id: "ST-03"
+    name: "single_headline_type"
+    description: "Each ad uses exactly one headline type"
+    severity: "ERROR"
+    check: "headline matches exactly one pattern from headline_types.yaml"
+
+  ST-04:
+    id: "ST-04"
+    name: "single_angle"
+    description: "Each ad uses exactly one angle"
+    severity: "ERROR"
+    check: "all claims belong to single angle's allowed_claims"
+
+# =============================================================================
+# PLATFORM COMPLIANCE RULES
+# =============================================================================
+
+platform_rules:
+
+  PL-01:
+    id: "PL-01"
+    name: "character_limits"
+    description: "All text within platform limits"
+    severity: "WARNING"
+
+    limits:
+      facebook:
+        headline: 40
+        primary_text: 125
+        description: 30
+
+      instagram:
+        headline: 40
+        primary_text: 125
+        description: 30
+
+      linkedin:
+        headline: 70
+        intro_text: 150
+
+      google_search:
+        headline: 30
+        description: 90
+
+      google_display:
+        headline: 30
+        description: 90

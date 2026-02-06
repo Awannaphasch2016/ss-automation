@@ -1,0 +1,58 @@
+{
+  "id": "run-1769852239661-sm57tf",
+  "task": "Evaluate whether Principle #35 (Frame + Aspect Tuple-Thinking) should be consolidated into Principle #26 (Thinking Tuple Protocol)",
+  "constraints": [
+    "Principle #26 defines the 5-slot Tuple: (Constraints, Invariant, Principles, Strategy, Check)",
+    "Principle #35 defines Frame detection and Aspect weaving as Iteration 0 of /step",
+    "Both principles are currently Tier-0 (Core)",
+    "Frame + Aspect is HOW Tuple.Principles gets populated automatically",
+    "User insight: 'Aspect is a superset of principles + skills + strategy'",
+    "Principle #26 currently says Principles slot source is 'Tier-0 + task-specific clusters'",
+    "This is VAGUE - it doesn't explain HOW task-specific clusters are loaded",
+    "Frame + Aspect (Principle #35) answers the HOW: keyword detection → aspect weaving → slot population",
+    "The question is: Is Frame + Aspect an extension of #26, or a new capability deserving its own principle?",
+    "Draft consolidation: Add 'Automatic Context Loading (Frame + Aspect)' subsection to Principle #26",
+    "This subsection explains HOW Tuple.Principles gets populated from detected context",
+    "Keep the Frame and Aspect registries (.claude/kernel/frames.yaml, aspects.yaml) - they're implementation",
+    "Remove Principle #35 as standalone - its content moves into #26"
+  ],
+  "invariant": [
+    "Clear recommendation on whether to consolidate or keep separate",
+    "If consolidate: describe how Frame + Aspect fits into Principle #26",
+    "If separate: articulate why they merit independent principle status"
+  ],
+  "principles": [
+    "Single Responsibility: Each principle should capture ONE coherent concept",
+    "DRY: Don't repeat yourself - if #35 is just implementation detail of #26, consolidate",
+    "Cohesion: Related concepts should live together",
+    "Discoverability: Principles should be findable when needed"
+  ],
+  "strategy": [
+    "1. Analyze: What does #26 cover vs what #35 adds",
+    "2. Compare: Separation vs consolidation tradeoffs",
+    "3. Decide: Recommend consolidation or keep separate",
+    "4. If consolidate: Draft the integrated principle"
+  ],
+  "check": [
+    "RECOMMENDATION: Consolidate #35 into #26",
+    "RATIONALE: Frame + Aspect is HOW the Principles slot gets populated - it's an implementation detail of the Tuple, not an independent principle",
+    "ACTION: Add 'Automatic Context Loading' subsection to Principle #26 that covers Frame detection and Aspect weaving",
+    "BENEFIT: One coherent principle instead of two that reference each other"
+  ],
+  "iteration": 1,
+  "status": "running",
+  "gradient_history": [
+    {
+      "iteration": 0,
+      "knowledge": true,
+      "invariant": true,
+      "evidence": true,
+      "confidence": true,
+      "overall": "significant",
+      "action": "analyze_and_decide",
+      "notes": "Analyzed relationship between #26 and #35. Concluded #35 should be consolidated into #26 as 'Automatic Context Loading' subsection."
+    }
+  ],
+  "created_at": "2026-01-31T09:37:19.661Z",
+  "updated_at": "2026-01-31T09:38:24.550Z"
+}

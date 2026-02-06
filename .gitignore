@@ -92,3 +92,7 @@ kpii-*.json
 
 # MCP build artifacts (rebuild with npm run build)
 .claude/integrations/*/build/
+
+# Facebook session data (contains login cookies)
+facebook_session/
+facebook_cookies.json

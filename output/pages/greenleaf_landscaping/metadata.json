@@ -1,6 +1,6 @@
 {
-  "client_name": "GreenLeaf Landscaping",
+  "client_name": "Greenleaf Landscaping",
   "model": "anthropic/claude-sonnet-4",
-  "tokens": 11579,
-  "html_chars": 32059
+  "tokens": 10894,
+  "html_chars": 31534
 }

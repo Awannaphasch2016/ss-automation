@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenLeaf Landscaping - Austin Landscape Design</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide-react@latest/dist/umd/lucide-react.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { CheckCircle, Star, Users, Calendar, Award, Shield, ArrowRight, Phone, Mail, Check, ChevronDown, ChevronUp, Leaf, Droplet, Clock, X } = lucide;
+        
+        import React from 'react';
+
+const GreenLeafLandscapingLandingPage = () => {
+  return (
+    <div className="min-h-screen bg-white">
+      {/* 1. HERO - Attention + Position */}
+      <section className="bg-gradient-to-br from-green-50 to-green-100 py-16 px-4">
+        <div className="max-w-6xl mx-auto text-center">
+          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+            Stop Mowing Every Weekend - Get Your <span className="text-[#228B22]">Dream Austin Landscape</span>
+          </h1>
+          <p className="text-xl md:text-2xl text-gray-700 mb-8 max-w-4xl mx-auto">
+            Award-winning landscape design partners create beautiful, water-efficient yards that thrive in Texas heat
+          </p>
+          <button className="bg-[#228B22] hover:bg-[#1e7d1e] text-white font-bold py-4 px-8 rounded-lg text-xl transition duration-300 shadow-lg">
+            Get Your Free Design Consultation
+          </button>
+        </div>
+      </section>
+
+      {/* 2. TRUST STRIP - Credibility Anchor */}
+      <section className="bg-white py-12 px-4 border-b">
+        <div className="max-w-6xl mx-auto text-center">
+          <h2 className="text-2xl font-semibold text-gray-800 mb-8">Trusted by Austin Homeowners for 15 Years</h2>
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="text-center">
+              <div className="text-4xl font-bold text-[#228B22] mb-2">500+</div>
+              <div className="text-gray-600 font-medium">Completed Projects</div>
+            </div>
+            <div className="text-center">
+              <div className="text-4xl font-bold text-[#228B22] mb-2">15</div>
+              <div className="text-gray-600 font-medium">Years in Business</div>
+            </div>
+            <div className="text-center">
+              <div className="text-4xl font-bold text-[#228B22] mb-2">3x</div>
+              <div className="text-gray-600 font-medium">Austin Chronicle Best Landscaper</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. EMOTIONAL REFRAME - Remove Self-Blame */}
+      <section className="bg-gray-50 py-16 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-4xl font-bold text-gray-900 mb-6">It's Not Your Fault - Traditional Landscaping Wasn't Built for Texas</h2>
+          <p className="text-xl text-gray-700 leading-relaxed">
+            Traditional landscaping methods simply weren't designed for Texas heat, water restrictions, and our unique climate challenges. You've been fighting an uphill battle with the wrong tools.
+          </p>
+        </div>
+      </section>
+
+      {/* 4. PROBLEM MIRROR - Recognition */}
+      <section className="bg-white py-16 px-4">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-4xl font-bold text-center text-gray-900 mb-12">Sound Familiar?</h2>
+          <div className="space-y-6">
+            <div className="flex items-start space-x-4 bg-red-50 p-6 rounded-lg">
+              <div className="text-red-500 text-2xl mt-1">✗</div>
+              <div className="text-lg text-gray-800">Your lawn keeps dying despite constant watering</div>
+            </div>
+            <div className="flex items-start space-x-4 bg-red-50 p-6 rounded-lg">
+              <div className="text-red-500 text-2xl mt-1">✗</div>
+              <div className="text-lg text-gray-800">You're spending every weekend mowing</div>
+            </div>
+            <div className="flex items-start space-x-4 bg-red-50 p-6 rounded-lg">
+              <div className="text-red-500 text-2xl mt-1">✗</div>
+              <div className="text-lg text-gray-800">Your yard looks embarrassing compared to neighbors</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. CONSEQUENCES - Cost of Inaction */}
+      <section className="bg-red-50 py-16 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-4xl font-bold text-gray-900 mb-6">The Cost of Waiting Another Season</h2>
+          <div className="bg-white p-8 rounded-lg shadow-lg">
+            <div className="text-6xl font-bold text-red-600 mb-4">200+</div>
+            <p className="text-xl text-gray-700">
+              Average Austin homeowner wastes <strong>200+ weekend hours per year</strong> on ineffective yard maintenance
+            </p>
+            <p className="text-lg text-gray-600 mt-4">
+              That's over 5 full weeks of your life every year fighting a losing battle
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. FALSE SOLUTIONS - Disqualify Alternatives */}
+      <section className="bg-gray-100 py-16 px-4">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-4xl font-bold text-center text-gray-900 mb-12">Why Most Solutions Don't Work</h2>
+          <div className="bg-white p-8 rounded-lg shadow-lg">
+            <div className="mb-6">
+              <h3 className="text-2xl font-semibold text-gray-800 mb-3">❌ Hiring more mowing services</h3>
+              <p className="text-lg text-gray-600">Traditional grass can't survive Texas heat - you're just paying more to maintain a dying lawn</p>
+            </div>
+            <div className="mb-6">
+              <h3 className="text-2xl font-semibold text-gray-800 mb-3">❌ Installing sprinkler systems</h3>
+              <p className="text-lg text-gray-600">More water doesn't solve the fundamental problem - wrong plants for our climate</p>
+            </div>
+            <div className="mb-6">
+              <h3 className="text-2xl font-semibold text-gray-800 mb-3">❌ DIY landscaping projects</h3>
+              <p className="text-lg text-gray-600">Without xeriscaping expertise, you'll repeat the same costly mistakes</p>
+            </div>
+            <p className="text-xl font-semibold text-[#228B22] text-center mt-8">
+              None of these address the root cause: using the wrong plants for Texas
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. CORE DIFFERENTIATOR - Why You're Different */}
+      <section className="bg-[#228B22] text-white py-16 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-4xl font-bold mb-6">Why GreenLeaf's Approach Actually Works</h2>
+          <p className="text-xl mb-8">
+            We're one of the only Austin companies fully certified in xeriscaping - the science of creating beautiful landscapes that thrive with minimal water
+          </p>
+          <div className="grid md:grid-cols-3 gap-6 mt-12">
+            <div className="bg-white bg-opacity-10 p-6 rounded-lg">
+              <h3 className="text-xl font-semibold mb-3">Certified xeriscaping expertise</h3>
+              <p>Advanced training in water-efficient landscape design</p>
+            </div>
+            <div className="bg-white bg-opacity-10 p-6 rounded-lg">
+              <h3 className="text-xl font-semibold mb-3">2-year plant guarantee (vs 90 days)</h3>
+              <p>We're so confident, we guarantee plant survival for 2 full years</p>
+            </div>
+            <div className="bg-white bg-opacity-10 p-6 rounded-lg">
+              <h3 className="text-xl font-semibold mb-3">Native Texas plants that thrive</h3>
+              <p>Plants specifically chosen to flourish in our climate without constant care</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. OUTCOMES - Tangible Results */}
+      <section className="bg-gradient-to-r from-green-50 to-blue-50 py-16 px-4">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-4xl font-bold text-center text-gray-900 mb-12">What Your Yard Will Look Like</h2>
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div className="bg-white p-8 rounded-lg shadow-lg">
+              <h3 className="text-2xl font-bold text-red-600 mb-4">Before (What you have now)</h3>
+              <ul className="space-y-3 text-lg">
+                <li className="flex items-center"><span className="text-red-500 mr-3">✗</span>Brown patches everywhere</li>
+                <li className="flex items-center"><span className="text-red-500 mr-3">✗</span>Plants dying constantly</li>
+                <li className="flex items-center"><span className="text-red-500 mr-3">✗</span>Weekend mowing routine</li>
+                <li className="flex items-center"><span className="text-red-500 mr-3">✗</span>High water bills</li>
+              </ul>
+            </div>
+            <div className="bg-white p-8 rounded-lg shadow-lg">
+              <h3 className="text-2xl font-bold text-[#228B22] mb-4">After (Your new reality)</h3>
+              <ul className="space-y-3 text-lg">
+                <li className="flex items-center"><span className="text-[#228B22] mr-3">✓</span>Lush native landscape year-round</li>
+                <li className="flex items-center"><span className="text-[#228B22] mr-3">✓</span>Plants thriving in Texas heat</li>
+                <li className="flex items-center"><span className="text-[#228B22] mr-3">✓</span>Weekends free for family time</li>
+                <li className="flex items-center"><span className="text-[#228B22] mr-3">✓</span>40% lower water bills</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. IMPLEMENTATION AREAS - Scope Clarity */}
+      <section className="bg-white py-16 px-4">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-4xl font-bold text-center text-gray-900 mb-12">What's Included in Your Transformation</h2>
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="bg-green-50 p-6 rounded-lg">
+              <h3 className="text-xl font-semibold text-[#228B22] mb-3">✓ On-site assessment</h3>
+              <p className="text-gray-700">Complete evaluation of your soil, drainage, and sun exposure</p>
+            </div>
+            <div className="bg-green-50 p-6 rounded-lg">
+              <h3 className="text-xl font-semibold text-[#228B22] mb-3">✓ Custom design</h3>
+              <p className="text-gray-700">Personalized landscape plan tailored to your property and preferences</p>
+            </div>
+            <div className="bg-green-50 p-6 rounded-lg">
+              <h3 className="text-xl font-semibold text-[#228B22] mb-3">✓ Native Texas plant selection</h3>
+              <p className="text-gray-700">Drought-resistant plants that thrive in our climate</p>
+            </div>
+            <div className="bg-green-50 p-6 rounded-lg">
+              <h3 className="text-xl font-semibold text-[#228B22] mb-3">✓ Professional installation</h3>
+              <p className="text-gray-700">Expert installation with proper soil preparation and placement</p>
+            </div>
+            <div className="bg-green-50 p-6 rounded-lg md:col-span-2">
+              <h3 className="text-xl font-semibold text-[#228B22] mb-3">✓ 2-year plant survival guarantee</h3>
+              <p className="text-gray-700">We replace any plants that don't thrive - completely free</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. PROCESS - How It Works */}
+      <section className="bg-gray-50 py-16 px-4">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-4xl font-bold text-center text-gray-900 mb-12">Your Dream Landscape in 3 Simple Steps</h2>
+          <div className="space-y-8">
+            <div className="flex items-center space-x-6">
+              <div className="bg-[#228B22] text-white rounded-full w-16 h-16 flex items-center justify-center text-2xl font-bold flex-shrink-0">1</div>
+              <div>
+                <h3 className="text-2xl font-semibold text-gray-900 mb-2">Free Design Consultation</h3>
+                <p className="text-lg text-gray-700">We visit your property and discuss your vision (30-45 minutes, completely free)</p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-6">
+              <div className="bg-[#228B22] text-white rounded-full w-16 h-16 flex items-center justify-center text-2xl font-bold flex-shrink-0">2</div>
+              <div>
+                <h3 className="text-2xl font-semibold text-gray-900 mb-2">Custom Landscape Design</h3>
+                <p className="text-lg text-gray-700">Within 7 days, receive your detailed xeriscaping plan with plant selections</p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-6">
+              <div className="bg-[#228B22] text-white rounded-full w-16 h-16 flex items-center justify-center text-2xl font-bold flex-shrink-0">3</div>
+              <div>
+                <h3 className="text-2xl font-semibold text-gray-900 mb-2">Professional Installation</h3>
+                <p className="text-lg text-gray-700">Our certified team transforms your yard (typically completed in 2-5 days)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 11. SOCIAL PROOF - Testimonials */}
+      <section className="bg-white py-16 px-4">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-4xl font-bold text-center text-gray-900 mb-12">Join 500+ Happy Austin Homeowners</h2>
+          <div className="bg-gray-50 p-8 rounded-lg shadow-lg text-center">
+            <div className="text-6xl text-[#228B22] mb-4">"</div>
+            <p className="text-xl text-gray-800 mb-6 italic">
+              Our water bill dropped by 40% and the yard has never looked better. The plants actually grow instead of dying, and I haven't touched a lawnmower in 6 months. Best investment we've made in our home.
+            </p>
+            <div className="text-lg font-semibold text-gray-900">Jennifer K.</div>
+            <div className="text-gray-600">Lakeway Homeowner</div>
+          </div>
+          <div className="mt-8 text-center">
+            <div className="flex justify-center space-x-2 mb-4">
+              {[1,2,3,4,5].map((star) => (
+                <span key={star} className="text-yellow-400 text-2xl">★</span>
+              ))}
+            </div>
+            <p className="text-gray-600">4.9/5 stars from 347 verified reviews</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 12. ROI/URGENCY - Decision Pressure */}
+      <section className="bg-orange-50 py-16 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-4xl font-bold text-gray-900 mb-6">Get Started Before Spring Rush</h2>
+          <div className="bg-white p-8 rounded-lg shadow-lg mb-8">
+            <p className="text-xl text-gray-800 mb-4">
+              <strong>Limited spots available this month</strong> - Spring is our busiest season
+            </p>
+            <div className="text-lg text-gray-700">
+              <p className="mb-2">Average client saves <strong>200+ weekend hours</strong> per year</p>
+              <p className="mb-2">Plus <strong>$1,200/year in water bills</strong></p>
+              <p className="text-[#228B22] font-semibold">That's like getting paid $30/hour to enjoy your weekends</p>
+            </div>
+          </div>
+          <p className="text-lg text-gray-600">
+            Every month you wait costs you 16+ weekend hours and $100+ in water bills
+          </p>
+        </div>
+      </section>
+
+      {/* 13. FAQ - Objection Handling */}
+      <section className="bg-gray-50 py-16 px-4">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-4xl font-bold text-center text-gray-900 mb-12">Common Questions About Your Austin Landscape</h2>
+          <div className="space-y-6">
+            <div className="bg-white p-6 rounded-lg shadow-sm">
+              <h3 className="text-xl font-semibold text-gray-900 mb-3">Will the plants really survive in Texas heat?</h3>
+              <p className="text-gray-700">We specialize exclusively in native Texas plants and xeriscaping techniques. Our 2-year guarantee proves we stand behind plant survival - no other Austin landscaper offers this level of confidence.</p>
+            </div>
+            <div className="bg-white p-6 rounded-lg shadow-sm">
+              <h3 className="text-xl font-semibold text-gray-900 mb-3">How much does xeriscaping cost compared to traditional landscaping?</h3>
+              <p className="text-gray-700">While initial investment is comparable, you'll save $1,000+ annually on water bills and maintenance costs. Most clients break even within 18 months, then enjoy pure savings.</p>
+            </div>
+            <div className="bg-white p-6 rounded-lg shadow-sm">
+              <h3 className="text-xl font-semibold text-gray-900 mb-3">How long does the installation process take?</h3>
+              <p className="text-gray-700">Most projects are completed in 2-5 days depending on size. We work efficiently to minimize disruption to your daily routine.</p>
+            </div>
+            <div className="bg-white p-6 rounded-lg shadow-sm">
+              <h3 className="text-xl font-semibold text-gray-900 mb-3">What if I don't like the design?</h3>
+              <p className="text-gray-700">We include unlimited design revisions until you're 100% satisfied. We don't start installation until you absolutely love the plan.</p>
+            </div>
+            <div className="bg-white p-6 rounded-lg shadow-sm">
+              <h3 className="text-xl font-semibold text-gray-900 mb-3">Do you handle permits and HOA approvals?</h3>
+              <p className="text-gray-700">Yes, we handle all necessary permits and work with your HOA to ensure compliance. This is included in our service at no extra charge.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 14. FINAL CTA - Close */}
+      <section className="bg-[#228B22] text-white py-20 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-5xl font-bold mb-6">Ready to Get Your Weekends Back?</h2>
+          <p className="text-xl mb-8">
+            Join 500+ Austin homeowners who chose beautiful, low-maintenance landscapes that thrive in Texas heat
+          </p>
+          <button className="bg-white text-[#228B22] hover:bg-gray-100 font-bold py-4 px-8 rounded-lg text-xl transition duration-300 shadow-lg mb-6">
+            Get My Free Design Consultation
+          </button>
+          <p className="text-lg opacity-90">
+            Free consultation • 2-year guarantee • 500+ happy customers
+          </p>
+          <p className="text-sm opacity-75 mt-4">
+            Call now: (512) 555-LEAF or click above to schedule online
+          </p>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default GreenLeafLandscapingLandingPage;
+        
+        ReactDOM.render(<GreenLeafLandscapingLandingPage />, document.getElementById('root'));
+    </script>
+</body>
+</html>

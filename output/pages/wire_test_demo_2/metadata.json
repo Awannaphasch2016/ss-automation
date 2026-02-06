@@ -1,0 +1,6 @@
+{
+  "client_name": "Wire Test Demo 2",
+  "model": "anthropic/claude-sonnet-4",
+  "tokens": 9352,
+  "html_chars": 32151
+}

@@ -166,19 +166,147 @@ class TestMetaAdsClientLiveMode:
         mock_ad.get_id.return_value = "ad012"
         mock_account.create_ad.return_value = mock_ad
 
+        # Provide required campaign_data with resolved copy (not IDs)
+        campaign_data = {
+            "meta_ads": {
+                "campaign": {
+                    "name": "Test Client - Lead Gen",
+                    "objective": "OUTCOME_LEADS",
+                    "daily_budget": 50,
+                },
+                "ad_sets": [{
+                    "name": "Test Client - Primary Audience",
+                    "billing_event": "IMPRESSIONS",
+                    "optimization_goal": "LINK_CLICKS",
+                    "bid_amount": 2.00,
+                    "targeting": {"geo_locations": {"countries": ["US"]}, "age_min": 25, "age_max": 65},
+                }],
+                "ads": [{
+                    "name": "Test Client - Primary Ad",
+                    "creative": {
+                        "headline": "Transform Your Business",
+                        "primary_text": "Discover our proven approach.",
+                        "cta": "LEARN_MORE",
+                    },
+                }],
+            }
+        }
         result = configured_client.create_campaign_bundle(
             client_name="Test Client",
             landing_page_url="https://test.vercel.app",
+            campaign_data=campaign_data,
         )
 
         assert result["success"] is True
+        # New structure with arrays
+        assert result["summary"]["campaigns"] == 1
+        assert result["summary"]["ad_sets"] == 1
+        assert result["summary"]["ads"] == 1
         assert result["ids"]["campaign_id"] == "campaign123"
-        assert result["ids"]["adset_id"] == "adset456"
-        assert result["ids"]["creative_id"] == "creative789"
-        assert result["ids"]["ad_id"] == "ad012"
+        assert result["ids"]["adset_ids"] == ["adset456"]
+        assert result["ids"]["ad_ids"] == ["ad012"]
+        assert result["ids"]["creative_ids"] == ["creative789"]
         assert result["status"] == "PAUSED"
         assert result["mode"] == "live"
         assert "ads_manager_url" in result
+
+    @patch("facebook_business.api.FacebookAdsApi")
+    @patch("facebook_business.adobjects.adaccount.AdAccount")
+    def test_create_campaign_bundle_multiple_ads(self, mock_account_class, mock_api, configured_client):
+        """create_campaign_bundle creates multiple ad sets and ads."""
+        # Setup mocks for all SDK calls
+        mock_account = MagicMock()
+        mock_account_class.return_value = mock_account
+
+        mock_campaign = MagicMock()
+        mock_campaign.get_id.return_value = "campaign123"
+        mock_account.create_campaign.return_value = mock_campaign
+
+        # Multiple ad sets
+        adset_ids = iter(["adset001", "adset002"])
+        mock_adset = MagicMock()
+        mock_adset.get_id.side_effect = lambda: next(adset_ids)
+        mock_account.create_ad_set.return_value = mock_adset
+
+        # Multiple creatives
+        creative_ids = iter(["creative001", "creative002", "creative003"])
+        mock_creative = MagicMock()
+        mock_creative.get_id.side_effect = lambda: next(creative_ids)
+        mock_account.create_ad_creative.return_value = mock_creative
+
+        # Multiple ads
+        ad_ids = iter(["ad001", "ad002", "ad003"])
+        mock_ad = MagicMock()
+        mock_ad.get_id.side_effect = lambda: next(ad_ids)
+        mock_account.create_ad.return_value = mock_ad
+
+        # Campaign data with multiple ad sets and ads
+        campaign_data = {
+            "meta_ads": {
+                "campaign": {
+                    "name": "Test Client - Multi Variant",
+                    "objective": "OUTCOME_LEADS",
+                    "daily_budget": 100,
+                },
+                "ad_sets": [
+                    {
+                        "name": "Test - Audience A (25-40)",
+                        "billing_event": "IMPRESSIONS",
+                        "optimization_goal": "LINK_CLICKS",
+                        "bid_amount": 2.00,
+                        "targeting": {"geo_locations": {"countries": ["US"]}, "age_min": 25, "age_max": 40},
+                    },
+                    {
+                        "name": "Test - Audience B (40-65)",
+                        "billing_event": "IMPRESSIONS",
+                        "optimization_goal": "LINK_CLICKS",
+                        "bid_amount": 2.50,
+                        "targeting": {"geo_locations": {"countries": ["US"]}, "age_min": 40, "age_max": 65},
+                    },
+                ],
+                "ads": [
+                    {
+                        "name": "Test - Ad Variant 1",
+                        "creative": {
+                            "headline": "Transform Your Business",
+                            "primary_text": "Discover our proven approach.",
+                            "cta": "LEARN_MORE",
+                        },
+                    },
+                    {
+                        "name": "Test - Ad Variant 2",
+                        "creative": {
+                            "headline": "Grow Your Revenue",
+                            "primary_text": "Join thousands of happy customers.",
+                            "cta": "GET_QUOTE",
+                        },
+                    },
+                    {
+                        "name": "Test - Ad Variant 3",
+                        "creative": {
+                            "headline": "Expert Solutions",
+                            "primary_text": "Trusted by industry leaders.",
+                            "cta": "SIGN_UP",
+                        },
+                    },
+                ],
+            }
+        }
+        result = configured_client.create_campaign_bundle(
+            client_name="Test Client",
+            landing_page_url="https://test.vercel.app",
+            campaign_data=campaign_data,
+        )
+
+        assert result["success"] is True
+        assert result["summary"]["campaigns"] == 1
+        assert result["summary"]["ad_sets"] == 2
+        assert result["summary"]["ads"] == 3
+        assert result["ids"]["campaign_id"] == "campaign123"
+        assert len(result["ids"]["adset_ids"]) == 2
+        assert len(result["ids"]["ad_ids"]) == 3
+        assert len(result["ids"]["creative_ids"]) == 3
+        assert len(result["copy_variations_used"]) == 3
 
     @patch("facebook_business.api.FacebookAdsApi")
     def test_create_campaign_bundle_requires_page_id(self, mock_api):
@@ -192,8 +320,17 @@ class TestMetaAdsClientLiveMode:
         )
         client = MetaAdsClient(config=config)
 
+        # Provide required campaign_data
+        campaign_data = {
+            "meta_ads": {
+                "campaign": {"name": "Test - Campaign", "objective": "OUTCOME_TRAFFIC", "daily_budget": 50},
+                "ad_sets": [{"name": "Test - Audience", "billing_event": "IMPRESSIONS", "optimization_goal": "LINK_CLICKS", "bid_amount": 2.00}],
+                "ads": [{"name": "Test - Ad", "creative": {"headline": "Test", "primary_text": "Test text", "cta": "LEARN_MORE"}}],
+            }
+        }
         with pytest.raises(ValueError, match="META_PAGE_ID required"):
             client.create_campaign_bundle(
                 client_name="Test",
                 landing_page_url="https://test.com",
+                campaign_data=campaign_data,
             )

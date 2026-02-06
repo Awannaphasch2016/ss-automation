@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BugHunt Test - Your Trusted Partner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --dark: #1e293b;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--gray-700);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            padding: 100px 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            color: var(--white);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), #059669);
+            color: var(--white);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(16, 185, 129, 0.4);
+        }
+
+        h1, h2, h3 {
+            font-family: 'Inter', sans-serif;
+            color: var(--gray-900);
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 900;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+        }
+
+        h3 {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 700;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            color: var(--white);
+            margin-bottom: 30px;
+            animation: slideUp 1s ease 0.2s both;
+        }
+
+        .hero-subtext {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            animation: slideUp 1s ease 0.4s both;
+        }
+
+        .hero .btn {
+            animation: slideUp 1s ease 0.6s both;
+            font-size: 18px;
+            padding: 20px 40px;
+        }
+
+        /* Trust Strip */
+        .trust-strip {
+            background: var(--gray-50);
+            padding: 60px 0;
+        }
+
+        .trust-content {
+            text-align: center;
+        }
+
+        .trust-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        /* Content Sections */
+        .content-section {
+            padding: 100px 0;
+        }
+
+        .content-section:nth-child(even) {
+            background: var(--gray-50);
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 60px;
+        }
+
+        .section-subtitle {
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .section-description {
+            font-size: 1.2rem;
+            color: var(--gray-600);
+            line-height: 1.7;
+        }
+
+        /* Problem Mirror */
+        .problem-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .problem-item {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--accent);
+        }
+
+        /* Process Steps */
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 900;
+            margin: 0 auto 20px;
+        }
+
+        .step-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .testimonial {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .testimonial::before {
+            content: '"';
+            font-size: 4rem;
+            color: var(--primary);
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-weight: 900;
+        }
+
+        .testimonial-content {
+            font-style: italic;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        .testimonial-author {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* FAQ */
+        .faq-list {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: var(--white);
+            margin-bottom: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .faq-question {
+            padding: 25px 30px;
+            background: var(--primary);
+            color: var(--white);
+            cursor: pointer;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .faq-question::after {
+            content: '+';
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-question.active::after {
+            transform: translateY(-50%) rotate(45deg);
+        }
+
+        .faq-answer {
+            padding: 0 30px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .faq-answer.active {
+            padding: 25px 30px;
+            max-height: 200px;
+        }
+
+        /* Final CTA */
+        .final-cta {
+            background: linear-gradient(135deg, var(--gray-900) 0%, var(--gray-800) 100%);
+            color: var(--white);
+            text-align: center;
+        }
+
+        .final-cta h2 {
+            color: var(--white);
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        /* Animations */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .section {
+                padding: 60px 0;
+            }
+
+            .hero {
+                min-height: 80vh;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .mb-4 { margin-bottom: 2rem; }
+        .mt-4 { margin-top: 2rem; }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero section visible">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Welcome to BugHunt Test</h1>
+                <p class="hero-subtext">Your trusted partner in eliminating software bugs and ensuring flawless user experiences</p>
+                <a href="#process" class="btn btn-primary">Get Started</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <section class="trust-strip section">
+        <div class="container">
+            <div class="trust-content">
+                <h2>Trusted by Industry Leaders</h2>
+                <div class="trust-stats">
+                    <div class="stat">
+                        <span class="stat-number">10,000+</span>
+                        <span class="stat-label">Bugs Eliminated</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">500+</span>
+                        <span class="stat-label">Companies Served</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">99.9%</span>
+                        <span class="stat-label">Success Rate</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">24/7</span>
+                        <span class="stat-label">Support Available</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Emotional Reframe -->
+    <section class="content-section section">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-subtitle">It's Not Your Fault</div>
+                <h2>Software Bugs Are Inevitable, But Suffering Isn't</h2>
+                <p class="section-description">You've been told that bugs are just part of development. That users should expect glitches. That's not true. You deserve software that works flawlessly, and your users deserve better.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Mirror -->
+    <section class="content-section section">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-subtitle">Does This Sound Familiar?</div>
+                <h2>The Hidden Cost of Undetected Bugs</h2>
+                <p class="section-description">These are the exact symptoms our clients experienced before finding us:</p>
+            </div>
+            <div class="problem-list">
+                <div class="problem-item">
+                    <h3>User Complaints Flooding In</h3>
+                    <p>Your support team is overwhelmed with bug reports, and user satisfaction is plummeting.</p>
+                </div>
+                <div class="problem-item">
+                    <h3>Revenue Loss from Crashes</h3>
+                    <p>Critical application failures during peak usage times cost you thousands in lost sales.</p>
+                </div>
+                <div class="problem-item">
+                    <h3>Development Team Burnout</h3>
+                    <p>Your developers spend 80% of their time fixing bugs instead of building new features.</p>
+                </div>
+                <div class="problem-item">
+                    <h3>Reputation Damage</h3>
+                    <p>Negative reviews and social media complaints are damaging your brand's credibility.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Consequences -->
+    <section class="content-section section">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-subtitle">The Real Cost</div>
+                <h2>What Happens When You Don't Act</h2>
+                <p class="section-description">Every day you delay comprehensive bug testing, the problems compound. Studies show that fixing a bug in production costs 100x more than catching it during development. Your competitors are already ahead.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- False Solutions -->
+    <section class="content-section section">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-subtitle">Why Other Solutions Fail</div>
+                <h2>The Band-Aid Approaches That Don't Work</h2>
+                <p class="section-description">You've probably tried manual testing, basic automation tools, or hoping your QA team can catch everything. These approaches miss 70% of critical bugs because they can't simulate real-world usage patterns at scale.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Differentiator -->
+    <section class="content-section section">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-subtitle">Our Unique Approach</div>
+                <h2>AI-Powered Bug Detection That Thinks Like Your Users</h2>
+                <p class="section-description">While others test for known scenarios, we use advanced AI to predict and test for edge cases that real users will encounter. Our system learns from millions of user interactions to find bugs before they find your users.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Outcomes -->
+    <section class="content-section section">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-subtitle">Proven Results</div>
+                <h2>What You'll Achieve</h2>
+            </div>
+            <div class="trust-stats">
+                <div class="stat">
+                    <span class="stat-number">85%</span>
+                    <span class="stat-label">Reduction in Production Bugs</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">60%</span>
+                    <span class="stat-label">Faster Time to Market</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">40%</span>
+                    <span class="stat-label">Increase in User Satisfaction</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">300%</span>
+                    <span class="stat-label">ROI in First Year</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Implementation Areas -->
+    <section class="content-section section">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-subtitle">Where This Works</div>
+                <h2>Perfect for Any Application Type</h2>
+                <p class="section-description">Web applications, mobile apps, APIs, e-commerce platforms, SaaS products, and enterprise software. If it has code, we can test it.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process -->
+    <section class="content-section section" id="process">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-subtitle">Simple Process</div>
+                <h2>Get Started in 3 Easy Steps</h2>
+            </div>
+            <div class="process-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3 class="step-title">Connect Your App</h3>
+                    <p>Integrate our testing suite with your application in under 10 minutes using our simple SDK.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3 class="step-title">AI Analysis</h3>
+                    <p>Our AI analyzes your code and creates comprehensive test scenarios based on real user behavior patterns.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3 class="step-title">Get Results</h3>
+                    <p>Receive detailed bug reports with exact reproduction steps and recommended fixes within 24 hours.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section class="content-section section">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-subtitle">Client Success Stories</div>
+                <h2>Real Results from Real Companies</h2>
+            </div>
+            <div class="testimonials">
+                <div class="testimonial">
+                    <p class="testimonial-content">BugHunt Test found 47 critical bugs in our e-commerce platform that our team missed. We prevented what could have been a $2M loss during Black Friday.</p>
+                    <div class="testimonial-author">Sarah Chen, CTO at ShopFlow</div>
+                </div>
+                <div class="testimonial">
+                    <p class="testimonial-content">Our app store rating went from 3.2 to 4.8 stars after implementing BugHunt Test. The AI found edge cases we never would have thought to test.</p>
+                    <div class="testimonial-author">Marcus Rodriguez, Lead Developer at FitTrack</div>
+                </div>
+                <div class="testimonial">
+                    <p class="testimonial-content">We reduced our QA cycle from 3 weeks to 3 days while actually improving coverage. This tool is a game-changer for any development team.</p>
+                    <div class="testimonial-author">Jennifer Park, VP Engineering at DataSync</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROI/Urgency -->
+    <section class="content-section section">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-subtitle">Cost of Waiting</div>
+                <h2>Every Day Costs You $10,000+</h2>
+                <p class="section-description">Based on industry averages, undetected bugs cost companies $10,000+ per day in lost revenue, support costs, and developer time. The companies that act now will dominate their markets while others struggle with reliability issues.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="content-section section">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-subtitle">Common Questions</div>
+                <h2>Everything You Need to Know</h2>
+            </div>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <div class="faq-question">How is this different from traditional testing tools?</div>
+                    <div class="faq-answer">Our AI doesn't just run predefined tests. It learns from real user behavior patterns and creates dynamic test scenarios that adapt to your specific application, finding bugs that static tools miss.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">What if we already have a QA team?</div>
+                    <div class="faq-answer">Perfect! Our tool enhances your existing team's capabilities. Instead of manual testing, they can focus on strategic testing decisions while our AI handles the heavy lifting of comprehensive coverage.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">How quickly will we see results?</div>
+                    <div class="faq-answer">Most clients see critical bugs identified within the first 24 hours. Full analysis and comprehensive reports are typically delivered within 48-72 hours of integration.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Is this suitable for small development teams?</div>
+                    <div class="faq-answer">Absolutely. Small teams benefit the most because they often lack dedicated QA resources. Our tool gives you enterprise-level testing capabilities without enterprise-level costs.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Ready to Eliminate Bugs Before They Eliminate Your Revenue?</h2>
+                <p class="section-description">Join 500+ companies that trust BugHunt Test to protect their applications and delight their users.</p>
+                <div class="cta-buttons">
+                    <a href="#" class="btn btn-primary">Start Free Trial</a>
+                    <a href="#" class="btn btn-secondary">Schedule Demo</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections except hero (already visible)
+        document.querySelectorAll('.section:not(.hero)').forEach(section => {
+            observer.observe(section);
+        });
+
+        // FAQ functionality
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                const isActive = question.classList.contains('active');
+                
+                // Close all other FAQs
+                document.querySelectorAll('.faq-question').forEach(q => {
+                    q.classList.remove('active');
+                    q.nextElementSibling.classList.remove('active');
+                });
+                
+                // Toggle current FAQ
+                if (!isActive) {
+                    question.classList.add('active');
+                    answer.classList.add('active');
+                }
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add scroll effect to buttons
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('mouseenter', () => {
+                btn.style.transform = 'translateY(-2px)';
+            });
+            
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Animate stats on scroll
+        const animateStats = () => {
+            const stats = document.querySelectorAll('.stat-number');
+            stats.forEach(stat => {
+                const target = parseInt(stat.textContent.replace(/[^\d]/g, ''));
+                const suffix = stat.textContent.replace(/[\d]/g, '');
+                let current = 0;
+                const increment = target / 50;
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    stat.textContent = Math.floor(current) + suffix;
+                }, 50);
+            });
+        };
+
+        // Trigger stats animation when trust strip becomes visible
+        const trustStrip = document.querySelector('.trust-strip');
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    setTimeout(animateStats, 500);
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        });
+        statsObserver.observe(trustStrip);
+    </script>
+</body>
+</html>

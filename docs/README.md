@@ -64,6 +64,7 @@ This project uses a tiered documentation system:
 - [Memory Systems Guide](guides/memory-systems.md) - Memory type taxonomy and tooling mappings
 - [Thinking Tuple Protocol](guides/thinking-tuple-protocol.md) - Working memory and reasoning protocol
 - [Behavioral Invariant Verification](guides/behavioral-invariant-verification.md) - Universal property verification
+- [Speculative Pruning Guide](guides/speculative-pruning.md) - Dead code detection and safe removal through chaos engineering
 
 ---
 

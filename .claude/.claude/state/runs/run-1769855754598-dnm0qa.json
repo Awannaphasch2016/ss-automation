@@ -1,0 +1,55 @@
+{
+  "id": "run-1769855754598-dnm0qa",
+  "task": "Distill lessons from Facebook scraping session, create a scraping skill, and evolve the Agent Kernel protocol",
+  "constraints": [
+    "Session learned: CDP connection for authenticated scraping",
+    "Rate limits: 5 profiles/hour (PhantomBuster), <100 req/min general",
+    "WSL2+Windows Chrome integration via PowerShell",
+    "Randomized delays (8-15s) avoid bot detection",
+    "Facebook detection: timing patterns, IP-based, behavioral analysis"
+  ],
+  "invariant": [
+    "Skill created at .claude/skills/social-media-scraping/",
+    "Skill covers rate limits, authentication methods, platform-specific patterns",
+    "Agent Kernel evolved via /evolve if applicable"
+  ],
+  "principles": [],
+  "strategy": [],
+  "check": [],
+  "iteration": 3,
+  "status": "converged",
+  "gradient_history": [
+    {
+      "iteration": 0,
+      "knowledge": true,
+      "invariant": true,
+      "evidence": true,
+      "confidence": true,
+      "overall": "significant",
+      "action": "consolidate",
+      "notes": "Created social-media-scraping skill with SKILL.md and RATE-LIMITS.md. Updated README.md. Skill captures lessons from session: CDP authentication, rate limits (5/hr PhantomBuster, <100/min general), randomized delays, WSL2+Windows integration."
+    },
+    {
+      "iteration": 1,
+      "knowledge": true,
+      "invariant": true,
+      "evidence": true,
+      "confidence": true,
+      "overall": "significant",
+      "action": "evolve",
+      "notes": "Evolved Agent Kernel: Added web_scraping frame to frames.yaml with keywords (scrape, facebook, linkedin, rate limit, etc.). Added rate_limiting aspect to aspects.yaml with 5 principles (authenticated_scraping, randomized_delays, conservative_rate_limits, warmup_session, checkpointing). Updated weaving priority order."
+    },
+    {
+      "iteration": 2,
+      "knowledge": false,
+      "invariant": false,
+      "evidence": false,
+      "confidence": false,
+      "overall": "insignificant",
+      "action": "verify",
+      "notes": "Task complete. Created: 1) social-media-scraping skill (SKILL.md + RATE-LIMITS.md), 2) Updated skills README, 3) Added web_scraping frame to kernel/frames.yaml, 4) Added rate_limiting aspect to kernel/aspects.yaml with 5 principles. All invariants satisfied."
+    }
+  ],
+  "created_at": "2026-01-31T10:35:54.598Z",
+  "updated_at": "2026-01-31T10:40:21.096Z"
+}

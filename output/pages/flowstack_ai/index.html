@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flowstack AI - Your Trusted Partner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --dark: #1e293b;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-900: #0f172a;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--gray-700);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            padding: 100px 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .section.animate {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1, h2, h3 {
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            line-height: 1.2;
+            color: var(--dark);
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 1.5rem;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 1.5rem;
+        }
+
+        h3 {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--primary), #1d4ed8);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), #059669);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 15px 40px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), #d97706);
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-accent:hover {
+            box-shadow: 0 15px 40px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--gray-50) 0%, var(--gray-100) 100%);
+            padding: 120px 0 100px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 20%, rgba(37, 99, 235, 0.1) 0%, transparent 50%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--gray-600);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Trust Strip */
+        .trust-strip {
+            background: var(--white);
+            padding: 60px 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .trust-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            align-items: center;
+            text-align: center;
+        }
+
+        .trust-stat {
+            padding: 20px;
+        }
+
+        .trust-stat h3 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .trust-stat p {
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        /* Problem/Solution Sections */
+        .problem-section {
+            background: var(--gray-50);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .feature-card {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--primary);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: var(--gray-600);
+            line-height: 1.7;
+        }
+
+        /* Process Section */
+        .process {
+            background: linear-gradient(135deg, var(--primary) 0%, #1d4ed8 100%);
+            color: var(--white);
+        }
+
+        .process h2, .process h3 {
+            color: var(--white);
+        }
+
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .process-step {
+            text-align: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0 auto 1.5rem;
+            color: var(--white);
+        }
+
+        /* Social Proof */
+        .social-proof {
+            background: var(--gray-50);
+        }
+
+        .testimonials {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .testimonial {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .testimonial::before {
+            content: '"';
+            font-size: 4rem;
+            color: var(--secondary);
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-weight: 800;
+        }
+
+        .testimonial-content {
+            margin-top: 20px;
+            font-style: italic;
+            color: var(--gray-600);
+            margin-bottom: 20px;
+        }
+
+        .testimonial-author {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* FAQ Section */
+        .faq {
+            background: var(--white);
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--gray-200);
+            padding: 30px 0;
+        }
+
+        .faq-question {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-answer {
+            color: var(--gray-600);
+            line-height: 1.7;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 200px;
+        }
+
+        /* Final CTA */
+        .final-cta {
+            background: linear-gradient(135deg, var(--secondary) 0%, #059669 100%);
+            color: var(--white);
+            text-align: center;
+        }
+
+        .final-cta h2, .final-cta p {
+            color: var(--white);
+        }
+
+        .final-cta p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .section {
+                padding: 60px 0;
+            }
+
+            .container {
+                padding: 0 15px;
+            }
+
+            .feature-grid,
+            .process-steps,
+            .testimonials {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .trust-content {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 30px;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-delay-1 { animation-delay: 0.1s; }
+        .animate-delay-2 { animation-delay: 0.2s; }
+        .animate-delay-3 { animation-delay: 0.3s; }
+
+        /* Floating elements */
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero section">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="floating">Welcome to Flowstack AI</h1>
+                <p>Your trusted partner in transforming business operations with intelligent automation and data-driven insights</p>
+                <a href="#process" class="btn">Get Started</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <section class="trust-strip section">
+        <div class="container">
+            <div class="trust-content">
+                <div class="trust-stat">
+                    <h3>500+</h3>
+                    <p>Companies Transformed</p>
+                </div>
+                <div class="trust-stat">
+                    <h3>98%</h3>
+                    <p>Client Satisfaction</p>
+                </div>
+                <div class="trust-stat">
+                    <h3>$2.3M</h3>
+                    <p>Average Cost Savings</p>
+                </div>
+                <div class="trust-stat">
+                    <h3>45%</h3>
+                    <p>Efficiency Increase</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Emotional Reframe -->
+    <section class="section">
+        <div class="container">
+            <h2>It's Not Your Fault Your Business Isn't Growing</h2>
+            <p style="font-size: 1.2rem; color: var(--gray-600); max-width: 800px;">You've been told that working harder is the answer. That hiring more people will solve your problems. That expensive software will magically fix everything. But the truth is, you've been set up to fail with outdated approaches that don't work in today's AI-driven world.</p>
+        </div>
+    </section>
+
+    <!-- Problem Mirror -->
+    <section class="problem-section section">
+        <div class="container">
+            <h2>Does This Sound Familiar?</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>Drowning in Manual Tasks</h3>
+                    <p>Your team spends 60% of their time on repetitive work that could be automated, leaving no time for strategic growth initiatives.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Data Scattered Everywhere</h3>
+                    <p>Critical business insights are trapped in different systems, making it impossible to make informed decisions quickly.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Scaling Feels Impossible</h3>
+                    <p>Every new client or project requires proportionally more resources, creating a ceiling on your growth potential.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Consequences -->
+    <section class="section">
+        <div class="container">
+            <h2>The Hidden Cost of Staying Where You Are</h2>
+            <p style="font-size: 1.2rem; color: var(--gray-600); max-width: 800px; margin-bottom: 2rem;">Every month you delay automation, you're losing $50,000+ in operational efficiency. Your competitors are moving faster, your team is burning out, and opportunities are slipping away. In 12 months, this gap becomes insurmountable.</p>
+            <div style="background: var(--accent); color: var(--white); padding: 30px; border-radius: 12px; text-align: center;">
+                <h3 style="color: var(--white); margin-bottom: 1rem;">Cost of Inaction: $600K+ Annually</h3>
+                <p style="color: var(--white);">Lost productivity + missed opportunities + competitive disadvantage</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- False Solutions -->
+    <section class="problem-section section">
+        <div class="container">
+            <h2>Why Traditional Solutions Don't Work</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>❌ Generic Software</h3>
+                    <p>One-size-fits-all tools that require you to change your proven processes instead of enhancing them.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>❌ Hiring More People</h3>
+                    <p>Increases costs exponentially while adding complexity and communication overhead.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>❌ Piecemeal Solutions</h3>
+                    <p>Multiple disconnected tools that create more problems than they solve.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Differentiator -->
+    <section class="section">
+        <div class="container">
+            <h2>The Flowstack Difference: Intelligence-First Automation</h2>
+            <p style="font-size: 1.2rem; color: var(--gray-600); max-width: 800px; margin-bottom: 2rem;">While others focus on replacing people, we focus on amplifying human intelligence. Our AI doesn't just automate tasks—it learns your business patterns, predicts bottlenecks, and suggests optimizations that compound over time.</p>
+            <div style="background: linear-gradient(135deg, var(--primary), #1d4ed8); color: var(--white); padding: 40px; border-radius: 16px; text-align: center;">
+                <h3 style="color: var(--white); margin-bottom: 1rem;">Result: 10x ROI Within 6 Months</h3>
+                <p style="color: var(--white);">Not through cutting costs, but by unlocking exponential growth opportunities</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Outcomes -->
+    <section class="problem-section section">
+        <div class="container">
+            <h2>What You'll Achieve</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>45% Productivity Increase</h3>
+                    <p>Your team focuses on high-value work while AI handles routine operations seamlessly in the background.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Real-Time Business Intelligence</h3>
+                    <p>Make decisions based on live data insights, not outdated reports from last week.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Unlimited Scaling Capacity</h3>
+                    <p>Handle 10x more volume with the same team size through intelligent automation.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Implementation Areas -->
+    <section class="section">
+        <div class="container">
+            <h2>Where Flowstack AI Transforms Your Business</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>Customer Operations</h3>
+                    <p>Automated support, intelligent routing, predictive issue resolution, and personalized customer journeys.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Sales & Marketing</h3>
+                    <p>Lead scoring, automated nurturing, conversion optimization, and revenue forecasting.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Operations & Finance</h3>
+                    <p>Process automation, expense management, compliance monitoring, and financial reporting.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Strategic Planning</h3>
+                    <p>Market analysis, competitive intelligence, trend prediction, and growth opportunity identification.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process -->
+    <section class="process section" id="process">
+        <div class="container">
+            <h2>Our Simple 3-Step Implementation</h2>
+            <div class="process-steps">
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <h3>Discovery & Analysis</h3>
+                    <p>We map your current workflows and identify the highest-impact automation opportunities specific to your business.</p>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <h3>Custom AI Development</h3>
+                    <p>Our team builds intelligent automation tailored to your processes, ensuring seamless integration with existing systems.</p>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <h3>Deploy & Optimize</h3>
+                    <p>Launch with full support, continuous monitoring, and ongoing optimization to maximize your ROI.</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 3rem;">
+                <a href="#final-cta" class="btn btn-accent">Start Your Transformation</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section class="social-proof section">
+        <div class="container">
+            <h2>What Our Partners Say</h2>
+            <div class="testimonials">
+                <div class="testimonial">
+                    <div class="testimonial-content">
+                        Flowstack AI transformed our operations completely. We went from manually processing 100 orders per day to handling 1,000+ automatically. Our team can now focus on strategy instead of data entry.
+                    </div>
+                    <div class="testimonial-author">Sarah Chen, CEO at TechFlow Solutions</div>
+                </div>
+                <div class="testimonial">
+                    <div class="testimonial-content">
+                        The ROI was immediate. Within 3 months, we saved $200K in operational costs and increased customer satisfaction by 40%. The AI learns our business better than some of our employees.
+                    </div>
+                    <div class="testimonial-author">Marcus Rodriguez, Operations Director at ScaleUp Inc</div>
+                </div>
+                <div class="testimonial">
+                    <div class="testimonial-content">
+                        I was skeptical about AI, but Flowstack made it simple. No technical complexity, no disruption to our workflow. Just results. We're now handling 3x the volume with the same team.
+                    </div>
+                    <div class="testimonial-author">Jennifer Walsh, Founder of GrowthCo</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROI/Urgency -->
+    <section class="section">
+        <div class="container" style="text-align: center;">
+            <h2>The Cost of Waiting</h2>
+            <p style="font-size: 1.2rem; color: var(--gray-600); max-width: 600px; margin: 0 auto 2rem;">Every day you delay costs you $1,640 in lost productivity. Your competitors are implementing AI now. In 6 months, they'll have an insurmountable advantage.</p>
+            <div style="background: var(--gray-100); padding: 30px; border-radius: 12px; margin: 2rem 0;">
+                <h3 style="color: var(--accent); margin-bottom: 1rem;">Limited Availability: Only 5 Implementation Slots This Quarter</h3>
+                <p>We limit our client intake to ensure exceptional results. Next availability: Q2 2024.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq section">
+        <div class="container">
+            <h2>Frequently Asked Questions</h2>
+            <div class="faq-item">
+                <div class="faq-question">
+                    How long does implementation take?
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    Most implementations are complete within 6-8 weeks. We work in phases, so you'll see results within the first 2 weeks while we build out the full system.
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    What if our team isn't technical?
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    Perfect! Our solutions are designed for business users, not technical teams. We handle all the complexity behind the scenes while providing simple, intuitive interfaces for your team.
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    How do you ensure ROI?
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    We guarantee measurable results within 90 days or we'll refund your investment. Our average client sees 10x ROI within 6 months through increased productivity and new revenue opportunities.
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    Will this disrupt our current operations?
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    No. We implement alongside your existing processes, then gradually transition workloads as the AI proves itself. Your business continues operating normally throughout the implementation.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta section" id="final-cta">
+        <div class="container">
+            <h2>Ready to Transform Your Business?</h2>
+            <p>Join 500+ companies that have unlocked exponential growth with Flowstack AI. Your competitors are already implementing. Don't get left behind.</p>
+            <a href="#" class="btn" style="background: var(--white); color: var(--primary); margin-right: 1rem;">Schedule Free Consultation</a>
+            <a href="#" class="btn-accent btn">Get Started Now</a>
+        </div>
+    </section>
+
+    <script>
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // FAQ functionality
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const faqItem = question.parentElement;
+                const isActive = faqItem.classList.contains('active');
+                
+                // Close all FAQ items
+                document.querySelectorAll('.faq-item').forEach(item => {
+                    item.classList.remove('active');
+                    item.querySelector('.faq-question span').textContent = '+';
+                });
+                
+                // Open clicked item if it wasn't active
+                if (!isActive) {
+                    faqItem.classList.add('active');
+                    question.querySelector('span').textContent = '−';
+                }
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add floating animation to hero elements
+        setTimeout(() => {
+            document.querySelector('.hero h1').classList.add('floating');
+        }, 1000);
+    </script>
+</body>
+</html>

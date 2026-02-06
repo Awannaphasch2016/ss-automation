@@ -1,0 +1,6 @@
+{
+  "client_name": "BugFixTest",
+  "model": "anthropic/claude-sonnet-4",
+  "tokens": 10211,
+  "html_chars": 29655
+}

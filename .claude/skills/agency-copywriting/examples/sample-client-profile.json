@@ -1,0 +1,66 @@
+{
+  "company": "GrowthOps Agency",
+  "industry": "Digital Marketing Agency",
+  "target_audience": {
+    "role": "Agency owners and founders",
+    "company_size": "$500K - $5M annual revenue",
+    "team_size": "5-25 employees",
+    "characteristics": [
+      "Growth-focused but capacity-constrained",
+      "Owner still involved in daily operations",
+      "Using 10+ tools for different functions"
+    ]
+  },
+  "pain_points": [
+    "Margins shrink every time we take on a new client",
+    "I'm the bottleneck for every decision and handoff",
+    "Quality depends entirely on who's working that day",
+    "Constant firefighting leaves no time for strategy",
+    "Data scattered across 12 different tools",
+    "Every new hire adds complexity, not capacity",
+    "Can't take a vacation without things falling apart"
+  ],
+  "outcomes": {
+    "margin_improvement": "15-25%",
+    "hours_saved_weekly": "20+",
+    "capacity_increase": "3x",
+    "time_to_results": "90 days"
+  },
+  "proof": {
+    "systems_implemented": 127,
+    "agencies_served": 100,
+    "operational_hours_saved": 52000,
+    "average_margin_improvement": "22%",
+    "testimonials": [
+      {
+        "name": "Sarah Chen",
+        "title": "CEO",
+        "company": "BrandForce Agency",
+        "quote": "Before working with them, I was working 70-hour weeks and still dropping balls. After implementing their process architecture, my team handles 3x the volume and I'm back to 40-hour weeks. Margin improved 22% in the first quarter alone.",
+        "results": {
+          "before_hours": 70,
+          "after_hours": 40,
+          "margin_improvement": "22%",
+          "capacity_increase": "3x"
+        }
+      },
+      {
+        "name": "Marcus Johnson",
+        "title": "Founder",
+        "company": "PixelPerfect Digital",
+        "quote": "We went from chaos to control in 60 days. Now I can actually plan vacations without my phone buzzing every 10 minutes.",
+        "results": {
+          "time_to_results": "60 days",
+          "quality": "Consistent regardless of who's working"
+        }
+      }
+    ]
+  },
+  "mechanism": "Process architecture before automation",
+  "differentiator": "We build the architecture that defines sequence, responsibilities, exceptions, escalations, and quality control BEFORE we automate. Without architecture, automation just speeds up chaos.",
+  "forbidden_claims": [
+    "We cannot claim specific revenue increases (not our data)",
+    "We cannot claim team happiness improvements (not measured)",
+    "We cannot make promises without explaining the mechanism"
+  ]
+}

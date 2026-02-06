@@ -1,0 +1,441 @@
+# Abstraction Level Discipline - Agent Kernel Content Governance
+#
+# This file defines the 5-Layer Model that governs content placement
+# across all Agent Kernel files. Each layer has a specific purpose
+# and acceptable content types.
+#
+# Core Principle: Content must be placed at the layer matching its
+# abstraction level. Mixing layers causes cognitive overload and
+# violates the principle of separation of concerns.
+#
+# History:
+# - 2026-01-04: Initial analysis (evolution report)
+# - 2026-01-25: Best practices exploration (architecture comparison)
+# - 2026-02-01: Formalized as kernel constraint
+#
+# References:
+# - .claude/evolution/2026-01-04-claude-md-abstraction-refactoring.md
+# - .claude/explorations/2025-12-25-architecture-best-practices-comparison.md
+# - .claude/explorations/2025-12-26-docs-vs-skills-content-boundaries.md
+
+version: "1.0"
+last_updated: "2026-02-01"
+
+# =============================================================================
+# THE 5-LAYER MODEL
+# =============================================================================
+#
+# Layer 1: Foundational Principles (WHY)
+# Layer 2: Methodologies (HOW - abstract)
+# Layer 3: Domain Knowledge (HOW - concrete)
+# Layer 4: Workflows (WHAT to do)
+# Layer 5: Tactical Execution (runtime)
+#
+# Each layer has:
+#   - location: Where content lives
+#   - purpose: What it should contain
+#   - acceptable_content: Types of content allowed
+#   - size_limit: Maximum size per item
+#   - anti_patterns: What does NOT belong
+#   - examples: Concrete examples
+
+layers:
+  # ---------------------------------------------------------------------------
+  # Layer 1: Foundational Principles
+  # ---------------------------------------------------------------------------
+  L1_principles:
+    name: "Foundational Principles"
+    question: "WHY do we do this?"
+    location: CLAUDE.md
+    purpose: |
+      Core philosophy and cross-cutting concerns that guide ALL work.
+      Principles explain WHY something matters, WHEN to apply it,
+      and WHAT distinguishes correct from incorrect behavior.
+
+    acceptable_content:
+      - "Core insight (1-3 sentences)"
+      - "Decision trigger (WHEN to apply)"
+      - "Key distinction (correct vs incorrect)"
+      - "Reference links to L2/L3 for details"
+
+    size_limit:
+      per_principle: "5-20 lines"
+      total_document: "~300 lines"
+      rationale: "Principles must be scannable in <2 minutes"
+
+    anti_patterns:
+      - name: "Embedded Methodology"
+        description: "Step-by-step procedures (belongs in L2)"
+        example: "A principle with 10+ steps of 'how to do X'"
+
+      - name: "Code Examples"
+        description: "Implementation code (belongs in L3)"
+        example: "Python/SQL code blocks in principles"
+
+      - name: "Exhaustive Lists"
+        description: "Complete enumeration of cases (belongs in L2/L3)"
+        example: "Full anti-pattern catalog instead of 'see skill for patterns'"
+
+      - name: "Architecture Descriptions"
+        description: "System diagrams and architecture docs (belongs in docs/)"
+        example: "Multi-level architecture with component diagrams"
+
+    examples:
+      good:
+        - principle: "#1 Defensive Programming"
+          content: "Fail fast and visibly when something is wrong. Silent failures hide bugs."
+          lines: 3
+
+        - principle: "#2 Progressive Evidence"
+          content: "Layer 1 → Layer 4 evidence strengthening. Never stop at weak evidence."
+          lines: 8
+
+      bad:
+        - principle: "#28 DSLP Framework"
+          problem: "170 lines - contains full architecture guide"
+          fix: "Extract to docs/dslp-architecture.md, keep 10-line summary"
+
+        - principle: "#25 Universal Property Verification"
+          problem: "142 lines - contains complete methodology"
+          fix: "Extract methodology to skill, keep core insight"
+
+  # ---------------------------------------------------------------------------
+  # Layer 2: Methodologies
+  # ---------------------------------------------------------------------------
+  L2_methodologies:
+    name: "Methodologies"
+    question: "HOW do we approach this (abstractly)?"
+    location: ".claude/skills/{skill}/SKILL.md"
+    purpose: |
+      Abstract approaches, decision trees, and workflow patterns.
+      Methodologies explain HOW to apply principles without
+      project-specific implementation details.
+
+    acceptable_content:
+      - "Decision trees (when X, do Y)"
+      - "Checklists (verify A, B, C)"
+      - "Pattern descriptions (abstract)"
+      - "Anti-pattern recognition"
+      - "Links to L3 for concrete examples"
+
+    size_limit:
+      per_skill: "100-300 lines"
+      rationale: "Methodologies should be quick reference, not manuals"
+
+    anti_patterns:
+      - name: "Concrete Values"
+        description: "Platform-specific numbers/configs (belongs in L3)"
+        example: "Rate limit of 5 profiles/hour (should be in domain docs)"
+
+      - name: "Full Code Templates"
+        description: "Copy-paste code blocks (belongs in L3)"
+        example: "Complete SQL migration scripts"
+
+      - name: "Project-Specific Paths"
+        description: "Hardcoded file paths (volatile)"
+        example: "/home/user/specific-project/path"
+
+    examples:
+      good:
+        - skill: "code-review"
+          content: "Decision tree: Security → Performance → Correctness"
+          purpose: "Abstract review methodology"
+
+      bad:
+        - skill: "aspects.yaml rate_limiting"
+          problem: "Had concrete '5 profiles/hour' in abstract aspect"
+          fix: "Moved to .claude/skills/social-media-scraping/SKILL.md"
+
+  # ---------------------------------------------------------------------------
+  # Layer 3: Domain Knowledge
+  # ---------------------------------------------------------------------------
+  L3_domain:
+    name: "Domain Knowledge"
+    question: "HOW do we do this (concretely)?"
+    location:
+      - ".claude/skills/{skill}/docs/"
+      - "docs/guides/"
+    purpose: |
+      Concrete implementation details, copy-paste templates,
+      project-specific configurations, and exhaustive examples.
+
+    acceptable_content:
+      - "Code templates (copy-paste)"
+      - "Concrete configuration values"
+      - "Platform-specific guidance"
+      - "Exhaustive anti-pattern catalogs"
+      - "Troubleshooting guides"
+
+    size_limit:
+      per_document: "Unbounded"
+      rationale: "Domain knowledge is reference material, loaded on-demand"
+
+    examples:
+      good:
+        - location: ".claude/skills/social-media-scraping/SKILL.md"
+          content: "Platform limits: Facebook 5/hr, LinkedIn 10/hr..."
+          purpose: "Concrete rate limits for implementation"
+
+      bad:
+        - location: "CLAUDE.md"
+          problem: "Rate limit numbers in principle document"
+          fix: "Move to domain skill, reference from aspect"
+
+  # ---------------------------------------------------------------------------
+  # Layer 4: Workflows
+  # ---------------------------------------------------------------------------
+  L4_workflows:
+    name: "Workflows"
+    question: "WHAT do I do (step by step)?"
+    location: ".claude/commands/"
+    purpose: |
+      User-invocable thinking processes that orchestrate
+      skills and produce artifacts. Workflows compose
+      primitives into larger reasoning patterns.
+
+    acceptable_content:
+      - "Slash command definitions"
+      - "Step sequences"
+      - "Next-step suggestions"
+      - "Output artifact templates"
+
+    size_limit:
+      per_command: "50-150 lines"
+
+    examples:
+      good:
+        - command: "/explore"
+          content: "Divergent exploration → options → evaluation → recommendation"
+
+  # ---------------------------------------------------------------------------
+  # Layer 5: Tactical Execution
+  # ---------------------------------------------------------------------------
+  L5_execution:
+    name: "Tactical Execution"
+    question: "EXECUTE this now"
+    location: "Runtime (not stored)"
+    purpose: |
+      Tool invocations, actual code execution, runtime decisions.
+      Not stored in .claude/ - exists only during execution.
+
+    note: "This layer is runtime-only and not governed by file placement"
+
+# =============================================================================
+# LAYER PLACEMENT DECISION TREE
+# =============================================================================
+#
+# Use this to decide where new content belongs.
+
+placement_rules:
+  decision_tree: |
+    New content to place?
+    │
+    ├─ Is it a core insight about WHY something matters?
+    │  ├─ Can be expressed in <20 lines? → L1 (CLAUDE.md)
+    │  └─ Needs detailed explanation? → Extract summary to L1, details to L2
+    │
+    ├─ Is it a methodology (HOW to approach abstractly)?
+    │  ├─ Domain-agnostic? → L2 (skills/SKILL.md)
+    │  └─ Domain-specific? → L3 (skills/docs/ or docs/guides/)
+    │
+    ├─ Is it concrete implementation detail?
+    │  ├─ Code templates, configs, values → L3 (domain docs)
+    │  └─ Platform-specific → L3 (domain docs)
+    │
+    └─ Is it a step-by-step workflow?
+       └─ User-invocable? → L4 (commands/)
+
+  size_heuristics:
+    - "If a principle exceeds 20 lines → likely contains L2/L3 content"
+    - "If a skill SKILL.md exceeds 300 lines → likely contains L3 content"
+    - "If CLAUDE.md exceeds 400 lines → likely has layer violations"
+
+# =============================================================================
+# ABSTRACTION LEAK DETECTION
+# =============================================================================
+#
+# Signs that content is at the wrong layer.
+
+abstraction_leaks:
+  L3_in_L1:
+    description: "Domain knowledge in principles"
+    symptoms:
+      - "Concrete numbers (rate limits, timeouts)"
+      - "Code blocks in CLAUDE.md"
+      - "Platform-specific guidance"
+      - "Exhaustive lists (>5 items)"
+    fix: "Extract to L3 (domain docs), keep abstract statement in L1"
+
+  L2_in_L1:
+    description: "Methodology in principles"
+    symptoms:
+      - "Step-by-step procedures (>5 steps)"
+      - "Decision trees with many branches"
+      - "Checklists (>3 items)"
+      - "Anti-pattern catalogs"
+    fix: "Extract to L2 (skill), keep core insight in L1"
+
+  L1_in_L2:
+    description: "Philosophy in methodologies"
+    symptoms:
+      - "Extended rationale (WHY we chose this)"
+      - "Historical context"
+      - "Comparison of approaches"
+    fix: "Move to L1 (CLAUDE.md) or docs/adr/"
+
+# =============================================================================
+# CURRENT STATE ASSESSMENT (2026-02-01)
+# =============================================================================
+
+current_state:
+  CLAUDE_md:
+    current_lines: 1433
+    target_lines: 300
+    assessment: "Contains L2/L3 content that should be extracted"
+
+    violations:
+      - principle: "#25 Universal Property Verification"
+        current: 142 lines
+        target: 15 lines
+        action: "Extract methodology to sameness-testing skill"
+
+      - principle: "#26 Thinking Tuple Protocol"
+        current: 138 lines
+        target: 20 lines
+        action: "Move architecture to AGENT-KERNEL.md or docs/"
+
+      - principle: "#28 DSLP Framework"
+        current: 170 lines
+        target: 15 lines
+        action: "Move to docs/dslp-architecture.md"
+
+      - principle: "#29 Ontological Framework"
+        current: 100 lines
+        target: 15 lines
+        action: "Move to docs/ or AGENT-KERNEL.md"
+
+      - principle: "#30 Semantic Inheritance"
+        current: 80 lines
+        target: 10 lines
+        action: "Move to docs/guides/"
+
+      - principle: "#32 Cognitive Architecture"
+        current: 100 lines
+        target: 15 lines
+        action: "Move to docs/guides/cognitive-architecture.md"
+
+      - principle: "#33 Consciousness Architecture"
+        current: 80 lines
+        target: 10 lines
+        action: "Already has guide, reduce CLAUDE.md section"
+
+  kernel_files:
+    aspects_yaml:
+      assessment: "Fixed - rate limits moved to skill"
+      status: "Correct level (L2)"
+
+    frames_yaml:
+      assessment: "Correct level (L2)"
+      status: "OK"
+
+    schema_yaml:
+      assessment: "Correct level (L2)"
+      status: "OK"
+
+    executors_yaml:
+      assessment: "Correct level (L2)"
+      status: "OK"
+
+# =============================================================================
+# INTEGRATION WITH /evolve
+# =============================================================================
+#
+# When /evolve detects layer violations, it should:
+# 1. Flag the violation with specific content
+# 2. Propose extraction target (which layer/file)
+# 3. Generate summary for source layer
+# 4. Generate full content for target layer
+
+evolve_integration:
+  detection:
+    trigger: "Line count exceeds size_limit"
+    check: "Content type matches layer anti_patterns"
+
+  proposal:
+    format: |
+      ## Layer Violation Detected
+
+      **Source**: {file}:{principle}
+      **Current**: {current_lines} lines
+      **Target**: {target_lines} lines
+      **Violation**: {anti_pattern_name}
+
+      ### Proposed Extraction
+
+      **Keep in {source_layer}**:
+      {summary}
+
+      **Move to {target_layer}**:
+      {extracted_content}
+
+  commands:
+    - "/evolve abstraction" - Check all kernel files for layer violations
+    - "/evolve kernel" - Includes abstraction check in coherence validation
+
+# =============================================================================
+# PRINCIPLE DERIVATION GRAPH (Structured Abstraction)
+# =============================================================================
+#
+# Added 2026-02-01: The principles.yaml file provides structured storage for
+# principle reasoning that would otherwise bloat CLAUDE.md.
+#
+# This solves the abstraction problem by providing a clear separation:
+#   - L1 (CLAUDE.md): Statement only (~5-20 lines per principle)
+#   - L2 (principles.yaml): Derivation, reasoning, axioms, instantiation
+#   - L3 (skills/docs/): Domain-specific implementation details
+
+principle_derivation_graph:
+  file: ".claude/kernel/principles.yaml"
+  purpose: |
+    Store principle derivations, axioms, and reasoning chains at L2 level.
+    This allows CLAUDE.md to contain only the principle STATEMENT while
+    the detailed reasoning lives in the structured derivation graph.
+
+  layer_distribution:
+    L1_CLAUDE_md:
+      content: "Principle statement only"
+      example: |
+        ### 1. Defensive Programming
+        Fail fast and visibly when something is wrong. Silent failures hide bugs.
+        See [derivation](.claude/kernel/principles.yaml#P1_defensive_programming).
+
+    L2_principles_yaml:
+      content: "Derivation, axioms, reasoning, anti-patterns"
+      example: |
+        P1_defensive_programming:
+          derives_from: [A1_fail_visibly, A3_explicit_over_implicit]
+          reasoning: "GIVEN A1 AND A3 THEREFORE fail fast and visibly"
+          anti_patterns: [silent_fallback, delayed_validation]
+
+    L3_skills:
+      content: "Domain-specific instantiation and code examples"
+      example: |
+        instantiation_domains.python:
+          - "raise ValueError() not return None"
+          - "assert preconditions at function entry"
+
+  benefits:
+    discoverability: "Claude can query the graph to find relevant principles"
+    traceability: "Every principle has an audit trail to axioms"
+    maintainability: "CLAUDE.md stays small, reasoning lives in structured YAML"
+    debugging: "Like stack traces for cognitive reasoning"
+
+  refactoring_approach: |
+    When refactoring CLAUDE.md principles:
+    1. Keep the principle STATEMENT in CLAUDE.md (L1)
+    2. Move derivation/reasoning to principles.yaml (L2)
+    3. Move domain examples to skills or docs (L3)
+    4. Add cross-reference links between layers
+
+  command: "/trace-principle"
+  description: "Navigate the derivation graph during reasoning"

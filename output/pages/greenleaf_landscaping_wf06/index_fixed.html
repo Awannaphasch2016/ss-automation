@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transform Your Life with Proven Green Living Strategies</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --color-primary: #228B22;
+            --color-secondary: #8B4513;
+            --color-accent: #32CD32;
+            --color-background: #FEFEFE;
+            --color-text: #2C3E50;
+            --color-text-muted: #6B7280;
+            --color-success: #10B981;
+            --color-error: #EF4444;
+            --font-heading: 'Playfair Display', serif;
+            --font-body: 'Source Sans Pro', sans-serif;
+            --size-h1: 3.5rem;
+            --size-h2: 2.5rem;
+            --size-h3: 1.75rem;
+            --size-body: 1.125rem;
+            --size-small: 0.875rem;
+            --line-height: 1.6;
+            --section-padding: 80px;
+            --container-max-width: 1200px;
+            --grid-gap: 32px;
+            --radius-small: 6px;
+            --radius-medium: 12px;
+            --radius-large: 20px;
+            --shadow-card: 0 4px 20px rgba(34, 139, 34, 0.1);
+            --shadow-button: 0 4px 12px rgba(34, 139, 34, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: var(--size-body);
+            line-height: var(--line-height);
+            color: var(--color-text);
+            background: var(--color-background);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: var(--container-max-width);
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .container-narrow {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            padding: var(--section-padding) 0;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .section.animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #F8FDF8 0%, #E8F5E8 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(34, 139, 34, 0.05) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--grid-gap);
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-text h1 {
+            font-family: var(--font-heading);
+            font-size: var(--size-h1);
+            font-weight: 700;
+            margin-bottom: 24px;
+            line-height: 1.2;
+            background: linear-gradient(135deg, var(--color-text), var(--color-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-text p {
+            font-size: 1.25rem;
+            color: var(--color-text-muted);
+            margin-bottom: 32px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 36px;
+            background: var(--color-primary);
+            color: white;
+            text-decoration: none;
+            border-radius: var(--radius-medium);
+            font-weight: 600;
+            font-size: var(--size-body);
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-button);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(34, 139, 34, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+        }
+
+        .btn-large {
+            padding: 22px 44px;
+            font-size: 1.2rem;
+        }
+
+        .cta-subtext {
+            margin-top: 8px;
+            font-size: var(--size-small);
+            color: var(--color-success);
+            font-weight: 600;
+        }
+
+        .trust-strip {
+            background: white;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+            padding: 40px 0;
+        }
+
+        .trust-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 60px;
+            flex-wrap: wrap;
+        }
+
+        .trust-stat {
+            text-align: center;
+        }
+
+        .trust-stat-number {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            display: block;
+        }
+
+        .trust-stat-label {
+            font-size: var(--size-small);
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-family: var(--font-heading);
+            font-size: var(--size-h2);
+            margin-bottom: 24px;
+            color: var(--color-text);
+        }
+
+        .section-header p {
+            font-size: 1.25rem;
+            color: var(--color-text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--grid-gap);
+            margin-bottom: 48px;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-card);
+            transition: all 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(34, 139, 34, 0.15);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            color: white;
+            font-size: 24px;
+        }
+
+        .card h3 {
+            font-family: var(--font-heading);
+            font-size: var(--size-h3);
+            margin-bottom: 16px;
+            color: var(--color-text);
+        }
+
+        .card p {
+            color: var(--color-text-muted);
+        }
+
+        .emotional-reframe {
+            background: linear-gradient(135deg, #FDF2F8 0%, #FCE7F3 100%);
+            text-align: center;
+        }
+
+        .emotional-reframe h2 {
+            color: var(--color-error);
+        }
+
+        .problem-mirror {
+            background: var(--color-background);
+        }
+
+        .problem-list {
+            list-style: none;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .problem-list li {
+            background: white;
+            padding: 24px;
+            margin-bottom: 16px;
+            border-radius: var(--radius-medium);
+            box-shadow: var(--shadow-card);
+            border-left: 4px solid var(--color-error);
+            position: relative;
+        }
+
+        .problem-list li::before {
+            content: 'â';
+            position: absolute;
+            left: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--color-error);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .consequences {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+        }
+
+        .false-solutions {
+            background: var(--color-background);
+        }
+
+        .solution-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--grid-gap);
+        }
+
+        .solution-card {
+            background: white;
+            padding: 32px;
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-card);
+            text-align: center;
+            border-top: 4px solid var(--color-primary);
+        }
+
+        .differentiator {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+            color: white;
+        }
+
+        .differentiator h2,
+        .differentiator p {
+            color: white;
+        }
+
+        .outcomes {
+            background: var(--color-background);
+        }
+
+        .outcome-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--grid-gap);
+            margin-top: 48px;
+        }
+
+        .outcome-stat {
+            text-align: center;
+            background: white;
+            padding: 32px;
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-card);
+        }
+
+        .outcome-number {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            display: block;
+        }
+
+        .outcome-label {
+            color: var(--color-text-muted);
+            font-weight: 600;
+        }
+
+        .process {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8FDF8 100%);
+        }
+
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--grid-gap);
+            position: relative;
+        }
+
+        .process-step {
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-card);
+            position: relative;
+            text-align: center;
+        }
+
+        .step-number {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .testimonials {
+            background: var(--color-background);
+        }
+
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: var(--grid-gap);
+        }
+
+        .testimonial {
+            background: white;
+            padding: 32px;
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-card);
+            position: relative;
+        }
+
+        .testimonial::before {
+            content: '"';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            font-size: 4rem;
+            color: var(--color-primary);
+            font-family: var(--font-heading);
+            opacity: 0.3;
+        }
+
+        .testimonial-content {
+            font-style: italic;
+            margin-bottom: 20px;
+            color: var(--color-text-muted);
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--color-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .author-info h4 {
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .author-info p {
+            font-size: var(--size-small);
+            color: var(--color-text-muted);
+        }
+
+        .roi-section {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            text-align: center;
+        }
+
+        .faq-section {
+            background: var(--color-background);
+        }
+
+        .accordion {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .accordion-item {
+            background: white;
+            margin-bottom: 16px;
+            border-radius: var(--radius-medium);
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+        }
+
+        .accordion-header {
+            padding: 24px;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: var(--color-text);
+            border: none;
+            width: 100%;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .accordion-header:hover {
+            background: #f8f8f8;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .accordion-content.open {
+            max-height: 200px;
+        }
+
+        .accordion-body {
+            padding: 0 24px 24px 24px;
+            color: var(--color-text-muted);
+        }
+
+        .final-cta {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .final-cta h2 {
+            color: white;
+        }
+
+        .final-cta p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .checklist {
+            list-style: none;
+            text-align: left;
+        }
+
+        .checklist li {
+            padding: 12px 0;
+            position: relative;
+            padding-left: 40px;
+            color: var(--color-text);
+            font-weight: 500;
+        }
+
+        .checklist li::before {
+            content: 'â';
+            position: absolute;
+            left: 0;
+            top: 12px;
+            background: var(--color-success);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .guarantee-text {
+            font-style: italic;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 16px;
+            border-radius: var(--radius-medium);
+            margin: 24px 0;
+        }
+
+        .urgency-text {
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--color-error);
+            padding: 8px 16px;
+            border-radius: var(--radius-small);
+            font-weight: 700;
+            display: inline-block;
+            margin-top: 12px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --size-h1: 2.5rem;
+                --size-h2: 2rem;
+                --section-padding: 40px;
+            }
+
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 32px;
+                text-align: center;
+            }
+
+            .trust-content {
+                gap: 30px;
+            }
+
+            .cards-grid,
+            .solution-grid,
+            .process-steps,
+            .testimonial-grid,
+            .outcome-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .container {
+                padding: 0 16px;
+            }
+        }
+
+        .stagger-animation {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .stagger-animation.animate-in {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+
+        .stagger-animation:nth-child(1) { transition-delay: 0.1s; }
+        .stagger-animation:nth-child(2) { transition-delay: 0.2s; }
+        .stagger-animation:nth-child(3) { transition-delay: 0.3s; }
+        .stagger-animation:nth-child(4) { transition-delay: 0.4s; }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section id="hero" class="hero section animate-in">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Transform Your Home Into an Eco-Paradise in Just 30 Days</h1>
+                    <p>Discover the proven 3-step system that helped over 10,000 families reduce their carbon footprint by 60% while saving $2,400 annually on utility bills.</p>
+                    <a href="#offer" class="btn btn-large">
+                        Get Started Today <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <div class="cta-subtext">â 30-day money-back guarantee</div>
+                </div>
+                <div class="hero-visual">
+                    <div style="background: linear-gradient(135deg, var(--color-primary), var(--color-accent)); height: 400px; border-radius: var(--radius-large); display: flex; align-items: center; justify-content: center; color: white; font-size: 4rem;">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <section class="trust-strip section">
+        <div class="container">
+            <div class="trust-content">
+                <div class="trust-stat">
+                    <span class="trust-stat-number">10,000+</span>
+                    <span class="trust-stat-label">Families Transformed</span>
+                </div>
+                <div class="trust-stat">
+                    <span class="trust-stat-number">60%</span>
+                    <span class="trust-stat-label">Carbon Reduction</span>
+                </div>
+                <div class="trust-stat">
+                    <span class="trust-stat-number">$2,400</span>
+                    <span class="trust-stat-label">Average Savings</span>
+                </div>
+                <div class="trust-stat">
+                    <span class="trust-stat-number">30 Days</span>
+                    <span class="trust-stat-label">To See Results</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Emotional Reframe -->
+    <section class="emotional-reframe section">
+        <div class="container">
+            <div class="section-header">
+                <h2>It's NOT Your Fault You're Struggling With High Utility Bills</h2>
+                <p>You've been led to believe that going green is expensive, complicated, and requires major lifestyle changes. The truth is, you've simply been given the wrong information.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Mirror -->
+    <section class="problem-mirror section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Do Any of These Sound Familiar?</h2>
+            </div>
+            <ul class="problem-list">
+                <li class="stagger-animation">Your electricity bills keep climbing every month, despite your efforts to conserve energy</li>
+                <li class="stagger-animation">You want to help the environment but feel overwhelmed by conflicting advice</li>
+                <li class="stagger-animation">You've tried "eco-friendly" products that didn't deliver the promised savings</li>
+                <li class="stagger-animation">Your family resists changes because they think green living means giving up comfort</li>
+                <li class="stagger-animation">You feel guilty about your environmental impact but don't know where to start</li>
+                <li class="stagger-animation">Every "green" solution you've researched requires a huge upfront investment</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Consequences -->
+    <section class="consequences section">
+        <div class="container">
+            <div class="section-header">
+                <h2>The Hidden Cost of Waiting</h2>
+                <p>Every month you delay, you're hemorrhaging money and missing opportunities to protect your family's future. Here's what continued inaction really costs:</p>
+            </div>
+            <div class="cards-grid">
+                <div class="card stagger-animation">
+                    <div class="card-icon"><i class="fas fa-dollar-sign"></i></div>
+                    <h3>$200+ Monthly Waste</h3>
+                    <p>The average family wastes over $200 per month on inefficient energy usage that could be eliminated with simple changes.</p>
+                </div>
+                <div class="card stagger-animation">
+                    <div class="card-icon"><i class="fas fa-thermometer-three-quarters"></i></div>
+                    <h3>Climate Impact</h3>
+                    <p>Your home generates 5+ tons of unnecessary CO2 annually, equivalent to burning 5,500 pounds of coal.</p>
+                </div>
+                <div class="card stagger-animation">
+                    <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <h3>Health Risks</h3>
+                    <p>Poor indoor air quality and toxic household products are silently impacting your family's health every day.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- False Solutions -->
+    <section class="false-solutions section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Why Everything You've Tried Has Failed</h2>
+                <p>The green living industry is full of expensive band-aid solutions that don't address the root problems.</p>
+            </div>
+            <div class="solution-grid">
+                <div class="solution-card stagger-animation">
+                    <h3>â Solar Panels</h3>
+                    <p>$20,000+ upfront cost, 10+ year payback period, complex installation requirements</p>
+                </div>
+                <div class="solution-card stagger-animation">
+                    <h3>â Smart Home Systems</h3>
+                    <p>Complicated setup, ongoing subscription fees, minimal real-world savings</p>
+                </div>
+                <div class="solution-card stagger-animation">
+                    <h3>â Energy Audits</h3>
+                    <p>Expensive consultations that identify problems but don't provide actionable solutions</p>
+                </div>
+                <div class="solution-card stagger-animation">
+                    <h3>â Eco Products</h3>
+                    <p>Overpriced "green" products with marginal benefits and no guarantee of savings</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Differentiator -->
+    <section class="differentiator section">
+        <div class="container">
+            <div class="section-header">
+                <h2>The Green Living Revolution: A Completely Different Approach</h2>
+                <p>While others focus on expensive technology, our system leverages behavioral science and micro-changes that compound into massive results. No huge investments, no complicated installations, no lifestyle sacrifices.</p>
+            </div>
+            <div class="cards-grid">
+                <div class="card stagger-animation" style="background: rgba(255,255,255,0.95);">
+                    <div class="card-icon"><i class="fas fa-brain"></i></div>
+                    <h3 style="color: var(--color-text);">Psychology-Based</h3>
+                    <p style="color: var(--color-text-muted);">Uses behavioral triggers that make sustainable choices automatic and effortless</p>
+                </div>
+                <div class="card stagger-animation" style="background: rgba(255,255,255,0.95);">
+                    <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3 style="color: var(--color-text);">Compound Results</h3>
+                    <p style="color: var(--color-text-muted);">Small daily actions that multiply into extraordinary savings and environmental impact</p>
+                </div>
+                <div class="card stagger-animation" style="background: rgba(255,255,255,0.95);">
+                    <div class="card-icon"><i class="fas fa-family"></i></div>
+                    <h3 style="color: var(--color-text);">Family-Friendly</h3>
+                    <p style="color: var(--color-text-muted);">Designed to get every family member excited about participating in the transformation</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Outcomes -->
+    <section class="outcomes section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Real Results Our Families Are Achieving</h2>
+                <p>These aren't hypothetical savings - these are measurable outcomes from real families who followed our system.</p>
+            </div>
+            <div class="outcome-stats">
+                <div class="outcome-stat stagger-animation">
+                    <span class="outcome-number">60%</span>
+                    <span class="outcome-label">Average Carbon Footprint Reduction</span>
+                </div>
+                <div class="outcome-stat stagger-animation">
+                    <span class="outcome-number">$2,400</span>
+                    <span class="outcome-label">Average Annual Savings</span>
+                </div>
+                <div class="outcome-stat stagger-animation">
+                    <span class="outcome-number">30</span>
+                    <span class="outcome-label">Days to See Results</span>
+                </div>
+                <div class="outcome-stat stagger-animation">
+                    <span class="outcome-number">95%</span>
+                    <span class="outcome-label">Family Satisfaction Rate</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Implementation Areas -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Where This System Works</h2>
+                <p>Our approach is designed to work regardless of your current situation, home type, or budget constraints.</p>
+            </div>
+            <div class="cards-grid">
+                <div class="card stagger-animation">
+                    <div class="card-icon"><i class="fas fa-home"></i></div>
+                    <h3>Any Home Type</h3>
+                    <p>Apartments, condos, houses, rentals - our system adapts to your living situation without requiring structural changes.</p>
+                </div>
+                <div class="card stagger-animation">
+                    <div class="card-icon"><i class="fas fa-wallet"></i></div>
+                    <h3>Any Budget</h3>
+                    <p>Start with zero-cost changes that immediately reduce bills, then reinvest savings into bigger improvements.</p>
+                </div>
+                <div class="card stagger-animation">
+                    <div class="card-icon"><i class="fas fa-clock"></i></div>
+                    <h3>Busy Schedules</h3>
+                    <p>Designed for working families - most changes take less than 5 minutes to implement and become automatic.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process -->
+    <section class="process section">
+        <div class="container">
+            <div class="section-header">
+                <h2>The Simple 3-Step Process</h2>
+                <p>No complicated technical knowledge required. Just follow our proven framework and watch the transformation happen.</p>
+            </div>
+            <div class="process-steps">
+                <div class="process-step stagger-animation">
+                    <div class="step-number">1</div>
+                    <h3>Assess & Prioritize</h3>
+                    <p>Use our Energy Waste Detector to identify the biggest opportunities in your home. Takes 15 minutes, saves thousands.</p>
+                </div>
+                <div class="process-step stagger-animation">
+                    <div class="step-number">2</div>
+                    <h3>Implement Quick Wins</h3>
+                    <p>Start with zero-cost changes that deliver immediate savings. Build momentum and family buy-in from day one.</p>
+                </div>
+                <div class="process-step stagger-animation">
+                    <div class="step-number">3</div>
+                    <h3>Scale & Optimize</h3>
+                    <p>Reinvest your savings into bigger improvements. Our roadmap shows you exactly what to do next for maximum ROI.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section class="testimonials section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Success Stories From Real Families</h2>
+                <p>Don't just take our word for it - hear from families who transformed their homes and their lives.</p>
+            </div>
+            <div class="testimonial-grid">
+                <div class="testimonial stagger-animation">
+                    <div class="testimonial-content">
+                        "We cut our electric bill from $340 to $140 per month in just 6 weeks. My kids are now the ones reminding us about energy-saving habits!"
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">SM</div>
+                        <div class="author-info">
+                            <h4>Sarah Martinez</h4>
+                            <p>Mother of 3, Austin TX</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial stagger-animation">
+                    <div class="testimonial-content">
+                        "The system paid for itself in the first month. We've saved over $3,000 in the first year and our home has never been more comfortable."
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">DJ</div>
+                        <div class="author-info">
+                            <h4>David Johnson</h4>
+                            <p>Engineer, Seattle WA</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial stagger-animation">
+                    <div class="testimonial-content">
+                        "I was skeptical at first, but the step-by-step approach made it so easy. Even my teenager got excited about our family green challenge!"
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">LC</div>
+                        <div class="author-info">
+                            <h4>Lisa Chen</h4>
+                            <p>Teacher, Portland OR</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROI/Urgency -->
+    <section class="roi-section section">
+        <div class="container">
+            <div class="section-header">
+                <h2>The Cost of Waiting Just One More Month</h2>
+                <p>Every month you delay costs your family $200+ in wasted energy. That's $2,400 per year that could be in your savings account instead. Plus, energy costs are rising 3-5% annually - the longer you wait, the more expensive the problem becomes.</p>
+            </div>
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>Month 1: $200 Lost</h3>
+                    <p>Missed savings on immediate efficiency improvements</p>
+                </div>
+                <div class="card">
+                    <h3>Month 6: $1,200 Lost</h3>
+                    <p>Compound effect of delayed optimization</p>
+                </div>
+                <div class="card">
+                    <h3>Year 1: $2,400+ Lost</h3>
+                    <p>Plus rising energy costs and missed tax incentives</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section section">
+        <div class="container-narrow">
+            <div class="section-header">
+                <h2>Frequently Asked Questions</h2>
+            </div>
+            <div class="accordion">
+                <div class="accordion-item">
+                    <button class="accordion-header">
+                        "What if I'm renting and can't make permanent changes?"
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            Over 70% of our strategies require no permanent modifications. You'll learn portable habits and temporary solutions that work in any living situation.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-header">
+                        "How is this different from other energy-saving programs?"
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            Most programs focus on expensive technology or major renovations. Our system leverages behavioral psychology to create automatic habits that cost nothing but save thousands.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-header">
+                        "What if my family resists the changes?"
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            We include a complete family engagement guide with games, challenges, and reward systems that make sustainable living fun and competitive for all ages.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-header">
+                        "How quickly will I see results?"
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            Most families see a 20-30% reduction in their next utility bill. Full implementation of our system typically delivers 60% savings within 30-60 days.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-header">
+                        "Is there ongoing support?"
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            Yes! You get lifetime access to our private community, monthly group coaching calls, and quarterly system updates as we discover new strategies.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Offer -->
+    <section id="offer" class="section" style="background: var(--color-primary); color: white;">
+        <div class="container">
+            <div class="section-header">
+                <h2 style="color: white;">The Complete Green Living Transformation System</h2>
+                <p style="color: rgba(255,255,255,0.9);">Everything you need to cut your carbon footprint by 60% and save $2,400+ annually - without sacrificing comfort or breaking the bank.</p>
+            </div>
+            
+            <div style="background: white; border-radius: var(--radius-large); padding: 48px; margin: 48px 0; color: var(--color-text);">
+                <h3 style="text-align: center; margin-bottom: 32px; color: var(--color-text);">Here's Everything You Get:</h3>
+                <ul class="checklist">
+                    <li>The Energy Waste Detector Assessment (Value: $197)</li>
+                    <li>30-Day Quick Start Implementation Guide (Value: $97)</li>
+                    <li>Family Engagement Playbook with Games & Challenges (Value: $67)</li>
+                    <li>Smart Shopping Guide for Eco Products (Value: $47)</li>
+                    <li>Seasonal Optimization Calendar (Value: $37)</li>
+                    <li>Private Facebook Community Access (Value: $97)</li>
+                    <li>Monthly Group Coaching Calls (Value: $197/month)</li>
+                    <li>Lifetime System Updates (Value: $297)</li>
+                </ul>
+                
+                <div style="text-align: center; margin: 32px 0;">
+                    <p style="text-decoration: line-through; color: var(--color-text-muted); font-size: 1.5rem;">Total Value: $1,036</p>
+                    <p style="font-size: 3rem; font-weight: 700; color: var(--color-primary); margin: 16px 0;">Your Price: $197</p>
+                </div>
+            </div>
+            
+            <div class="guarantee-text">
+                <strong>60-Day Money-Back Guarantee:</strong> If you don't save at least $200 on your next utility bill, get a full refund - no questions asked.
+            </div>
+            
+            <div style="text-align: center; margin: 48px 0;">
+                <a href="#" class="btn btn-large" style="background: white; color: var(--color-primary); font-size: 1.3rem; padding: 24px 48px;">
+                    Get Instant Access Now
+                </a>
+                <div class="urgency-text">
+                    â¡ Limited Time: Save $100 off regular price (expires in 48 hours)
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Your Green Living Transformation Starts Today</h2>
+                <p>Join 10,000+ families who have already transformed their homes, reduced their environmental impact, and put thousands back in their pockets. The planet needs your help, and your wallet will thank you.</p>
+            </div>
+            <div style="text-align: center;">
+                <a href="#offer" class="btn btn-large" style="background: white; color: var(--color-primary); margin-bottom: 24px;">
+                    Start Your Transformation Now
+                </a>
+                <p style="opacity: 0.9;">â Instant access â 60-day guarantee â Lifetime updates</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections except hero
+        document.querySelectorAll('.section:not(.animate-in)').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Stagger animation observer
+        const staggerObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const staggerItems = entry.target.querySelectorAll('.stagger-animation');
+                    staggerItems.forEach(item => {
+                        item.classList.add('animate-in');
+                    });
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.section').forEach(section => {
+            if (section.querySelector('.stagger-animation')) {
+                staggerObserver.observe(section);
+            }
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Accordion functionality
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            header.addEventListener('click', function() {
+                const content = this.nextElementSibling;
+                const icon = this.querySelector('i');
+                
+                // Close all other accordions
+                document.querySelectorAll('.accordion-content').forEach(otherContent => {
+                    if (otherContent !== content) {
+                        otherContent.classList.remove('open');
+                        otherContent.previousElementSibling.querySelector('i').style.transform = 'rotate(0deg)';
+                    }
+                });
+                
+                // Toggle current accordion
+                content.classList.toggle('open');
+                icon.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+            });
+        });
+
+        // Hero section is visible immediately
+        document.querySelector('.hero').classList.add('animate-in');
+    </script>
+</body>
+</html>

@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transform Your Business Today</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #f59e0b;
+            --accent: #10b981;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --background: #ffffff;
+            --surface: #f9fafb;
+            --border: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--background);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            padding: 100px 0;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section:nth-child(even) {
+            background: var(--surface);
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 24px;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        p {
+            font-size: 1.125rem;
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            color: white;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="rgba(255,255,255,0.1)" points="0,1000 1000,800 1000,1000"/></svg>');
+            background-size: cover;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 18px 36px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.125rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+        }
+
+        .trust-strip {
+            padding: 60px 0;
+            background: white;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .trust-logos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 40px;
+            align-items: center;
+            opacity: 0.7;
+        }
+
+        .trust-logo {
+            height: 60px;
+            background: var(--text-secondary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .problem-list {
+            list-style: none;
+        }
+
+        .problem-list li {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .problem-list li::before {
+            content: '✗';
+            position: absolute;
+            left: 0;
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .benefit-list {
+            list-style: none;
+        }
+
+        .benefit-list li {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .benefit-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .step {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin: 0 auto 20px;
+        }
+
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .testimonial {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--primary);
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .testimonial-author {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .faq-item {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .faq-question {
+            padding: 24px;
+            background: var(--surface);
+            border: none;
+            width: 100%;
+            text-align: left;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1.125rem;
+        }
+
+        .faq-answer {
+            padding: 0 24px 24px;
+            display: none;
+        }
+
+        .faq-answer.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        .stat {
+            padding: 30px;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .final-cta {
+            background: linear-gradient(135deg, var(--accent) 0%, #059669 100%);
+            color: white;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding: 60px 0;
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .process-steps {
+                grid-template-columns: 1fr;
+            }
+
+            .testimonial-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero section">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Transform Your Business in 90 Days or Less</h1>
+                <p style="font-size: 1.25rem; margin-bottom: 32px; color: rgba(255,255,255,0.9);">
+                    Stop struggling with outdated systems. Join 10,000+ businesses that increased revenue by 300% with our proven framework.
+                </p>
+                <a href="#process" class="cta-button">Get Started Today</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <section class="trust-strip">
+        <div class="container">
+            <div class="trust-logos">
+                <div class="trust-logo">TechCorp</div>
+                <div class="trust-logo">InnovateInc</div>
+                <div class="trust-logo">GrowthCo</div>
+                <div class="trust-logo">ScaleSoft</div>
+                <div class="trust-logo">FutureTech</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Emotional Reframe -->
+    <section class="section">
+        <div class="container">
+            <div class="two-column">
+                <div>
+                    <h2>It's Not Your Fault Your Business Isn't Growing</h2>
+                    <p>You've been told to "work harder" and "hustle more." But the truth is, you're not failing because you lack drive or talent.</p>
+                    <p>You're struggling because you're using outdated strategies that worked 10 years ago but are completely ineffective today.</p>
+                    <p>The business landscape has fundamentally changed, and most entrepreneurs are still playing by the old rules.</p>
+                </div>
+                <div>
+                    <div class="stats-grid">
+                        <div class="stat">
+                            <span class="stat-number">87%</span>
+                            <span class="stat-label">Using outdated methods</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">3x</span>
+                            <span class="stat-label">Longer to see results</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Mirror -->
+    <section class="section">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 60px;">Do Any of These Sound Familiar?</h2>
+            <div class="two-column">
+                <div>
+                    <ul class="problem-list">
+                        <li>You're working 60+ hours a week but revenue is flat</li>
+                        <li>Your marketing feels like throwing money into a black hole</li>
+                        <li>You have great ideas but can't execute them effectively</li>
+                        <li>Your team seems unmotivated and productivity is declining</li>
+                        <li>You're constantly firefighting instead of growing</li>
+                    </ul>
+                </div>
+                <div>
+                    <ul class="problem-list">
+                        <li>Competitors are outpacing you with seemingly less effort</li>
+                        <li>You feel stuck in the day-to-day operations</li>
+                        <li>Cash flow is unpredictable and stressful</li>
+                        <li>You're afraid to invest in growth because of uncertainty</li>
+                        <li>You know you need to change but don't know where to start</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Consequences -->
+    <section class="section">
+        <div class="container">
+            <div class="two-column">
+                <div>
+                    <h2>The Hidden Cost of Staying Where You Are</h2>
+                    <p>Every day you delay implementing a proven growth system, you're not just missing opportunities – you're falling further behind.</p>
+                    <p><strong>Here's what inaction really costs:</strong></p>
+                    <ul class="problem-list">
+                        <li>$50,000+ in lost revenue per quarter</li>
+                        <li>Your best employees leaving for growing companies</li>
+                        <li>Competitors capturing your market share</li>
+                        <li>Personal burnout affecting your health and relationships</li>
+                        <li>The growing gap between where you are and where you want to be</li>
+                    </ul>
+                </div>
+                <div>
+                    <div style="background: #fef2f2; padding: 40px; border-radius: 12px; border-left: 4px solid #ef4444;">
+                        <h3 style="color: #dc2626; margin-bottom: 20px;">Wake-Up Call</h3>
+                        <p style="color: #7f1d1d;">The average business that doesn't adapt to modern growth strategies loses 23% of their market position within 18 months. After 3 years, 67% have either closed or been acquired by more agile competitors.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- False Solutions -->
+    <section class="section">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 60px;">Why Everything Else Has Failed You</h2>
+            <div class="two-column">
+                <div>
+                    <h3>Generic Business Courses</h3>
+                    <p>One-size-fits-all approaches that ignore your specific industry, market, and challenges. They teach theory, not practical implementation.</p>
+                    
+                    <h3>Expensive Consultants</h3>
+                    <p>They analyze your problems to death but leave you with a 200-page report and no clear action plan. Plus, they cost $10,000+ per month.</p>
+                </div>
+                <div>
+                    <h3>DIY Solutions</h3>
+                    <p>Piecing together random tactics from YouTube videos and blog posts. You end up with a fragmented approach that wastes time and money.</p>
+                    
+                    <h3>Magic Bullet Software</h3>
+                    <p>Tools that promise to automate your way to success but require complex setup and don't address your fundamental business model issues.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Differentiator -->
+    <section class="section">
+        <div class="container">
+            <div class="two-column">
+                <div>
+                    <h2>The Growth Acceleration Framework</h2>
+                    <p>Unlike generic business advice, our system is built on a simple but powerful insight:</p>
+                    <p><strong>90% of business growth comes from optimizing just 3 core systems: Customer Acquisition, Value Delivery, and Revenue Optimization.</strong></p>
+                    <p>Instead of trying to fix everything at once, we focus on these three pillars with laser precision, creating compound growth effects that transform your business in weeks, not years.</p>
+                </div>
+                <div>
+                    <ul class="benefit-list">
+                        <li>Proven with 10,000+ businesses across 47 industries</li>
+                        <li>Results visible within 30 days, not 6 months</li>
+                        <li>Customized to your specific business model</li>
+                        <li>Includes implementation support, not just theory</li>
+                        <li>Built for sustainable, long-term growth</li>
+                        <li>Designed to work with your existing team and resources</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Outcomes -->
+    <section class="section">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 60px;">Real Results from Real Businesses</h2>
+            <div class="stats-grid">
+                <div class="stat">
+                    <span class="stat-number">300%</span>
+                    <span class="stat-label">Average revenue increase</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">45%</span>
+                    <span class="stat-label">Reduction in working hours</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">90%</span>
+                    <span class="stat-label">Client retention rate</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">30</span>
+                    <span class="stat-label">Days to first results</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Implementation Areas -->
+    <section class="section">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 60px;">This Works For Any Business Model</h2>
+            <div class="process-steps">
+                <div class="step">
+                    <h3>Service Businesses</h3>
+                    <p>Consultants, agencies, coaches, and professional services. Scale your expertise and increase client value.</p>
+                </div>
+                <div class="step">
+                    <h3>E-commerce</h3>
+                    <p>Online retailers and product businesses. Optimize conversion rates and customer lifetime value.</p>
+                </div>
+                <div class="step">
+                    <h3>SaaS & Tech</h3>
+                    <p>Software companies and digital platforms. Accelerate user acquisition and reduce churn.</p>
+                </div>
+                <div class="step">
+                    <h3>Local Businesses</h3>
+                    <p>Restaurants, retail, healthcare, and service providers. Dominate your local market.</p>
+                </div>
+                <div class="step">
+                    <h3>Manufacturing</h3>
+                    <p>Production and distribution companies. Streamline operations and expand market reach.</p>
+                </div>
+                <div class="step">
+                    <h3>Startups</h3>
+                    <p>Early-stage companies looking to achieve product-market fit and scale rapidly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process -->
+    <section class="section" id="process">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 60px;">How It Works: The 3-Step Process</h2>
+            <div class="process-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Diagnose & Strategize</h3>
+                    <p>We analyze your current systems and identify the highest-impact opportunities for growth. You'll get a custom roadmap within 7 days.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Implement & Optimize</h3>
+                    <p>Our team works alongside yours to implement the growth systems. We handle the complex setup while you focus on running your business.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Scale & Sustain</h3>
+                    <p>Once systems are working, we help you scale them for maximum impact. You'll have predictable growth and more time freedom.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section class="section">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 60px;">What Our Clients Say</h2>
+            <div class="testimonial-grid">
+                <div class="testimonial">
+                    <div class="testimonial-text">"In 90 days, we went from $50K to $180K monthly revenue. The framework is incredibly systematic and the results speak for themselves."</div>
+                    <div class="testimonial-author">Sarah Chen, CEO of TechFlow Solutions</div>
+                </div>
+                <div class="testimonial">
+                    <div class="testimonial-text">"I finally have my life back. Revenue doubled while I reduced my working hours by 30%. This system actually works."</div>
+                    <div class="testimonial-author">Marcus Rodriguez, Founder of GrowthLab</div>
+                </div>
+                <div class="testimonial">
+                    <div class="testimonial-text">"Best investment I've ever made. ROI was 800% in the first year. My only regret is not starting sooner."</div>
+                    <div class="testimonial-author">Jennifer Walsh, Owner of Precision Marketing</div>
+                </div>
+                <div class="testimonial">
+                    <div class="testimonial-text">"From struggling to stay afloat to industry leader in 6 months. The transformation has been incredible."</div>
+                    <div class="testimonial-author">David Kim, CEO of InnovateNow</div>
+                </div>
+                <div class="testimonial">
+                    <div class="testimonial-text">"Crystal clear processes, amazing support team, and results that exceeded all expectations. Highly recommended."</div>
+                    <div class="testimonial-author">Lisa Thompson, Founder of ScaleUp Consulting</div>
+                </div>
+                <div class="testimonial">
+                    <div class="testimonial-text">"Finally, a business growth program that actually delivers what it promises. Game-changing results."</div>
+                    <div class="testimonial-author">Robert Martinez, Owner of Elite Services</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROI/Urgency -->
+    <section class="section">
+        <div class="container">
+            <div class="two-column">
+                <div>
+                    <h2>The Cost of Waiting</h2>
+                    <p>Every month you delay costs you more than the entire investment in our program.</p>
+                    <p><strong>Conservative calculations:</strong></p>
+                    <ul class="problem-list">
+                        <li>Lost revenue: $25,000+ per month</li>
+                        <li>Opportunity cost: $15,000+ per month</li>
+                        <li>Competitive disadvantage: Priceless</li>
+                    </ul>
+                    <p>Meanwhile, our average client sees ROI within 60 days and 10x return within 12 months.</p>
+                </div>
+                <div>
+                    <div style="background: #f0f9ff; padding: 40px; border-radius: 12px; border-left: 4px solid var(--primary);">
+                        <h3 style="color: var(--primary);">Limited Availability</h3>
+                        <p style="color: #1e40af;">We only work with 50 new clients per quarter to ensure quality results. Current spots available: 7</p>
+                        <p style="color: #1e40af; font-weight: 600; margin-top: 20px;">Next enrollment opens in 90 days</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 60px;">Frequently Asked Questions</h2>
+            <div class="faq-item">
+                <button class="faq-question">How quickly will I see results?</button>
+                <div class="faq-answer">
+                    <p>Most clients see measurable improvements within 30 days. Significant revenue increases typically occur within 60-90 days as the systems compound.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">What if this doesn't work for my industry?</button>
+                <div class="faq-answer">
+                    <p>Our framework has been successfully applied across 47+ industries. The core principles of customer acquisition, value delivery, and revenue optimization are universal. We customize the implementation to your specific market.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">How much time will this require from me?</button>
+                <div class="faq-answer">
+                    <p>Initially, you'll need 3-5 hours per week for strategy sessions and oversight. As systems are implemented, your involvement decreases while results increase. Many clients end up working fewer hours than before.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">What's included in the program?</button>
+                <div class="faq-answer">
+                    <p>Complete business analysis, custom growth strategy, implementation support, weekly coaching calls, access to our team of specialists, and all necessary tools and templates. Everything you need to transform your business.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">Is there a guarantee?</button>
+                <div class="faq-answer">
+                    <p>Yes. If you don't see at least a 200% ROI within 12 months while following our system, we'll refund your entire investment and work with you for free until you do.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta section">
+        <div class="container">
+            <h2 style="margin-bottom: 24px;">Ready to Transform Your Business?</h2>
+            <p style="font-size: 1.25rem; margin-bottom: 40px; color: rgba(255,255,255,0.9);">
+                Join the thousands of businesses that have already transformed their growth trajectory. Your future self will thank you for taking action today.
+            </p>
+            <a href="#" class="cta-button" style="background: white; color: var(--accent); margin-right: 20px;">Schedule Your Strategy Call</a>
+            <a href="#" class="cta-button" style="background: rgba(255,255,255,0.2); border: 2px solid white;">Learn More</a>
+        </div>
+    </section>
+
+    <script>
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // FAQ functionality
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                const isActive = answer.classList.contains('active');
+                
+                // Close all other answers
+                document.querySelectorAll('.faq-answer').forEach(ans => {
+                    ans.classList.remove('active');
+                });
+                
+                // Toggle current answer
+                if (!isActive) {
+                    answer.classList.add('active');
+                }
+            });
+        });
+
+        // Smooth scroll for CTA buttons
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add some dynamic effects
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.hero');
+            if (hero) {
+                hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+    </script>
+</body>
+</html>

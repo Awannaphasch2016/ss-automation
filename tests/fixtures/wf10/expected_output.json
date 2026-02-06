@@ -1,0 +1,22 @@
+{
+  "_comment": "Expected WF-10 output structure from successful ad creation",
+  "success": true,
+  "message": "Facebook Ad created successfully",
+  "ids": {
+    "campaign_id": "MOCK_CAMPAIGN_ID",
+    "adset_id": "MOCK_ADSET_ID",
+    "creative_id": "MOCK_CREATIVE_ID",
+    "ad_id": "MOCK_AD_ID"
+  },
+  "details": {
+    "campaign_name": "GreenLeaf Landscaping - Lead Gen",
+    "adset_name": "GreenLeaf - Austin Homeowners",
+    "ad_name": "GreenLeaf - Hero Ad v1",
+    "landing_page_url": "https://greenleaf-landscaping-anak-wannaphaschaiyongs-projects.vercel.app"
+  },
+  "meta_links": {
+    "campaign_url": "https://business.facebook.com/adsmanager/manage/campaigns?act=1282595205992969&selected_campaign_ids=MOCK_CAMPAIGN_ID",
+    "adset_url": "https://business.facebook.com/adsmanager/manage/adsets?act=1282595205992969&selected_adset_ids=MOCK_ADSET_ID",
+    "ad_url": "https://business.facebook.com/adsmanager/manage/ads?act=1282595205992969&selected_ad_ids=MOCK_AD_ID"
+  }
+}

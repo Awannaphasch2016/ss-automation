@@ -1,0 +1,280 @@
+# Angle System - Deterministic Selection
+#
+# Angle selection is NOT creative brainstorming.
+# It is systematic matching of profile pain to angle focus.
+#
+# ONE angle per ad. NEVER mix angles.
+
+version: "1.0"
+
+# =============================================================================
+# ANGLE DEFINITIONS
+# =============================================================================
+
+angles:
+
+  # ---------------------------------------------------------------------------
+  # ANGLE 01: Profit & Margin
+  # ---------------------------------------------------------------------------
+  ANGLE_01_PROFIT:
+    id: "PROFIT"
+    name: "Profit & Margin"
+    code: "ANGLE_01"
+
+    description: |
+      Focus on financial outcomes: margin improvement, cost reduction, ROI.
+      Best when profile shows margin pressure or financial pain.
+
+    focus_areas:
+      - Margin improvement
+      - Cost reduction
+      - Revenue efficiency
+      - ROI and payback
+      - Financial predictability
+
+    allowed_claims:
+      - margin
+      - profit
+      - cost reduction
+      - ROI
+      - revenue efficiency
+      - savings
+      - financial return
+      - payback period
+      - unit economics
+
+    forbidden_claims:
+      - culture
+      - purpose
+      - mission
+      - values
+      - team happiness
+      - work-life balance
+      - "TIME angle claims (hours saved)"
+
+    profile_triggers:
+      - "margin shrinks with growth"
+      - "revenue up, profit flat"
+      - "scaling costs too high"
+      - "poor unit economics"
+
+    example_hooks:
+      - "Your margins shrink every time you grow. Here's why."
+      - "Revenue up, profit sideways?"
+      - "Growth shouldn't cost you margin."
+
+    example_outcomes:
+      - "22% average margin improvement"
+      - "15-25% margin recovery"
+      - "Positive ROI in 90 days"
+
+  # ---------------------------------------------------------------------------
+  # ANGLE 02: Time & Operational Relief
+  # ---------------------------------------------------------------------------
+  ANGLE_02_TIME:
+    id: "TIME"
+    name: "Time & Operational Relief"
+    code: "ANGLE_02"
+
+    description: |
+      Focus on efficiency: hours saved, workload reduction, capacity increase.
+      Best when profile shows owner is bottleneck or burnout risk.
+
+    focus_areas:
+      - Hours saved
+      - Workload reduction
+      - Capacity increase
+      - Operational efficiency
+      - Owner freedom
+
+    allowed_claims:
+      - hours saved
+      - workload reduction
+      - capacity increase
+      - efficiency
+      - automation
+      - freed time
+      - delegation
+      - scalable operations
+
+    forbidden_claims:
+      - money promises
+      - margin claims
+      - ROI claims
+      - financial metrics
+      - "PROFIT angle claims"
+
+    profile_triggers:
+      - "owner is bottleneck"
+      - "working 60+ hours"
+      - "no time for strategy"
+      - "constant firefighting"
+      - "can't take vacation"
+
+    example_hooks:
+      - "20 hours a week on tasks your team should handle."
+      - "Still the answer to every question?"
+      - "When's the last time you took a real vacation?"
+
+    example_outcomes:
+      - "From 60-hour weeks to 40"
+      - "20+ hours freed weekly"
+      - "3x capacity, same team"
+
+  # ---------------------------------------------------------------------------
+  # ANGLE 03: System & Control
+  # ---------------------------------------------------------------------------
+  ANGLE_03_SYSTEM:
+    id: "SYSTEM"
+    name: "System & Control"
+    code: "ANGLE_03"
+
+    description: |
+      Focus on process: predictability, consistency, scalability.
+      Best when profile shows quality variance or growth fear.
+
+    focus_areas:
+      - Control and visibility
+      - Consistency and quality
+      - Predictability
+      - Scalability
+      - Process stability
+
+    allowed_claims:
+      - control
+      - stability
+      - predictability
+      - consistency
+      - scalability
+      - visibility
+      - process
+      - quality assurance
+      - standardization
+
+    forbidden_claims:
+      - hype language
+      - emotional appeals
+      - vague transformation
+      - "innovative"
+      - "revolutionary"
+      - "game-changing"
+
+    profile_triggers:
+      - "quality depends on who's working"
+      - "every new hire adds complexity"
+      - "growth feels risky"
+      - "no visibility into operations"
+      - "can't predict outcomes"
+
+    example_hooks:
+      - "Every new hire adds complexity, not capacity."
+      - "Quality depends on who's working?"
+      - "Growth shouldn't feel like gambling."
+
+    example_outcomes:
+      - "Consistent quality, regardless of who's working"
+      - "Predictable outcomes at any scale"
+      - "Full visibility without micromanaging"
+
+# =============================================================================
+# ANGLE RULES
+# =============================================================================
+
+angle_rules:
+  selection:
+    - "ONE angle per ad—never mix"
+    - "Angle chosen based on strongest pain in profile"
+    - "If multiple pains equal, prefer PROFIT > TIME > SYSTEM"
+    - "Document angle selection rationale"
+
+  claims:
+    - "ALL claims must be from angle's allowed_claims"
+    - "NO claims from angle's forbidden_claims"
+    - "Cross-angle claims invalidate the ad"
+
+  consistency:
+    - "All ads in a campaign CAN use different angles"
+    - "Each individual ad uses ONE angle only"
+    - "Landing page must support all angles used in ads"
+
+# =============================================================================
+# CLAIM MAPPING TABLE
+# =============================================================================
+
+claim_mapping:
+  description: "Quick reference for angle → claim validation"
+
+  table:
+    PROFIT:
+      allowed: [margin, cost, ROI, revenue, savings, payback]
+      forbidden: [culture, purpose, hours, time, happiness]
+
+    TIME:
+      allowed: [hours, workload, capacity, efficiency, freedom, delegation]
+      forbidden: [margin, ROI, profit, money, cost, revenue]
+
+    SYSTEM:
+      allowed: [control, stability, predictability, consistency, visibility, process]
+      forbidden: [innovative, revolutionary, transformative, cutting-edge]
+
+# =============================================================================
+# SELECTION ALGORITHM
+# =============================================================================
+
+selection_algorithm:
+  description: "How to select angle from profile"
+
+  inputs:
+    - "profile.pain_points[]"
+    - "profile.target_audience"
+    - "campaign.goal (awareness | consideration | decision)"
+
+  process:
+    - step: 1
+      action: "Score each pain point against angle definitions"
+      method: "keyword matching to angle.profile_triggers"
+
+    - step: 2
+      action: "Sum scores per angle"
+      output: "angle_scores = {PROFIT: N, TIME: M, SYSTEM: K}"
+
+    - step: 3
+      action: "Select highest scoring angle"
+      tiebreaker: "PROFIT > TIME > SYSTEM"
+
+    - step: 4
+      action: "Verify landing page supports selected angle"
+      if_not: "Select next highest angle"
+
+  output:
+    selected_angle: "ANGLE_01 | ANGLE_02 | ANGLE_03"
+    rationale: "Which pain points triggered selection"
+    landing_page_sections: "Which sections support this angle"
+
+# =============================================================================
+# ANGLE COMBINATION MATRIX
+# =============================================================================
+
+combination_rules:
+  description: "What happens when angles combine (they shouldn't)"
+
+  forbidden_combinations:
+    - pair: [PROFIT, TIME]
+      violation: "Claiming both '22% margin' and '20 hours saved' in same ad"
+      fix: "Split into two ads, one per angle"
+
+    - pair: [PROFIT, SYSTEM]
+      violation: "Claiming 'ROI' and 'predictability' as equal focuses"
+      fix: "Lead with one, mention other in landing page"
+
+    - pair: [TIME, SYSTEM]
+      violation: "Conflating 'hours saved' with 'control gained'"
+      fix: "Choose primary benefit, use secondary on landing page"
+
+  allowed_in_campaign:
+    description: "A campaign CAN have multiple ads with different angles"
+    example:
+      ad_1: "PROFIT angle - margin focus"
+      ad_2: "TIME angle - hours focus"
+      ad_3: "SYSTEM angle - control focus"
+    requirement: "Landing page must support all three"

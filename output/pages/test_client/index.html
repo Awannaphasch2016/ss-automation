@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Test Client - Your Trusted Partner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --bg-light: #f8fafc;
+            --bg-white: #ffffff;
+            --border: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            padding: 100px 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section:nth-child(even) {
+            background: var(--bg-light);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 18px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(245, 158, 11, 0.4);
+        }
+
+        .section-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .section-subtitle {
+            font-size: 1.2rem;
+            text-align: center;
+            color: var(--text-light);
+            margin-bottom: 4rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .trust-strip {
+            padding: 60px 0;
+            background: white;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .trust-logos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .trust-logo {
+            height: 60px;
+            background: var(--bg-light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--text-light);
+            opacity: 0.7;
+            transition: all 0.3s ease;
+        }
+
+        .trust-logo:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .problem-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .problem-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .problem-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-top: 4rem;
+        }
+
+        .process-step {
+            text-align: center;
+            position: relative;
+        }
+
+        .process-step::after {
+            content: '';
+            position: absolute;
+            top: 30px;
+            right: -1.5rem;
+            width: 3rem;
+            height: 2px;
+            background: var(--secondary);
+            display: none;
+        }
+
+        .process-step:not(:last-child)::after {
+            display: block;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin: 0 auto 1.5rem;
+        }
+
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .testimonial {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .testimonial::before {
+            content: '"';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            font-size: 4rem;
+            color: var(--primary);
+            font-family: serif;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            margin-top: 1.5rem;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            margin-right: 1rem;
+        }
+
+        .faq-item {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .faq-question {
+            padding: 1.5rem 2rem;
+            background: var(--bg-light);
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .faq-answer {
+            padding: 0 2rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .faq-answer.open {
+            padding: 1.5rem 2rem;
+            max-height: 200px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .final-cta {
+            background: linear-gradient(135deg, var(--text-dark) 0%, #374151 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .urgency-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 2px solid var(--accent);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding: 60px 0;
+            }
+
+            .container {
+                padding: 0 15px;
+            }
+
+            .hero h1 {
+                font-size: 3rem;
+            }
+
+            .hero p {
+                font-size: 1.2rem;
+            }
+
+            .process-step::after {
+                display: none;
+            }
+
+            .problem-grid,
+            .testimonial-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero section">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Welcome to Test Client</h1>
+                <p>Your trusted partner</p>
+                <a href="#contact" class="cta-button">Get Started</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <section class="trust-strip section">
+        <div class="container">
+            <div class="trust-logos">
+                <div class="trust-logo">Fortune 500</div>
+                <div class="trust-logo">Industry Leader</div>
+                <div class="trust-logo">Award Winner</div>
+                <div class="trust-logo">Certified Partner</div>
+                <div class="trust-logo">Global Reach</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Emotional Reframe -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">It's Not Your Fault</h2>
+            <p class="section-subtitle">You've been trying to solve this problem with outdated methods. The industry has changed, but the solutions haven't caught up. That ends today.</p>
+            <div class="problem-grid">
+                <div class="problem-card">
+                    <div class="problem-icon">⚡</div>
+                    <h3>Outdated Systems</h3>
+                    <p>Legacy solutions that can't keep up with modern demands, leaving you frustrated and behind.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">🔄</div>
+                    <h3>Endless Loops</h3>
+                    <p>Trying the same approaches over and over, expecting different results but getting nowhere.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">💸</div>
+                    <h3>Wasted Investment</h3>
+                    <p>Throwing money at problems without understanding the root cause or having a clear strategy.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Mirror -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">This Is Exactly You</h2>
+            <p class="section-subtitle">You wake up every day knowing something needs to change, but you're not sure where to start or who to trust.</p>
+            <div class="problem-grid">
+                <div class="problem-card">
+                    <div class="problem-icon">😤</div>
+                    <h3>Constant Stress</h3>
+                    <p>"I feel like I'm always putting out fires instead of building something meaningful."</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">⏰</div>
+                    <h3>Time Crunch</h3>
+                    <p>"There's never enough time to do things right, but somehow always time to do them over."</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">🎯</div>
+                    <h3>Lost Direction</h3>
+                    <p>"I know where I want to go, but every path seems to lead to more complications."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Consequences -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">The Cost of Waiting</h2>
+            <p class="section-subtitle">Every day you delay is a day your competitors get ahead. Here's what inaction really costs you.</p>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">67%</div>
+                    <p>Market share lost to faster competitors</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">$2.3M</div>
+                    <p>Average annual cost of inefficiency</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">18mo</div>
+                    <p>Time to recover from delayed decisions</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">89%</div>
+                    <p>Regret rate for not acting sooner</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- False Solutions -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">What Doesn't Work</h2>
+            <p class="section-subtitle">You've probably tried these approaches. They seem logical, but they're missing the key ingredient.</p>
+            <div class="problem-grid">
+                <div class="problem-card">
+                    <div class="problem-icon">🔧</div>
+                    <h3>DIY Approaches</h3>
+                    <p>Trying to figure it out yourself without the expertise or resources needed for success.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">💰</div>
+                    <h3>Cheap Solutions</h3>
+                    <p>Going with the lowest bidder only to discover hidden costs and subpar results.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">⚡</div>
+                    <h3>Quick Fixes</h3>
+                    <p>Band-aid solutions that address symptoms but ignore the underlying issues.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Differentiator -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Why We're Different</h2>
+            <p class="section-subtitle">While others focus on symptoms, we address the root cause with our proven methodology.</p>
+            <div class="problem-grid">
+                <div class="problem-card">
+                    <div class="problem-icon">🎯</div>
+                    <h3>Strategic Focus</h3>
+                    <p>We don't just solve problems; we prevent them from happening again through systematic thinking.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">🔬</div>
+                    <h3>Data-Driven</h3>
+                    <p>Every decision is backed by real data and proven methodologies, not guesswork or trends.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">🤝</div>
+                    <h3>True Partnership</h3>
+                    <p>We succeed when you succeed. Our incentives are aligned with your long-term growth.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Outcomes -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Real Results</h2>
+            <p class="section-subtitle">Here's what our clients achieve when they work with us.</p>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">312%</div>
+                    <p>Average ROI increase</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">45%</div>
+                    <p>Reduction in operational costs</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">90 days</div>
+                    <p>Time to see measurable results</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">98%</div>
+                    <p>Client satisfaction rate</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Implementation Areas -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Where This Applies</h2>
+            <p class="section-subtitle">Our approach works across multiple areas of your business.</p>
+            <div class="problem-grid">
+                <div class="problem-card">
+                    <div class="problem-icon">📈</div>
+                    <h3>Growth Strategy</h3>
+                    <p>Sustainable scaling without sacrificing quality or burning out your team.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">⚙️</div>
+                    <h3>Operations</h3>
+                    <p>Streamlined processes that reduce waste and increase efficiency across all departments.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">👥</div>
+                    <h3>Team Development</h3>
+                    <p>Building high-performing teams that work together toward common goals.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Simple 3-Step Process</h2>
+            <p class="section-subtitle">Getting started is easier than you think.</p>
+            <div class="process-steps">
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <h3>Discovery Call</h3>
+                    <p>We understand your unique situation and challenges in a no-pressure conversation.</p>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <h3>Custom Strategy</h3>
+                    <p>We develop a tailored plan that addresses your specific needs and goals.</p>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <h3>Implementation</h3>
+                    <p>We work together to execute the plan and achieve measurable results.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">What Clients Say</h2>
+            <p class="section-subtitle">Real stories from real clients who transformed their business.</p>
+            <div class="testimonial-grid">
+                <div class="testimonial">
+                    <p>Working with Test Client changed everything. We went from struggling to keep up to leading our industry in just 6 months.</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar"></div>
+                        <div>
+                            <strong>Sarah Johnson</strong><br>
+                            <small>CEO, TechStart Inc.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial">
+                    <p>The results speak for themselves. 400% growth in revenue and our team has never been more motivated and aligned.</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar"></div>
+                        <div>
+                            <strong>Michael Chen</strong><br>
+                            <small>Founder, GrowthCo</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial">
+                    <p>I wish I had found Test Client years ago. They solved problems I didn't even know we had and prevented countless future issues.</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar"></div>
+                        <div>
+                            <strong>Emily Rodriguez</strong><br>
+                            <small>VP Operations, ScaleCorp</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROI/Urgency -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">The Cost of Waiting</h2>
+            <p class="section-subtitle">Every month you delay costs you more than our entire engagement fee.</p>
+            <div class="urgency-box">
+                <h3>Limited Availability</h3>
+                <p>We only work with 12 clients per quarter to ensure exceptional results. Current openings: 3 remaining.</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">$50K</div>
+                    <p>Monthly cost of inaction</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">6mo</div>
+                    <p>Typical wait for next opening</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">300%</div>
+                    <p>ROI in first year</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">24hrs</div>
+                    <p>Response time guarantee</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Frequently Asked Questions</h2>
+            <p class="section-subtitle">Real questions from potential clients, with honest answers.</p>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>How quickly will I see results?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Most clients see initial improvements within 30 days and significant results within 90 days. However, sustainable transformation takes 6-12 months.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>What if this doesn't work for my industry?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Our methodology is industry-agnostic and has been proven across tech, manufacturing, healthcare, and finance. We adapt our approach to your specific context.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Is this just consulting or do you actually implement?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>We're hands-on partners, not just advisors. We work alongside your team to implement solutions and ensure they stick long-term.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>What's your guarantee?</span>
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    <p>If you don't see measurable improvement within 90 days, we'll continue working at no charge until you do, or provide a full refund.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta section" id="contact">
+        <div class="container">
+            <h2 class="section-title">Ready to Transform Your Business?</h2>
+            <p class="section-subtitle">Join the companies that chose growth over status quo.</p>
+            <a href="#" class="cta-button">Get Started Today</a>
+            <p style="margin-top: 2rem; opacity: 0.8;">Book your free strategy call - no obligation, no sales pitch, just value.</p>
+        </div>
+    </section>
+
+    <script>
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // FAQ functionality
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                const icon = question.querySelector('span:last-child');
+                
+                answer.classList.toggle('open');
+                icon.textContent = answer.classList.contains('open') ? '−' : '+';
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add some dynamic content loading
+        window.addEventListener('load', () => {
+            // Animate numbers
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const finalNumber = stat.textContent;
+                stat.textContent = '0';
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            animateNumber(stat, finalNumber);
+                            observer.unobserve(stat);
+                        }
+                    });
+                });
+                
+                observer.observe(stat);
+            });
+        });
+
+        function animateNumber(element, target) {
+            const duration = 2000;
+            const start = 0;
+            const increment = target.includes('%') ? 1 : 
+                            target.includes('K') ? 0.1 :
+                            target.includes('M') ? 0.01 :
+                            target.includes('mo') ? 1 :
+                            target.includes('days') ? 1 : 1;
+            
+            let current = start;
+            const timer = setInterval(() => {
+                current += increment;
+                element.textContent = target.includes('%') ? Math.floor(current) + '%' :
+                                    target.includes('K') ? (current).toFixed(1) + 'K' :
+                                    target.includes('M') ? '$' + (current).toFixed(1) + 'M' :
+                                    target.includes('mo') ? Math.floor(current) + 'mo' :
+                                    target.includes('days') ? Math.floor(current) + ' days' :
+                                    Math.floor(current) + '%';
+                
+                if ((target.includes('%') && current >= parseInt(target)) ||
+                    (target.includes('K') && current >= parseFloat(target)) ||
+                    (target.includes('M') && current >= parseFloat(target.replace('$', '').replace('M', ''))) ||
+                    (target.includes('mo') && current >= parseInt(target)) ||
+                    (target.includes('days') && current >= parseInt(target))) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                }
+            }, duration / 100);
+        }
+    </script>
+</body>
+</html>

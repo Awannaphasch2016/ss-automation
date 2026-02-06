@@ -1,0 +1,299 @@
+# Axiom Registry - Agent Kernel Foundational Truths
+#
+# PURPOSE: Define the grounding layer for all principle derivations.
+# Axioms are self-evident truths that don't derive from other principles.
+# They are the "bedrock" of the knowledge structure.
+#
+# RELATIONSHIP TO PRINCIPLES:
+#   Axioms → Derived Principles → Instantiated Patterns
+#
+# This is the most primitive layer. principles.yaml references this file
+# for derivation chains. Each principle must trace back to one or more axioms.
+#
+# ANALOGY: Axioms are to principles what axioms are to theorems in mathematics.
+#          They are the starting points that don't require proof.
+#
+# CRITERIA FOR AXIOMS:
+#   1. Self-evident: Doesn't require derivation from other truths
+#   2. Universal: Applies across domains (or clearly marked if domain-specific)
+#   3. Falsifiable: Can identify counter-examples (which refine, not refute)
+#   4. Foundational: Other principles derive FROM this, not TO this
+#
+# History:
+#   - 2026-02-01: Extracted from principles.yaml to make grounding explicit
+
+version: "1.0"
+last_updated: "2026-02-01"
+
+# =============================================================================
+# AXIOM DEFINITIONS
+# =============================================================================
+
+axioms:
+
+  # ---------------------------------------------------------------------------
+  # A1: Visibility of Failures
+  # ---------------------------------------------------------------------------
+  A1_fail_visibly:
+    id: A1
+    statement: "Failures must be visible to be fixed"
+
+    justification: |
+      Hidden failures compound. If you don't know something failed,
+      you can't fix it. This is why silent failures are worse than crashes.
+
+    domain: universal
+    evidence_type: empirical
+
+    formal_expression: "∀f: Failure(f) ∧ ¬Visible(f) → ¬Fixable(f)"
+
+    counter_examples:
+      - description: "Graceful degradation"
+        resolution: "Even then, log the degradation - visibility is preserved"
+
+    derived_principles:
+      - P1_defensive_programming
+      - P18_logging_discipline
+
+  # ---------------------------------------------------------------------------
+  # A2: Verification Over Assumption
+  # ---------------------------------------------------------------------------
+  A2_verify_dont_assume:
+    id: A2
+    statement: "Verification is stronger than assumption"
+
+    justification: |
+      Assumptions can be wrong. Verification provides evidence.
+      The cost of verification is usually less than the cost of wrong assumptions.
+
+    domain: universal
+    evidence_type: logical
+
+    formal_expression: "∀x: Confidence(Verified(x)) > Confidence(Assumed(x))"
+
+    counter_examples:
+      - description: "Performance-critical hot paths"
+        resolution: "Verify once, then trust - but still verify initially"
+
+    derived_principles:
+      - P2_progressive_evidence
+      - P20_execution_boundary
+      - P25_universal_property
+
+  # ---------------------------------------------------------------------------
+  # A3: Explicit Over Implicit
+  # ---------------------------------------------------------------------------
+  A3_explicit_over_implicit:
+    id: A3
+    statement: "Explicit is better than implicit"
+
+    justification: |
+      Implicit behavior hides complexity and creates surprises.
+      Explicit behavior is debuggable, testable, and communicable.
+
+    domain: universal
+    evidence_type: empirical
+    source: "Zen of Python, but universal"
+
+    formal_expression: "Debuggability(Explicit(x)) > Debuggability(Implicit(x))"
+
+    counter_examples:
+      - description: "Convention over configuration"
+        resolution: "Conventions are explicit at the framework level"
+
+    derived_principles:
+      - P1_defensive_programming
+      - P35_instantiation_discipline
+
+  # ---------------------------------------------------------------------------
+  # A4: Locality of Reasoning
+  # ---------------------------------------------------------------------------
+  A4_locality_of_reasoning:
+    id: A4
+    statement: "Understanding should be local, not global"
+
+    justification: |
+      If you need to understand the whole system to understand one part,
+      the system is too coupled. Local reasoning scales; global doesn't.
+
+    domain: universal
+    evidence_type: cognitive_science
+
+    formal_expression: "Complexity(Local(x)) << Complexity(Global(System))"
+
+    counter_examples:
+      - description: "Distributed systems coordination"
+        resolution: "Minimize global state; prefer eventual consistency"
+
+    derived_principles:
+      - P_grounded_derivation  # (candidate principle from exploration)
+
+  # ---------------------------------------------------------------------------
+  # A5: Evidence Hierarchy
+  # ---------------------------------------------------------------------------
+  A5_evidence_hierarchy:
+    id: A5
+    statement: "Some evidence is stronger than other evidence"
+
+    justification: |
+      A status code is weaker than a payload inspection.
+      A log entry is weaker than actual state verification.
+      Not all evidence is equal.
+
+    domain: universal
+    evidence_type: epistemological
+
+    formal_expression: "Evidence(Layer N+1) > Evidence(Layer N)"
+
+    layers:
+      L1_surface: "Status codes, exit codes (weakest)"
+      L2_content: "Payloads, data structures"
+      L3_observability: "Traces, logs, metrics"
+      L4_ground_truth: "Actual state changes (strongest)"
+
+    derived_principles:
+      - P2_progressive_evidence
+      - P25_universal_property
+
+  # ---------------------------------------------------------------------------
+  # A6: Context Determines Meaning
+  # ---------------------------------------------------------------------------
+  A6_context_determines_meaning:
+    id: A6
+    statement: "The same action has different implications in different contexts"
+
+    justification: |
+      Code that works locally may fail in production.
+      A principle that applies to databases may not apply to APIs.
+      Context is not optional metadata; it's essential for correct reasoning.
+
+    domain: universal
+    evidence_type: semantic
+
+    formal_expression: "Meaning(action, context_A) ≠ Meaning(action, context_B)"
+
+    counter_examples:
+      - description: "Pure functions"
+        resolution: "Pure functions are context-independent by definition"
+
+    derived_principles:
+      - P20_execution_boundary
+      - P35_instantiation_discipline
+
+  # ---------------------------------------------------------------------------
+  # A7: Abstractions Have Levels
+  # ---------------------------------------------------------------------------
+  A7_abstractions_have_levels:
+    id: A7
+    statement: "Knowledge exists at different levels of abstraction"
+
+    justification: |
+      WHY (principle) is different from HOW (methodology) is different from WHAT (procedure).
+      Mixing levels creates confusion. Each level has appropriate detail.
+
+    domain: universal
+    evidence_type: cognitive_science
+
+    formal_expression: "Level(WHY) > Level(HOW) > Level(WHAT)"
+
+    levels:
+      L1_principles: "WHY - Core insights, always apply"
+      L2_methodologies: "HOW - Abstract approaches"
+      L3_domain_knowledge: "HOW - Concrete implementation"
+      L4_workflows: "WHAT - Step-by-step procedures"
+      L5_execution: "EXECUTE - Runtime operations"
+
+    derived_principles:
+      - P35_instantiation_discipline
+      - P_grounded_derivation
+
+  # ---------------------------------------------------------------------------
+  # A8: Completeness Requires Enumeration
+  # ---------------------------------------------------------------------------
+  A8_completeness_requires_enumeration:
+    id: A8
+    statement: "To claim 'all X have Y', you must enumerate all X"
+
+    justification: |
+      Universal claims (∀) require exhaustive verification.
+      Existential claims (∃) only need one example.
+      Confusing these leads to false confidence.
+
+    domain: universal
+    evidence_type: logical
+
+    formal_expression: "∀x.P(x) ⟹ ∀x ∈ X: Verify(P(x))"
+
+    counter_examples:
+      - description: "Mathematical induction"
+        resolution: "Induction proves the universal via base case + step"
+
+    derived_principles:
+      - P25_universal_property
+
+# =============================================================================
+# META: ABOUT AXIOMS
+# =============================================================================
+
+meta:
+  purpose: |
+    Axioms are the grounding layer for the principle derivation graph.
+    Every derived principle must trace back to one or more axioms.
+    This prevents infinite regress and provides audit trail for reasoning.
+
+  relationship_to_principles: |
+    Axioms (this file) → principles.yaml (derivations) → aspects.yaml (activation)
+
+    The separation makes explicit:
+    1. WHAT is self-evident (axioms)
+    2. WHAT is derived (principles)
+    3. WHEN things activate (aspects)
+
+  extension_protocol:
+    adding_axiom: |
+      1. Verify it's truly self-evident (not derivable from existing axioms)
+      2. Verify it's universal (or clearly mark domain if not)
+      3. Identify what principles would derive from it
+      4. Add with full justification and formal expression if possible
+      5. Update principles.yaml to reference the new axiom
+
+    questioning_axiom: |
+      If an axiom seems derivable:
+      1. Attempt to derive it from other axioms
+      2. If successful, demote to principle with derivation
+      3. If not, strengthen the justification
+
+# =============================================================================
+# AXIOM RELATIONSHIPS
+# =============================================================================
+
+relationships:
+  # Which axioms support which (not derivation, but mutual reinforcement)
+
+  A1_fail_visibly:
+    reinforces: [A3_explicit_over_implicit]
+    reason: "Visible failures are explicit about problems"
+
+  A2_verify_dont_assume:
+    reinforces: [A5_evidence_hierarchy]
+    reason: "Verification uses evidence; evidence has hierarchy"
+
+  A3_explicit_over_implicit:
+    reinforces: [A4_locality_of_reasoning]
+    reason: "Explicit code enables local reasoning"
+
+  A5_evidence_hierarchy:
+    reinforces: [A2_verify_dont_assume]
+    reason: "Evidence hierarchy gives verification its structure"
+
+  A6_context_determines_meaning:
+    reinforces: [A7_abstractions_have_levels]
+    reason: "Context includes abstraction level"
+
+  A7_abstractions_have_levels:
+    reinforces: [A4_locality_of_reasoning]
+    reason: "Each level should be locally understandable"
+
+  A8_completeness_requires_enumeration:
+    reinforces: [A2_verify_dont_assume]
+    reason: "Enumeration is verification for universal claims"

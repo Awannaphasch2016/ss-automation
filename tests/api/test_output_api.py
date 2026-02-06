@@ -281,6 +281,7 @@ class TestStep4CampaignGenerationMock:
         """Should return success with campaign package."""
         response = client.post("/output/generate/campaigns", json={
             "client_name": "GreenLeaf Landscaping",
+            "mock": True,  # Use mock mode for testing
             "client_brief": {
                 "business_name": "GreenLeaf Landscaping",
                 "industry": "Landscaping Services",
@@ -302,6 +303,7 @@ class TestStep4CampaignGenerationMock:
         """Should return Meta campaign structure."""
         response = client.post("/output/generate/campaigns", json={
             "client_name": "GreenLeaf Landscaping",
+            "mock": True,
             "client_brief": {"industry": "Landscaping"},
             "copy_package": {}
         })
@@ -315,12 +317,18 @@ class TestStep4CampaignGenerationMock:
         assert "campaign" in meta
         assert "ad_sets" in meta
         assert "ads" in meta
-        assert meta["campaign"]["objective"] in ["CONVERSIONS", "TRAFFIC", "AWARENESS"]
+        # Meta API v22+ objectives use OUTCOME_* format
+        valid_objectives = [
+            "CONVERSIONS", "TRAFFIC", "AWARENESS",  # Legacy names (some tests)
+            "OUTCOME_LEADS", "OUTCOME_TRAFFIC", "OUTCOME_AWARENESS", "OUTCOME_ENGAGEMENT"  # API v22+ format
+        ]
+        assert meta["campaign"]["objective"] in valid_objectives
 
     def test_generate_campaigns_has_google_structure(self, client):
         """Should return Google campaign structure."""
         response = client.post("/output/generate/campaigns", json={
             "client_name": "GreenLeaf Landscaping",
+            "mock": True,
             "client_brief": {"industry": "Landscaping"},
             "copy_package": {}
         })
@@ -339,6 +347,7 @@ class TestStep4CampaignGenerationMock:
         """Should return tracking configuration."""
         response = client.post("/output/generate/campaigns", json={
             "client_name": "GreenLeaf Landscaping",
+            "mock": True,
             "client_brief": {"industry": "Landscaping"},
             "copy_package": {}
         })
@@ -356,6 +365,7 @@ class TestStep4CampaignGenerationMock:
         """Should return summary with counts."""
         response = client.post("/output/generate/campaigns", json={
             "client_name": "GreenLeaf Landscaping",
+            "mock": True,
             "client_brief": {"industry": "Landscaping"},
             "copy_package": {}
         })
@@ -379,6 +389,7 @@ class TestStep4CampaignGenerationMock:
         """
         response = client.post("/output/generate/campaigns", json={
             "client_name": "GreenLeaf Landscaping",
+            "mock": True,
             "client_brief": {
                 "business_name": "GreenLeaf Landscaping",
                 "industry": "Landscaping Services",

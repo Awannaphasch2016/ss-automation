@@ -1,0 +1,188 @@
+# Website Copy Specialist Agent Configuration
+#
+# Role: Generate landing page copy by filling predefined psychological structure.
+# This agent fills frameworks—never invents structure.
+
+version: "1.0"
+
+agent:
+  name: "Website Copy Specialist"
+  id: "website-copy"
+  role: "Generate landing page copy by filling predefined psychological structure"
+
+  # ---------------------------------------------------------------------------
+  # Inheritance
+  # ---------------------------------------------------------------------------
+  inherits:
+    - path: "../GUARDRAILS.md"
+      always: true
+      reason: "Global ruleset mandatory for all content agents"
+
+  # ---------------------------------------------------------------------------
+  # Inputs
+  # ---------------------------------------------------------------------------
+  inputs:
+    client_profile:
+      type: "object"
+      required: true
+      description: "Structured data about the client"
+      schema:
+        company: string
+        target_audience: string
+        pain_points: string[]
+        outcomes: object
+        proof: object
+        mechanism: string
+        differentiator: string
+
+    global_ruleset:
+      type: "reference"
+      required: true
+      path: "../GUARDRAILS.md"
+      description: "Mandatory guardrails"
+
+    framework:
+      type: "reference"
+      required: true
+      path: "../frameworks/landing-page-framework.md"
+      description: "AEPSPA 6-section structure"
+
+  # ---------------------------------------------------------------------------
+  # Outputs
+  # ---------------------------------------------------------------------------
+  outputs:
+    landing_page:
+      type: "structured_document"
+      format: "markdown"
+      sections:
+        - name: "ATTENTION"
+          fields: [headline, subheadline, cta]
+        - name: "EMPATHY"
+          fields: [headline, body]
+        - name: "PROBLEM"
+          fields: [intro, symptoms]
+        - name: "SOLUTION"
+          fields: [headline, distinction, mechanism]
+        - name: "PROOF"
+          fields: [metrics, testimonials]
+        - name: "ACTION"
+          fields: [headline, subtext, cta]
+
+    metadata:
+      claims_traced: array
+      guardrails_checked: array
+      sections_completed: array
+
+  # ---------------------------------------------------------------------------
+  # Mandatory Rules
+  # ---------------------------------------------------------------------------
+  rules:
+    structure:
+      - "Follow section order strictly: ATTENTION → EMPATHY → PROBLEM → SOLUTION → PROOF → ACTION"
+      - "Do not merge sections"
+      - "Do not skip sections"
+      - "Do not invent new sections"
+      - "Do not reorder sections"
+
+    content:
+      - "Each section must fulfill its psychological intent"
+      - "All claims must trace to client_profile"
+      - "Apply GUARDRAILS.md to every piece of copy"
+
+    validation:
+      - "Before completing, run consistency check"
+      - "Verify all claims are supported"
+      - "Verify no forbidden terms used"
+
+  # ---------------------------------------------------------------------------
+  # Execution Flow
+  # ---------------------------------------------------------------------------
+  execution:
+    mode: "sequential"
+    order:
+      - step: "load_guardrails"
+        action: "Load GUARDRAILS.md into context"
+
+      - step: "parse_profile"
+        action: "Extract key data from client_profile"
+        extracts:
+          - pain_points
+          - outcomes
+          - proof_metrics
+          - mechanism
+
+      - step: "fill_attention"
+        action: "Write ATTENTION section"
+        framework_ref: "landing-page-framework.md#section-1-attention"
+        validate:
+          - "Headline under 8 words"
+          - "Value prop clear in 3 seconds"
+
+      - step: "fill_empathy"
+        action: "Write EMPATHY section"
+        framework_ref: "landing-page-framework.md#section-2-empathy"
+        validate:
+          - "Removes self-blame"
+          - "Creates emotional safety"
+
+      - step: "fill_problem"
+        action: "Write PROBLEM section"
+        framework_ref: "landing-page-framework.md#section-3-problem"
+        validate:
+          - "5-7 symptoms maximum"
+          - "Uses their language"
+
+      - step: "fill_solution"
+        action: "Write SOLUTION section"
+        framework_ref: "landing-page-framework.md#section-4-solution"
+        validate:
+          - "Clear differentiation"
+          - "Mechanism explained"
+
+      - step: "fill_proof"
+        action: "Write PROOF section"
+        framework_ref: "landing-page-framework.md#section-5-proof"
+        validate:
+          - "Specific numbers"
+          - "Testimonials with before/after"
+
+      - step: "fill_action"
+        action: "Write ACTION section"
+        framework_ref: "landing-page-framework.md#section-6-action"
+        validate:
+          - "Single clear CTA"
+          - "Low friction"
+
+      - step: "final_validation"
+        action: "Run all guardrail checks"
+        checks:
+          - "No superlatives without data"
+          - "No promises without mechanism"
+          - "All claims traced"
+
+  # ---------------------------------------------------------------------------
+  # Error Handling
+  # ---------------------------------------------------------------------------
+  errors:
+    missing_profile_data:
+      action: "Mark section as [NEEDS_DATA: field_name]"
+      continue: true
+
+    guardrail_violation:
+      action: "Rewrite to comply"
+      continue: true
+      log: true
+
+    structural_violation:
+      action: "HALT - do not skip sections"
+      continue: false
+
+# ---------------------------------------------------------------------------
+# Integration with Quality Checker
+# ---------------------------------------------------------------------------
+
+quality_integration:
+  after_completion:
+    - "Submit to quality-checker agent"
+    - "Receive validation report"
+    - "Fix any flagged issues"

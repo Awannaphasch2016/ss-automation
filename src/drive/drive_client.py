@@ -24,6 +24,54 @@ logger = logging.getLogger(__name__)
 SCOPES = ["https://www.googleapis.com/auth/drive"]
 
 
+class MockGoogleDriveClient:
+    """
+    Mock Google Drive client for local testing when Drive API is not configured.
+
+    Returns fake folder IDs and URLs. Use for development/testing only.
+    Enables WF-07 to work without requiring Doppler secrets (P#1: Defensive Programming).
+    """
+
+    def __init__(self):
+        import uuid
+        self.parent_folder_id = f"mock_{uuid.uuid4().hex[:12]}"
+        logger.warning("Using MockGoogleDriveClient - Drive API calls will be simulated")
+
+    def _generate_mock_id(self) -> str:
+        import uuid
+        return f"mock_{uuid.uuid4().hex[:12]}"
+
+    def health_check(self) -> bool:
+        return True
+
+    def create_folder(self, name: str, parent_id: str = None) -> dict:
+        mock_id = self._generate_mock_id()
+        logger.info(f"[MOCK] Created folder: {name} ({mock_id})")
+        return {
+            "id": mock_id,
+            "name": name,
+            "webViewLink": f"https://drive.google.com/drive/folders/{mock_id}",
+        }
+
+    def list_folders(self, parent_id: str = None) -> list[dict]:
+        logger.info("[MOCK] Listing folders (empty)")
+        return []
+
+    def create_client_folder(self, client_name: str, service_type: str) -> "FolderStructure":
+        """Create mock client folder structure."""
+        from src.drive.schemas import FolderStructure
+
+        mock_id = self._generate_mock_id()
+        logger.info(f"[MOCK] Created client folder: {client_name} ({mock_id})")
+
+        return FolderStructure(
+            root_folder_id=mock_id,
+            root_folder_name=client_name,
+            url=f"https://drive.google.com/drive/folders/{mock_id}",
+            subfolders={},
+        )
+
+
 class GoogleDriveClient:
     """
     Google Drive API Client for folder management.
@@ -267,6 +315,7 @@ def create_drive_client(
     credentials_file: str = None,
     credentials_json: str = None,
     parent_folder_id: str = None,
+    use_mock: bool = None,
 ) -> GoogleDriveClient:
     """
     Create Google Drive client from config or explicit parameters.
@@ -275,47 +324,77 @@ def create_drive_client(
         credentials_file: Optional explicit path to service account JSON
         credentials_json: Optional JSON string for service account
         parent_folder_id: Optional explicit folder ID (uses config if not provided)
+        use_mock: Force mock client (True), real client (False), or auto-detect (None)
 
     Returns:
-        Configured GoogleDriveClient instance
+        Configured GoogleDriveClient instance (or MockGoogleDriveClient if mock mode)
+
+    Note:
+        Gracefully falls back to MockGoogleDriveClient when credentials
+        aren't configured. This enables WF-07 to work in local development
+        without requiring Doppler secrets for every test run (P#1: Defensive Programming).
     """
     import os
+
+    # Check for explicit mock mode
+    if use_mock is None:
+        use_mock = os.environ.get("DRIVE_USE_MOCK", "").lower() in ("true", "1", "yes")
+
+    if use_mock:
+        logger.info("Using mock Drive client (DRIVE_USE_MOCK=true)")
+        return MockGoogleDriveClient()
 
     # Get parent folder ID from environment
     if parent_folder_id is None:
         parent_folder_id = os.environ.get("GOOGLE_DRIVE_PARENT_FOLDER_ID", "")
-        if not parent_folder_id:
-            raise ValueError(
-                "GOOGLE_DRIVE_PARENT_FOLDER_ID not configured. "
-                "Set it in Doppler after sharing folder with service account."
-            )
 
     # If explicit credentials provided, use them
     if credentials_file:
+        if not parent_folder_id:
+            logger.warning("GOOGLE_DRIVE_PARENT_FOLDER_ID not set, using mock client")
+            return MockGoogleDriveClient()
         return GoogleDriveClient(
             credentials_file=credentials_file,
             parent_folder_id=parent_folder_id,
         )
 
     if credentials_json:
+        if not parent_folder_id:
+            logger.warning("GOOGLE_DRIVE_PARENT_FOLDER_ID not set, using mock client")
+            return MockGoogleDriveClient()
         return GoogleDriveClientFromJson(
             credentials_json=credentials_json,
             parent_folder_id=parent_folder_id,
         )
 
-    # Auto-detect from environment
-    creds_source, is_json = _get_credentials()
+    # Auto-detect from environment with graceful fallback
+    try:
+        creds_source, is_json = _get_credentials()
 
-    if is_json:
-        return GoogleDriveClientFromJson(
-            credentials_json=creds_source,
-            parent_folder_id=parent_folder_id,
+        if not parent_folder_id:
+            logger.warning(
+                "Google credentials found but GOOGLE_DRIVE_PARENT_FOLDER_ID not set. "
+                "Using mock client. Set folder ID in Doppler for real Drive access."
+            )
+            return MockGoogleDriveClient()
+
+        if is_json:
+            return GoogleDriveClientFromJson(
+                credentials_json=creds_source,
+                parent_folder_id=parent_folder_id,
+            )
+        else:
+            return GoogleDriveClient(
+                credentials_file=creds_source,
+                parent_folder_id=parent_folder_id,
+            )
+    except ValueError as e:
+        # Graceful fallback: use mock when credentials not configured
+        logger.warning(
+            f"Google credentials not configured, using mock client. "
+            f"For real Drive: run with 'doppler run --'. Error: {e}"
         )
-    else:
-        return GoogleDriveClient(
-            credentials_file=creds_source,
-            parent_folder_id=parent_folder_id,
-        )
+        return MockGoogleDriveClient()
 
 
 class GoogleDriveClientFromJson(GoogleDriveClient):

@@ -204,6 +204,53 @@ POLLINATIONS_CONFIGURED = True  # Always available - no auth required!
 IMAGE_GENERATION_CONFIGURED = OPENAI_CONFIGURED or POLLINATIONS_CONFIGURED
 
 # =============================================================================
+# Serper.dev Web Search API (for Lead Enrichment)
+# =============================================================================
+
+# Serper.dev API key for Google search results
+# Get from: https://serper.dev/ (2,500 free searches, then $50/50k)
+# Used for: Lead enrichment, company lookups, web search
+SERPER_API_KEY = os.environ.get('SERPER_API', '')
+
+# Serper API URL
+SERPER_API_URL = os.environ.get('SERPER_API_URL', 'https://google.serper.dev')
+
+# Check if Serper is configured
+SERPER_CONFIGURED = bool(SERPER_API_KEY)
+
+# =============================================================================
+# Impressum Scraper
+# =============================================================================
+
+# Enable/disable impressum scraping functionality
+IMPRESSUM_SCRAPER_ENABLED = os.environ.get('IMPRESSUM_SCRAPER_ENABLED', 'true').lower() in ('true', '1', 'yes')
+
+# Google Sheets output for impressum data
+IMPRESSUM_OUTPUT_SHEET_NAME = os.environ.get('IMPRESSUM_OUTPUT_SHEET_NAME', 'Impressum Data')
+
+# Scraper settings
+IMPRESSUM_MAX_RETRIES = int(os.environ.get('IMPRESSUM_MAX_RETRIES', '3'))
+IMPRESSUM_REQUEST_TIMEOUT = int(os.environ.get('IMPRESSUM_REQUEST_TIMEOUT', '10'))
+IMPRESSUM_DELAY_BETWEEN_REQUESTS = float(os.environ.get('IMPRESSUM_DELAY_BETWEEN_REQUESTS', '1.0'))
+
+# Check if impressum scraper is configured
+IMPRESSUM_SCRAPER_CONFIGURED = IMPRESSUM_SCRAPER_ENABLED
+
+# =============================================================================
+# Vercel Deployment
+# =============================================================================
+
+# Vercel API token for deploying landing pages
+# Get from: https://vercel.com/account/tokens
+VERCEL_TOKEN = os.environ.get('VERCEL_TOKEN', '')
+
+# Optional: Vercel team ID (for team deployments)
+VERCEL_TEAM_ID = os.environ.get('VERCEL_TEAM_ID', '')
+
+# Check if Vercel is configured
+VERCEL_CONFIGURED = bool(VERCEL_TOKEN)
+
+# =============================================================================
 # Derived configuration
 # =============================================================================
 

@@ -1,0 +1,190 @@
+# Headline Types - Deterministic Selection
+#
+# Agent must choose EXACTLY ONE type per ad.
+# Mixing types in a single ad is forbidden.
+
+version: "1.0"
+
+headline_types:
+
+  # ---------------------------------------------------------------------------
+  # Type A: Result-Driven
+  # ---------------------------------------------------------------------------
+  type_a_result_driven:
+    name: "Result-Driven"
+    id: "A"
+
+    pattern: "[Quantified Result] + [Context]"
+
+    description: |
+      Leads with a specific, measurable outcome.
+      Best when you have strong data to support claims.
+
+    examples:
+      - "45% higher margins without more staff"
+      - "80% less manual fulfillment work"
+      - "3x capacity, same headcount"
+      - "From 60-hour weeks to 40"
+      - "$15,000 margin recovered monthly"
+
+    rules:
+      - "ONLY allowed if result is clearly supported by profile data OR system logic"
+      - "Must include specific number or percentage"
+      - "Context must clarify scope (who, what domain)"
+      - "No rounding up or exaggerating"
+
+    required_profile_fields:
+      - "proof.metrics"
+      - "outcomes.*"
+
+    forbidden:
+      - "Vague results ('better', 'improved')"
+      - "Unsupported percentages"
+      - "Competitor comparisons without data"
+
+  # ---------------------------------------------------------------------------
+  # Type B: Mechanism-Driven
+  # ---------------------------------------------------------------------------
+  type_b_mechanism_driven:
+    name: "Mechanism-Driven"
+    id: "B"
+
+    pattern: "[Mechanism] + [Outcome Context]"
+
+    description: |
+      Leads with HOW you achieve results.
+      Best when your process/method is differentiating.
+
+    examples:
+      - "AI workflows instead of new hires"
+      - "Automated fulfillment for agencies"
+      - "Process architecture, not more tools"
+      - "Systems that scale without you"
+      - "Architecture before automation"
+
+    rules:
+      - "Explain the HOW, not just the WHAT"
+      - "Mechanism must be specific, not generic"
+      - "Outcome context grounds the mechanism"
+      - "No black-box language ('our proprietary system')"
+
+    required_profile_fields:
+      - "mechanism"
+      - "differentiator"
+
+    forbidden:
+      - "Generic mechanisms ('our approach')"
+      - "Black-box claims ('secret method')"
+      - "Feature lists without context"
+
+  # ---------------------------------------------------------------------------
+  # Type C: Pain-Interrupt
+  # ---------------------------------------------------------------------------
+  type_c_pain_interrupt:
+    name: "Pain-Interrupt"
+    id: "C"
+
+    pattern: "[Recognizable Pain] + [Reframe]"
+
+    description: |
+      Leads with a pain point they feel deeply.
+      Best for awareness-stage audiences.
+
+    examples:
+      - "More clients, less profit?"
+      - "Why growth kills agency margins"
+      - "Hiring more, accomplishing less?"
+      - "Revenue up, stress up?"
+      - "The busier you get, the worse it gets?"
+
+    rules:
+      - "Pain must be immediately recognizable to target"
+      - "Reframe challenges conventional thinking"
+      - "Question format often effective"
+      - "Must relate to profile.pain_points"
+
+    required_profile_fields:
+      - "pain_points"
+      - "target_audience"
+
+    forbidden:
+      - "Generic complaints ('business is hard')"
+      - "Pain not in profile"
+      - "Offensive or insensitive framing"
+
+# =============================================================================
+# HEADLINE RULES (Mandatory for all types)
+# =============================================================================
+
+headline_rules:
+  selection:
+    - "Exactly ONE headline type per ad"
+    - "Type must be explicitly chosen before writing"
+    - "Selection based on available profile data"
+
+  content:
+    - "Platform character limits enforced"
+    - "No emotional exaggeration"
+    - "Headline promise MUST be supported by landing page"
+    - "No superlatives without data"
+
+  alignment:
+    - "Headline must align with selected ANGLE"
+    - "Headline claim must appear in landing page"
+    - "CTA must be achievable from headline promise"
+
+# =============================================================================
+# PLATFORM LIMITS
+# =============================================================================
+
+platform_limits:
+  facebook:
+    headline: 40
+    note: "Truncates after 40 chars on mobile"
+
+  instagram:
+    headline: 40
+    note: "Same as Facebook (shared platform)"
+
+  linkedin:
+    headline: 70
+    note: "More space for professional context"
+
+  google_search:
+    headline: 30
+    note: "Very tight—use Type B or C patterns"
+
+  google_display:
+    headline: 30
+    note: "Same as search"
+
+# =============================================================================
+# SELECTION ALGORITHM
+# =============================================================================
+
+selection_algorithm:
+  description: "How to choose headline type"
+
+  steps:
+    - step: 1
+      action: "Check profile.proof.metrics"
+      if_present: "Type A is available"
+      if_absent: "Type A is forbidden"
+
+    - step: 2
+      action: "Check profile.mechanism"
+      if_present: "Type B is available"
+      if_absent: "Type B is weak (use sparingly)"
+
+    - step: 3
+      action: "Check profile.pain_points"
+      if_present: "Type C is available"
+      if_absent: "Type C is forbidden"
+
+    - step: 4
+      action: "Select based on campaign goal"
+      awareness_stage: "Prefer Type C"
+      consideration_stage: "Prefer Type B"
+      decision_stage: "Prefer Type A"
+
+  output: "selected_headline_type"

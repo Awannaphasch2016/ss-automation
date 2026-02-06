@@ -1,0 +1,35 @@
+{
+  "id": "run-1769860563462-16wld7",
+  "task": "Verify WF-06 and WF-07 work correctly for Meta Ads campaigns",
+  "constraints": [
+    "OpenRouter credits now available",
+    "WF-07 execution 714 completed successfully (33 nodes)",
+    "WF-07 runs Steps 1-4 but does NOT include WF-06",
+    "WF-06 exists as separate workflow (iwLkn6WnYNZ03Zsy)",
+    "WF-06b exists for Vercel deployment (iH9kg11eHcoNHQ6R)"
+  ],
+  "invariant": [
+    "WF-07 runs to completion",
+    "Landing page URL is generated and accessible",
+    "Pipeline produces all data needed for Meta Ads campaigns"
+  ],
+  "principles": [],
+  "strategy": [],
+  "check": [],
+  "iteration": 1,
+  "status": "running",
+  "gradient_history": [
+    {
+      "iteration": 0,
+      "knowledge": true,
+      "invariant": true,
+      "evidence": true,
+      "confidence": true,
+      "overall": "significant",
+      "action": "investigate",
+      "notes": "Discovered WF-07 does NOT include WF-06. Pipeline stops at Step 4 (campaigns), missing landing page generation and deployment. This is the critical gap preventing Meta Ads from having landing page URLs."
+    }
+  ],
+  "created_at": "2026-01-31T11:56:03.464Z",
+  "updated_at": "2026-01-31T11:56:11.193Z"
+}

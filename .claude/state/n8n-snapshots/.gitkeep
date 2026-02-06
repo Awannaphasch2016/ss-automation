@@ -1,6 +1,0 @@
-# n8n Workflow Snapshots
-#
-# Store workflow JSON exports here for long-term versioning.
-# Use n8n native versioning for quick recovery.
-#
-# See N22 (Workflow State Checkpointing) in n8n-workflow-principles.md

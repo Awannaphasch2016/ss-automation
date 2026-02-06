@@ -1,0 +1,37 @@
+dslp: feature_contract
+version: "1.0"
+name: FlowStack System
+objective: Integrate Agent Kernel cognitive layer with Claude-Flow orchestration layer
+description: |
+  A hybrid architecture that combines Agent Kernel's dynamic specification evolution
+  with Claude-Flow's parallel execution capabilities.
+
+owner: anak
+created: 2026-01-25
+updated: 2026-01-29
+status: research_complete
+
+environments:
+  - dev
+
+dependencies:
+  - agent-kernel-mcp
+  - blackboard-mcp
+  - claude-flow
+
+refs:
+  linear_project: FlowStack System
+  linear_issues:
+    - SS-46: Original integration plan (superseded)
+    - SS-47: Phase 1 - Master Claude-Flow (DONE)
+    - SS-48: Phase 2 - Abstract Browser Tools
+    - SS-49: Phase 3 - Create Browser Skills
+    - SS-50: Phase 4 - Integrate Agent Kernel with Claude-Flow
+  specs: []
+  invariants: []
+
+key_findings:
+  session_date: 2026-01-29
+  summary: |
+    Deep dive into claude-flow implementation revealed fundamental architectural
+    differences from Agent Kernel that inform integration strategy.

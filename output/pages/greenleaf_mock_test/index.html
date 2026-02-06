@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenLeaf Mock Test - Professional Landscaping & Lawn Care</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --background: #ffffff;
+            --text: #1f2937;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+            --green-50: #ecfdf5;
+            --green-100: #d1fae5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            line-height: 1.6;
+            background: var(--background);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .container-narrow {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            padding: 100px 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            color: white;
+            text-align: center;
+            padding: 120px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="leaf" patternUnits="userSpaceOnUse" width="20" height="20"><path d="M10 2c4 0 8 4 8 8s-4 8-8 8-8-4-8-8 4-8 8-8z" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23leaf)"/></svg>') repeat;
+            opacity: 0.1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            margin-bottom: 24px;
+            letter-spacing: -0.02em;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 32px;
+            opacity: 0.9;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .cta-button:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .trust-strip {
+            background: var(--gray-50);
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .trust-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .metric {
+            padding: 20px;
+        }
+
+        .metric-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            display: block;
+        }
+
+        .metric-label {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 24px;
+            text-align: center;
+            letter-spacing: -0.02em;
+        }
+
+        .section-subtitle {
+            font-size: 1.2rem;
+            color: var(--gray-600);
+            text-align: center;
+            margin-bottom: 60px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .problem-list {
+            display: grid;
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .problem-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 24px;
+            background: var(--gray-50);
+            border-radius: 12px;
+            border-left: 4px solid #ef4444;
+        }
+
+        .problem-icon {
+            width: 24px;
+            height: 24px;
+            color: #ef4444;
+            flex-shrink: 0;
+        }
+
+        .outcomes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+            margin-top: 60px;
+        }
+
+        .outcome-card {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--gray-200);
+            transition: all 0.3s ease;
+        }
+
+        .outcome-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .outcome-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--green-100);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+
+        .outcome-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .process-step {
+            text-align: center;
+            position: relative;
+        }
+
+        .process-number {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 auto 20px;
+        }
+
+        .testimonials {
+            background: var(--gray-50);
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 32px;
+            margin-top: 60px;
+        }
+
+        .testimonial {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .author-avatar {
+            width: 48px;
+            height: 48px;
+            background: var(--gray-300);
+            border-radius: 50%;
+        }
+
+        .author-info h4 {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .author-info p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        .faq {
+            background: white;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--gray-200);
+            margin-bottom: 20px;
+        }
+
+        .faq-question {
+            width: 100%;
+            padding: 24px 0;
+            background: none;
+            border: none;
+            text-align: left;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-answer {
+            padding: 0 0 24px 0;
+            color: var(--gray-600);
+            line-height: 1.7;
+            display: none;
+        }
+
+        .faq-answer.open {
+            display: block;
+        }
+
+        .final-cta {
+            background: linear-gradient(135deg, var(--secondary) 0%, #059669 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .roi-section {
+            background: var(--accent);
+            color: white;
+            text-align: center;
+        }
+
+        .roi-section .section-title {
+            color: white;
+        }
+
+        .implementation-areas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-top: 40px;
+        }
+
+        .area-item {
+            padding: 20px;
+            background: var(--green-50);
+            border-radius: 12px;
+            border: 1px solid var(--green-100);
+        }
+
+        .area-title {
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding: 60px 0;
+            }
+
+            .hero {
+                padding: 80px 0;
+            }
+
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .outcomes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .trust-metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="hero section visible">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Welcome to GreenLeaf Mock Test</h1>
+                <p>Your trusted partner in professional landscaping and lawn care excellence</p>
+                <a href="#final_cta" class="cta-button">Get Started</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="trust_strip" class="trust-strip section">
+        <div class="container">
+            <h2 class="section-title">Trusted by Thousands of Property Owners</h2>
+            <div class="trust-metrics">
+                <div class="metric">
+                    <span class="metric-number">5,000+</span>
+                    <span class="metric-label">Lawns Transformed</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-number">98%</span>
+                    <span class="metric-label">Client Satisfaction</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-number">15+</span>
+                    <span class="metric-label">Years Experience</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-number">24/7</span>
+                    <span class="metric-label">Emergency Service</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="emotional_reframe" class="section">
+        <div class="container">
+            <h2 class="section-title">It's Not Your Fault Your Lawn Looks This Way</h2>
+            <p class="section-subtitle">Most homeowners struggle with lawn care because they've been given incomplete or outdated advice. The truth is, modern lawn care requires specialized knowledge that most people simply don't have access to.</p>
+        </div>
+    </section>
+
+    <section id="problem_mirror" class="section">
+        <div class="container">
+            <h2 class="section-title">Do Any of These Sound Familiar?</h2>
+            <div class="problem-list">
+                <div class="problem-item">
+                    <svg class="problem-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/>
+                    </svg>
+                    <div>
+                        <h3>Your grass is patchy, brown, and embarrassing compared to your neighbors</h3>
+                        <p>Despite spending hours and hundreds of dollars on treatments that promise results</p>
+                    </div>
+                </div>
+                <div class="problem-item">
+                    <svg class="problem-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/>
+                    </svg>
+                    <div>
+                        <h3>Weeds keep coming back stronger than ever</h3>
+                        <p>No matter how much weed killer you use or how often you pull them</p>
+                    </div>
+                </div>
+                <div class="problem-item">
+                    <svg class="problem-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/>
+                    </svg>
+                    <div>
+                        <h3>You're spending your weekends fighting a losing battle</h3>
+                        <p>Instead of enjoying your beautiful outdoor space with family and friends</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="consequences" class="section">
+        <div class="container">
+            <h2 class="section-title">The Hidden Cost of Doing Nothing</h2>
+            <p class="section-subtitle">Every day you wait, your property value decreases, your neighbors judge, and your stress increases. A poor lawn can reduce your home's value by up to $15,000 and signal to everyone that you don't take pride in your property.</p>
+        </div>
+    </section>
+
+    <section id="false_solutions" class="section">
+        <div class="container">
+            <h2 class="section-title">Why DIY Solutions Keep Failing You</h2>
+            <div class="problem-list">
+                <div class="problem-item">
+                    <svg class="problem-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/>
+                    </svg>
+                    <div>
+                        <h3>Generic fertilizers from big box stores</h3>
+                        <p>These one-size-fits-all solutions ignore your soil's specific nutrient needs</p>
+                    </div>
+                </div>
+                <div class="problem-item">
+                    <svg class="problem-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/>
+                    </svg>
+                    <div>
+                        <h3>YouTube tutorials and online guides</h3>
+                        <p>Generic advice that doesn't account for your climate, soil type, or grass variety</p>
+                    </div>
+                </div>
+                <div class="problem-item">
+                    <svg class="problem-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/>
+                    </svg>
+                    <div>
+                        <h3>Cheap lawn services with no expertise</h3>
+                        <p>They mow and go, without understanding the science behind healthy grass growth</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="differentiator" class="section">
+        <div class="container">
+            <h2 class="section-title">The GreenLeaf Difference: Science-Based Lawn Care</h2>
+            <p class="section-subtitle">Unlike generic lawn services, we use advanced soil testing, customized treatment plans, and proven horticultural science to transform your lawn from the ground up. Our certified specialists don't just maintain your lawn—we engineer its health.</p>
+        </div>
+    </section>
+
+    <section id="outcomes" class="section">
+        <div class="container">
+            <h2 class="section-title">What You'll Actually Get</h2>
+            <div class="outcomes-grid">
+                <div class="outcome-card">
+                    <div class="outcome-icon">
+                        <svg fill="currentColor" viewBox="0 0 20 20" width="24" height="24">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="outcome-title">Thick, Green Grass in 30 Days</h3>
+                    <p>Custom soil amendments and targeted treatments that work with your specific grass type and growing conditions.</p>
+                </div>
+                <div class="outcome-card">
+                    <div class="outcome-icon">
+                        <svg fill="currentColor" viewBox="0 0 20 20" width="24" height="24">
+                            <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+                        </svg>
+                    </div>
+                    <h3 class="outcome-title">95% Weed Reduction</h3>
+                    <p>Pre-emergent treatments and targeted herbicide applications that eliminate weeds before they start.</p>
+                </div>
+                <div class="outcome-card">
+                    <div class="outcome-icon">
+                        <svg fill="currentColor" viewBox="0 0 20 20" width="24" height="24">
+                            <path d="M12 2l3.09 6.26L22 9l-5 4.87L18.18 22 12 18.27 5.82 22 7 13.87 2 9l6.91-.74L12 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="outcome-title">Increased Property Value</h3>
+                    <p>Professional landscaping that adds $10,000-$15,000 to your home's market value and curb appeal.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="implementation" class="section">
+        <div class="container">
+            <h2 class="section-title">Perfect For Every Property Type</h2>
+            <div class="implementation-areas">
+                <div class="area-item">
+                    <h4 class="area-title">Residential Lawns</h4>
+                    <p>From small yards to estate properties, we customize our approach for your space.</p>
+                </div>
+                <div class="area-item">
+                    <h4 class="area-title">Commercial Properties</h4>
+                    <p>Maintain professional curb appeal that impresses clients and tenants.</p>
+                </div>
+                <div class="area-item">
+                    <h4 class="area-title">HOA Communities</h4>
+                    <p>Consistent, high-quality maintenance that keeps property values high.</p>
+                </div>
+                <div class="area-item">
+                    <h4 class="area-title">New Construction</h4>
+                    <p>Establish healthy lawns from scratch with proper soil preparation and seeding.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="process" class="section">
+        <div class="container">
+            <h2 class="section-title">Our Simple 3-Step Process</h2>
+            <div class="process-grid">
+                <div class="process-step">
+                    <div class="process-number">1</div>
+                    <h3>Free Lawn Analysis</h3>
+                    <p>We test your soil, identify grass types, and assess current conditions to create your custom treatment plan.</p>
+                </div>
+                <div class="process-step">
+                    <div class="process-number">2</div>
+                    <h3>Targeted Treatment</h3>
+                    <p>Our certified technicians apply the precise nutrients, treatments, and care your lawn needs to thrive.</p>
+                </div>
+                <div class="process-step">
+                    <div class="process-number">3</div>
+                    <h3>Ongoing Maintenance</h3>
+                    <p>Regular monitoring and seasonal adjustments keep your lawn healthy and beautiful year-round.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="social_proof" class="testimonials section">
+        <div class="container">
+            <h2 class="section-title">What Our Clients Say</h2>
+            <div class="testimonials-grid">
+                <div class="testimonial">
+                    <p class="testimonial-text">"After 3 years of trying everything myself, GreenLeaf transformed my lawn in just one season. My neighbors are constantly asking what I did differently. The results speak for themselves."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar"></div>
+                        <div class="author-info">
+                            <h4>Sarah Johnson</h4>
+                            <p>Homeowner, Oakville</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial">
+                    <p class="testimonial-text">"Our commercial property looks incredible now. Clients comment on our beautiful landscaping, and it's definitely helped our professional image. Worth every penny."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar"></div>
+                        <div class="author-info">
+                            <h4>Mike Chen</h4>
+                            <p>Property Manager</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="roi_urgency" class="roi-section section">
+        <div class="container">
+            <h2 class="section-title">Every Day You Wait Costs You Money</h2>
+            <p class="section-subtitle">Poor landscaping reduces property value by $15,000 on average. Our service pays for itself in increased home value, plus you get to enjoy a beautiful lawn immediately. The longer you wait, the more it costs to fix.</p>
+        </div>
+    </section>
+
+    <section id="faq" class="faq section">
+        <div class="container-narrow">
+            <h2 class="section-title">Frequently Asked Questions</h2>
+            <div class="faq-item">
+                <button class="faq-question">
+                    How quickly will I see results?
+                    <span>+</span>
+                </button>
+                <div class="faq-answer">
+                    Most clients see noticeable improvement within 2-3 weeks, with dramatic transformation typically occurring within 30-60 days depending on the season and current lawn condition.
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">
+                    Do you guarantee your work?
+                    <span>+</span>
+                </button>
+                <div class="faq-answer">
+                    Yes, we offer a 100% satisfaction guarantee. If you're not completely happy with your results, we'll work with you until you are or provide a full refund.
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">
+                    What makes you different from other lawn services?
+                    <span>+</span>
+                </button>
+                <div class="faq-answer">
+                    We use scientific soil testing and customized treatment plans rather than generic applications. Our certified horticulturists create specific solutions for your exact lawn conditions.
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">
+                    Is it safe for pets and children?
+                    <span>+</span>
+                </button>
+                <div class="faq-answer">
+                    Absolutely. We use eco-friendly, family-safe products and will provide specific guidance on when areas are safe for use after treatment.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="final_cta" class="final-cta section">
+        <div class="container">
+            <h2 class="section-title">Ready for the Lawn You've Always Wanted?</h2>
+            <p class="section-subtitle">Join thousands of satisfied homeowners who chose GreenLeaf for professional, science-based lawn care. Your neighbors will wonder what your secret is.</p>
+            <a href="#" class="cta-button">Get Your Free Lawn Analysis</a>
+        </div>
+    </section>
+
+    <script>
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // FAQ functionality
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                const isOpen = answer.classList.contains('open');
+                
+                // Close all other answers
+                document.querySelectorAll('.faq-answer').forEach(a => {
+                    a.classList.remove('open');
+                });
+                document.querySelectorAll('.faq-question span').forEach(s => {
+                    s.textContent = '+';
+                });
+                
+                // Toggle current answer
+                if (!isOpen) {
+                    answer.classList.add('open');
+                    question.querySelector('span').textContent = '−';
+                }
+            });
+        });
+
+        // Smooth scroll for CTA buttons
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

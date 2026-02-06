@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transform Your Space Into a Thriving Green Paradise - GreenLeaf</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #2D5A27;
+            --color-secondary: #4A7C59;
+            --color-accent: #7FB069;
+            --color-background: #FEFFFE;
+            --color-text: #1A1A1A;
+            --color-text-muted: #6B7280;
+            --color-success: #10B981;
+            --color-error: #EF4444;
+            
+            --font-heading: 'Poppins', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            
+            --size-h1: 3.5rem;
+            --size-h2: 2.5rem;
+            --size-h3: 1.75rem;
+            --size-body: 1rem;
+            --size-small: 0.875rem;
+            --line-height: 1.6;
+            
+            --section-padding: 80px;
+            --container-max-width: 1200px;
+            --grid-gap: 32px;
+            
+            --radius-small: 4px;
+            --radius-medium: 8px;
+            --radius-large: 16px;
+            
+            --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-button: 0 4px 14px 0 rgba(45, 90, 39, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: var(--size-body);
+            line-height: var(--line-height);
+            color: var(--color-text);
+            background-color: var(--color-background);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: var(--container-max-width);
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .container-narrow {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            padding: var(--section-padding) 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .grid {
+            display: grid;
+            gap: var(--grid-gap);
+            align-items: center;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-white {
+            color: white;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: var(--size-h1);
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: var(--size-h2);
+            line-height: 1.3;
+        }
+
+        h3 {
+            font-size: var(--size-h3);
+            line-height: 1.4;
+        }
+
+        .large-text {
+            font-size: 1.25rem;
+            line-height: 1.5;
+            margin-bottom: 2rem;
+        }
+
+        .small-text {
+            font-size: var(--size-small);
+            margin-top: 1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 16px 32px;
+            border: none;
+            border-radius: var(--radius-medium);
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-button);
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #234a1f;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px 0 rgba(45, 90, 39, 0.35);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #6ca058;
+            transform: translateY(-2px);
+        }
+
+        .btn-large {
+            padding: 20px 40px;
+            font-size: 1.25rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-card);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .icon {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 1rem;
+            fill: var(--color-primary);
+        }
+
+        .stat {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            font-family: var(--font-heading);
+        }
+
+        .stat-label {
+            font-size: var(--size-small);
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .testimonial {
+            background: white;
+            padding: 2.5rem;
+            border-radius: var(--radius-large);
+            box-shadow: var(--shadow-card);
+            margin: 1rem 0;
+            border-left: 4px solid var(--color-accent);
+        }
+
+        .testimonial-quote {
+            font-size: 1.125rem;
+            font-style: italic;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .testimonial-author {
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .testimonial-title {
+            font-size: var(--size-small);
+            color: var(--color-text-muted);
+        }
+
+        .testimonial-result {
+            background: var(--color-accent);
+            color: var(--color-primary);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-small);
+            font-size: var(--size-small);
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 1rem;
+        }
+
+        .process-step {
+            text-align: center;
+            position: relative;
+        }
+
+        .process-number {
+            width: 80px;
+            height: 80px;
+            background: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 auto 1.5rem;
+        }
+
+        .accordion {
+            border: 1px solid #e5e7eb;
+            border-radius: var(--radius-medium);
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            background: #f9fafb;
+            padding: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+
+        .accordion-header:hover {
+            background: #f3f4f6;
+        }
+
+        .accordion-content {
+            padding: 0 1.5rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .accordion.active .accordion-content {
+            padding: 1.5rem;
+            max-height: 200px;
+        }
+
+        .accordion-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .accordion.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Hero Section */
+        #hero {
+            background: linear-gradient(135deg, #FEFFFE 0%, #F0F9F0 100%);
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero-content {
+            text-align: left;
+        }
+
+        .hero-image {
+            text-align: center;
+        }
+
+        .hero-image::after {
+            content: "🌿";
+            font-size: 15rem;
+            display: block;
+            opacity: 0.8;
+        }
+
+        /* Trust Strip */
+        #trust_strip {
+            background: var(--color-background);
+            border-bottom: 1px solid #e5e7eb;
+            padding: 40px 0;
+        }
+
+        /* Problem Mirror */
+        #problem_mirror {
+            background: #F9FAFB;
+        }
+
+        .pain-point {
+            border-left: 4px solid var(--color-error);
+            background: white;
+        }
+
+        /* Consequences */
+        #consequences {
+            background: var(--color-background);
+        }
+
+        /* False Solutions */
+        #false_solutions {
+            background: #FEF2F2;
+        }
+
+        .false-solution {
+            border-left: 4px solid var(--color-error);
+            background: white;
+        }
+
+        /* Differentiator */
+        #differentiator {
+            background: linear-gradient(135deg, #2D5A27 0%, #4A7C59 100%);
+            color: white;
+        }
+
+        .differentiator-image {
+            text-align: center;
+        }
+
+        .differentiator-image::after {
+            content: "🌱";
+            font-size: 12rem;
+            display: block;
+            opacity: 0.9;
+        }
+
+        /* Outcomes */
+        #outcomes {
+            background: var(--color-background);
+        }
+
+        .benefit {
+            border-left: 4px solid var(--color-success);
+            background: white;
+        }
+
+        /* Implementation */
+        #implementation {
+            background: #F0F9F0;
+        }
+
+        /* Social Proof */
+        #social_proof {
+            background: #F9FAFB;
+        }
+
+        /* ROI Urgency */
+        #roi_urgency {
+            background: #FEF3C7;
+        }
+
+        /* FAQ */
+        #faq {
+            background: var(--color-background);
+        }
+
+        /* Final CTA */
+        #final_cta {
+            background: linear-gradient(135deg, #2D5A27 0%, #4A7C59 100%);
+            color: white;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            :root {
+                --size-h1: 2.5rem;
+                --size-h2: 2rem;
+                --section-padding: 60px;
+            }
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .hero-content {
+                text-align: center;
+            }
+
+            .container,
+            .container-narrow {
+                padding: 0 16px;
+            }
+
+            .btn-large {
+                padding: 16px 32px;
+                font-size: 1.1rem;
+                width: 100%;
+            }
+
+            .hero-image::after {
+                font-size: 8rem;
+            }
+
+            .differentiator-image::after {
+                font-size: 8rem;
+            }
+
+            .process-number {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+
+            .stat-number {
+                font-size: 2rem;
+            }
+        }
+
+        /* Animations */
+        .stagger-child {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .stagger-child.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stagger-child:nth-child(2) { transition-delay: 0.1s; }
+        .stagger-child:nth-child(3) { transition-delay: 0.2s; }
+        .stagger-child:nth-child(4) { transition-delay: 0.3s; }
+        .stagger-child:nth-child(5) { transition-delay: 0.4s; }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section id="hero" class="section visible">
+        <div class="container">
+            <div class="grid grid-2">
+                <div class="hero-content">
+                    <h1>Transform Your Space Into a Thriving Green Paradise</h1>
+                    <p class="large-text">Finally, a foolproof system that takes you from plant killer to plant whisperer in 30 days or less</p>
+                    <a href="#final_cta" class="btn btn-primary btn-large">Get My Green Thumb System</a>
+                    <p class="small-text">Join 10,000+ successful plant parents</p>
+                </div>
+                <div class="hero-image"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <section id="trust_strip" class="section">
+        <div class="container">
+            <div class="grid grid-3">
+                <div class="stat">
+                    <div class="stat-number">94%</div>
+                    <div class="stat-label">Success rate for first-time plant parents</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">10,000+</div>
+                    <div class="stat-label">Former plant killers now thriving</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">$400+</div>
+                    <div class="stat-label">Average annual savings per customer</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Emotional Reframe -->
+    <section id="emotional_reframe" class="section">
+        <div class="container-narrow text-center">
+            <h2>Meanwhile, your friends effortlessly maintain jungle-like apartments while you can't even keep a cactus alive. You're starting to believe you just don't have a 'green thumb' - but what if that's not true?</h2>
+            <p class="large-text"><em>What if you just haven't found the right system yet?</em></p>
+        </div>
+    </section>
+
+    <!-- Problem Mirror -->
+    <section id="problem_mirror" class="section">
+        <div class="container">
+            <h2 class="text-center">Tired of Being the Grim Reaper of Houseplants?</h2>
+            <div class="grid grid-3">
+                <div class="card pain-point stagger-child">
+                    <h3>Every plant you touch seems to wither and die</h3>
+                    <p>You've tried succulents, pothos, even 'unkillable' plants, but somehow they all end up brown and crispy</p>
+                </div>
+                <div class="card pain-point stagger-child">
+                    <h3>You waste money on plants that become expensive compost</h3>
+                    <p>Each dead plant feels like throwing money in the trash, making you hesitant to try again</p>
+                </div>
+                <div class="card pain-point stagger-child">
+                    <h3>Your home lacks the vibrant, living energy you crave</h3>
+                    <p>You see gorgeous plant-filled spaces online and feel envious, wondering why you can't achieve that same natural beauty</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Consequences -->
+    <section id="consequences" class="section">
+        <div class="container-narrow text-center">
+            <h2 style="color: var(--color-error);">The Hidden Cost of Plant Failure</h2>
+            <p class="large-text">Every failed plant isn't just wasted money - it's crushing your confidence, keeping your air polluted with toxins, and leaving your space feeling lifeless and sterile. Meanwhile, stress levels stay high and your home remains a place you tolerate instead of love.</p>
+        </div>
+    </section>
+
+    <!-- False Solutions -->
+    <section id="false_solutions" class="section">
+        <div class="container">
+            <h2 class="text-center">Why Everything You've Tried Has Failed</h2>
+            <div class="grid grid-2">
+                <div class="card false-solution stagger-child">
+                    <h3>"Just buy easy plants"</h3>
+                    <p>Even "beginner-friendly" plants die without proper care systems. The problem isn't the plant - it's the lack of guidance.</p>
+                </div>
+                <div class="card false-solution stagger-child">
+                    <h3>"Water them once a week"</h3>
+                    <p>Generic advice kills plants. Each species has unique needs that change with seasons, light, and humidity.</p>
+                </div>
+                <div class="card false-solution stagger-child">
+                    <h3>"Use plant apps"</h3>
+                    <p>Apps give generic reminders but can't see your actual plant conditions or adjust for your specific environment.</p>
+                </div>
+                <div class="card false-solution stagger-child">
+                    <h3>"Ask the plant store"</h3>
+                    <p>Store advice is often sales-focused, not success-focused. They want to sell plants, not ensure your long-term success.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Differentiator -->
+    <section id="differentiator" class="section">
+        <div class="container">
+            <div class="grid grid-2">
+                <div>
+                    <h2 class="text-white">Introducing the GreenLeaf Growth Protocol</h2>
+                    <p class="large-text text-white">A science-backed, step-by-step system that eliminates plant care confusion and guarantees your success - even if you've killed every plant you've ever owned.</p>
+                </div>
+                <div class="differentiator-image"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Outcomes -->
+    <section id="outcomes" class="section">
+        <div class="container">
+            <h2 class="text-center">Transform Your Life With Living Plants</h2>
+            <div class="grid grid-2">
+                <div class="card benefit stagger-child">
+                    <h3>Never Kill Another Plant Again</h3>
+                    <p>Our foolproof care system removes all guesswork with precise watering schedules, light requirements, and feeding instructions tailored to each plant type</p>
+                </div>
+                <div class="card benefit stagger-child">
+                    <h3>Create Air-Purifying Natural Beauty</h3>
+                    <p>Transform your space with plants that remove 87% of indoor toxins while adding stunning visual appeal to every room</p>
+                </div>
+                <div class="card benefit stagger-child">
+                    <h3>Save Money on Air Purifiers and Decor</h3>
+                    <p>Replace expensive air filtration systems and artificial decorations with living plants that do the job better for less</p>
+                </div>
+                <div class="card benefit stagger-child">
+                    <h3>Reduce Stress and Boost Mental Clarity</h3>
+                    <p>Experience the proven therapeutic benefits of plant care, with clinical studies showing 23% reduction in stress hormones within 2 weeks</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Implementation -->
+    <section id="implementation" class="section">
+        <div class="container-narrow text-center">
+            <h2>Simple Implementation, Powerful Results</h2>
+            <p class="large-text">Our system works because it's designed for real people with busy lives. No complex schedules, no expensive equipment - just clear, actionable steps that fit into your existing routine.</p>
+        </div>
+    </section>
+
+    <!-- Process -->
+    <section id="process" class="section">
+        <div class="container">
+            <h2 class="text-center">How the GreenLeaf Growth Protocol Works</h2>
+            <div class="grid grid-3">
+                <div class="process-step stagger-child">
+                    <div class="process-number">1</div>
+                    <h3>Get Your Personalized Plant Plan</h3>
+                    <p>Take our 2-minute assessment to discover which plants will thrive in your specific space and lifestyle</p>
+                </div>
+                <div class="process-step stagger-child">
+                    <div class="process-number">2</div>
+                    <h3>Follow Your Simple Care Calendar</h3>
+                    <p>Receive weekly care reminders with exact instructions - no more guessing when to water or fertilize</p>
+                </div>
+                <div class="process-step stagger-child">
+                    <div class="process-number">3</div>
+                    <h3>Watch Your Green Paradise Flourish</h3>
+                    <p>Enjoy your thriving plants while breathing cleaner air and feeling the stress-reducing benefits of your new green sanctuary</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section id="social_proof" class="section">
+        <div class="container">
+            <h2 class="text-center">Join Thousands Who've Already Transformed Their Spaces</h2>
+            <div class="testimonial stagger-child">
+                <p class="testimonial-quote">"I went from killing succulents to growing 40+ thriving plants in my apartment. The system is so simple, I actually look forward to plant care time!"</p>
+                <div class="testimonial-author">Sarah M.</div>
+                <div class="testimonial-title">Marketing Manager</div>
+                <div class="testimonial-result">40+ thriving plants</div>
+            </div>
+            <div class="testimonial stagger-child">
+                <p class="testimonial-quote">"As a busy mom, I thought I'd never have time for plants. Now I spend just 10 minutes a week and my house looks like a botanical garden."</p>
+                <div class="testimonial-author">Jessica L.</div>
+                <div class="testimonial-title">Mother of 3</div>
+                <div class="testimonial-result">10 minutes weekly maintenance</div>
+            </div>
+            <div class="testimonial stagger-child">
+                <p class="testimonial-quote">"I was skeptical because I'd killed every plant I'd ever owned. Six months later, my friends ask me for plant advice!"</p>
+                <div class="testimonial-author">Mike R.</div>
+                <div class="testimonial-title">Software Engineer</div>
+                <div class="testimonial-result">Now gives plant advice</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROI Urgency -->
+    <section id="roi_urgency" class="section">
+        <div class="container-narrow text-center">
+            <h2>The Cost of Waiting Another Day</h2>
+            <p class="large-text">Every month you delay is another month of breathing polluted air, feeling stressed in your sterile space, and missing out on the confidence that comes with plant success. Our customers save an average of $400 annually on air purifiers, decorations, and failed plant purchases.</p>
+            <p style="color: var(--color-error); font-weight: bold; margin-top: 2rem;">Limited time: Includes bonus Plant Emergency Kit (valued at $47)</p>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+        <div class="container-narrow">
+            <h2 class="text-center">Your Questions Answered</h2>
+            
+            <div class="accordion">
+                <div class="accordion-header">
+                    <span>What if I've killed plants before?</span>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <p>Perfect! Our system was designed specifically for people who've struggled with plants. 94% of our customers had killed plants in the past, yet maintain thriving gardens today.</p>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="accordion-header">
+                    <span>How much time does this really take?</span>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <p>Just 10 minutes per week - less time than making your morning coffee. Our system is designed for busy people who want beautiful plants without the time commitment.</p>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="accordion-header">
+                    <span>What if my plants still die?</span>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <p>We include a 90-day Plant Life Guarantee. If any plant dies while following our system, we replace it free. Less than 2% of customers ever need this.</p>
+                </div>
+            </div>
+
+            <div class="accordion">
+                <div class="accordion-header">
+                    <span>Do I need any special equipment?</span>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <p>No expensive equipment needed. Our system works with basic household items you likely already have. We'll tell you exactly what you need.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section id="final_cta" class="section">
+        <div class="container-narrow text-center">
+            <h2 class="text-white">Ready to Finally Have the Green Thumb You've Always Wanted?</h2>
+            <p class="large-text text-white">Join 10,000+ former plant killers who now maintain thriving indoor gardens with confidence</p>
+            <a href="#" class="btn btn-secondary btn-large">Transform My Space Today</a>
+            <p class="small-text text-white" style="margin-top: 2rem;">90-Day Plant Life Guarantee: If any plant dies following our system, we'll replace it absolutely free. Less than 2% of customers ever need to use this guarantee.</p>
+        </div>
+    </section>
+
+    <script>
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    
+                    // Handle stagger animations
+                    const staggerChildren = entry.target.querySelectorAll('.stagger-child');
+                    staggerChildren.forEach((child, index) => {
+                        setTimeout(() => {
+                            child.classList.add('visible');
+                        }, index * 100);
+                    });
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Accordion functionality
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const accordion = header.parentElement;
+                const isActive = accordion.classList.contains('active');
+                
+                // Close all accordions
+                document.querySelectorAll('.accordion').forEach(acc => {
+                    acc.classList.remove('active');
+                });
+                
+                // Open clicked accordion if it wasn't active
+                if (!isActive) {
+                    accordion.classList.add('active');
+                }
+            });
+        });
+
+        // Smooth scroll for CTA buttons
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add scroll-based header background change
+        window.addEventListener('scroll', () => {
+            const scrolled = window.scrollY > 100;
+            document.body.style.setProperty('--header-bg', scrolled ? 'rgba(255, 255, 255, 0.95)' : 'transparent');
+        });
+    </script>
+</body>
+</html>

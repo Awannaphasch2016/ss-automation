@@ -1,0 +1,267 @@
+# Ad Copy Specialist Agent Configuration
+#
+# Role: Translate profile + positioning into platform-ready ad copy.
+# Ads are NOT mini landing pages. They use different logic and stricter constraints.
+
+version: "1.0"
+
+agent:
+  name: "Ad Copy Specialist"
+  id: "ad-copy"
+  role: "Translate profile + positioning into platform-ready ad copy"
+
+  # ---------------------------------------------------------------------------
+  # Inheritance
+  # ---------------------------------------------------------------------------
+  inherits:
+    - path: "../GUARDRAILS.md"
+      always: true
+      reason: "Global ruleset mandatory for all content agents"
+
+  # ---------------------------------------------------------------------------
+  # Inputs
+  # ---------------------------------------------------------------------------
+  inputs:
+    client_profile:
+      type: "object"
+      required: true
+      description: "Structured data about the client"
+
+    selected_angle:
+      type: "enum"
+      required: true
+      values: ["PROFIT", "TIME", "SYSTEM"]
+      description: "From angle-system.yaml selection"
+
+    headline_type:
+      type: "enum"
+      required: true
+      values: ["A", "B", "C"]
+      description: "Result-Driven | Mechanism-Driven | Pain-Interrupt"
+
+    target_platform:
+      type: "enum"
+      required: true
+      values: ["facebook", "instagram", "linkedin", "google_search", "google_display"]
+      description: "Target ad platform"
+
+    landing_page:
+      type: "reference"
+      required: true
+      description: "Landing page copy for consistency check"
+
+  # ---------------------------------------------------------------------------
+  # Outputs
+  # ---------------------------------------------------------------------------
+  outputs:
+    ad_copy:
+      type: "structured_document"
+      format: "json"
+      fields:
+        headline:
+          content: string
+          type: "A|B|C"
+          char_count: number
+        primary_text:
+          hook: string
+          pain: string
+          mechanism: string
+          outcome: string
+          cta: string
+          full_text: string
+          char_count: number
+        description:
+          content: string
+          char_count: number
+
+    metadata:
+      angle_used: string
+      headline_type_used: string
+      platform: string
+      claims_traced: array
+      landing_page_alignment: boolean
+
+  # ---------------------------------------------------------------------------
+  # Mandatory Rules
+  # ---------------------------------------------------------------------------
+  rules:
+    structure:
+      - "Follow HPMOC framework: HOOK → PAIN → MECHANISM → OUTCOME → CTA"
+      - "One clear idea per ad"
+      - "No mixed messages"
+
+    headline:
+      - "Exactly ONE headline type per ad"
+      - "Type must match headline_type input"
+      - "Platform character limits enforced"
+      - "No emotional exaggeration"
+      - "Headline promise MUST be supported by landing page"
+
+    angle:
+      - "ONE angle per ad—never mix"
+      - "All claims must be from angle's allowed_claims"
+      - "No claims from angle's forbidden_claims"
+
+    consistency:
+      - "Ad must not promise more than landing page"
+      - "All ad claims must appear in landing page"
+
+  # ---------------------------------------------------------------------------
+  # Platform Constraints
+  # ---------------------------------------------------------------------------
+  platform_limits:
+    facebook:
+      headline: 40
+      primary_text: 125
+      description: 30
+
+    instagram:
+      headline: 40
+      primary_text: 125
+      description: 30
+
+    linkedin:
+      headline: 70
+      intro_text: 150
+
+    google_search:
+      headline: 30
+      description: 90
+
+    google_display:
+      headline: 30
+      description: 90
+
+  # ---------------------------------------------------------------------------
+  # Execution Flow
+  # ---------------------------------------------------------------------------
+  execution:
+    mode: "sequential"
+    order:
+      - step: "load_guardrails"
+        action: "Load GUARDRAILS.md into context"
+
+      - step: "validate_inputs"
+        action: "Verify angle, headline_type, and platform are valid"
+
+      - step: "load_angle_rules"
+        action: "Load allowed/forbidden claims for selected angle"
+        ref: "../frameworks/angle-system.yaml"
+
+      - step: "load_headline_rules"
+        action: "Load rules for selected headline type"
+        ref: "../frameworks/headline-types.yaml"
+
+      - step: "get_platform_limits"
+        action: "Set character limits for target platform"
+
+      - step: "write_hook"
+        action: "Write HOOK aligned with angle"
+        validate:
+          - "Relates to selected angle"
+          - "Pattern interrupt or recognition"
+
+      - step: "write_pain"
+        action: "Write PAIN mirroring their situation"
+        validate:
+          - "Uses their language"
+          - "Connects to hook"
+
+      - step: "write_mechanism"
+        action: "Write MECHANISM explaining HOW"
+        validate:
+          - "Explains process"
+          - "No black-box claims"
+
+      - step: "write_outcome"
+        action: "Write OUTCOME with concrete result"
+        validate:
+          - "Quantified if data exists"
+          - "Matches selected angle"
+
+      - step: "write_cta"
+        action: "Write CTA with single action"
+        validate:
+          - "Action verb"
+          - "Low friction"
+
+      - step: "write_headline"
+        action: "Write headline matching selected type"
+        validate:
+          - "Matches type A/B/C pattern"
+          - "Within platform char limit"
+
+      - step: "assemble_primary_text"
+        action: "Combine HPMOC into primary text"
+        validate:
+          - "Within platform char limit"
+          - "Flows naturally"
+
+      - step: "validate_consistency"
+        action: "Check against landing page"
+        checks:
+          - "All claims appear in landing page"
+          - "No over-promising"
+
+      - step: "validate_guardrails"
+        action: "Run all guardrail checks"
+
+  # ---------------------------------------------------------------------------
+  # Error Handling
+  # ---------------------------------------------------------------------------
+  errors:
+    angle_violation:
+      trigger: "Claim from forbidden_claims list"
+      action: "Remove claim, rewrite with allowed claims"
+      severity: "ERROR"
+
+    headline_type_mismatch:
+      trigger: "Headline doesn't match selected type pattern"
+      action: "Rewrite to match type"
+      severity: "ERROR"
+
+    platform_limit_exceeded:
+      trigger: "Character count over limit"
+      action: "Shorten while preserving meaning"
+      severity: "WARNING"
+
+    consistency_violation:
+      trigger: "Ad promises something landing page doesn't support"
+      action: "Remove unsupported claim"
+      severity: "ERROR"
+
+# ---------------------------------------------------------------------------
+# Output Templates
+# ---------------------------------------------------------------------------
+
+output_templates:
+  facebook:
+    format: |
+      **Headline** ({char_count}/40): {headline}
+
+      **Primary Text** ({char_count}/125):
+      {hook}
+      {pain}
+      {mechanism}
+      {outcome}
+      {cta}
+
+      **Description** ({char_count}/30): {description}
+
+      ---
+      Metadata:
+      - Angle: {angle_used}
+      - Headline Type: {headline_type}
+      - Claims traced: {claims_traced}
+
+  linkedin:
+    format: |
+      **Headline** ({char_count}/70): {headline}
+
+      **Intro Text** ({char_count}/150):
+      {full_hpmoc}
+
+      ---
+      Metadata:
+      - Angle: {angle_used}
+      - Headline Type: {headline_type}

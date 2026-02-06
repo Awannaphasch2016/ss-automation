@@ -1,0 +1,6 @@
+{
+  "client_name": "Flowstack AI",
+  "model": "anthropic/claude-sonnet-4",
+  "tokens": 8059,
+  "html_chars": 26622
+}
