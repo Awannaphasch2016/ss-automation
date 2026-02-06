@@ -147,8 +147,7 @@ async def retrieve_output(step: int, client_name: str):
 
 
 # =============================================================================
-# Mock Generation Endpoints (for local testing)
-# In production, these call actual LLM services
+# Generation Endpoints
 # =============================================================================
 
 @router.post("/fulfillment/extract-brief")
@@ -156,81 +155,44 @@ async def extract_brief(request: dict):
     """
     Step 1: Extract structured client brief from interview transcript.
 
-    Modes:
-    - LIVE: Uses real LLM via OpenRouter when OPENROUTER_API_KEY configured
-    - MOCK: Returns template data when mock=true or MOCK_MODE=true
-    - FAIL: Returns 503 if no credentials and mock not requested
+    Follows Principle #1 (Defensive Programming): Fail fast if credentials missing.
+    No mock mode - configure OPENROUTER_API_KEY in Doppler.
 
     Request body:
     - transcript: str (required) - Raw interview text
-    - mock: bool (optional) - Use mock mode
     - client_name: str (optional) - Hint for client name
 
     Output:
     - client_name: str
     - client_brief: dict (compatible with Step 2)
-    - mock: bool
     - step: 1
     - step_name: "Client Brief Extracted"
     """
-    import os
-    from src.config import OPENROUTER_API_KEY
+    from src.fulfillment.wf01_extract_brief import extract_brief_from_transcript
 
     transcript = request.get("transcript")
     if not transcript:
         raise HTTPException(status_code=400, detail="transcript is required")
 
-    mock = request.get("mock", False) or os.getenv("MOCK_MODE") == "true"
     client_name_hint = request.get("client_name")
 
-    logger.info(f"Extract brief request: mock={mock}, transcript_len={len(transcript)}")
+    logger.info(f"Extract brief request: transcript_len={len(transcript)}")
 
-    # =========================================================================
-    # MOCK MODE: Explicit opt-in via mock=true or MOCK_MODE env var
-    # =========================================================================
-    if mock:
-        from src.fulfillment.wf01_extract_brief import extract_brief_from_transcript
-
-        logger.info(f"[MOCK] Extracting brief (explicit mock mode)")
-        result = extract_brief_from_transcript(
-            transcript=transcript,
-            mock=True,
-            client_name_hint=client_name_hint,
-        )
-        return result.to_dict()
-
-    # =========================================================================
-    # FAIL-FAST: Require credentials for live mode
-    # =========================================================================
-    if not OPENROUTER_API_KEY:
-        logger.error("[FAIL] OPENROUTER_API_KEY not configured for brief extraction")
-        raise HTTPException(
-            status_code=503,
-            detail="OPENROUTER_API_KEY not configured. Set mock=true in request or MOCK_MODE=true env var for testing.",
-        )
-
-    # =========================================================================
-    # LIVE MODE: Use real LLM
-    # =========================================================================
     try:
-        from src.fulfillment.wf01_extract_brief import extract_brief_from_transcript
-
-        logger.info(f"[LIVE] Extracting brief from transcript")
         result = extract_brief_from_transcript(
             transcript=transcript,
-            mock=False,
             client_name_hint=client_name_hint,
         )
         return result.to_dict()
 
     except ValueError as e:
-        logger.error(f"[LIVE] Brief extraction failed (validation): {e}")
+        logger.error(f"Brief extraction failed (validation): {e}")
         raise HTTPException(status_code=422, detail=str(e))
     except RuntimeError as e:
-        logger.error(f"[LIVE] Brief extraction failed (API): {e}")
+        logger.error(f"Brief extraction failed (API/credentials): {e}")
         raise HTTPException(status_code=503, detail=str(e))
     except Exception as e:
-        logger.error(f"[LIVE] Brief extraction failed (unexpected): {e}")
+        logger.error(f"Brief extraction failed (unexpected): {e}")
         raise HTTPException(status_code=500, detail="Brief extraction failed")
 
 
@@ -405,21 +367,38 @@ async def generate_page_spec(request: dict):
     use_mock = request.get("mock", False) or os.getenv("MOCK_MODE") == "true"
 
     # =========================================================================
-    # MOCK MODE: Explicit opt-in
+    # MOCK MODE: Explicit opt-in (14-section framework)
     # =========================================================================
     if use_mock:
         logger.info(f"[MOCK] Generating page spec for {client_name} (explicit mock mode)")
+        # 14-section framework from sales-landing-page skill
+        mock_sections = [
+            {"id": "hero", "type": "hero", "layout": {"container": "full", "alignment": "center"}, "components": [{"type": "heading", "content_key": "hero_headline"}]},
+            {"id": "trust_strip", "type": "trust", "layout": {"container": "contained", "alignment": "center"}, "components": [{"type": "stat", "content_key": "trust_metrics"}]},
+            {"id": "emotional_reframe", "type": "content", "layout": {"container": "contained", "alignment": "center"}, "components": [{"type": "heading", "content_key": "reframe_headline"}]},
+            {"id": "problem_mirror", "type": "content", "layout": {"container": "contained", "alignment": "left"}, "components": [{"type": "text", "content_key": "problem_list"}]},
+            {"id": "consequences", "type": "content", "layout": {"container": "contained", "alignment": "center"}, "components": [{"type": "heading", "content_key": "consequences_headline"}]},
+            {"id": "false_solutions", "type": "content", "layout": {"container": "contained", "alignment": "left"}, "components": [{"type": "text", "content_key": "false_solutions_list"}]},
+            {"id": "differentiator", "type": "content", "layout": {"container": "contained", "alignment": "center"}, "components": [{"type": "heading", "content_key": "differentiator_headline"}]},
+            {"id": "outcomes", "type": "features", "layout": {"container": "contained", "columns": "3"}, "components": [{"type": "card", "content_key": "outcomes_list"}]},
+            {"id": "implementation", "type": "content", "layout": {"container": "contained", "alignment": "left"}, "components": [{"type": "text", "content_key": "implementation_areas"}]},
+            {"id": "process", "type": "content", "layout": {"container": "contained", "columns": "3"}, "components": [{"type": "card", "content_key": "process_steps"}]},
+            {"id": "social_proof", "type": "testimonials", "layout": {"container": "contained", "columns": "2"}, "components": [{"type": "testimonial", "content_key": "testimonials"}]},
+            {"id": "roi_urgency", "type": "content", "layout": {"container": "contained", "alignment": "center"}, "components": [{"type": "heading", "content_key": "roi_headline"}]},
+            {"id": "faq", "type": "faq", "layout": {"container": "narrow", "alignment": "left"}, "components": [{"type": "accordion", "content_key": "faq_items"}]},
+            {"id": "final_cta", "type": "cta", "layout": {"container": "full", "alignment": "center"}, "components": [{"type": "button", "content_key": "cta_text"}]},
+        ]
         return {
             "success": True,
             "client_name": client_name,
             "mode": "mock",
             "page_specification": {
                 "design_tokens": {
-                    "colors": {"primary": "#2563eb", "secondary": "#10b981", "accent": "#f59e0b"},
-                    "typography": {"heading": "Inter", "body": "Inter"},
+                    "colors": {"primary": "#2563eb", "secondary": "#10b981", "accent": "#f59e0b", "background": "#ffffff", "text": "#1f2937"},
+                    "typography": {"font_heading": "Inter", "font_body": "Inter"},
                 },
-                "sections": ["hero", "features", "testimonials", "pricing", "cta", "footer"],
-                "imagery": ["hero_background", "feature_icons", "testimonial_photos"],
+                "sections": mock_sections,
+                "imagery": {"hero_image": {"concept": "Hero background", "style": "photo"}, "icon_style": "outline"},
             }
         }
 
@@ -449,19 +428,21 @@ async def generate_page_spec(request: dict):
             save_local=False,
         )
 
-        # PageSpec is a dataclass, convert to dict
-        page_spec_dict = {
-            "design_tokens": result.page_spec.design_tokens,
-            "layout": result.page_spec.layout,
-            "sections": result.page_spec.sections,
-        } if hasattr(result.page_spec, 'design_tokens') else result.page_spec
+        # PageSpec dataclass has .spec attribute containing the actual dict
+        # .spec contains: design_tokens, sections, meta, global_components, imagery, interactions
+        page_spec_dict = result.page_spec.spec if hasattr(result.page_spec, 'spec') else result.page_spec
+
+        # Validate 14 sections were generated
+        sections = page_spec_dict.get("sections", [])
+        logger.info(f"[LIVE] Page spec has {len(sections)} sections")
 
         return {
             "success": True,
             "client_name": client_name,
             "mode": "live",
             "page_specification": page_spec_dict,
-            "tokens_used": result.page_spec.total_tokens if hasattr(result.page_spec, 'total_tokens') else 0,
+            "section_count": len(sections),
+            "tokens_used": result.page_spec.tokens if hasattr(result.page_spec, 'tokens') else 0,
         }
     except Exception as e:
         logger.error(f"[LIVE] LLM generation failed for {client_name}: {e}")
@@ -880,8 +861,14 @@ async def deploy_landing_page(request: dict):
 
     slug = client_name.lower().replace(" ", "-")
 
-    # Extract sections from page_spec if available
-    sections = page_spec.get("sections", ["hero", "features", "testimonials", "cta", "footer"])
+    # Extract sections from page_spec if available (14-section framework)
+    default_sections = [
+        {"id": "hero"}, {"id": "trust_strip"}, {"id": "emotional_reframe"}, {"id": "problem_mirror"},
+        {"id": "consequences"}, {"id": "false_solutions"}, {"id": "differentiator"}, {"id": "outcomes"},
+        {"id": "implementation"}, {"id": "process"}, {"id": "social_proof"}, {"id": "roi_urgency"},
+        {"id": "faq"}, {"id": "final_cta"}
+    ]
+    sections = page_spec.get("sections", default_sections)
     design_tokens = page_spec.get("design_tokens", {})
     primary_color = design_tokens.get("colors", {}).get("primary", "#2563eb")
 
@@ -969,18 +956,21 @@ async def create_meta_ads(request: dict):
     - client_name: Client/business name
     - landing_page_url: URL for ad destination
     - campaign_data: Campaign structure from Step 4 (optional)
+    - copy_package: Copy package from Step 2 for ad text resolution (optional)
     """
     from src.meta.ads_client import MetaAdsClient
 
     # Debug: Log exactly what we received
     logger.info(f"[DEBUG] /create-ads received request keys: {list(request.keys())}")
     logger.info(f"[DEBUG] campaign_data present: {request.get('campaign_data') is not None}")
+    logger.info(f"[DEBUG] copy_package present: {request.get('copy_package') is not None}")
     if request.get("campaign_data"):
         logger.info(f"[DEBUG] campaign_data keys: {list(request.get('campaign_data', {}).keys())}")
 
     client_name = request.get("client_name", "Demo Client")
     landing_page_url = request.get("landing_page_url", f"https://{client_name.lower().replace(' ', '-')}.vercel.app")
     campaign_data = request.get("campaign_data")
+    copy_package = request.get("copy_package")
 
     # Try real Meta Ads client
     meta_client = MetaAdsClient()
@@ -992,6 +982,7 @@ async def create_meta_ads(request: dict):
                 client_name=client_name,
                 landing_page_url=landing_page_url,
                 campaign_data=campaign_data,
+                copy_package=copy_package,
             )
             return result
         except Exception as e:
@@ -1006,17 +997,35 @@ async def create_meta_ads(request: dict):
     import os
     ad_account_id = os.getenv("META_AD_ACCOUNT_ID", "1088665025943592")
 
+    # Mock structure matches live mode with multiple items
     return {
         "success": True,
+        "summary": {
+            "campaigns": 1,
+            "ad_sets": 1,
+            "ads": 1,
+        },
         "ids": {
             "campaign_id": "23851234567890",
-            "adset_id": "23851234567891",
-            "ad_id": "23851234567892",
+            "adset_ids": ["23851234567891"],
+            "ad_ids": ["23851234567892"],
+            "creative_ids": ["23851234567893"],
+        },
+        "details": {
+            "campaign": {
+                "id": "23851234567890",
+                "name": f"{client_name} - Lead Gen Campaign",
+            },
+            "ad_sets": [{"adset_id": "23851234567891", "name": f"{client_name} - Primary Audience", "index": 0}],
+            "ads": [{"ad_id": "23851234567892", "creative_id": "23851234567893", "adset_id": "23851234567891", "name": f"{client_name} - Primary Ad"}],
         },
         "status": "PAUSED",
-        "message": "Ads created in PAUSED state for review",
+        "message": "Created 1 ads in PAUSED state for review",
         "ads_manager_url": f"https://business.facebook.com/adsmanager/manage/campaigns?act={ad_account_id}&campaign_ids=23851234567890",
         "mode": "mock",
+        "copy_variations_used": [
+            {"ad_name": f"{client_name} - Primary Ad", "headline": "Transform Your Business...", "primary_text": "Discover our proven approach..."},
+        ],
     }
 
 

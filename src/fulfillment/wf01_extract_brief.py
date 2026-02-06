@@ -9,10 +9,8 @@ Output: Structured brief compatible with:
   - Step 2 FastAPI endpoint (flat fields)
   - Agency-copywriting skill (extended fields)
 
-Modes:
-  - LIVE: Uses real LLM via OpenRouter when OPENROUTER_API_KEY configured
-  - MOCK: Returns template data when mock=true or MOCK_MODE=true
-  - FAIL: Returns 503 if no credentials and mock not requested
+Follows Principle #1 (Defensive Programming): Fail fast if credentials missing.
+No mock mode - configure OPENROUTER_API_KEY in Doppler.
 """
 
 import json
@@ -102,7 +100,6 @@ Return ONLY valid JSON matching this EXACT schema:
     }},
     "differentiator": "string - key competitive advantage"
   }},
-  "mock": false,
   "step": 1,
   "step_name": "Client Brief Extracted",
   "extraction_confidence": "high|medium|low",
@@ -132,7 +129,6 @@ class BriefExtractionResult:
 
     client_name: str
     client_brief: dict
-    mock: bool
     step: int = 1
     step_name: str = "Client Brief Extracted"
     extraction_confidence: str = "medium"
@@ -146,7 +142,6 @@ class BriefExtractionResult:
         return {
             "client_name": self.client_name,
             "client_brief": self.client_brief,
-            "mock": self.mock,
             "step": self.step,
             "step_name": self.step_name,
             "extraction_confidence": self.extraction_confidence,
@@ -160,7 +155,6 @@ class BriefExtractionResult:
 
 def extract_brief_from_transcript(
     transcript: str,
-    mock: bool = False,
     client_name_hint: Optional[str] = None,
 ) -> BriefExtractionResult:
     """
@@ -168,19 +162,22 @@ def extract_brief_from_transcript(
 
     Args:
         transcript: Raw text transcript of client interview
-        mock: Whether to use mock mode (skip LLM, return sample data)
         client_name_hint: Optional hint for client name if known
 
     Returns:
         BriefExtractionResult with structured brief
 
     Raises:
+        RuntimeError: If OPENROUTER_API_KEY not configured (fail fast)
         ValueError: If LLM returns invalid JSON
         RuntimeError: If LLM API call fails
     """
-    if mock:
-        logger.info("Mock mode: returning sample brief")
-        return _get_mock_brief(client_name_hint)
+    # Fail fast: validate credentials at call time (Principle #1)
+    if not OPENROUTER_API_KEY:
+        raise RuntimeError(
+            "OPENROUTER_API_KEY not configured. "
+            "Set it in Doppler: `doppler secrets set OPENROUTER_API_KEY`"
+        )
 
     logger.info(f"Extracting brief from transcript ({len(transcript)} chars)")
 
@@ -201,7 +198,6 @@ def extract_brief_from_transcript(
     return BriefExtractionResult(
         client_name=result["client_name"],
         client_brief=result["client_brief"],
-        mock=False,
         extraction_confidence=result.get("extraction_confidence", "medium"),
         missing_fields=result.get("missing_fields", []),
         model=response.get("model", OPENROUTER_MODEL),
@@ -219,12 +215,6 @@ OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 def _call_openrouter(prompt: str) -> dict:
     """Call OpenRouter API for chat completion."""
-    if not OPENROUTER_API_KEY:
-        raise RuntimeError(
-            "OPENROUTER_API_KEY not configured. "
-            "Set it in Doppler or use mock=true for testing."
-        )
-
     headers = {
         "Authorization": f"Bearer {OPENROUTER_API_KEY}",
         "Content-Type": "application/json",
@@ -280,84 +270,3 @@ def _parse_json(content: str) -> dict:
         logger.error(f"JSON parse error: {e}")
         logger.error(f"Content (first 500 chars): {content[:500]}")
         raise ValueError(f"LLM returned invalid JSON: {e}")
-
-
-def _get_mock_brief(client_name_hint: Optional[str] = None) -> BriefExtractionResult:
-    """Return mock brief for testing."""
-    name = client_name_hint or "GreenLeaf Landscaping"
-    return BriefExtractionResult(
-        client_name=name,
-        client_brief={
-            # === Step 2 Flat Fields (for backward compatibility) ===
-            "business_name": name,
-            "industry": "Landscaping & Lawn Care",
-            "core_promise": "Transform your outdoor space into a stunning oasis with eco-friendly care",
-            "primary_persona": "Busy suburban homeowners who want beautiful yards without the hassle",
-            "pain_points": [
-                "Overgrown lawns making homes look neglected",
-                "No time for yard maintenance with busy schedules",
-                "Previous landscapers were unreliable or used harsh chemicals",
-            ],
-            "proof_points": [
-                "25+ years of experience",
-                "500+ satisfied customers",
-                "98% customer retention rate",
-            ],
-            "unique_mechanism": "Eco-Friendly Care System using organic products safe for kids and pets",
-            # === Agency-Copywriting Extended Fields ===
-            "company": {
-                "name": name,
-                "industry": "Landscaping & Lawn Care",
-                "size": "15 employees",
-                "years_in_business": 25,
-            },
-            "target_audience": {
-                "primary_persona": "Busy suburban homeowners who want beautiful yards without the hassle",
-                "demographics": "Homeowners aged 35-65, $75K-150K household income, suburban areas",
-                "psychographics": "Value curb appeal and outdoor living but lack time for maintenance",
-            },
-            "outcomes": {
-                "primary": {
-                    "metric": "lawn_transformation",
-                    "value": "Complete yard makeover",
-                    "timeframe": "within 2 weeks",
-                },
-                "secondary": [
-                    {"metric": "time_saved", "value": "10+ hours/month"},
-                    {"metric": "property_value", "value": "15% curb appeal increase"},
-                ],
-            },
-            "proof": {
-                "clients_served": 500,
-                "years_experience": 25,
-                "average_result": "98% customer satisfaction",
-                "case_studies": ["Johnson residence: complete backyard transformation"],
-                "testimonials": ["Best landscaping service we've ever used - Johnson family"],
-            },
-            "mechanism": {
-                "name": "Eco-Friendly Care System",
-                "description": "Organic lawn care that's safe for kids and pets while delivering professional results",
-                "steps": [
-                    "Free lawn assessment",
-                    "Custom treatment plan",
-                    "Regular maintenance schedule",
-                    "Seasonal adjustments",
-                ],
-            },
-            "offer": {
-                "name": "Complete Lawn Care Package",
-                "price_range": "$150-400/month",
-                "delivery": "Weekly service visits",
-                "included": [
-                    "Mowing and edging",
-                    "Fertilization",
-                    "Weed control",
-                    "Seasonal cleanup",
-                ],
-            },
-            "differentiator": "Eco-friendly organic approach vs chemical-heavy competitors",
-        },
-        mock=True,
-        extraction_confidence="high",
-        missing_fields=[],
-    )

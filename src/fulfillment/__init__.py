@@ -1,23 +1,17 @@
 """
 Fulfillment Automation Module
 
-Handles post-deal automation workflows mapped to n8n WF-0N:
-- WF-02: Onboarding Call → Structured Client Brief
+Core pipeline for WF-07 End-to-End Demo:
+- WF-01: Transcript → Structured Client Brief
 - WF-03: Client Brief → Copy & Messaging Package
-- WF-04: Copy → Page Specification
+- WF-04: Copy → Page Specification (14 sections)
 - WF-05: Everything → Campaign Structure
 - WF-06: Page Spec → Landing Page Code
 """
 
-from src.fulfillment.brief_extractor import (
-    BriefExtractor,
-    ExtractionResult,
-    generate_followup_questions,
-)
-from src.fulfillment.wf02_extract_brief import (
-    run_auto2,
-    Auto2Result,
-    emit_brief_extracted,
+from src.fulfillment.wf01_extract_brief import (
+    extract_brief_from_transcript,
+    BriefExtractionResult,
 )
 from src.fulfillment.wf03_generate_copy import (
     run_auto3,
@@ -48,13 +42,11 @@ from src.fulfillment.wf05_bootstrap_campaign import (
     CampaignStructure,
     emit_foundation_ready,
 )
-from src.fulfillment.schemas import CLIENT_BRIEF_SCHEMA, REQUIRED_BRIEF_FIELDS
 
 __all__ = [
-    # WF-02: Extract Brief
-    "run_auto2",
-    "Auto2Result",
-    "emit_brief_extracted",
+    # WF-01: Extract Brief
+    "extract_brief_from_transcript",
+    "BriefExtractionResult",
     # WF-03: Generate Copy
     "run_auto3",
     "Auto3Result",
@@ -80,11 +72,4 @@ __all__ = [
     "CampaignGenerator",
     "CampaignStructure",
     "emit_foundation_ready",
-    # Brief Extraction
-    "BriefExtractor",
-    "ExtractionResult",
-    "generate_followup_questions",
-    # Schemas
-    "CLIENT_BRIEF_SCHEMA",
-    "REQUIRED_BRIEF_FIELDS",
 ]
