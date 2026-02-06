@@ -143,6 +143,46 @@ def _load_yaml_config(config_path: Path) -> dict:
         return {}
 
 
+# Mapping of flat override keys to their nested YAML paths
+# Allows users to pass {"skip_meta_ads": True} instead of {"pipeline": {"skip_meta_ads": True}}
+_FLAT_KEY_MAPPING = {
+    "skip_meta_ads": ("pipeline", "skip_meta_ads"),
+    "service_type": ("pipeline", "service_type"),
+}
+
+
+def _normalize_overrides(overrides: dict) -> dict:
+    """
+    Normalize flat override keys to their nested YAML structure.
+
+    Transforms:
+        {"skip_meta_ads": True, "ads": {"campaigns": 2}}
+    Into:
+        {"pipeline": {"skip_meta_ads": True}, "ads": {"campaigns": 2}}
+
+    This allows callers to use flat keys for convenience while maintaining
+    compatibility with the nested YAML structure.
+    """
+    if not overrides:
+        return overrides
+
+    result = {}
+
+    for key, value in overrides.items():
+        if key in _FLAT_KEY_MAPPING:
+            # Map flat key to nested structure
+            path = _FLAT_KEY_MAPPING[key]
+            nested = result
+            for part in path[:-1]:
+                nested = nested.setdefault(part, {})
+            nested[path[-1]] = value
+        else:
+            # Keep as-is (already nested or belongs at top level)
+            result[key] = value
+
+    return result
+
+
 def _resolve_account_value(
     config_value: Optional[str],
     env_var: str,
@@ -197,9 +237,10 @@ def load_config(
     path = Path(config_path) if config_path else DEFAULT_CONFIG_PATH
     file_config = _load_yaml_config(path)
 
-    # Step 2: Merge with overrides
+    # Step 2: Normalize and merge with overrides
     if overrides:
-        file_config = _deep_merge(file_config, overrides)
+        normalized = _normalize_overrides(overrides)
+        file_config = _deep_merge(file_config, normalized)
 
     # Step 3: Extract sections with defaults
     pipeline = file_config.get("pipeline", {})
