@@ -99,3 +99,4 @@ facebook_cookies.json
 
 # Generated data and databases
 data/
+oauth_credentials.json

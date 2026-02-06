@@ -1,18 +1,25 @@
 """
 Google Drive API Client
 
-Creates folder structures in Google Drive using Service Account authentication.
+Creates folder structures in Google Drive using OAuth authentication.
 Reference: https://developers.google.com/drive/api/v3/reference
 
-Authentication: Service Account with domain-wide delegation or folder sharing
+Authentication: OAuth 2.0 with user consent (files owned by user account)
 Rate limits: 1000 queries/100 seconds per user, 10 queries/second per user
+
+Setup:
+    1. Run: python scripts/google_oauth_setup.py
+    2. Login with your Google account
+    3. Token saved to Doppler as GOOGLE_OAUTH_TOKEN
 """
 
 import json
 import logging
+import os
+from datetime import datetime
 from typing import Optional
 
-from google.oauth2 import service_account
+from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
@@ -24,63 +31,15 @@ logger = logging.getLogger(__name__)
 SCOPES = ["https://www.googleapis.com/auth/drive"]
 
 
-class MockGoogleDriveClient:
-    """
-    Mock Google Drive client for local testing when Drive API is not configured.
-
-    Returns fake folder IDs and URLs. Use for development/testing only.
-    Enables WF-07 to work without requiring Doppler secrets (P#1: Defensive Programming).
-    """
-
-    def __init__(self):
-        import uuid
-        self.parent_folder_id = f"mock_{uuid.uuid4().hex[:12]}"
-        logger.warning("Using MockGoogleDriveClient - Drive API calls will be simulated")
-
-    def _generate_mock_id(self) -> str:
-        import uuid
-        return f"mock_{uuid.uuid4().hex[:12]}"
-
-    def health_check(self) -> bool:
-        return True
-
-    def create_folder(self, name: str, parent_id: str = None) -> dict:
-        mock_id = self._generate_mock_id()
-        logger.info(f"[MOCK] Created folder: {name} ({mock_id})")
-        return {
-            "id": mock_id,
-            "name": name,
-            "webViewLink": f"https://drive.google.com/drive/folders/{mock_id}",
-        }
-
-    def list_folders(self, parent_id: str = None) -> list[dict]:
-        logger.info("[MOCK] Listing folders (empty)")
-        return []
-
-    def create_client_folder(self, client_name: str, service_type: str) -> "FolderStructure":
-        """Create mock client folder structure."""
-        from src.drive.schemas import FolderStructure
-
-        mock_id = self._generate_mock_id()
-        logger.info(f"[MOCK] Created client folder: {client_name} ({mock_id})")
-
-        return FolderStructure(
-            root_folder_id=mock_id,
-            root_folder_name=client_name,
-            url=f"https://drive.google.com/drive/folders/{mock_id}",
-            subfolders={},
-        )
-
-
 class GoogleDriveClient:
     """
     Google Drive API Client for folder management.
 
+    Uses OAuth credentials so files are owned by your Google account.
+
     Usage:
-        client = GoogleDriveClient(
-            credentials_file="/path/to/service-account.json",
-            parent_folder_id="..."
-        )
+        # Factory function handles OAuth token loading
+        client = create_drive_client()
 
         # Create client folder structure
         result = client.create_client_folder(
@@ -94,19 +53,19 @@ class GoogleDriveClient:
 
     MIME_TYPE_FOLDER = "application/vnd.google-apps.folder"
 
-    def __init__(self, credentials_file: str, parent_folder_id: str):
+    def __init__(self, credentials: Credentials, parent_folder_id: str):
         """
-        Initialize Google Drive client.
+        Initialize Google Drive client with OAuth credentials.
 
         Args:
-            credentials_file: Path to service account JSON file
+            credentials: OAuth Credentials object
             parent_folder_id: ID of parent folder where client folders will be created
                 Get from: Open folder in Drive > URL contains /folders/<ID>
         """
-        if not credentials_file:
+        if not credentials:
             raise ValueError(
-                "Google Drive credentials file path is required. "
-                "Set GOOGLE_SERVICE_CREDENTIALS_FILE in Doppler"
+                "Google OAuth credentials required. "
+                "Run: python scripts/google_oauth_setup.py"
             )
 
         if not parent_folder_id:
@@ -116,12 +75,7 @@ class GoogleDriveClient:
             )
 
         self.parent_folder_id = parent_folder_id
-
-        # Build credentials from file
-        credentials = service_account.Credentials.from_service_account_file(
-            credentials_file,
-            scopes=SCOPES,
-        )
+        self._credentials = credentials
 
         # Build Drive API service
         self._service = build("drive", "v3", credentials=credentials)
@@ -262,175 +216,85 @@ class GoogleDriveClient:
 # Factory function
 # =============================================================================
 
-def _get_credentials() -> tuple[str, bool]:
-    """
-    Get Google service account credentials from environment.
 
-    Supports two modes:
-    1. File path (GOOGLE_SERVICE_CREDENTIALS_FILE): Path to JSON file
-    2. JSON string (GOOGLE_SERVICE_ACCOUNT_JSON): Inline JSON from Doppler
+def _load_oauth_credentials() -> Credentials:
+    """
+    Load OAuth credentials from Doppler.
+
+    Reads GOOGLE_OAUTH_TOKEN from environment (set by Doppler).
+    Token is refreshed automatically by google-auth library.
 
     Returns:
-        Tuple of (credentials_source, is_json_string)
-        - If file path: (path, False)
-        - If JSON string: (json_string, True)
+        Credentials object for Google APIs
 
     Raises:
-        ValueError: If no credentials configured
+        ValueError: If GOOGLE_OAUTH_TOKEN not set or invalid
     """
-    import os
-    from pathlib import Path
+    token_json = os.environ.get("GOOGLE_OAUTH_TOKEN", "")
 
-    # Priority 1: Check for file path
-    file_path = os.environ.get("GOOGLE_SERVICE_CREDENTIALS_FILE", "")
-    if file_path:
-        path = Path(file_path)
-        if path.exists():
-            return str(path), False
-        # File specified but doesn't exist - continue to check JSON string
+    if not token_json:
+        raise ValueError(
+            "GOOGLE_OAUTH_TOKEN not configured in Doppler. "
+            "Run: python scripts/google_oauth_setup.py"
+        )
 
-    # Priority 2: Check for JSON string (Doppler style)
-    json_string = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "")
-    if json_string:
-        return json_string, True
+    try:
+        token_data = json.loads(token_json)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"GOOGLE_OAUTH_TOKEN is not valid JSON: {e}")
 
-    # Neither configured
-    raise ValueError(
-        "Google service account credentials not configured. "
-        "Set GOOGLE_SERVICE_CREDENTIALS_FILE (path) or "
-        "GOOGLE_SERVICE_ACCOUNT_JSON (JSON string) in environment."
+    # Build credentials from token data
+    credentials = Credentials(
+        token=token_data.get("token"),
+        refresh_token=token_data.get("refresh_token"),
+        token_uri=token_data.get("token_uri"),
+        client_id=token_data.get("client_id"),
+        client_secret=token_data.get("client_secret"),
+        scopes=token_data.get("scopes"),
     )
 
+    # Check if token is expired and needs refresh
+    if credentials.expired and credentials.refresh_token:
+        from google.auth.transport.requests import Request
+        logger.info("OAuth token expired, refreshing...")
+        credentials.refresh(Request())
 
-def _create_credentials_from_json_string(json_string: str):
-    """Create credentials object from JSON string."""
-    credentials = service_account.Credentials.from_service_account_info(
-        json.loads(json_string),
-        scopes=SCOPES,
-    )
     return credentials
 
 
 def create_drive_client(
-    credentials_file: str = None,
-    credentials_json: str = None,
     parent_folder_id: str = None,
-    use_mock: bool = None,
 ) -> GoogleDriveClient:
     """
-    Create Google Drive client from config or explicit parameters.
+    Create Google Drive client using OAuth credentials.
+
+    OAuth token is loaded from Doppler (GOOGLE_OAUTH_TOKEN).
+    Files created will be owned by your Google account.
 
     Args:
-        credentials_file: Optional explicit path to service account JSON
-        credentials_json: Optional JSON string for service account
-        parent_folder_id: Optional explicit folder ID (uses config if not provided)
-        use_mock: Force mock client (True), real client (False), or auto-detect (None)
+        parent_folder_id: Parent folder for client folders.
+                          Defaults to GOOGLE_DRIVE_PARENT_FOLDER_ID env var,
+                          or "root" (My Drive) if not set.
 
     Returns:
-        Configured GoogleDriveClient instance (or MockGoogleDriveClient if mock mode)
+        Configured GoogleDriveClient instance
 
-    Note:
-        Gracefully falls back to MockGoogleDriveClient when credentials
-        aren't configured. This enables WF-07 to work in local development
-        without requiring Doppler secrets for every test run (P#1: Defensive Programming).
+    Raises:
+        ValueError: If OAuth token not configured
+
+    Setup:
+        1. Run: python scripts/google_oauth_setup.py
+        2. Login with your Google account
+        3. Token is saved to Doppler automatically
     """
-    import os
+    # Load OAuth credentials (fail fast if not configured)
+    credentials = _load_oauth_credentials()
 
-    # Check for explicit mock mode
-    if use_mock is None:
-        use_mock = os.environ.get("DRIVE_USE_MOCK", "").lower() in ("true", "1", "yes")
-
-    if use_mock:
-        logger.info("Using mock Drive client (DRIVE_USE_MOCK=true)")
-        return MockGoogleDriveClient()
-
-    # Get parent folder ID from environment
+    # Get parent folder ID: explicit arg > env var > "root" (My Drive)
     if parent_folder_id is None:
-        parent_folder_id = os.environ.get("GOOGLE_DRIVE_PARENT_FOLDER_ID", "")
+        parent_folder_id = os.environ.get("GOOGLE_DRIVE_PARENT_FOLDER_ID", "root")
 
-    # If explicit credentials provided, use them
-    if credentials_file:
-        if not parent_folder_id:
-            logger.warning("GOOGLE_DRIVE_PARENT_FOLDER_ID not set, using mock client")
-            return MockGoogleDriveClient()
-        return GoogleDriveClient(
-            credentials_file=credentials_file,
-            parent_folder_id=parent_folder_id,
-        )
-
-    if credentials_json:
-        if not parent_folder_id:
-            logger.warning("GOOGLE_DRIVE_PARENT_FOLDER_ID not set, using mock client")
-            return MockGoogleDriveClient()
-        return GoogleDriveClientFromJson(
-            credentials_json=credentials_json,
-            parent_folder_id=parent_folder_id,
-        )
-
-    # Auto-detect from environment with graceful fallback
-    try:
-        creds_source, is_json = _get_credentials()
-
-        if not parent_folder_id:
-            logger.warning(
-                "Google credentials found but GOOGLE_DRIVE_PARENT_FOLDER_ID not set. "
-                "Using mock client. Set folder ID in Doppler for real Drive access."
-            )
-            return MockGoogleDriveClient()
-
-        if is_json:
-            return GoogleDriveClientFromJson(
-                credentials_json=creds_source,
-                parent_folder_id=parent_folder_id,
-            )
-        else:
-            return GoogleDriveClient(
-                credentials_file=creds_source,
-                parent_folder_id=parent_folder_id,
-            )
-    except ValueError as e:
-        # Graceful fallback: use mock when credentials not configured
-        logger.warning(
-            f"Google credentials not configured, using mock client. "
-            f"For real Drive: run with 'doppler run --'. Error: {e}"
-        )
-        return MockGoogleDriveClient()
-
-
-class GoogleDriveClientFromJson(GoogleDriveClient):
-    """
-    Google Drive client initialized from JSON string instead of file.
-
-    Used when credentials are stored in Doppler as JSON string.
-    """
-
-    def __init__(self, credentials_json: str, parent_folder_id: str):
-        """
-        Initialize from JSON string.
-
-        Args:
-            credentials_json: Service account JSON as string
-            parent_folder_id: ID of parent folder
-        """
-        if not credentials_json:
-            raise ValueError(
-                "Google Drive credentials JSON is required. "
-                "Set GOOGLE_SERVICE_ACCOUNT_JSON in Doppler"
-            )
-
-        if not parent_folder_id:
-            raise ValueError(
-                "Parent folder ID is required. "
-                "Set GOOGLE_DRIVE_PARENT_FOLDER_ID in Doppler"
-            )
-
-        self.parent_folder_id = parent_folder_id
-
-        # Build credentials from JSON string
-        credentials = service_account.Credentials.from_service_account_info(
-            json.loads(credentials_json),
-            scopes=SCOPES,
-        )
-
-        # Build Drive API service
-        self._service = build("drive", "v3", credentials=credentials)
+    return GoogleDriveClient(
+        credentials=credentials,
+        parent_folder_id=parent_folder_id,
+    )

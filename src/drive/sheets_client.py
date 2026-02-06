@@ -4,14 +4,21 @@ Google Sheets API Client
 Creates and populates deliverables spreadsheets in Google Drive.
 Reference: https://developers.google.com/sheets/api/reference/rest
 
-Authentication: Service Account with domain-wide delegation or folder sharing
+Authentication: OAuth 2.0 with user consent (spreadsheets owned by user account)
 Rate limits: 100 requests/100 seconds per user
+
+Setup:
+    1. Run: python scripts/google_oauth_setup.py
+    2. Login with your Google account
+    3. Token saved to Doppler as GOOGLE_OAUTH_TOKEN
 """
 
+import json
 import logging
+import os
 from typing import Optional
 
-from google.oauth2 import service_account
+from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
@@ -24,68 +31,15 @@ SCOPES = [
 ]
 
 
-class MockGoogleSheetsClient:
-    """
-    Mock Google Sheets client for local testing when Sheets API is not enabled.
-
-    Returns fake spreadsheet IDs and URLs. Use for development/testing only.
-    """
-
-    def __init__(self):
-        import uuid
-        self._mock_id_counter = 0
-        logger.warning("Using MockGoogleSheetsClient - Sheets API calls will be simulated")
-
-    def _generate_mock_id(self) -> str:
-        import uuid
-        return f"mock_{uuid.uuid4().hex[:12]}"
-
-    def health_check(self) -> bool:
-        return True
-
-    def create_spreadsheet(self, title: str, parent_folder_id: Optional[str] = None) -> dict:
-        mock_id = self._generate_mock_id()
-        logger.info(f"[MOCK] Created spreadsheet: {title} ({mock_id})")
-        return {
-            "spreadsheet_id": mock_id,
-            "spreadsheet_url": f"https://docs.google.com/spreadsheets/d/{mock_id}/edit",
-        }
-
-    def add_rows(self, spreadsheet_id: str, values: list[list], sheet_name: str = "Sheet1", start_row: int = 1) -> int:
-        logger.info(f"[MOCK] Added {len(values)} rows to {spreadsheet_id}")
-        return len(values)
-
-    def append_rows(self, spreadsheet_id: str, values: list[list], sheet_name: str = "Sheet1") -> int:
-        logger.info(f"[MOCK] Appended {len(values)} rows to {spreadsheet_id}")
-        return len(values)
-
-    def create_tracker(self, client_name: str, parent_folder_id: Optional[str] = None) -> dict:
-        result = self.create_spreadsheet(f"{client_name} - Progress Tracker", parent_folder_id)
-        logger.info(f"[MOCK] Created tracker for {client_name}")
-        return result
-
-    def append_tracker_row(self, spreadsheet_id: str, step: str, status: str = "In Progress",
-                          details: str = "", data_link: str = "-", timestamp: Optional[str] = None) -> dict:
-        logger.info(f"[MOCK] Appended tracker row: {step} -> {status}")
-        return {"updated_rows": 1}
-
-    def create_deliverables_sheet(self, client_name: str, parent_folder_id: str, deliverables: list[dict]) -> dict:
-        result = self.create_spreadsheet(f"{client_name} - Deliverables", parent_folder_id)
-        logger.info(f"[MOCK] Created deliverables sheet with {len(deliverables)} items")
-        return result
-
-    def init_tracker_headers(self, spreadsheet_id: str) -> dict:
-        """Initialize tracker headers (no-op in mock mode)."""
-        logger.info(f"[MOCK] Initialized headers for tracker {spreadsheet_id}")
-        return {"success": True}
-
-
 class GoogleSheetsClient:
     """
     Google Sheets API Client for spreadsheet management.
 
+    Uses OAuth credentials so spreadsheets are owned by your Google account.
+
     Usage:
-        client = GoogleSheetsClient(credentials_file="/path/to/service-account.json")
+        # Factory function handles OAuth token loading
+        client = create_sheets_client()
 
         result = client.create_deliverables_sheet(
             client_name="Acme Corp",
@@ -98,24 +52,20 @@ class GoogleSheetsClient:
         print(f"Spreadsheet: {result['spreadsheet_url']}")
     """
 
-    def __init__(self, credentials_file: str):
+    def __init__(self, credentials: Credentials):
         """
-        Initialize Google Sheets client.
+        Initialize Google Sheets client with OAuth credentials.
 
         Args:
-            credentials_file: Path to service account JSON file
+            credentials: OAuth Credentials object
         """
-        if not credentials_file:
+        if not credentials:
             raise ValueError(
-                "Google Sheets credentials file path is required. "
-                "Set GOOGLE_SERVICE_CREDENTIALS_FILE in Doppler"
+                "Google OAuth credentials required. "
+                "Run: python scripts/google_oauth_setup.py"
             )
 
-        # Build credentials from file
-        credentials = service_account.Credentials.from_service_account_file(
-            credentials_file,
-            scopes=SCOPES,
-        )
+        self._credentials = credentials
 
         # Build Sheets API service
         self._sheets_service = build("sheets", "v4", credentials=credentials)
@@ -402,112 +352,71 @@ class GoogleSheetsClient:
 # Factory function
 # =============================================================================
 
-def _get_credentials() -> tuple[str, bool]:
-    """
-    Get Google service account credentials from environment.
 
-    Supports two modes:
-    1. File path (GOOGLE_SERVICE_CREDENTIALS_FILE): Path to JSON file
-    2. JSON string (GOOGLE_SERVICE_ACCOUNT_JSON): Inline JSON from Doppler
+def _load_oauth_credentials() -> Credentials:
+    """
+    Load OAuth credentials from Doppler.
+
+    Reads GOOGLE_OAUTH_TOKEN from environment (set by Doppler).
+    Token is refreshed automatically by google-auth library.
 
     Returns:
-        Tuple of (credentials_source, is_json_string)
+        Credentials object for Google APIs
+
+    Raises:
+        ValueError: If GOOGLE_OAUTH_TOKEN not set or invalid
     """
-    import os
-    from pathlib import Path
+    token_json = os.environ.get("GOOGLE_OAUTH_TOKEN", "")
 
-    # Priority 1: Check for file path
-    file_path = os.environ.get("GOOGLE_SERVICE_CREDENTIALS_FILE", "")
-    if file_path:
-        path = Path(file_path)
-        if path.exists():
-            return str(path), False
+    if not token_json:
+        raise ValueError(
+            "GOOGLE_OAUTH_TOKEN not configured in Doppler. "
+            "Run: python scripts/google_oauth_setup.py"
+        )
 
-    # Priority 2: Check for JSON string (Doppler style)
-    json_string = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "")
-    if json_string:
-        return json_string, True
+    try:
+        token_data = json.loads(token_json)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"GOOGLE_OAUTH_TOKEN is not valid JSON: {e}")
 
-    raise ValueError(
-        "Google service account credentials not configured. "
-        "Set GOOGLE_SERVICE_CREDENTIALS_FILE (path) or "
-        "GOOGLE_SERVICE_ACCOUNT_JSON (JSON string) in environment."
+    # Build credentials from token data
+    credentials = Credentials(
+        token=token_data.get("token"),
+        refresh_token=token_data.get("refresh_token"),
+        token_uri=token_data.get("token_uri"),
+        client_id=token_data.get("client_id"),
+        client_secret=token_data.get("client_secret"),
+        scopes=token_data.get("scopes"),
     )
 
+    # Check if token is expired and needs refresh
+    if credentials.expired and credentials.refresh_token:
+        from google.auth.transport.requests import Request
+        logger.info("OAuth token expired, refreshing...")
+        credentials.refresh(Request())
 
-class GoogleSheetsClientFromJson(GoogleSheetsClient):
-    """Google Sheets client initialized from JSON string."""
-
-    def __init__(self, credentials_json: str):
-        """Initialize from JSON string."""
-        import json
-
-        if not credentials_json:
-            raise ValueError("Google Sheets credentials JSON is required.")
-
-        # Build credentials from JSON string
-        credentials = service_account.Credentials.from_service_account_info(
-            json.loads(credentials_json),
-            scopes=SCOPES,
-        )
-
-        # Build Sheets API service
-        self._sheets_service = build("sheets", "v4", credentials=credentials)
-        # Build Drive API service (for moving files)
-        self._drive_service = build("drive", "v3", credentials=credentials)
+    return credentials
 
 
-def create_sheets_client(
-    credentials_file: str = None,
-    credentials_json: str = None,
-    use_mock: bool = None,
-) -> GoogleSheetsClient:
+def create_sheets_client() -> GoogleSheetsClient:
     """
-    Create Google Sheets client from config or explicit parameters.
+    Create Google Sheets client using OAuth credentials.
 
-    Args:
-        credentials_file: Optional explicit path to service account JSON
-        credentials_json: Optional JSON string for service account
-        use_mock: Force mock client (True), real client (False), or auto-detect (None)
+    OAuth token is loaded from Doppler (GOOGLE_OAUTH_TOKEN).
+    Spreadsheets created will be owned by your Google account.
 
     Returns:
-        Configured GoogleSheetsClient instance (or MockGoogleSheetsClient if mock mode)
+        Configured GoogleSheetsClient instance
 
-    Note:
-        Gracefully falls back to MockGoogleSheetsClient when credentials
-        aren't configured. This enables WF-07 to work in local development
-        without requiring Doppler secrets for every test run (P#1: Defensive Programming).
+    Raises:
+        ValueError: If OAuth token not configured
+
+    Setup:
+        1. Run: python scripts/google_oauth_setup.py
+        2. Login with your Google account
+        3. Token is saved to Doppler automatically
     """
-    import os
+    # Load OAuth credentials (fail fast if not configured)
+    credentials = _load_oauth_credentials()
 
-    # Check for explicit mock mode
-    if use_mock is None:
-        use_mock = os.environ.get("SHEETS_USE_MOCK", "").lower() in ("true", "1", "yes")
-
-    if use_mock:
-        logger.info("Using mock Sheets client (SHEETS_USE_MOCK=true)")
-        return MockGoogleSheetsClient()
-
-    # If explicit credentials provided, use them
-    if credentials_file:
-        return GoogleSheetsClient(credentials_file=credentials_file)
-
-    if credentials_json:
-        return GoogleSheetsClientFromJson(credentials_json=credentials_json)
-
-    # Auto-detect from environment with graceful fallback
-    try:
-        creds_source, is_json = _get_credentials()
-
-        if is_json:
-            return GoogleSheetsClientFromJson(credentials_json=creds_source)
-        else:
-            return GoogleSheetsClient(credentials_file=creds_source)
-    except ValueError as e:
-        # Graceful fallback: use mock when credentials not configured
-        # This enables local development without Doppler (P#1: Defensive Programming)
-        logger.warning(
-            f"Google credentials not configured, using mock client. "
-            f"For real Sheets: run with 'doppler run --'. Error: {e}"
-        )
-        return MockGoogleSheetsClient()
+    return GoogleSheetsClient(credentials=credentials)
