@@ -32,8 +32,8 @@ def resolve_headline_id(headline_id: str, copy_package: dict) -> Optional[str]:
     """
     headlines = copy_package.get("headlines", [])
     if not headlines:
-        # Try nested location
-        meta_copy = copy_package.get("meta_ad_copy", {})
+        # Try nested locations (different key names from different sources)
+        meta_copy = copy_package.get("meta_ad_copy") or copy_package.get("ad_copy_meta", {})
         headlines = meta_copy.get("headlines", [])
 
     for headline in headlines:
@@ -57,8 +57,8 @@ def resolve_primary_text_id(pt_id: str, copy_package: dict) -> Optional[str]:
     """
     variations = copy_package.get("primary_text_variations", [])
     if not variations:
-        # Try nested location
-        meta_copy = copy_package.get("meta_ad_copy", {})
+        # Try nested locations (different key names from different sources)
+        meta_copy = copy_package.get("meta_ad_copy") or copy_package.get("ad_copy_meta", {})
         variations = meta_copy.get("primary_text_variations", [])
 
     for variation in variations:
@@ -82,8 +82,8 @@ def resolve_description_id(desc_id: str, copy_package: dict) -> Optional[str]:
     """
     descriptions = copy_package.get("descriptions", [])
     if not descriptions:
-        # Try nested location
-        meta_copy = copy_package.get("meta_ad_copy", {})
+        # Try nested locations (different key names from different sources)
+        meta_copy = copy_package.get("meta_ad_copy") or copy_package.get("ad_copy_meta", {})
         descriptions = meta_copy.get("descriptions", [])
 
     for desc in descriptions:

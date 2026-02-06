@@ -726,6 +726,20 @@ async def run_full_pipeline(
                     )
                     log_to_tracker("Step 6: Deploy Vercel", "Completed", "Production", deployment_url)
                     logger.info(f"Step 6 complete: {deployment_url}")
+
+                    # Save deployment URL to metadata.json for resume support
+                    safe_name = _safe_client_name(client_name)
+                    metadata_path = OUTPUT_DIR / "pages" / safe_name / "metadata.json"
+                    if metadata_path.exists():
+                        try:
+                            with open(metadata_path) as f:
+                                metadata = json.load(f)
+                            metadata["deployment_url"] = deployment_url
+                            with open(metadata_path, "w") as f:
+                                json.dump(metadata, f, indent=2)
+                            logger.info(f"Saved deployment URL to {metadata_path}")
+                        except Exception as e:
+                            logger.warning(f"Failed to save deployment URL: {e}")
                 else:
                     raise Exception(deploy_result.error or "Deployment failed")
 
