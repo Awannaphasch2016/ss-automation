@@ -23,6 +23,8 @@ from dataclasses import dataclass
 import requests
 from sqlalchemy.orm import Session
 
+from src.linkedin.llm_utils import strip_llm_json
+
 from src.config import OPENROUTER_API_KEY, OPENROUTER_MODEL
 from .schemas import (
     ResearchInsight,
@@ -156,7 +158,7 @@ Analyze and output JSON:
             data = response.json()
 
             summary_text = data.get("choices", [{}])[0].get("message", {}).get("content", "{}")
-            summary_data = json.loads(summary_text)
+            summary_data = json.loads(strip_llm_json(summary_text))
 
             return InterviewSummary(
                 session_id=session.id,
@@ -275,7 +277,7 @@ Guidelines:
             data = response.json()
 
             themes_text = data.get("choices", [{}])[0].get("message", {}).get("content", "{}")
-            themes_data = json.loads(themes_text)
+            themes_data = json.loads(strip_llm_json(themes_text))
 
             themes = []
             for t in themes_data.get("themes", []):
@@ -516,7 +518,7 @@ Guidelines:
             data = response.json()
 
             rec_text = data.get("choices", [{}])[0].get("message", {}).get("content", "{}")
-            rec_data = json.loads(rec_text)
+            rec_data = json.loads(strip_llm_json(rec_text))
 
             return rec_data.get("recommendations", [])
 

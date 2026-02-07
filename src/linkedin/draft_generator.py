@@ -20,6 +20,7 @@ from pydantic import BaseModel
 
 from .schemas import Draft, MessageIntent, RiskLevel
 from .safety import calculate_delay
+from .llm_utils import strip_llm_json
 
 logger = logging.getLogger(__name__)
 
@@ -149,7 +150,7 @@ class DraftGenerator:
             content = data["choices"][0]["message"]["content"]
 
             import json
-            variants_data = json.loads(content)
+            variants_data = json.loads(strip_llm_json(content))
 
             # Handle both array and object with "variants" key
             if isinstance(variants_data, dict) and "variants" in variants_data:

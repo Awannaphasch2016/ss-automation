@@ -17,6 +17,7 @@ import requests
 from sqlalchemy.orm import Session
 
 from src.config import UNIPILE_API_KEY, UNIPILE_DSN, OPENROUTER_API_KEY, OPENROUTER_MODEL
+from src.linkedin.llm_utils import strip_llm_json
 from .schemas import (
     TargetCriteria,
     InterviewSession,
@@ -476,9 +477,9 @@ Output as JSON:
         """Parse LLM scoring response."""
         import json
         try:
-            data = json.loads(json_text)
+            data = json.loads(strip_llm_json(json_text))
             return data.get("scores", [])
-        except:
+        except Exception:
             return []
 
     def _simple_score(self, contact: Contact, topic: str) -> float:

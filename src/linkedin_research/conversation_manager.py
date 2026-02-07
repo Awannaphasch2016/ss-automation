@@ -27,6 +27,7 @@ import requests
 from sqlalchemy.orm import Session
 
 from src.config import OPENROUTER_API_KEY, OPENROUTER_MODEL, UNIPILE_API_KEY, UNIPILE_DSN
+from src.linkedin.llm_utils import strip_llm_json
 from .schemas import (
     QuestionFlow,
     InterviewSession,
@@ -669,7 +670,7 @@ Analyze and output JSON:
             data = response.json()
 
             analysis_text = data.get("choices", [{}])[0].get("message", {}).get("content", "{}")
-            analysis_data = json.loads(analysis_text)
+            analysis_data = json.loads(strip_llm_json(analysis_text))
 
             return ResponseAnalysis(
                 response_type=analysis_data.get("response_type", ResponseType.ANSWER),

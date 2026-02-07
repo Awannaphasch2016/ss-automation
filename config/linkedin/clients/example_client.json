@@ -19,7 +19,7 @@
     "No risk involved",
     "Limited time offer"
   ],
-  "max_daily_conversations": 30,
+  "max_daily_conversations": 20,
   "max_hourly_messages": 18,
   "max_consecutive_messages": 3,
   "min_delay_seconds": 180,

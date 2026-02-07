@@ -18,6 +18,7 @@ import requests
 from pydantic import BaseModel, Field
 
 from .schemas import LeadStatus
+from .llm_utils import strip_llm_json
 
 logger = logging.getLogger(__name__)
 
@@ -138,7 +139,7 @@ class LeadClassifier:
             content = data["choices"][0]["message"]["content"]
 
             import json
-            result = json.loads(content)
+            result = json.loads(strip_llm_json(content))
 
             # Map string to enum
             status = LeadStatus(result["status"])

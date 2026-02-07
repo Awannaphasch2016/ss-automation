@@ -20,6 +20,7 @@ import requests
 from pydantic import BaseModel, Field
 
 from .schemas import MessageIntent
+from .llm_utils import strip_llm_json
 
 logger = logging.getLogger(__name__)
 
@@ -136,7 +137,7 @@ class IntentClassifier:
 
             # Parse JSON response
             import json
-            result = json.loads(content)
+            result = json.loads(strip_llm_json(content))
 
             intent_str = result["intent"]
             confidence = float(result["confidence"])

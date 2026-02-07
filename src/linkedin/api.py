@@ -47,6 +47,10 @@ intent_classifier = IntentClassifier()
 draft_generator = DraftGenerator()
 lead_classifier = LeadClassifier()
 config_loader = ConfigLoader(Path("./config/linkedin/clients"))
+try:
+    config_loader.load_all()
+except Exception:
+    logger.warning("Failed to load client configs at startup")
 event_emitter = EventEmitter()  # Configure webhook URL in production
 
 

@@ -16,6 +16,7 @@ from typing import Optional, List
 import requests
 
 from src.config import OPENROUTER_API_KEY, OPENROUTER_MODEL
+from src.linkedin.llm_utils import strip_llm_json
 from .schemas import (
     QuestionFlow,
     QuestionItem,
@@ -252,7 +253,7 @@ class ResearchPlanner:
     ) -> QuestionFlow:
         """Parse LLM response into QuestionFlow schema."""
         try:
-            data = json.loads(json_text)
+            data = json.loads(strip_llm_json(json_text))
         except json.JSONDecodeError as e:
             logger.error(f"Failed to parse question flow JSON: {e}")
             raise ValueError(f"Invalid JSON in LLM response: {e}")
