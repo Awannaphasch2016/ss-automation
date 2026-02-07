@@ -32,6 +32,10 @@ logger = logging.getLogger(__name__)
 # IMPORTANT: URL must NOT contain special characters like parentheses as Meta API has issues with them
 DEFAULT_AD_IMAGE_URL = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Camponotus_flavomarginatus_ant.jpg/1200px-Camponotus_flavomarginatus_ant.jpg"
 
+# Meta API age targeting limits
+META_AGE_MIN = 13
+META_AGE_MAX = 65
+
 # Known invalid image URL patterns that should trigger fallback
 INVALID_IMAGE_PATTERNS = [
     "placeholder.com",
@@ -263,6 +267,12 @@ class MetaAdsClient:
                 "age_min": 25,
                 "age_max": 65,
             }
+        else:
+            # Clamp age values to Meta API limits
+            if "age_min" in targeting:
+                targeting["age_min"] = max(META_AGE_MIN, min(META_AGE_MAX, targeting["age_min"]))
+            if "age_max" in targeting:
+                targeting["age_max"] = max(META_AGE_MIN, min(META_AGE_MAX, targeting["age_max"]))
 
         params = {
             AdSet.Field.name: name,
@@ -479,10 +489,13 @@ class MetaAdsClient:
             # Sanitize geo_locations: only keep countries (cities/regions need numeric keys)
             sanitized_geo = {"countries": geo_locations.get("countries", ["US"])}
 
+            age_min = max(META_AGE_MIN, min(META_AGE_MAX, targeting_config.get("age_min", 25)))
+            age_max = max(META_AGE_MIN, min(META_AGE_MAX, targeting_config.get("age_max", 65)))
+
             targeting = {
                 "geo_locations": sanitized_geo,
-                "age_min": targeting_config.get("age_min", 25),
-                "age_max": targeting_config.get("age_max", 65),
+                "age_min": age_min,
+                "age_max": age_max,
             }
 
             # Use billing_event, optimization_goal, bid_amount from Step 4
