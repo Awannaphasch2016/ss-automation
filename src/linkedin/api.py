@@ -208,6 +208,8 @@ async def process_linkedin_message(request: InboundMessageRequest):
             automation_status="drafts_ready"
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error processing message: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -234,6 +236,8 @@ async def classify_lead(request: LeadClassifyRequest):
             next_action=classification.next_action
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error classifying lead: {e}")
         raise HTTPException(status_code=500, detail=str(e))
