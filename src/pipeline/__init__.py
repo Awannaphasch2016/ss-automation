@@ -8,9 +8,11 @@ Provides:
 """
 
 from src.pipeline.pipeline_runner import run_full_pipeline, PipelineResult, WorkspaceInfo
+from src.pipeline.pipeline_store import PipelineStore
 
 __all__ = [
     "run_full_pipeline",
     "PipelineResult",
     "WorkspaceInfo",
+    "PipelineStore",
 ]

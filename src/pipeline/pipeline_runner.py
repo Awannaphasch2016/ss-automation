@@ -277,6 +277,7 @@ class PipelineResult:
     errors: list = field(default_factory=list)
     failed_at_step: Optional[int] = None
     total_duration_ms: int = 0
+    run_id: Optional[str] = None
 
     def to_dict(self) -> dict:
         """Convert to dictionary for API response."""
@@ -300,12 +301,29 @@ class PipelineResult:
             "errors": self.errors,
             "failed_at_step": self.failed_at_step,
             "total_duration_ms": self.total_duration_ms,
+            "run_id": self.run_id,
         }
 
 
 # =============================================================================
 # Pipeline Runner
 # =============================================================================
+
+
+def _finish_store_run(store, run_id: str, result: "PipelineResult") -> None:
+    """Safely call store.finish_run(), logging any errors."""
+    if not store:
+        return
+    try:
+        store.finish_run(
+            run_id=run_id,
+            success=result.success,
+            total_duration_ms=result.total_duration_ms,
+            error_message=result.errors[-1] if result.errors else None,
+            failed_at_step=result.failed_at_step,
+        )
+    except Exception as e:
+        logger.warning(f"Failed to finish run in store: {e}")
 
 
 async def run_full_pipeline(
@@ -373,6 +391,21 @@ async def run_full_pipeline(
         slack_notifier = PipelineSlackNotifier(SLACK_WEBHOOK_URL)
         logger.info("Slack notifications enabled")
 
+    # Initialize SQLite pipeline store
+    store = None
+    run_id = None
+    try:
+        from src.pipeline.pipeline_store import PipelineStore
+
+        store = PipelineStore()
+        run_id = store.start_run(
+            client_name=client_name or "Unknown",
+            config_summary=get_config_summary(config),
+            start_from_step=start_from_step,
+        )
+    except Exception as e:
+        logger.warning(f"Failed to initialize pipeline store: {e} (continuing without)")
+
     # Initialize result with pending artifacts
     result = PipelineResult(
         success=False,
@@ -387,6 +420,8 @@ async def run_full_pipeline(
             "meta_ads": ArtifactStatus(status="pending" if not config.skip_meta_ads else "skipped"),
         },
     )
+
+    result.run_id = run_id
 
     # Track state across steps
     tracker_spreadsheet_id: Optional[str] = None
@@ -497,10 +532,22 @@ async def run_full_pipeline(
                 client_brief = brief_result.client_brief
                 result.client_name = client_name
 
+                step_duration = int((time.time() - step_start) * 1000)
                 result.artifacts["brief"] = ArtifactStatus(
                     status="completed",
-                    duration_ms=int((time.time() - step_start) * 1000),
+                    duration_ms=step_duration,
                 )
+                if store:
+                    try:
+                        store.save_step(
+                            run_id=run_id, step=1, step_name="brief",
+                            data=client_brief,
+                            llm_model=getattr(brief_result, "model", None),
+                            llm_tokens=getattr(brief_result, "total_tokens", None),
+                            duration_ms=step_duration,
+                        )
+                    except Exception as store_err:
+                        logger.warning(f"Failed to save step 1 to store: {store_err}")
                 logger.info(f"Step 1 complete: {client_name}")
 
             except Exception as e:
@@ -508,8 +555,19 @@ async def run_full_pipeline(
                 result.artifacts["brief"] = ArtifactStatus(status="failed", error=str(e))
                 result.failed_at_step = 1
                 result.errors.append(f"Step 1 (Extract Brief) failed: {e}")
+                if store:
+                    try:
+                        store.save_step(
+                            run_id=run_id, step=1, step_name="brief",
+                            data=None, status="failed",
+                            error_message=str(e),
+                            duration_ms=int((time.time() - step_start) * 1000),
+                        )
+                    except Exception as store_err:
+                        logger.warning(f"Failed to save step 1 failure to store: {store_err}")
                 _mark_remaining_skipped(result.artifacts, "strategy")
                 result.total_duration_ms = int((time.time() - start_time) * 1000)
+                _finish_store_run(store, run_id, result)
                 return result
         else:
             logger.info(f"Step 1: Skipped (loaded from saved file)")
@@ -588,10 +646,22 @@ async def run_full_pipeline(
                 )
                 strategy_package = strategy_result.strategy.to_dict()
 
+                step_duration = int((time.time() - step_start) * 1000)
                 result.artifacts["strategy"] = ArtifactStatus(
                     status="completed",
-                    duration_ms=int((time.time() - step_start) * 1000),
+                    duration_ms=step_duration,
                 )
+                if store:
+                    try:
+                        store.save_step(
+                            run_id=run_id, step=2, step_name="strategy",
+                            data=strategy_package,
+                            llm_model=getattr(strategy_result.strategy, "model", None),
+                            llm_tokens=getattr(strategy_result.strategy, "total_tokens", None),
+                            duration_ms=step_duration,
+                        )
+                    except Exception as store_err:
+                        logger.warning(f"Failed to save step 2 to store: {store_err}")
                 log_to_tracker("Step 2: Generate Strategy", "Completed", "Strategy package generated")
                 logger.info("Step 2 complete")
 
@@ -600,9 +670,20 @@ async def run_full_pipeline(
                 result.artifacts["strategy"] = ArtifactStatus(status="failed", error=str(e))
                 result.failed_at_step = 2
                 result.errors.append(f"Step 2 (Generate Strategy) failed: {e}")
+                if store:
+                    try:
+                        store.save_step(
+                            run_id=run_id, step=2, step_name="strategy",
+                            data=None, status="failed",
+                            error_message=str(e),
+                            duration_ms=int((time.time() - step_start) * 1000),
+                        )
+                    except Exception as store_err:
+                        logger.warning(f"Failed to save step 2 failure to store: {store_err}")
                 log_to_tracker("Step 2: Generate Strategy", "Failed", str(e))
                 _mark_remaining_skipped(result.artifacts, "page_spec")
                 result.total_duration_ms = int((time.time() - start_time) * 1000)
+                _finish_store_run(store, run_id, result)
                 return result
         else:
             logger.info(f"Step 2: Skipped (loaded from saved file)")
@@ -625,11 +706,23 @@ async def run_full_pipeline(
                 )
                 page_spec = page_spec_result.page_spec.spec
 
+                step_duration = int((time.time() - step_start) * 1000)
                 sections_count = len(page_spec.get("sections", []))
                 result.artifacts["page_spec"] = ArtifactStatus(
                     status="completed",
-                    duration_ms=int((time.time() - step_start) * 1000),
+                    duration_ms=step_duration,
                 )
+                if store:
+                    try:
+                        store.save_step(
+                            run_id=run_id, step=3, step_name="page_spec",
+                            data=page_spec,
+                            llm_model=getattr(page_spec_result.page_spec, "model", None),
+                            llm_tokens=getattr(page_spec_result.page_spec, "total_tokens", None),
+                            duration_ms=step_duration,
+                        )
+                    except Exception as store_err:
+                        logger.warning(f"Failed to save step 3 to store: {store_err}")
                 log_to_tracker("Step 3: Create Page Spec", "Completed", f"{sections_count} sections")
                 logger.info(f"Step 3 complete: {sections_count} sections")
 
@@ -638,9 +731,20 @@ async def run_full_pipeline(
                 result.artifacts["page_spec"] = ArtifactStatus(status="failed", error=str(e))
                 result.failed_at_step = 3
                 result.errors.append(f"Step 3 (Create Page Spec) failed: {e}")
+                if store:
+                    try:
+                        store.save_step(
+                            run_id=run_id, step=3, step_name="page_spec",
+                            data=None, status="failed",
+                            error_message=str(e),
+                            duration_ms=int((time.time() - step_start) * 1000),
+                        )
+                    except Exception as store_err:
+                        logger.warning(f"Failed to save step 3 failure to store: {store_err}")
                 log_to_tracker("Step 3: Create Page Spec", "Failed", str(e))
                 _mark_remaining_skipped(result.artifacts, "campaigns")
                 result.total_duration_ms = int((time.time() - start_time) * 1000)
+                _finish_store_run(store, run_id, result)
                 return result
         else:
             logger.info(f"Step 3: Skipped (loaded from saved file)")
@@ -668,10 +772,22 @@ async def run_full_pipeline(
                     "tracking": campaign_result.campaigns.tracking_checklist,
                 }
 
+                step_duration = int((time.time() - step_start) * 1000)
                 result.artifacts["campaigns"] = ArtifactStatus(
                     status="completed",
-                    duration_ms=int((time.time() - step_start) * 1000),
+                    duration_ms=step_duration,
                 )
+                if store:
+                    try:
+                        store.save_step(
+                            run_id=run_id, step=4, step_name="campaigns",
+                            data=campaigns,
+                            llm_model=getattr(campaign_result.campaigns, "model", None),
+                            llm_tokens=getattr(campaign_result.campaigns, "total_tokens", None),
+                            duration_ms=step_duration,
+                        )
+                    except Exception as store_err:
+                        logger.warning(f"Failed to save step 4 to store: {store_err}")
                 log_to_tracker("Step 4: Create Campaigns", "Completed", "Meta + Google campaigns")
                 logger.info("Step 4 complete")
 
@@ -680,9 +796,20 @@ async def run_full_pipeline(
                 result.artifacts["campaigns"] = ArtifactStatus(status="failed", error=str(e))
                 result.failed_at_step = 4
                 result.errors.append(f"Step 4 (Create Campaigns) failed: {e}")
+                if store:
+                    try:
+                        store.save_step(
+                            run_id=run_id, step=4, step_name="campaigns",
+                            data=None, status="failed",
+                            error_message=str(e),
+                            duration_ms=int((time.time() - step_start) * 1000),
+                        )
+                    except Exception as store_err:
+                        logger.warning(f"Failed to save step 4 failure to store: {store_err}")
                 log_to_tracker("Step 4: Create Campaigns", "Failed", str(e))
                 _mark_remaining_skipped(result.artifacts, "landing_page")
                 result.total_duration_ms = int((time.time() - start_time) * 1000)
+                _finish_store_run(store, run_id, result)
                 return result
         else:
             logger.info(f"Step 4: Skipped (loaded from saved file)")
@@ -707,12 +834,25 @@ async def run_full_pipeline(
                 html_content = landing_result.page.html_code
                 local_path = landing_result.local_path
 
+                step_duration = int((time.time() - step_start) * 1000)
                 html_size = len(html_content)
                 result.artifacts["landing_page"] = ArtifactStatus(
                     status="completed",
                     data_link=local_path,
-                    duration_ms=int((time.time() - step_start) * 1000),
+                    duration_ms=step_duration,
                 )
+                if store:
+                    try:
+                        store.save_step(
+                            run_id=run_id, step=5, step_name="landing_page",
+                            data=html_content,
+                            content_type="text/html",
+                            llm_model=getattr(landing_result.page, "model", None),
+                            llm_tokens=getattr(landing_result.page, "total_tokens", None),
+                            duration_ms=step_duration,
+                        )
+                    except Exception as store_err:
+                        logger.warning(f"Failed to save step 5 to store: {store_err}")
                 log_to_tracker(
                     "Step 5: Generate Landing",
                     "Completed",
@@ -726,9 +866,21 @@ async def run_full_pipeline(
                 result.artifacts["landing_page"] = ArtifactStatus(status="failed", error=str(e))
                 result.failed_at_step = 5
                 result.errors.append(f"Step 5 (Generate Landing) failed: {e}")
+                if store:
+                    try:
+                        store.save_step(
+                            run_id=run_id, step=5, step_name="landing_page",
+                            data=None, status="failed",
+                            content_type="text/html",
+                            error_message=str(e),
+                            duration_ms=int((time.time() - step_start) * 1000),
+                        )
+                    except Exception as store_err:
+                        logger.warning(f"Failed to save step 5 failure to store: {store_err}")
                 log_to_tracker("Step 5: Generate Landing", "Failed", str(e))
                 _mark_remaining_skipped(result.artifacts, "vercel_deployment")
                 result.total_duration_ms = int((time.time() - start_time) * 1000)
+                _finish_store_run(store, run_id, result)
                 return result
         else:
             logger.info(f"Step 5: Skipped (loaded from saved file)")
@@ -755,11 +907,21 @@ async def run_full_pipeline(
 
                 if deploy_result.success:
                     deployment_url = deploy_result.url
+                    step_duration = int((time.time() - step_start) * 1000)
                     result.artifacts["vercel_deployment"] = ArtifactStatus(
                         status="completed",
                         data_link=deployment_url,
-                        duration_ms=int((time.time() - step_start) * 1000),
+                        duration_ms=step_duration,
                     )
+                    if store:
+                        try:
+                            store.save_step(
+                                run_id=run_id, step=6, step_name="deploy",
+                                data={"deployment_url": deployment_url},
+                                duration_ms=step_duration,
+                            )
+                        except Exception as store_err:
+                            logger.warning(f"Failed to save step 6 to store: {store_err}")
                     log_to_tracker("Step 6: Deploy Vercel", "Completed", "Production", deployment_url)
                     logger.info(f"Step 6 complete: {deployment_url}")
 
@@ -784,9 +946,20 @@ async def run_full_pipeline(
                 result.artifacts["vercel_deployment"] = ArtifactStatus(status="failed", error=str(e))
                 result.failed_at_step = 6
                 result.errors.append(f"Step 6 (Deploy Vercel) failed: {e}")
+                if store:
+                    try:
+                        store.save_step(
+                            run_id=run_id, step=6, step_name="deploy",
+                            data=None, status="failed",
+                            error_message=str(e),
+                            duration_ms=int((time.time() - step_start) * 1000),
+                        )
+                    except Exception as store_err:
+                        logger.warning(f"Failed to save step 6 failure to store: {store_err}")
                 log_to_tracker("Step 6: Deploy Vercel", "Failed", str(e))
                 _mark_remaining_skipped(result.artifacts, "meta_ads")
                 result.total_duration_ms = int((time.time() - start_time) * 1000)
+                _finish_store_run(store, run_id, result)
                 return result
         else:
             logger.info(f"Step 6: Skipped (loaded from saved file)")
@@ -826,11 +999,21 @@ async def run_full_pipeline(
                     if ads_result.get("success"):
                         ads_manager_url = ads_result.get("ads_manager_url", "")
                         ads_summary = ads_result.get("summary", {})
+                        step_duration = int((time.time() - step_start) * 1000)
                         result.artifacts["meta_ads"] = ArtifactStatus(
                             status="completed",
                             data_link=ads_manager_url,
-                            duration_ms=int((time.time() - step_start) * 1000),
+                            duration_ms=step_duration,
                         )
+                        if store:
+                            try:
+                                store.save_step(
+                                    run_id=run_id, step=7, step_name="meta_ads",
+                                    data=ads_result,
+                                    duration_ms=step_duration,
+                                )
+                            except Exception as store_err:
+                                logger.warning(f"Failed to save step 7 to store: {store_err}")
                         log_to_tracker(
                             "Step 7: Create Meta Ads",
                             "Completed",
@@ -846,6 +1029,16 @@ async def run_full_pipeline(
                 result.artifacts["meta_ads"] = ArtifactStatus(status="failed", error=str(e))
                 result.failed_at_step = 7
                 result.errors.append(f"Step 7 (Create Meta Ads) failed: {e}")
+                if store:
+                    try:
+                        store.save_step(
+                            run_id=run_id, step=7, step_name="meta_ads",
+                            data=None, status="failed",
+                            error_message=str(e),
+                            duration_ms=int((time.time() - step_start) * 1000),
+                        )
+                    except Exception as store_err:
+                        logger.warning(f"Failed to save step 7 failure to store: {store_err}")
                 log_to_tracker("Step 7: Create Meta Ads", "Failed", str(e))
                 # Don't return early - pipeline is complete except for this step
 
@@ -854,6 +1047,8 @@ async def run_full_pipeline(
         # =================================================================
         result.success = True
         result.total_duration_ms = int((time.time() - start_time) * 1000)
+
+        _finish_store_run(store, run_id, result)
 
         logger.info(
             f"Pipeline complete for {client_name} in {result.total_duration_ms}ms. "
@@ -882,6 +1077,8 @@ async def run_full_pipeline(
         result.errors.append(f"Unexpected error: {e}")
         result.total_duration_ms = int((time.time() - start_time) * 1000)
 
+        _finish_store_run(store, run_id, result)
+
         # Send failure notification
         if slack_notifier and config.notifications.slack.notify_on_fail:
             slack_notifier.notify_pipeline_complete(
@@ -891,6 +1088,13 @@ async def run_full_pipeline(
             )
 
         return result
+
+    finally:
+        if store:
+            try:
+                store.close()
+            except Exception:
+                pass
 
 
 def _mark_remaining_skipped(artifacts: dict, from_step: str):
