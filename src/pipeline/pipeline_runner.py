@@ -45,6 +45,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
+from src.config import SLACK_WEBHOOK_URL
 from src.fulfillment_config import FulfillmentConfig, load_config, get_config_summary
 
 logger = logging.getLogger(__name__)
@@ -364,6 +365,14 @@ async def run_full_pipeline(
     if start_from_step > 1:
         logger.info(f"Resuming from step {start_from_step} for client: {client_name}")
 
+    # Initialize Slack notifier if configured
+    slack_notifier = None
+    if SLACK_WEBHOOK_URL and config.notifications.slack.enabled:
+        from src.pipeline.slack_notifier import PipelineSlackNotifier
+
+        slack_notifier = PipelineSlackNotifier(SLACK_WEBHOOK_URL)
+        logger.info("Slack notifications enabled")
+
     # Initialize result with pending artifacts
     result = PipelineResult(
         success=False,
@@ -407,22 +416,48 @@ async def run_full_pipeline(
                 result.artifacts[artifact] = ArtifactStatus(status="loaded", data_link="(from saved file)")
 
     def log_to_tracker(step: str, status: str, details: str = "", data_link: str = "-"):
-        """Log step progress to tracker spreadsheet."""
+        """Log step progress to tracker spreadsheet and Slack."""
         if not tracker_spreadsheet_id:
             logger.info(f"[{step}] {status}: {details}")
-            return
-        try:
-            sheets_client.append_tracker_row(
-                spreadsheet_id=tracker_spreadsheet_id,
-                step=step,
-                status=status,
-                details=details,
-                data_link=data_link,
-            )
-        except Exception as e:
-            logger.warning(f"Failed to log to tracker: {e}")
+        else:
+            try:
+                sheets_client.append_tracker_row(
+                    spreadsheet_id=tracker_spreadsheet_id,
+                    step=step,
+                    status=status,
+                    details=details,
+                    data_link=data_link,
+                )
+            except Exception as e:
+                logger.warning(f"Failed to log to tracker: {e}")
+
+        # Send Slack notification based on config
+        if slack_notifier:
+            should_notify = False
+            if status == "In Progress" and config.notifications.slack.notify_on_start:
+                should_notify = True
+            elif status == "Completed" and config.notifications.slack.notify_on_complete:
+                should_notify = True
+            elif status == "Failed" and config.notifications.slack.notify_on_fail:
+                should_notify = True
+
+            if should_notify:
+                slack_notifier.notify(
+                    client_name=result.client_name,
+                    step=step,
+                    status=status,
+                    details=details,
+                    data_link=data_link,
+                )
 
     try:
+        # Send pipeline start notification
+        if slack_notifier and config.notifications.slack.notify_on_start:
+            slack_notifier.notify_pipeline_start(
+                client_name=client_name or "Unknown",
+                start_from_step=start_from_step,
+            )
+
         # =================================================================
         # Step 0a: Create workspace folder in Google Drive
         # =================================================================
@@ -825,6 +860,20 @@ async def run_full_pipeline(
             f"Workspace: {workspace.folder_url if workspace else 'N/A'}"
         )
 
+        # Send completion notification
+        if slack_notifier and config.notifications.slack.notify_on_complete:
+            meta_ads_url = None
+            if result.artifacts.get("meta_ads") and result.artifacts["meta_ads"].data_link:
+                meta_ads_url = result.artifacts["meta_ads"].data_link
+
+            slack_notifier.notify_pipeline_complete(
+                client_name=result.client_name,
+                success=True,
+                duration_ms=result.total_duration_ms,
+                workspace_url=workspace.folder_url if workspace else None,
+                ads_manager_url=meta_ads_url,
+            )
+
         return result
 
     except Exception as e:
@@ -832,6 +881,15 @@ async def run_full_pipeline(
         logger.error(f"Pipeline failed unexpectedly: {e}", exc_info=True)
         result.errors.append(f"Unexpected error: {e}")
         result.total_duration_ms = int((time.time() - start_time) * 1000)
+
+        # Send failure notification
+        if slack_notifier and config.notifications.slack.notify_on_fail:
+            slack_notifier.notify_pipeline_complete(
+                client_name=result.client_name,
+                success=False,
+                duration_ms=result.total_duration_ms,
+            )
+
         return result
 
 

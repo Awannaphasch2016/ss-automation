@@ -98,6 +98,23 @@ class LLMConfig:
 
 
 @dataclass
+class SlackNotificationsConfig:
+    """Slack notifications configuration."""
+
+    enabled: bool = True
+    notify_on_start: bool = True
+    notify_on_complete: bool = True
+    notify_on_fail: bool = True
+
+
+@dataclass
+class NotificationsConfig:
+    """Notifications configuration."""
+
+    slack: SlackNotificationsConfig
+
+
+@dataclass
 class FulfillmentConfig:
     """Complete fulfillment pipeline configuration."""
 
@@ -105,6 +122,7 @@ class FulfillmentConfig:
     accounts: AccountsConfig
     landing_page: LandingPageConfig
     llm: LLMConfig
+    notifications: NotificationsConfig
     service_type: str = "LEADGEN_FUNNEL"
     skip_meta_ads: bool = False
 
@@ -248,6 +266,7 @@ def load_config(
     accounts_raw = file_config.get("accounts", {})
     landing_page_raw = file_config.get("landing_page", {})
     llm_raw = file_config.get("llm", {})
+    notifications_raw = file_config.get("notifications", {})
 
     # Step 4: Build typed config objects
     ads = AdsConfig(
@@ -305,11 +324,23 @@ def load_config(
         max_retries=llm_raw.get("max_retries", 3),
     )
 
+    # Notifications config
+    slack_notifications_raw = notifications_raw.get("slack", {})
+    notifications = NotificationsConfig(
+        slack=SlackNotificationsConfig(
+            enabled=slack_notifications_raw.get("enabled", True),
+            notify_on_start=slack_notifications_raw.get("notify_on_start", True),
+            notify_on_complete=slack_notifications_raw.get("notify_on_complete", True),
+            notify_on_fail=slack_notifications_raw.get("notify_on_fail", True),
+        ),
+    )
+
     return FulfillmentConfig(
         ads=ads,
         accounts=accounts,
         landing_page=landing_page,
         llm=llm,
+        notifications=notifications,
         service_type=pipeline.get("service_type", "LEADGEN_FUNNEL"),
         skip_meta_ads=pipeline.get("skip_meta_ads", False),
     )
@@ -344,5 +375,8 @@ def get_config_summary(config: FulfillmentConfig) -> dict:
             "provider": config.llm.provider,
             "model": config.llm.model,
             "temperature": config.llm.temperature,
+        },
+        "notifications": {
+            "slack_enabled": config.notifications.slack.enabled,
         },
     }

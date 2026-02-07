@@ -83,3 +83,18 @@ llm:
 
   # Max retries on LLM failure
   max_retries: 3
+
+# --- Notifications ---
+notifications:
+  slack:
+    # Enable Slack notifications for pipeline progress
+    enabled: true
+
+    # Notify when pipeline starts
+    notify_on_start: true
+
+    # Notify when each step completes
+    notify_on_complete: true
+
+    # Notify when a step fails
+    notify_on_fail: true
