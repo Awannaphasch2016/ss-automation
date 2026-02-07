@@ -4,6 +4,7 @@
  * Style: jousefmurad.com (dark theme, gold accents)
  */
 
+import { Routes, Route } from "react-router-dom";
 import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { Sponsors } from "./components/Sponsors"; // Section 2: Trust Strip
@@ -21,9 +22,14 @@ import { Cta } from "./components/Cta"; // Sections 12 + 14: ROI/Urgency + Final
 import { Footer } from "./components/Footer";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { AvailableIndicator } from "./components/AvailableIndicator";
+import { IntakeStep } from "./components/workflow/IntakeStep";
+import { ScheduleStep } from "./components/workflow/ScheduleStep";
+import { InterviewStep } from "./components/workflow/InterviewStep";
+import { DeliverablesStep } from "./components/workflow/DeliverablesStep";
+import { Dashboard } from "./pages/Dashboard";
 import "./App.css";
 
-function App() {
+function LandingPage() {
   return (
     <>
       <Navbar />
@@ -57,6 +63,19 @@ function App() {
       <ScrollToTop />
       <AvailableIndicator />
     </>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/workflow/intake" element={<IntakeStep />} />
+      <Route path="/workflow/schedule" element={<ScheduleStep />} />
+      <Route path="/workflow/interview" element={<InterviewStep />} />
+      <Route path="/workflow/deliverables" element={<DeliverablesStep />} />
+      <Route path="/dashboard" element={<Dashboard />} />
+    </Routes>
   );
 }
 

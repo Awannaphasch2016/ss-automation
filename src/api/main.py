@@ -71,6 +71,10 @@ app.include_router(secrets_router)
 from src.pipeline.output_api import router as output_router
 app.include_router(output_router)
 
+# Dashboard API (Meta Ads performance insights)
+from src.api.dashboard_router import router as dashboard_router
+app.include_router(dashboard_router)
+
 
 # =============================================================================
 # Root endpoints
@@ -106,6 +110,10 @@ async def root():
                 "/drive/health": "GET - Check Drive/Sheets API connectivity",
                 "/drive/tracker/create": "POST - Create progress tracker spreadsheet",
                 "/drive/tracker/append": "POST - Append row to tracker",
+            },
+            "dashboard": {
+                "/dashboard/summary": "GET - Account KPIs + daily metrics",
+                "/dashboard/campaigns": "GET - Campaign performance table",
             },
             "health": {
                 "/health": "GET - Overall API health",
