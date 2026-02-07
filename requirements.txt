@@ -32,4 +32,6 @@ anthropic>=0.40.0            # Claude API for LLM responses
 fastapi>=0.115.0             # Webhook server
 uvicorn>=0.32.0              # ASGI server for FastAPI
 pydantic>=2.0.0              # Request/response validation
+SQLAlchemy>=2.0.0            # ORM for LinkedIn automation DB
+alembic>=1.13.0              # Database schema migrations
 facebook-business>=24.0.0
