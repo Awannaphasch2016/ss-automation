@@ -120,42 +120,44 @@ def resolve_campaign_copy(campaign_package: dict, copy_package: dict) -> dict:
         # Campaign package might be the meta_ads directly
         meta_ads = resolved
 
-    # Resolve ads
-    ads = meta_ads.get("ads", [])
-    for ad in ads:
-        creative = ad.get("creative", {})
-        if not creative:
-            continue
+    # Resolve ads (nested inside ad_sets in parent-child structure)
+    ad_sets = meta_ads.get("ad_sets", [])
+    for ad_set in ad_sets:
+        ads = ad_set.get("ads", [])
+        for ad in ads:
+            creative = ad.get("creative", {})
+            if not creative:
+                continue
 
-        # Resolve headline
-        headline_id = creative.get("headline_id")
-        if headline_id:
-            text = resolve_headline_id(headline_id, copy_package)
-            if text:
-                creative["headline"] = text
-                creative["_headline_id"] = headline_id  # Audit trail
-                del creative["headline_id"]
-                logger.debug(f"Resolved headline_id '{headline_id}' → '{text[:50]}...'")
+            # Resolve headline
+            headline_id = creative.get("headline_id")
+            if headline_id:
+                text = resolve_headline_id(headline_id, copy_package)
+                if text:
+                    creative["headline"] = text
+                    creative["_headline_id"] = headline_id  # Audit trail
+                    del creative["headline_id"]
+                    logger.debug(f"Resolved headline_id '{headline_id}' → '{text[:50]}...'")
 
-        # Resolve primary text
-        primary_text_id = creative.get("primary_text_id")
-        if primary_text_id:
-            text = resolve_primary_text_id(primary_text_id, copy_package)
-            if text:
-                creative["primary_text"] = text
-                creative["_primary_text_id"] = primary_text_id  # Audit trail
-                del creative["primary_text_id"]
-                logger.debug(f"Resolved primary_text_id '{primary_text_id}' → '{text[:50]}...'")
+            # Resolve primary text
+            primary_text_id = creative.get("primary_text_id")
+            if primary_text_id:
+                text = resolve_primary_text_id(primary_text_id, copy_package)
+                if text:
+                    creative["primary_text"] = text
+                    creative["_primary_text_id"] = primary_text_id  # Audit trail
+                    del creative["primary_text_id"]
+                    logger.debug(f"Resolved primary_text_id '{primary_text_id}' → '{text[:50]}...'")
 
-        # Resolve description
-        description_id = creative.get("description_id")
-        if description_id:
-            text = resolve_description_id(description_id, copy_package)
-            if text:
-                creative["description"] = text
-                creative["_description_id"] = description_id  # Audit trail
-                del creative["description_id"]
-                logger.debug(f"Resolved description_id '{description_id}' → '{text[:50]}...'")
+            # Resolve description
+            description_id = creative.get("description_id")
+            if description_id:
+                text = resolve_description_id(description_id, copy_package)
+                if text:
+                    creative["description"] = text
+                    creative["_description_id"] = description_id  # Audit trail
+                    del creative["description_id"]
+                    logger.debug(f"Resolved description_id '{description_id}' → '{text[:50]}...'")
 
     return resolved
 
@@ -183,24 +185,26 @@ def validate_copy_resolution(campaign_package: dict) -> tuple[bool, list[str]]:
     unresolved = []
 
     meta_ads = campaign_package.get("meta_ads", campaign_package)
-    ads = meta_ads.get("ads", [])
+    ad_sets = meta_ads.get("ad_sets", [])
 
-    for i, ad in enumerate(ads):
-        creative = ad.get("creative", {})
+    for i, ad_set in enumerate(ad_sets):
+        ads = ad_set.get("ads", [])
+        for j, ad in enumerate(ads):
+            creative = ad.get("creative", {})
 
-        # Check for unresolved IDs
-        if creative.get("headline_id"):
-            unresolved.append(f"ads[{i}].creative.headline_id")
-        if creative.get("primary_text_id"):
-            unresolved.append(f"ads[{i}].creative.primary_text_id")
-        if creative.get("description_id"):
-            unresolved.append(f"ads[{i}].creative.description_id")
+            # Check for unresolved IDs
+            if creative.get("headline_id"):
+                unresolved.append(f"ad_sets[{i}].ads[{j}].creative.headline_id")
+            if creative.get("primary_text_id"):
+                unresolved.append(f"ad_sets[{i}].ads[{j}].creative.primary_text_id")
+            if creative.get("description_id"):
+                unresolved.append(f"ad_sets[{i}].ads[{j}].creative.description_id")
 
-        # Check for missing required text
-        if not creative.get("headline") and not creative.get("headline_id"):
-            unresolved.append(f"ads[{i}].creative.headline (missing)")
-        if not creative.get("primary_text") and not creative.get("primary_text_id"):
-            unresolved.append(f"ads[{i}].creative.primary_text (missing)")
+            # Check for missing required text
+            if not creative.get("headline") and not creative.get("headline_id"):
+                unresolved.append(f"ad_sets[{i}].ads[{j}].creative.headline (missing)")
+            if not creative.get("primary_text") and not creative.get("primary_text_id"):
+                unresolved.append(f"ad_sets[{i}].ads[{j}].creative.primary_text (missing)")
 
     is_valid = len(unresolved) == 0
     return is_valid, unresolved

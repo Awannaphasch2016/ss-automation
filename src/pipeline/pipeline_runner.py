@@ -625,6 +625,7 @@ async def run_full_pipeline(
                     client_name=client_name,
                     strategy_package=strategy_package,
                     save_local=True,
+                    ads_per_adset=config.ads.ads_per_adset,
                 )
                 campaigns = {
                     "meta_campaigns": campaign_result.campaigns.meta_campaigns,

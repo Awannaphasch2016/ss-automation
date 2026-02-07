@@ -42,9 +42,11 @@ META_CAMPAIGN_PROMPT = """You are an expert Meta Ads strategist creating campaig
 ## Your Task
 Create a Meta Ads campaign structure using the targeting provided.
 DO NOT invent new targeting - use the audiences from the input.
+Place ads inside their parent ad_set - each ad_set contains its own ads array.
+Create exactly {ads_per_adset} ads per ad set.
 
 ## Output Format
-Return ONLY valid JSON:
+Return ONLY valid JSON. Ads are nested inside their parent ad_set:
 
 {{
   "meta_ads": {{
@@ -65,18 +67,18 @@ Return ONLY valid JSON:
           "age_min": "from targeting.audiences.primary.age_min",
           "age_max": "from targeting.audiences.primary.age_max",
           "genders": [1, 2]
-        }}
-      }}
-    ],
-    "ads": [
-      {{
-        "name": "string - ad name",
-        "creative": {{
-          "headline_id": "h_1",
-          "primary_text_id": "pt_1",
-          "description_id": "d_1",
-          "cta": "LEARN_MORE|GET_QUOTE|SIGN_UP"
-        }}
+        }},
+        "ads": [
+          {{
+            "name": "string - ad name matching this audience",
+            "creative": {{
+              "headline_id": "h_1",
+              "primary_text_id": "pt_1",
+              "description_id": "d_1",
+              "cta": "LEARN_MORE|GET_QUOTE|SIGN_UP"
+            }}
+          }}
+        ]
       }}
     ]
   }},
@@ -294,6 +296,7 @@ class CampaignGenerator:
         targeting: dict,
         ad_copy_meta: dict,
         landing_page_url: str = "",
+        ads_per_adset: int = 2,
     ) -> tuple[dict, int]:
         """Generate Meta campaign structure."""
         logger.info("Generating Meta campaign structure...")
@@ -301,6 +304,7 @@ class CampaignGenerator:
             targeting_json=json.dumps(targeting, indent=2),
             ad_copy_json=json.dumps(ad_copy_meta, indent=2),
             landing_page_url=landing_page_url or "TBD",
+            ads_per_adset=ads_per_adset,
         )
         return self._call_llm(prompt, "You are an expert Meta Ads strategist. Output ONLY valid JSON.")
 
@@ -332,13 +336,16 @@ class CampaignGenerator:
         ad_copy_meta: dict,
         ad_copy_google: dict,
         landing_page_url: str = "",
+        ads_per_adset: int = 2,
     ) -> CampaignStructure:
         """Generate complete campaign structure."""
         logger.info(f"Generating campaign structure for {client_name}")
         total_tokens = 0
 
         # Meta campaigns
-        meta, tokens = self.generate_meta_campaigns(targeting, ad_copy_meta, landing_page_url)
+        meta, tokens = self.generate_meta_campaigns(
+            targeting, ad_copy_meta, landing_page_url, ads_per_adset
+        )
         total_tokens += tokens
 
         # Google campaigns
@@ -370,6 +377,7 @@ def create_campaigns(
     strategy_package: dict,
     landing_page_url: str = "",
     save_local: bool = True,
+    ads_per_adset: int = 2,
 ) -> CampaignResult:
     """
     Create campaign structures from strategy package.
@@ -380,11 +388,12 @@ def create_campaigns(
             (must have targeting, ad_copy_meta, ad_copy_google)
         landing_page_url: Landing page URL if available
         save_local: Save campaigns locally (default True)
+        ads_per_adset: Number of ads per ad set (from fulfillment.yaml)
 
     Returns:
         CampaignResult with campaign structures
     """
-    logger.info(f"Creating campaigns for {client_name}")
+    logger.info(f"Creating campaigns for {client_name} (ads_per_adset={ads_per_adset})")
 
     # Extract components from strategy
     targeting = strategy_package.get("targeting", {})
@@ -403,6 +412,7 @@ def create_campaigns(
         ad_copy_meta=ad_copy_meta,
         ad_copy_google=ad_copy_google,
         landing_page_url=landing_page_url,
+        ads_per_adset=ads_per_adset,
     )
 
     # Sanitize targeting (remove interests that need API lookup)

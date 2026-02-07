@@ -444,14 +444,11 @@ class MetaAdsClient:
 
         campaign_config = meta_ads.get("campaign", {})
         ad_sets_config = meta_ads.get("ad_sets", [])
-        ads_config = meta_ads.get("ads", [])
 
         if not campaign_config.get("name"):
             raise ValueError("campaign.name is required from Step 4")
         if not ad_sets_config:
             raise ValueError("ad_sets is required from Step 4")
-        if not ads_config:
-            raise ValueError("ads is required from Step 4")
 
         # 1. Create Campaign with CBO (Campaign Budget Optimization)
         daily_budget_dollars = campaign_config.get("daily_budget", 50)
@@ -463,9 +460,10 @@ class MetaAdsClient:
         )
         campaign_id = campaign["campaign_id"]
 
-        # 2. Create ALL Ad Sets from Step 4
+        # 2. Create ALL Ad Sets from Step 4, with their ads (parent-child structure)
         created_adsets = []
-        adset_id_map = {}  # Map index/name to adset_id for ad assignment
+        created_ads = []
+        copy_variations_used = []
 
         for idx, adset_config in enumerate(ad_sets_config):
             if not adset_config.get("name"):
@@ -505,93 +503,73 @@ class MetaAdsClient:
                 "index": idx,
             })
 
-            # Map both index and name for flexible ad assignment
-            adset_id_map[idx] = adset_id
-            adset_id_map[adset_config["name"]] = adset_id
+            # 3. Create ads for this ad set (parent-child structure)
+            ads_in_adset = adset_config.get("ads", [])
+            for ad_idx, ad_config in enumerate(ads_in_adset):
+                creative_config = ad_config.get("creative", {})
 
-        if not created_adsets:
-            raise ValueError("No ad sets could be created. Check ad_sets configuration.")
+                # Step 4 should have resolved IDs to actual text
+                headline = creative_config.get("headline")
+                primary_text = creative_config.get("primary_text")
 
-        # Default ad set is the first one
-        default_adset_id = created_adsets[0]["adset_id"]
+                # Check for unresolved ID references
+                if creative_config.get("headline_id") and not headline:
+                    logger.warning(
+                        f"Skipping ad_sets[{idx}].ads[{ad_idx}]: headline_id='{creative_config.get('headline_id')}' "
+                        "but no resolved headline text"
+                    )
+                    continue
+                if creative_config.get("primary_text_id") and not primary_text:
+                    logger.warning(
+                        f"Skipping ad_sets[{idx}].ads[{ad_idx}]: primary_text_id='{creative_config.get('primary_text_id')}' "
+                        "but no resolved primary_text"
+                    )
+                    continue
 
-        # 3. Create ALL Ads with their Creatives
-        created_ads = []
-        copy_variations_used = []
+                # Require headline and primary_text
+                if not headline or not primary_text:
+                    logger.warning(f"Skipping ad_sets[{idx}].ads[{ad_idx}]: missing headline or primary_text")
+                    continue
 
-        for idx, ad_config in enumerate(ads_config):
-            creative_config = ad_config.get("creative", {})
+                # Validate image URL - use fallback if LLM generated a placeholder URL
+                raw_image_url = creative_config.get("image_url")
+                validated_image_url = validate_image_url(raw_image_url)
+                if validated_image_url != raw_image_url:
+                    logger.info(f"Replaced invalid image URL for ad_sets[{idx}].ads[{ad_idx}]")
 
-            # Step 4 should have resolved IDs to actual text
-            headline = creative_config.get("headline")
-            primary_text = creative_config.get("primary_text")
-
-            # Check for unresolved ID references
-            if creative_config.get("headline_id") and not headline:
-                logger.warning(
-                    f"Skipping ads[{idx}]: headline_id='{creative_config.get('headline_id')}' "
-                    "but no resolved headline text"
+                # Create creative for this ad
+                creative_name = ad_config.get("name", f"{client_name} - Ad Set {idx + 1} Ad {ad_idx + 1}")
+                creative = self.create_ad_creative(
+                    name=f"{creative_name} Creative",
+                    page_id=page_id,
+                    headline=headline,
+                    primary_text=primary_text,
+                    link_url=landing_page_url,
+                    image_url=validated_image_url,
+                    call_to_action=creative_config.get("cta", "LEARN_MORE"),
                 )
-                continue
-            if creative_config.get("primary_text_id") and not primary_text:
-                logger.warning(
-                    f"Skipping ads[{idx}]: primary_text_id='{creative_config.get('primary_text_id')}' "
-                    "but no resolved primary_text"
+                creative_id = creative["creative_id"]
+
+                # Create the ad in this ad set
+                ad_name = ad_config.get("name", f"{client_name} - Ad Set {idx + 1} Ad {ad_idx + 1}")
+                ad = self.create_ad(
+                    adset_id=adset_id,
+                    creative_id=creative_id,
+                    name=ad_name,
                 )
-                continue
 
-            # Require headline and primary_text
-            if not headline or not primary_text:
-                logger.warning(f"Skipping ads[{idx}]: missing headline or primary_text")
-                continue
+                created_ads.append({
+                    "ad_id": ad["ad_id"],
+                    "creative_id": creative_id,
+                    "adset_id": adset_id,
+                    "name": ad_name,
+                })
 
-            # Validate image URL - use fallback if LLM generated a placeholder URL
-            raw_image_url = creative_config.get("image_url")
-            validated_image_url = validate_image_url(raw_image_url)
-            if validated_image_url != raw_image_url:
-                logger.info(f"Replaced invalid image URL for ad[{idx}]")
-
-            # Create creative for this ad
-            creative_name = ad_config.get("name", f"{client_name} - Ad {idx + 1}")
-            creative = self.create_ad_creative(
-                name=f"{creative_name} Creative",
-                page_id=page_id,
-                headline=headline,
-                primary_text=primary_text,
-                link_url=landing_page_url,
-                image_url=validated_image_url,
-                call_to_action=creative_config.get("cta", "LEARN_MORE"),
-            )
-            creative_id = creative["creative_id"]
-
-            # Determine which ad set this ad belongs to
-            # Priority: ad_set_index > ad_set_name > default (first ad set)
-            target_adset_id = default_adset_id
-            if "ad_set_index" in ad_config:
-                target_adset_id = adset_id_map.get(ad_config["ad_set_index"], default_adset_id)
-            elif "ad_set_name" in ad_config:
-                target_adset_id = adset_id_map.get(ad_config["ad_set_name"], default_adset_id)
-
-            # Create the ad
-            ad_name = ad_config.get("name", f"{client_name} - Ad {idx + 1}")
-            ad = self.create_ad(
-                adset_id=target_adset_id,
-                creative_id=creative_id,
-                name=ad_name,
-            )
-
-            created_ads.append({
-                "ad_id": ad["ad_id"],
-                "creative_id": creative_id,
-                "adset_id": target_adset_id,
-                "name": ad_name,
-            })
-
-            copy_variations_used.append({
-                "ad_name": ad_name,
-                "headline": headline[:50] + "..." if len(headline) > 50 else headline,
-                "primary_text": primary_text[:50] + "..." if len(primary_text) > 50 else primary_text,
-            })
+                copy_variations_used.append({
+                    "ad_name": ad_name,
+                    "headline": headline[:50] + "..." if len(headline) > 50 else headline,
+                    "primary_text": primary_text[:50] + "..." if len(primary_text) > 50 else primary_text,
+                })
 
         if not created_ads:
             raise ValueError("No ads could be created. Check ads configuration and copy resolution.")
