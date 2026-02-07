@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import type {
   DashboardSummaryResponse,
   CampaignListResponse,
-  DatePreset,
+  DateRange,
 } from "@/types/dashboard";
 
 interface DashboardState {
@@ -12,7 +12,7 @@ interface DashboardState {
   error: string | null;
 }
 
-export function useDashboardData(datePreset: DatePreset) {
+export function useDashboardData(range: DateRange) {
   const [state, setState] = useState<DashboardState>({
     summary: null,
     campaigns: null,
@@ -23,10 +23,12 @@ export function useDashboardData(datePreset: DatePreset) {
   const fetchData = useCallback(async () => {
     setState((prev) => ({ ...prev, loading: true, error: null }));
 
+    const qs = `since=${range.since}&until=${range.until}`;
+
     try {
       const [summaryRes, campaignsRes] = await Promise.all([
-        fetch(`/dashboard/summary?date_preset=${datePreset}`),
-        fetch(`/dashboard/campaigns?date_preset=${datePreset}`),
+        fetch(`/api/dashboard/summary?${qs}`),
+        fetch(`/api/dashboard/campaigns?${qs}`),
       ]);
 
       if (!summaryRes.ok) {
@@ -51,7 +53,7 @@ export function useDashboardData(datePreset: DatePreset) {
         error: e instanceof Error ? e.message : "Failed to fetch dashboard data",
       }));
     }
-  }, [datePreset]);
+  }, [range.since, range.until]);
 
   useEffect(() => {
     fetchData();

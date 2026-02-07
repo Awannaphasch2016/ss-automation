@@ -7,18 +7,23 @@ import { SpendAreaChart } from "@/components/dashboard/SpendAreaChart";
 import { TrendLineChart } from "@/components/dashboard/TrendLineChart";
 import { CampaignTable } from "@/components/dashboard/CampaignTable";
 import { useDashboardData } from "@/hooks/useDashboardData";
-import type { DatePreset } from "@/types/dashboard";
+import type { DateRange } from "@/types/dashboard";
+
+const DEFAULT_RANGE: DateRange = {
+  since: "2025-09-01",
+  until: "2025-10-31",
+};
 
 export function Dashboard() {
-  const [datePreset, setDatePreset] = useState<DatePreset>("last_30d");
-  const { summary, campaigns, loading, error } = useDashboardData(datePreset);
+  const [dateRange, setDateRange] = useState<DateRange>(DEFAULT_RANGE);
+  const { summary, campaigns, loading, error } = useDashboardData(dateRange);
 
   return (
     <DashboardLayout>
       {/* Header row with date selector */}
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold tracking-tight">Dashboard</h2>
-        <DateRangeSelector value={datePreset} onChange={setDatePreset} />
+        <DateRangeSelector value={dateRange} onChange={setDateRange} />
       </div>
 
       {/* Loading state */}

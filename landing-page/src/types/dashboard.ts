@@ -39,4 +39,7 @@ export interface CampaignListResponse {
   campaigns: CampaignRow[];
 }
 
-export type DatePreset = "last_7d" | "last_14d" | "last_30d" | "this_month";
+export interface DateRange {
+  since: string; // YYYY-MM-DD
+  until: string; // YYYY-MM-DD
+}
