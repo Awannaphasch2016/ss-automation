@@ -1,7 +1,7 @@
 """
 Full Pipeline Runner
 
-Orchestrates all 7 fulfillment steps in sequence with:
+Orchestrates all 8 fulfillment steps in sequence with:
 - Google Drive workspace creation
 - Google Sheets progress tracking
 - Error handling with Log & Stop semantics
@@ -19,6 +19,7 @@ Data Flow:
         +-> Step 5: Generate Landing HTML (page_spec + strategy -> html)
         +-> Step 6: Deploy to Vercel (html -> deployment_url)
         +-> Step 7: Create Meta Ads (campaigns + url -> ads_manager_url)
+        +-> Step 8: Create Google Ads (campaigns + url -> google_ads_url)
         +-> Return PipelineResult
 
 Usage:
@@ -335,7 +336,7 @@ async def run_full_pipeline(
     start_from_step: int = 1,
 ) -> PipelineResult:
     """
-    Run all 7 pipeline steps with Google Drive workspace and Sheets tracking.
+    Run all 8 pipeline steps with Google Drive workspace and Sheets tracking.
 
     Supports resuming from a specific step using previously saved outputs.
 
@@ -350,7 +351,7 @@ async def run_full_pipeline(
         client_name_hint: Optional hint for client name extraction
         workspace_folder_id: Optional existing workspace folder ID (skip creation)
         config_overrides: Optional request-time configuration overrides
-        start_from_step: Step to start from (1-7). Steps before this are loaded from saved files.
+        start_from_step: Step to start from (1-8). Steps before this are loaded from saved files.
 
     Returns:
         PipelineResult with workspace URLs and artifact statuses
@@ -368,8 +369,8 @@ async def run_full_pipeline(
     start_time = time.time()
 
     # Validate inputs
-    if start_from_step < 1 or start_from_step > 7:
-        raise ValueError("start_from_step must be between 1 and 7")
+    if start_from_step < 1 or start_from_step > 8:
+        raise ValueError("start_from_step must be between 1 and 8")
 
     if start_from_step == 1 and not transcript:
         raise ValueError("transcript is required when start_from_step=1")
@@ -418,6 +419,7 @@ async def run_full_pipeline(
             "landing_page": ArtifactStatus(status="pending"),
             "vercel_deployment": ArtifactStatus(status="pending"),
             "meta_ads": ArtifactStatus(status="pending" if not config.skip_meta_ads else "skipped"),
+            "google_ads": ArtifactStatus(status="pending" if not config.skip_google_ads else "skipped"),
         },
     )
 
@@ -1043,6 +1045,94 @@ async def run_full_pipeline(
                 # Don't return early - pipeline is complete except for this step
 
         # =================================================================
+        # Step 8: Create Google Ads (optional)
+        # =================================================================
+        if config.skip_google_ads:
+            logger.info("Step 8: Skipped (skip_google_ads=true)")
+            log_to_tracker("Step 8: Create Google Ads", "Skipped", "skip_google_ads=true")
+        else:
+            step_start = time.time()
+            logger.info("Step 8: Creating Google Ads...")
+            log_to_tracker("Step 8: Create Google Ads", "In Progress", "Creating ads...")
+
+            from src.google_ads.ads_client import GoogleAdsClient
+
+            try:
+                google_ads_client = GoogleAdsClient()
+
+                if not google_ads_client.is_configured():
+                    logger.warning("Google Ads not configured, skipping")
+                    result.artifacts["google_ads"] = ArtifactStatus(
+                        status="skipped",
+                        error="Google Ads credentials not configured",
+                    )
+                    log_to_tracker("Step 8: Create Google Ads", "Skipped", "Not configured")
+                else:
+                    # Resolve Google campaign copy IDs to actual text
+                    google_campaigns_data = campaigns.get("google_campaigns", {})
+                    google_copy = strategy_package.get("ad_copy_google") or strategy_package.get("google_ad_copy")
+
+                    if google_copy and google_campaigns_data:
+                        from src.pipeline.copy_resolver import resolve_google_campaign_copy
+                        logger.info("Resolving Google campaign copy IDs to text")
+                        google_campaigns_data = resolve_google_campaign_copy(
+                            google_campaigns_data, strategy_package
+                        )
+
+                    google_ads_result = google_ads_client.create_campaign_bundle(
+                        client_name=client_name,
+                        landing_page_url=deployment_url,
+                        google_campaigns=google_campaigns_data,
+                        google_copy=google_copy,
+                    )
+
+                    if google_ads_result.get("success"):
+                        google_ads_url = google_ads_result.get("google_ads_url", "")
+                        google_ads_summary = google_ads_result.get("summary", {})
+                        step_duration = int((time.time() - step_start) * 1000)
+                        result.artifacts["google_ads"] = ArtifactStatus(
+                            status="completed",
+                            data_link=google_ads_url,
+                            duration_ms=step_duration,
+                        )
+                        if store:
+                            try:
+                                store.save_step(
+                                    run_id=run_id, step=8, step_name="google_ads",
+                                    data=google_ads_result,
+                                    duration_ms=step_duration,
+                                )
+                            except Exception as store_err:
+                                logger.warning(f"Failed to save step 8 to store: {store_err}")
+                        log_to_tracker(
+                            "Step 8: Create Google Ads",
+                            "Completed",
+                            f"{google_ads_summary.get('ads', 0)} RSAs created",
+                            google_ads_url,
+                        )
+                        logger.info(f"Step 8 complete: {google_ads_url}")
+                    else:
+                        raise Exception(google_ads_result.get("error", "Unknown error"))
+
+            except Exception as e:
+                logger.error(f"Step 8 failed: {e}")
+                result.artifacts["google_ads"] = ArtifactStatus(status="failed", error=str(e))
+                result.failed_at_step = 8
+                result.errors.append(f"Step 8 (Create Google Ads) failed: {e}")
+                if store:
+                    try:
+                        store.save_step(
+                            run_id=run_id, step=8, step_name="google_ads",
+                            data=None, status="failed",
+                            error_message=str(e),
+                            duration_ms=int((time.time() - step_start) * 1000),
+                        )
+                    except Exception as store_err:
+                        logger.warning(f"Failed to save step 8 failure to store: {store_err}")
+                log_to_tracker("Step 8: Create Google Ads", "Failed", str(e))
+                # Don't return early - pipeline is complete except for this step
+
+        # =================================================================
         # Pipeline Complete
         # =================================================================
         result.success = True
@@ -1061,12 +1151,17 @@ async def run_full_pipeline(
             if result.artifacts.get("meta_ads") and result.artifacts["meta_ads"].data_link:
                 meta_ads_url = result.artifacts["meta_ads"].data_link
 
+            google_ads_url = None
+            if result.artifacts.get("google_ads") and result.artifacts["google_ads"].data_link:
+                google_ads_url = result.artifacts["google_ads"].data_link
+
             slack_notifier.notify_pipeline_complete(
                 client_name=result.client_name,
                 success=True,
                 duration_ms=result.total_duration_ms,
                 workspace_url=workspace.folder_url if workspace else None,
                 ads_manager_url=meta_ads_url,
+                google_ads_url=google_ads_url,
             )
 
         return result
@@ -1099,7 +1194,7 @@ async def run_full_pipeline(
 
 def _mark_remaining_skipped(artifacts: dict, from_step: str):
     """Mark all artifacts from a given step onwards as skipped."""
-    steps = ["brief", "strategy", "page_spec", "campaigns", "landing_page", "vercel_deployment", "meta_ads"]
+    steps = ["brief", "strategy", "page_spec", "campaigns", "landing_page", "vercel_deployment", "meta_ads", "google_ads"]
     start_marking = False
     for step in steps:
         if step == from_step:

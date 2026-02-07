@@ -59,6 +59,13 @@ class GoogleAccountConfig:
 
 
 @dataclass
+class GoogleAdsAccountConfig:
+    """Google Ads account configuration."""
+
+    customer_id: Optional[str] = None
+
+
+@dataclass
 class VercelAccountConfig:
     """Vercel account configuration."""
 
@@ -75,7 +82,8 @@ class AccountsConfig:
     meta_business_id: Optional[str]
     meta_page_id: Optional[str]
     google_drive_folder_id: str
-    vercel_team_id: Optional[str]
+    google_ads_customer_id: Optional[str] = None
+    vercel_team_id: Optional[str] = None
     vercel_domain: str = "vercel.app"
 
 
@@ -125,6 +133,7 @@ class FulfillmentConfig:
     notifications: NotificationsConfig
     service_type: str = "LEADGEN_FUNNEL"
     skip_meta_ads: bool = False
+    skip_google_ads: bool = False
 
 
 def _deep_merge(base: dict, override: dict) -> dict:
@@ -165,6 +174,7 @@ def _load_yaml_config(config_path: Path) -> dict:
 # Allows users to pass {"skip_meta_ads": True} instead of {"pipeline": {"skip_meta_ads": True}}
 _FLAT_KEY_MAPPING = {
     "skip_meta_ads": ("pipeline", "skip_meta_ads"),
+    "skip_google_ads": ("pipeline", "skip_google_ads"),
     "service_type": ("pipeline", "service_type"),
 }
 
@@ -280,6 +290,7 @@ def load_config(
     # Resolve account values: config file > env var
     meta_accounts = accounts_raw.get("meta_ads", {})
     google_accounts = accounts_raw.get("google", {})
+    google_ads_accounts = accounts_raw.get("google_ads", {})
     vercel_accounts = accounts_raw.get("vercel", {})
 
     accounts = AccountsConfig(
@@ -303,6 +314,10 @@ def load_config(
             google_accounts.get("drive_parent_folder_id"),
             "GOOGLE_DRIVE_PARENT_FOLDER_ID",
         ),
+        google_ads_customer_id=_resolve_account_value(
+            google_ads_accounts.get("customer_id"),
+            "GOOGLE_ADS_CUSTOMER_ID",
+        ) or None,
         vercel_team_id=_resolve_account_value(
             vercel_accounts.get("team_id"),
             "VERCEL_TEAM_ID",
@@ -343,6 +358,7 @@ def load_config(
         notifications=notifications,
         service_type=pipeline.get("service_type", "LEADGEN_FUNNEL"),
         skip_meta_ads=pipeline.get("skip_meta_ads", False),
+        skip_google_ads=pipeline.get("skip_google_ads", False),
     )
 
 
@@ -356,6 +372,7 @@ def get_config_summary(config: FulfillmentConfig) -> dict:
     return {
         "service_type": config.service_type,
         "skip_meta_ads": config.skip_meta_ads,
+        "skip_google_ads": config.skip_google_ads,
         "ads": {
             "campaigns": config.ads.campaigns,
             "adsets_per_campaign": config.ads.adsets_per_campaign,
@@ -365,6 +382,7 @@ def get_config_summary(config: FulfillmentConfig) -> dict:
         },
         "accounts": {
             "meta_ads_configured": bool(config.accounts.meta_ads_account_id),
+            "google_ads_configured": bool(config.accounts.google_ads_customer_id),
             "google_drive_configured": bool(config.accounts.google_drive_folder_id),
             "vercel_configured": bool(config.accounts.vercel_team_id),
         },

@@ -251,6 +251,25 @@ VERCEL_TEAM_ID = os.environ.get('VERCEL_TEAM_ID', '')
 VERCEL_CONFIGURED = bool(VERCEL_TOKEN)
 
 # =============================================================================
+# Google Ads API
+# =============================================================================
+
+# Google Ads developer token (from Google Ads API Center)
+# Get from: Google Ads > Tools & Settings > API Center > Developer token
+GOOGLE_ADS_DEVELOPER_TOKEN = os.environ.get('GOOGLE_ADS_DEVELOPER_TOKEN', '')
+
+# Google Ads customer ID (10-digit account number, no dashes)
+# Get from: Google Ads account > top-right corner
+GOOGLE_ADS_CUSTOMER_ID = os.environ.get('GOOGLE_ADS_CUSTOMER_ID', '')
+
+# OAuth credentials reused from GOOGLE_OAUTH_TOKEN (already in Doppler)
+GOOGLE_ADS_CONFIGURED = bool(
+    GOOGLE_ADS_DEVELOPER_TOKEN
+    and GOOGLE_ADS_CUSTOMER_ID
+    and os.environ.get('GOOGLE_OAUTH_TOKEN', '')
+)
+
+# =============================================================================
 # Derived configuration
 # =============================================================================
 

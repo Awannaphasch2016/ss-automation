@@ -172,6 +172,156 @@ def _deep_copy(obj):
         return obj
 
 
+# =============================================================================
+# Google Ads Copy Resolution
+# =============================================================================
+
+# Google Ads character limits
+GOOGLE_HEADLINE_MAX_CHARS = 30
+GOOGLE_DESCRIPTION_MAX_CHARS = 90
+GOOGLE_RSA_MIN_HEADLINES = 3
+GOOGLE_RSA_MAX_HEADLINES = 15
+GOOGLE_RSA_MIN_DESCRIPTIONS = 2
+GOOGLE_RSA_MAX_DESCRIPTIONS = 4
+
+
+def resolve_google_campaign_copy(google_campaigns: dict, copy_package: dict) -> dict:
+    """
+    Resolve ID references in Google campaign structures to actual text.
+
+    Google RSAs use arrays of IDs: ["h_1", "h_15", "h_2"] -> array of resolved texts.
+    This differs from Meta which uses single headline_id per creative.
+
+    Args:
+        google_campaigns: Google campaigns structure from Step 4 (has campaigns[].ad_groups[].ads[])
+        copy_package: Strategy package with ad_copy_google containing headlines/descriptions
+
+    Returns:
+        Resolved campaigns structure with text arrays replacing ID arrays
+    """
+    if not google_campaigns:
+        return google_campaigns
+
+    resolved = _deep_copy(google_campaigns)
+
+    # Build lookup dicts from copy_package
+    google_copy = (
+        copy_package.get("ad_copy_google")
+        or copy_package.get("google_ad_copy")
+        or {}
+    )
+    headline_lookup = {h["id"]: h["text"] for h in google_copy.get("headlines", []) if h.get("id") and h.get("text")}
+    description_lookup = {d["id"]: d["text"] for d in google_copy.get("descriptions", []) if d.get("id") and d.get("text")}
+
+    if not headline_lookup:
+        logger.warning("No Google headlines found in copy_package, skipping resolution")
+        return resolved
+
+    logger.info(f"Google copy resolution: {len(headline_lookup)} headlines, {len(description_lookup)} descriptions")
+
+    campaigns = resolved.get("campaigns", [])
+    for c_idx, campaign in enumerate(campaigns):
+        ad_groups = campaign.get("ad_groups", [])
+        for ag_idx, ad_group in enumerate(ad_groups):
+            ads = ad_group.get("ads", [])
+            for ad_idx, ad in enumerate(ads):
+                path = f"campaigns[{c_idx}].ad_groups[{ag_idx}].ads[{ad_idx}]"
+
+                # Resolve headlines: ["h_1", "h_15"] -> ["Greenleaf Landscaping Austin", "Trusted Austin Experts"]
+                headline_ids = ad.get("headlines", [])
+                if headline_ids and isinstance(headline_ids[0], str):
+                    resolved_headlines = []
+                    for h_id in headline_ids:
+                        text = headline_lookup.get(h_id)
+                        if text:
+                            # Truncate if over char limit
+                            if len(text) > GOOGLE_HEADLINE_MAX_CHARS:
+                                logger.warning(f"{path}: headline '{h_id}' truncated from {len(text)} to {GOOGLE_HEADLINE_MAX_CHARS} chars")
+                                text = text[:GOOGLE_HEADLINE_MAX_CHARS]
+                            resolved_headlines.append(text)
+                        else:
+                            logger.warning(f"{path}: headline ID '{h_id}' not found in copy package")
+
+                    if resolved_headlines:
+                        ad["_headline_ids"] = headline_ids  # Audit trail
+                        ad["headlines"] = resolved_headlines
+                        logger.debug(f"{path}: resolved {len(resolved_headlines)} headlines")
+
+                # Resolve descriptions: ["d_1", "d_3"] -> ["Complete landscaping...", "Serving residential..."]
+                description_ids = ad.get("descriptions", [])
+                if description_ids and isinstance(description_ids[0], str):
+                    resolved_descriptions = []
+                    for d_id in description_ids:
+                        text = description_lookup.get(d_id)
+                        if text:
+                            if len(text) > GOOGLE_DESCRIPTION_MAX_CHARS:
+                                logger.warning(f"{path}: description '{d_id}' truncated from {len(text)} to {GOOGLE_DESCRIPTION_MAX_CHARS} chars")
+                                text = text[:GOOGLE_DESCRIPTION_MAX_CHARS]
+                            resolved_descriptions.append(text)
+                        else:
+                            logger.warning(f"{path}: description ID '{d_id}' not found in copy package")
+
+                    if resolved_descriptions:
+                        ad["_description_ids"] = description_ids  # Audit trail
+                        ad["descriptions"] = resolved_descriptions
+                        logger.debug(f"{path}: resolved {len(resolved_descriptions)} descriptions")
+
+    return resolved
+
+
+def validate_google_copy_resolution(google_campaigns: dict) -> tuple[bool, list[str]]:
+    """
+    Validate that Google campaign copy has been resolved and meets RSA requirements.
+
+    Args:
+        google_campaigns: Resolved Google campaigns structure
+
+    Returns:
+        (is_valid, list of issues)
+    """
+    issues = []
+
+    campaigns = google_campaigns.get("campaigns", [])
+    for c_idx, campaign in enumerate(campaigns):
+        ad_groups = campaign.get("ad_groups", [])
+        for ag_idx, ad_group in enumerate(ad_groups):
+            ads = ad_group.get("ads", [])
+            for ad_idx, ad in enumerate(ads):
+                path = f"campaigns[{c_idx}].ad_groups[{ag_idx}].ads[{ad_idx}]"
+
+                headlines = ad.get("headlines", [])
+                descriptions = ad.get("descriptions", [])
+
+                # Check if still unresolved IDs
+                if headlines and isinstance(headlines[0], str) and headlines[0].startswith(("h_", "H_")):
+                    issues.append(f"{path}: headlines still contain unresolved IDs")
+                    continue
+
+                # Check RSA headline count (3-15)
+                if len(headlines) < GOOGLE_RSA_MIN_HEADLINES:
+                    issues.append(f"{path}: only {len(headlines)} headlines (min {GOOGLE_RSA_MIN_HEADLINES})")
+                if len(headlines) > GOOGLE_RSA_MAX_HEADLINES:
+                    issues.append(f"{path}: {len(headlines)} headlines (max {GOOGLE_RSA_MAX_HEADLINES})")
+
+                # Check RSA description count (2-4)
+                if len(descriptions) < GOOGLE_RSA_MIN_DESCRIPTIONS:
+                    issues.append(f"{path}: only {len(descriptions)} descriptions (min {GOOGLE_RSA_MIN_DESCRIPTIONS})")
+                if len(descriptions) > GOOGLE_RSA_MAX_DESCRIPTIONS:
+                    issues.append(f"{path}: {len(descriptions)} descriptions (max {GOOGLE_RSA_MAX_DESCRIPTIONS})")
+
+                # Check character limits
+                for i, h in enumerate(headlines):
+                    if isinstance(h, str) and len(h) > GOOGLE_HEADLINE_MAX_CHARS:
+                        issues.append(f"{path}.headlines[{i}]: {len(h)} chars (max {GOOGLE_HEADLINE_MAX_CHARS})")
+
+                for i, d in enumerate(descriptions):
+                    if isinstance(d, str) and len(d) > GOOGLE_DESCRIPTION_MAX_CHARS:
+                        issues.append(f"{path}.descriptions[{i}]: {len(d)} chars (max {GOOGLE_DESCRIPTION_MAX_CHARS})")
+
+    is_valid = len(issues) == 0
+    return is_valid, issues
+
+
 def validate_copy_resolution(campaign_package: dict) -> tuple[bool, list[str]]:
     """
     Validate that all ID references have been resolved.

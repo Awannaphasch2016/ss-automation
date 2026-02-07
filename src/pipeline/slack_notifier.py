@@ -122,6 +122,7 @@ class PipelineSlackNotifier:
         duration_ms: int,
         workspace_url: Optional[str] = None,
         ads_manager_url: Optional[str] = None,
+        google_ads_url: Optional[str] = None,
     ) -> bool:
         """
         Send pipeline completion summary.
@@ -132,6 +133,7 @@ class PipelineSlackNotifier:
             duration_ms: Total duration in milliseconds.
             workspace_url: Optional Google Drive workspace URL.
             ads_manager_url: Optional Meta Ads Manager URL.
+            google_ads_url: Optional Google Ads URL.
 
         Returns:
             True if sent successfully, False otherwise.
@@ -146,6 +148,8 @@ class PipelineSlackNotifier:
             text += f"\n\u2022 <{workspace_url}|Drive Workspace>"
         if ads_manager_url:
             text += f"\n\u2022 <{ads_manager_url}|Meta Ads Manager>"
+        if google_ads_url:
+            text += f"\n\u2022 <{google_ads_url}|Google Ads>"
 
         payload = {"text": text}
 

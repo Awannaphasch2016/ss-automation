@@ -26,10 +26,11 @@ except ImportError:
     subprocess.check_call([sys.executable, "-m", "pip", "install", "google-auth-oauthlib"])
     from google_auth_oauthlib.flow import InstalledAppFlow
 
-# Scopes needed for Drive and Sheets
+# Scopes needed for Drive, Sheets, and Google Ads
 SCOPES = [
     "https://www.googleapis.com/auth/drive",
     "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/adwords",
 ]
 
 # Path to OAuth credentials file
