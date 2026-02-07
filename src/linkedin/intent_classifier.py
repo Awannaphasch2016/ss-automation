@@ -62,11 +62,11 @@ Previous conversation context:
 {context}
 
 Respond with JSON only:
-{
+{{
   "intent": "interested_open" | "interested_busy" | "clarification" | "not_interested" | "unknown",
   "confidence": 0.0-1.0,
   "reasoning": "Brief explanation of why you chose this intent"
-}"""
+}}"""
 
 
 class IntentClassifier:
