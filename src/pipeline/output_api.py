@@ -13,14 +13,15 @@ Architecture:
 - Google Sheets tracking for progress visibility
 
 Endpoints:
-- POST /output/run-pipeline - Run complete 7-step pipeline
+- POST /output/run-pipeline - Run complete 8-step pipeline
 - POST /output/fulfillment/extract-brief - Step 1
 - POST /output/generate/copy - Step 2
 - POST /output/generate/page-spec - Step 3
 - POST /output/generate/campaigns - Step 4
 - POST /output/generate/landing-page - Step 5
 - POST /output/deploy/landing-page - Step 6
-- POST /output/create-ads - Step 7
+- POST /output/create-ads - Step 7 (Meta Ads)
+- POST /output/create-google-ads - Step 8 (Google Ads from SQLite)
 - POST /output/store - Store step output
 - GET /output/step/{step}/{client_name} - Retrieve step output
 """
@@ -1030,6 +1031,153 @@ async def create_meta_ads(request: dict):
             {"ad_name": f"{client_name} - Primary Ad", "headline": "Transform Your Business...", "primary_text": "Discover our proven approach..."},
         ],
     }
+
+
+@router.post("/create-google-ads")
+async def create_google_ads(request: dict):
+    """
+    Create Google Ads from saved pipeline data in SQLite (Step 8).
+
+    Reads campaign structures (Step 4) and strategy copy (Step 2) from
+    the SQLite pipeline store, resolves copy IDs, and pushes to Google Ads API.
+
+    Required Doppler secrets:
+    - GOOGLE_OAUTH_TOKEN (existing)
+    - GOOGLE_ADS_DEVELOPER_TOKEN
+    - GOOGLE_ADS_CUSTOMER_ID
+
+    Request body:
+    - run_id: str (optional) - Pipeline run ID to load data from
+    - client_name: str (optional) - Client name to find latest completed run
+    - landing_page_url: str (optional) - Override deployment URL from Step 6
+
+    Either run_id or client_name is required. If both provided, run_id takes priority.
+
+    Output:
+    - success: bool
+    - summary: {campaigns, ad_groups, keywords, ads}
+    - google_ads_url: str
+    - source: {run_id, client_name, steps_loaded}
+    """
+    from src.google_ads.ads_client import GoogleAdsClient
+    from src.pipeline.pipeline_store import PipelineStore
+
+    run_id = request.get("run_id")
+    client_name = request.get("client_name")
+    landing_page_url_override = request.get("landing_page_url")
+
+    if not run_id and not client_name:
+        raise HTTPException(
+            status_code=400,
+            detail="Either run_id or client_name is required",
+        )
+
+    # Load data from SQLite
+    store = PipelineStore()
+    try:
+        # Resolve run_id from client_name if needed
+        if not run_id:
+            run_id = store.get_latest_completed_run(client_name)
+            if not run_id:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"No completed pipeline run found for client '{client_name}'",
+                )
+            logger.info(f"Found latest completed run for {client_name}: {run_id}")
+
+        # Load required steps from SQLite
+        step2 = store.load_step(run_id, 2)  # strategy
+        step4 = store.load_step(run_id, 4)  # campaigns
+        step6 = store.load_step(run_id, 6)  # deploy (for URL)
+
+        # Get client name from run record
+        run_info = store.get_latest_run(client_name) if client_name else None
+        if not run_info:
+            rows = store.list_runs(limit=100)
+            run_info = next((r for r in rows if r["run_id"] == run_id), None)
+
+        resolved_client_name = run_info["client_name"] if run_info else client_name or "Unknown"
+
+    finally:
+        store.close()
+
+    # Validate required data exists
+    if not step4 or not step4.get("output_data"):
+        raise HTTPException(
+            status_code=404,
+            detail=f"Step 4 (campaigns) not found in run {run_id}. Cannot create Google Ads without campaign data.",
+        )
+
+    campaigns_data = step4["output_data"]
+    strategy_data = step2["output_data"] if step2 and step2.get("output_data") else {}
+
+    # Extract google_campaigns from Step 4 output
+    google_campaigns = campaigns_data.get("google_campaigns", {})
+    if not google_campaigns:
+        raise HTTPException(
+            status_code=422,
+            detail=f"No google_campaigns found in Step 4 output for run {run_id}",
+        )
+
+    # Resolve deployment URL: override > Step 6 > fallback
+    deployment_url = landing_page_url_override
+    if not deployment_url and step6 and step6.get("output_data"):
+        deploy_data = step6["output_data"]
+        if isinstance(deploy_data, dict):
+            deployment_url = deploy_data.get("deployment_url")
+    if not deployment_url:
+        raise HTTPException(
+            status_code=422,
+            detail="No landing_page_url provided and no deployment URL found in Step 6. "
+            "Pass landing_page_url in request body.",
+        )
+
+    # Resolve Google copy IDs to actual text
+    google_copy = strategy_data.get("ad_copy_google") or strategy_data.get("google_ad_copy")
+    if google_copy and google_campaigns:
+        from src.pipeline.copy_resolver import resolve_google_campaign_copy
+        logger.info(f"Resolving Google campaign copy IDs from SQLite strategy data")
+        google_campaigns = resolve_google_campaign_copy(google_campaigns, strategy_data)
+
+    # Create Google Ads
+    google_ads_client = GoogleAdsClient()
+
+    if not google_ads_client.is_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="Google Ads credentials not configured. "
+            "Set GOOGLE_ADS_DEVELOPER_TOKEN, GOOGLE_ADS_CUSTOMER_ID, and GOOGLE_OAUTH_TOKEN in Doppler.",
+        )
+
+    try:
+        logger.info(f"[LIVE] Creating Google Ads for {resolved_client_name} from run {run_id}")
+        result = google_ads_client.create_campaign_bundle(
+            client_name=resolved_client_name,
+            landing_page_url=deployment_url,
+            google_campaigns=google_campaigns,
+            google_copy=google_copy,
+        )
+
+        # Add source metadata
+        result["source"] = {
+            "run_id": run_id,
+            "client_name": resolved_client_name,
+            "steps_loaded": {
+                "strategy": bool(step2 and step2.get("output_data")),
+                "campaigns": True,
+                "deployment": bool(step6 and step6.get("output_data")),
+            },
+            "landing_page_url": deployment_url,
+        }
+
+        return result
+
+    except Exception as e:
+        logger.error(f"[LIVE] Google Ads creation failed for {resolved_client_name}: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Google Ads creation failed: {str(e)}",
+        )
 
 
 @router.post("/mock-slack")

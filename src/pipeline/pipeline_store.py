@@ -33,6 +33,7 @@ STEP_NAMES = {
     5: "landing_page",
     6: "deploy",
     7: "meta_ads",
+    8: "google_ads",
 }
 
 _SCHEMA_SQL = """
