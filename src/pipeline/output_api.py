@@ -330,22 +330,22 @@ async def generate_copy(request: dict):
 
         # Map run_auto3 output to API contract
         # Preserve full ad copy objects for downstream steps (headlines, descriptions, combinations)
-        meta_ad_copy = result.copy_package.ad_copy_meta or {}
+        meta_ad_copy = result.strategy.ad_copy_meta or {}
         return {
             "success": True,
             "client_name": client_name,
             "mode": "live",
             "copy_package": {
-                "messaging_foundation": result.copy_package.messaging_foundation,
-                "landing_page_copy": result.copy_package.landing_page_copy,
+                "messaging_foundation": result.strategy.messaging_foundation,
+                "landing_page_copy": result.strategy.landing_page_copy,
                 # Full Meta ad copy (headlines, descriptions, combinations)
                 "meta_ad_copy": meta_ad_copy,
                 # Full Google ad copy (headlines, descriptions, extensions)
-                "google_ad_copy": result.copy_package.ad_copy_google or {},
+                "google_ad_copy": result.strategy.ad_copy_google or {},
                 # Backward compatibility: keep meta_ad_variations for existing n8n workflows
                 "meta_ad_variations": meta_ad_copy.get("primary_text_variations", []),
             },
-            "tokens_used": result.copy_package.total_tokens,
+            "tokens_used": result.strategy.total_tokens,
         }
     except Exception as e:
         logger.error(f"[LIVE] LLM generation failed for {client_name}: {e}")
@@ -516,8 +516,8 @@ async def generate_campaigns(request: dict):
             logger.info(f"[LIVE] Generating campaign structures for {client_name}")
             # run_auto5 expects: client_name, brief, ad_copy_meta, ad_copy_google
             # Prefer meta_ad_copy (full structure) over meta_ad_variations (list only)
-            ad_copy_meta = copy_package.get("meta_ad_copy", copy_package.get("meta_ad_variations", {}))
-            ad_copy_google = copy_package.get("google_ad_copy", {})
+            ad_copy_meta = copy_package.get("meta_ad_copy", copy_package.get("ad_copy_meta", copy_package.get("meta_ad_variations", {})))
+            ad_copy_google = copy_package.get("google_ad_copy", copy_package.get("ad_copy_google", {}))
             image_urls = request.get("image_urls", [])
             result = run_auto5(
                 client_name=client_name,
@@ -538,11 +538,11 @@ async def generate_campaigns(request: dict):
                 "mode": "live",
                 "generated_at": datetime.now().isoformat(),
                 "campaign_package": {
-                    "meta_ads": result.campaign_structure.meta_campaigns if hasattr(result.campaign_structure, 'meta_campaigns') else {},
-                    "google_ads": result.campaign_structure.google_campaigns if hasattr(result.campaign_structure, 'google_campaigns') else {},
-                    "tracking": result.campaign_structure.tracking_checklist if hasattr(result.campaign_structure, 'tracking_checklist') else {},
+                    "meta_ads": result.campaigns.meta_campaigns if hasattr(result.campaigns, 'meta_campaigns') else {},
+                    "google_ads": result.campaigns.google_campaigns if hasattr(result.campaigns, 'google_campaigns') else {},
+                    "tracking": result.campaigns.tracking_checklist if hasattr(result.campaigns, 'tracking_checklist') else {},
                 },
-                "tokens_used": result.campaign_structure.total_tokens if hasattr(result.campaign_structure, 'total_tokens') else 0,
+                "tokens_used": result.campaigns.total_tokens if hasattr(result.campaigns, 'total_tokens') else 0,
             }
         except Exception as e:
             logger.error(f"[LIVE] LLM generation failed for {client_name}: {e}")
