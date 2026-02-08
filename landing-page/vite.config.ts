@@ -11,7 +11,7 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/dashboard": {
+      "/api/dashboard": {
         target: "http://localhost:8000",
         changeOrigin: true,
       },

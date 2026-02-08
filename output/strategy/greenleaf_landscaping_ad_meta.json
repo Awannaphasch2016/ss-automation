@@ -1,0 +1,149 @@
+{
+  "primary_text_variations": [
+    {
+      "id": "pt_1",
+      "style": "problem_solution",
+      "text": "Tired of weekends spent mowing, weeding, and worrying about your Austin landscape? \ud83c\udf3f\n\nYour property should enhance your life, not consume it. Our Complete Care System handles everything\u2014from weekly maintenance to custom design and smart irrigation\u2014so you get a stunning outdoor space that thrives year-round.\n\nNo more coordinating multiple contractors. No more dead plants from irrigation issues. Just a beautiful landscape that increases your property value while giving you your time back.\n\nReady to transform your outdoor space?",
+      "hook_type": "question",
+      "angle": "TIME"
+    },
+    {
+      "id": "pt_2",
+      "style": "direct",
+      "text": "Austin homeowners: Your landscape could be adding 15% to your property value right now. \ud83d\udcc8\n\nBut only if it's professionally maintained and properly designed for our unique climate.\n\nOur comprehensive landscaping system covers maintenance, custom design, and irrigation\u2014all coordinated by one trusted team. No more dead zones, water waste, or weekend yard work.\n\nInvest in your property's future while reclaiming your weekends.",
+      "hook_type": "statement",
+      "angle": "PROFIT"
+    },
+    {
+      "id": "pt_3",
+      "style": "story",
+      "text": "Last month, a client told us: 'I used to dread coming home because my yard was such an embarrassment.'\n\nToday? Their Austin property is the neighborhood showcase. \ud83c\udfe1\n\nThe difference? Our Complete Care System that handles everything from seasonal cleanups to smart irrigation design. One team, one plan, stunning results.\n\nStop letting your landscape stress you out. Let us transform it into your favorite feature.",
+      "hook_type": "story",
+      "angle": "SYSTEM"
+    },
+    {
+      "id": "pt_4",
+      "style": "social_proof",
+      "text": "Property managers across Austin trust us with their most valuable assets. Here's why: \ud83d\udcbc\n\n\u2705 Comprehensive maintenance that prevents costly replacements\n\u2705 Custom designs that work with Texas climate\n\u2705 Smart irrigation that saves water and money\n\u2705 One reliable partner for everything\n\nYour residential property deserves the same professional care. Ready to see the difference?",
+      "hook_type": "statement",
+      "angle": "SYSTEM"
+    },
+    {
+      "id": "pt_5",
+      "style": "problem_solution",
+      "text": "Spending $200+ monthly on multiple landscaping contractors? Still not getting the results you want? \ud83d\udcb8\n\nThe problem isn't the price\u2014it's the piecemeal approach.\n\nOur Complete Care System integrates maintenance, design, and irrigation into one coordinated solution. Better results, better value, one trusted partner.\n\nStop overpaying for underwhelming landscapes.",
+      "hook_type": "question",
+      "angle": "PROFIT"
+    }
+  ],
+  "headlines": [
+    {
+      "id": "h_1",
+      "text": "Stunning Austin Landscapes, Zero Hassle",
+      "headline_type": "A_result",
+      "angle": "TIME"
+    },
+    {
+      "id": "h_2",
+      "text": "Complete Care Landscaping System",
+      "headline_type": "B_mechanism",
+      "angle": "SYSTEM"
+    },
+    {
+      "id": "h_3",
+      "text": "Stop Wasting Weekends on Yard Work",
+      "headline_type": "C_pain",
+      "angle": "TIME"
+    },
+    {
+      "id": "h_4",
+      "text": "Boost Property Value 15% with Pro Care",
+      "headline_type": "A_result",
+      "angle": "PROFIT"
+    },
+    {
+      "id": "h_5",
+      "text": "Austin's Full-Service Landscape Team",
+      "headline_type": "B_mechanism",
+      "angle": "SYSTEM"
+    },
+    {
+      "id": "h_6",
+      "text": "Tired of Dead Plants & High Water Bills?",
+      "headline_type": "C_pain",
+      "angle": "PROFIT"
+    },
+    {
+      "id": "h_7",
+      "text": "Professional Landscapes Made Simple",
+      "headline_type": "A_result",
+      "angle": "SYSTEM"
+    }
+  ],
+  "descriptions": [
+    {
+      "id": "d_1",
+      "text": "Maintenance \u2022 Design \u2022 Irrigation"
+    },
+    {
+      "id": "d_2",
+      "text": "Austin's Trusted Landscape Pros"
+    },
+    {
+      "id": "d_3",
+      "text": "Get Your Free Property Assessment"
+    },
+    {
+      "id": "d_4",
+      "text": "Serving Residential & Commercial"
+    }
+  ],
+  "recommended_combinations": [
+    {
+      "name": "Time-Saver Focus",
+      "primary_text": "pt_1",
+      "headline": "h_1",
+      "description": "d_3",
+      "rationale": "Targets busy homeowners who value their time over DIY yard work. Problem-solution approach with clear benefit and low-friction CTA.",
+      "angle": "TIME"
+    },
+    {
+      "name": "Investment ROI Focus",
+      "primary_text": "pt_2",
+      "headline": "h_4",
+      "description": "d_2",
+      "rationale": "Appeals to property value-conscious homeowners with specific ROI claim. Direct approach builds credibility with local expertise.",
+      "angle": "PROFIT"
+    },
+    {
+      "name": "System Credibility Focus",
+      "primary_text": "pt_4",
+      "headline": "h_5",
+      "description": "d_4",
+      "rationale": "Uses commercial client social proof to establish credibility for residential prospects. Emphasizes comprehensive system approach.",
+      "angle": "SYSTEM"
+    }
+  ],
+  "creative_directions": [
+    {
+      "type": "carousel",
+      "concept": "Before/after transformations of Austin properties showing seasonal progression through the year",
+      "copy_overlay": "Complete Care System Results"
+    },
+    {
+      "type": "video",
+      "concept": "Time-lapse of a typical maintenance visit showing multiple services being performed efficiently by one team",
+      "copy_overlay": "One Team. Complete Care."
+    },
+    {
+      "type": "static_image",
+      "concept": "Split-screen comparison: stressed homeowner doing yard work vs. relaxed homeowner enjoying their professionally maintained landscape",
+      "copy_overlay": "Reclaim Your Weekends"
+    },
+    {
+      "type": "carousel",
+      "concept": "Service breakdown showing maintenance, design, and irrigation work with Austin-specific plants and climate considerations",
+      "copy_overlay": "Austin Climate Experts"
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "campaigns": [
+    {
+      "name": "Search - Branded Keywords",
+      "type": "SEARCH",
+      "budget": 30,
+      "bidding": {
+        "strategy": "target_cpa",
+        "target": "$50"
+      },
+      "ad_groups": [
+        {
+          "name": "Brand Terms",
+          "keywords": [
+            {
+              "keyword": "company name",
+              "match_type": "exact"
+            },
+            {
+              "keyword": "brand name",
+              "match_type": "exact"
+            },
+            {
+              "keyword": "company name",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "brand name",
+              "match_type": "phrase"
+            }
+          ],
+          "ads": [
+            {
+              "type": "responsive_search",
+              "headlines": [
+                "h_1",
+                "h_7",
+                "h_3",
+                "h_11",
+                "h_12",
+                "h_14"
+              ],
+              "descriptions": [
+                "d_1",
+                "d_4"
+              ],
+              "final_url": "TBD"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Search - Business Services",
+      "type": "SEARCH",
+      "budget": 40,
+      "bidding": {
+        "strategy": "target_cpa",
+        "target": "$50"
+      },
+      "ad_groups": [
+        {
+          "name": "General Business Services",
+          "keywords": [
+            {
+              "keyword": "business services",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "professional services",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "business solutions",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "consulting services",
+              "match_type": "phrase"
+            }
+          ],
+          "ads": [
+            {
+              "type": "responsive_search",
+              "headlines": [
+                "h_9",
+                "h_12",
+                "h_3",
+                "h_1",
+                "h_4",
+                "h_14"
+              ],
+              "descriptions": [
+                "d_3",
+                "d_2"
+              ],
+              "final_url": "TBD"
+            }
+          ]
+        },
+        {
+          "name": "Business Growth",
+          "keywords": [
+            {
+              "keyword": "business growth",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "grow my business",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "business development",
+              "match_type": "phrase"
+            }
+          ],
+          "ads": [
+            {
+              "type": "responsive_search",
+              "headlines": [
+                "h_1",
+                "h_4",
+                "h_7",
+                "h_6",
+                "h_8",
+                "h_10"
+              ],
+              "descriptions": [
+                "d_1",
+                "d_4"
+              ],
+              "final_url": "TBD"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Search - Long Tail Keywords",
+      "type": "SEARCH",
+      "budget": 30,
+      "bidding": {
+        "strategy": "maximize_conversions",
+        "target": "$50"
+      },
+      "ad_groups": [
+        {
+          "name": "Affordable Business Consulting",
+          "keywords": [
+            {
+              "keyword": "affordable business consulting services",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "professional business solutions near me",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "small business consulting services",
+              "match_type": "phrase"
+            }
+          ],
+          "ads": [
+            {
+              "type": "responsive_search",
+              "headlines": [
+                "h_9",
+                "h_1",
+                "h_3",
+                "h_12",
+                "h_13",
+                "h_14"
+              ],
+              "descriptions": [
+                "d_3",
+                "d_1"
+              ],
+              "final_url": "TBD"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "kpis": {
+    "primary": {
+      "metric": "CPA",
+      "target": "$50",
+      "rationale": "Standard CPA target for professional services industry without specific business context"
+    },
+    "secondary": [
+      {
+        "metric": "CTR",
+        "target": "2.5%",
+        "importance": "Indicates ad relevance and audience engagement quality"
+      },
+      {
+        "metric": "CVR",
+        "target": "3%",
+        "importance": "Measures landing page effectiveness and lead quality"
+      }
+    ]
+  }
+}

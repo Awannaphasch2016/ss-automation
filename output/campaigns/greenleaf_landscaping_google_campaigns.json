@@ -1,495 +1,313 @@
 {
-  "account_setup": {
-    "conversion_actions": [
-      {
-        "name": "Free Design Consultation Request",
-        "category": "lead",
-        "value": "150",
-        "count": "one"
-      },
-      {
-        "name": "Phone Call Lead",
-        "category": "lead",
-        "value": "100",
-        "count": "one"
-      },
-      {
-        "name": "Contact Form Submission",
-        "category": "lead",
-        "value": "120",
-        "count": "one"
-      }
-    ],
-    "audiences": [
-      {
-        "name": "Website Visitors - All Pages",
-        "type": "remarketing",
-        "description": "Users who visited any page on the website in the last 30 days"
-      },
-      {
-        "name": "Consultation Page Visitors",
-        "type": "remarketing",
-        "description": "Users who visited consultation or quote pages but didn't convert"
-      },
-      {
-        "name": "Austin Homeowners Lookalike",
-        "type": "similar",
-        "description": "Similar to existing customers - homeowners in Austin area with high-value homes"
-      }
-    ]
-  },
   "campaigns": [
     {
-      "name": "Search - Austin Landscaping Services",
+      "name": "Greenleaf Landscaping - Search",
       "type": "SEARCH",
-      "budget_type": "daily",
-      "budget": "$75",
+      "budget": 125,
       "bidding": {
-        "strategy": "maximize_conversions",
-        "target": "Start with maximize conversions, move to $50 target CPA after data"
+        "strategy": "target_cpa",
+        "target": "$45"
       },
       "ad_groups": [
         {
-          "name": "Austin Landscaping - Exact",
+          "name": "Branded Keywords",
           "keywords": [
             {
-              "keyword": "[austin landscaping]",
-              "match_type": "exact",
-              "bid_adjustment": "+20%"
+              "keyword": "Greenleaf Landscaping",
+              "match_type": "exact"
             },
             {
-              "keyword": "[landscaping austin]",
-              "match_type": "exact",
-              "bid_adjustment": "+20%"
+              "keyword": "Greenleaf Landscaping Austin",
+              "match_type": "exact"
             },
             {
-              "keyword": "[landscape design austin]",
-              "match_type": "exact",
-              "bid_adjustment": "+15%"
-            },
-            {
-              "keyword": "[austin landscape design]",
-              "match_type": "exact",
-              "bid_adjustment": "+15%"
+              "keyword": "Greenleaf landscape services",
+              "match_type": "exact"
             }
-          ],
-          "negative_keywords": [
-            "cheap",
-            "diy",
-            "artificial",
-            "fake",
-            "turf installation",
-            "tree removal"
           ],
           "ads": [
             {
               "type": "responsive_search",
               "headlines": [
                 "h_1",
-                "h_4",
-                "h_9",
-                "h_2",
-                "h_3",
-                "h_10",
-                "h_7"
-              ],
-              "descriptions": [
-                "d_1",
-                "d_4",
-                "d_2"
-              ],
-              "final_url": "https://greenleaflandscaping.com/austin-landscaping",
-              "path1": "austin",
-              "path2": "landscaping"
-            }
-          ]
-        },
-        {
-          "name": "Austin Landscaping - Phrase",
-          "keywords": [
-            {
-              "keyword": "\"austin landscaping company\"",
-              "match_type": "phrase",
-              "bid_adjustment": "0%"
-            },
-            {
-              "keyword": "\"landscape design austin tx\"",
-              "match_type": "phrase",
-              "bid_adjustment": "0%"
-            },
-            {
-              "keyword": "\"landscaping services austin\"",
-              "match_type": "phrase",
-              "bid_adjustment": "0%"
-            }
-          ],
-          "negative_keywords": [
-            "cheap",
-            "diy",
-            "artificial",
-            "fake",
-            "turf installation"
-          ],
-          "ads": [
-            {
-              "type": "responsive_search",
-              "headlines": [
-                "h_4",
-                "h_1",
-                "h_10",
-                "h_3",
-                "h_7",
-                "h_2"
-              ],
-              "descriptions": [
-                "d_4",
-                "d_1",
-                "d_2"
-              ],
-              "final_url": "https://greenleaflandscaping.com/austin-landscaping",
-              "path1": "austin",
-              "path2": "design"
-            }
-          ]
-        }
-      ],
-      "extensions": {
-        "sitelinks": true,
-        "callouts": true,
-        "structured_snippets": true,
-        "call": true,
-        "location": true
-      }
-    },
-    {
-      "name": "Search - Drought Resistant Landscaping",
-      "type": "SEARCH",
-      "budget_type": "daily",
-      "budget": "$60",
-      "bidding": {
-        "strategy": "maximize_conversions",
-        "target": "Start with maximize conversions, move to $45 target CPA after data"
-      },
-      "ad_groups": [
-        {
-          "name": "Xeriscaping - High Intent",
-          "keywords": [
-            {
-              "keyword": "[xeriscaping austin]",
-              "match_type": "exact",
-              "bid_adjustment": "+25%"
-            },
-            {
-              "keyword": "[drought tolerant landscaping austin]",
-              "match_type": "exact",
-              "bid_adjustment": "+20%"
-            },
-            {
-              "keyword": "\"water efficient landscaping\"",
-              "match_type": "phrase",
-              "bid_adjustment": "+15%"
-            },
-            {
-              "keyword": "drought resistant plants austin",
-              "match_type": "broad",
-              "bid_adjustment": "0%"
-            }
-          ],
-          "negative_keywords": [
-            "diy",
-            "seeds",
-            "wholesale",
-            "nursery",
-            "artificial"
-          ],
-          "ads": [
-            {
-              "type": "responsive_search",
-              "headlines": [
-                "h_8",
-                "h_5",
-                "h_12",
-                "h_11",
-                "h_6",
-                "h_3",
-                "h_7"
-              ],
-              "descriptions": [
-                "d_3",
-                "d_2",
-                "d_1"
-              ],
-              "final_url": "https://greenleaflandscaping.com/xeriscaping",
-              "path1": "xeriscaping",
-              "path2": "certified"
-            }
-          ]
-        },
-        {
-          "name": "Native Texas Plants",
-          "keywords": [
-            {
-              "keyword": "[native texas plants landscaping]",
-              "match_type": "exact",
-              "bid_adjustment": "+15%"
-            },
-            {
-              "keyword": "\"native plant landscape design\"",
-              "match_type": "phrase",
-              "bid_adjustment": "+10%"
-            },
-            {
-              "keyword": "texas native landscaping austin",
-              "match_type": "broad",
-              "bid_adjustment": "0%"
-            }
-          ],
-          "negative_keywords": [
-            "seeds",
-            "wholesale",
-            "nursery",
-            "diy"
-          ],
-          "ads": [
-            {
-              "type": "responsive_search",
-              "headlines": [
-                "h_6",
-                "h_11",
-                "h_3",
-                "h_5",
-                "h_10",
-                "h_7"
-              ],
-              "descriptions": [
-                "d_2",
-                "d_3",
-                "d_1"
-              ],
-              "final_url": "https://greenleaflandscaping.com/native-plants",
-              "path1": "native-plants",
-              "path2": "guarantee"
-            }
-          ]
-        }
-      ],
-      "extensions": {
-        "sitelinks": true,
-        "callouts": true,
-        "structured_snippets": true,
-        "call": true,
-        "location": false
-      }
-    },
-    {
-      "name": "Search - Low Maintenance Landscaping",
-      "type": "SEARCH",
-      "budget_type": "daily",
-      "budget": "$45",
-      "bidding": {
-        "strategy": "maximize_conversions",
-        "target": "Start with maximize conversions, move to $40 target CPA after data"
-      },
-      "ad_groups": [
-        {
-          "name": "Low Maintenance - Problem Focused",
-          "keywords": [
-            {
-              "keyword": "[low maintenance landscaping austin]",
-              "match_type": "exact",
-              "bid_adjustment": "+20%"
-            },
-            {
-              "keyword": "\"no mow landscaping\"",
-              "match_type": "phrase",
-              "bid_adjustment": "+15%"
-            },
-            {
-              "keyword": "tired of mowing lawn austin",
-              "match_type": "broad",
-              "bid_adjustment": "+10%"
-            },
-            {
-              "keyword": "easy care landscaping austin",
-              "match_type": "broad",
-              "bid_adjustment": "0%"
-            }
-          ],
-          "negative_keywords": [
-            "artificial",
-            "fake",
-            "turf",
-            "diy",
-            "cheap"
-          ],
-          "ads": [
-            {
-              "type": "responsive_search",
-              "headlines": [
-                "h_2",
                 "h_15",
-                "h_13",
-                "h_5",
+                "h_2",
+                "h_6",
                 "h_3",
-                "h_7"
+                "h_4"
               ],
               "descriptions": [
-                "d_3",
                 "d_1",
-                "d_2"
+                "d_3"
               ],
-              "final_url": "https://greenleaflandscaping.com/low-maintenance",
-              "path1": "low-maintenance",
-              "path2": "solutions"
+              "final_url": "TBD"
             }
           ]
-        }
-      ],
-      "extensions": {
-        "sitelinks": true,
-        "callouts": true,
-        "structured_snippets": true,
-        "call": true,
-        "location": false
-      }
-    },
-    {
-      "name": "Performance Max - GreenLeaf Landscaping",
-      "type": "PERFORMANCE_MAX",
-      "budget_type": "daily",
-      "budget": "$40",
-      "bidding": {
-        "strategy": "maximize_conversions",
-        "target": "Start with maximize conversions, optimize to $45 target CPA"
-      },
-      "ad_groups": [
+        },
         {
-          "name": "Asset Group - All Services",
-          "keywords": [],
-          "negative_keywords": [
-            "diy",
-            "artificial",
-            "fake",
-            "cheap",
-            "wholesale",
-            "nursery"
+          "name": "Austin Landscaping Services",
+          "keywords": [
+            {
+              "keyword": "Austin landscaping services",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "landscaping companies Austin",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "residential landscaping Austin",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "landscape maintenance Austin",
+              "match_type": "phrase"
+            }
           ],
           "ads": [
             {
               "type": "responsive_search",
               "headlines": [
                 "h_1",
-                "h_2",
-                "h_3",
                 "h_5",
-                "h_7",
+                "h_2",
                 "h_10",
-                "h_11",
-                "h_13",
-                "h_15"
+                "h_6",
+                "h_4"
               ],
               "descriptions": [
                 "d_1",
+                "d_3"
+              ],
+              "final_url": "TBD"
+            }
+          ]
+        },
+        {
+          "name": "Lawn Care Services",
+          "keywords": [
+            {
+              "keyword": "lawn care Austin",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "affordable lawn care services Austin",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "seasonal landscape cleanup Austin",
+              "match_type": "phrase"
+            }
+          ],
+          "ads": [
+            {
+              "type": "responsive_search",
+              "headlines": [
+                "h_9",
+                "h_6",
+                "h_10",
+                "h_3",
+                "h_1",
+                "h_8"
+              ],
+              "descriptions": [
+                "d_1",
+                "d_2"
+              ],
+              "final_url": "TBD"
+            }
+          ]
+        },
+        {
+          "name": "Landscape Design",
+          "keywords": [
+            {
+              "keyword": "landscape design Austin",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "garden design Austin TX",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "custom landscape design Austin TX",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "drought resistant landscaping Austin",
+              "match_type": "phrase"
+            }
+          ],
+          "ads": [
+            {
+              "type": "responsive_search",
+              "headlines": [
+                "h_5",
+                "h_11",
+                "h_2",
+                "h_14",
+                "h_1",
+                "h_12"
+              ],
+              "descriptions": [
                 "d_2",
+                "d_4"
+              ],
+              "final_url": "TBD"
+            }
+          ]
+        },
+        {
+          "name": "Commercial Landscaping",
+          "keywords": [
+            {
+              "keyword": "commercial landscaping Austin",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "commercial property landscaping Austin",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "landscape maintenance contracts Austin",
+              "match_type": "phrase"
+            }
+          ],
+          "ads": [
+            {
+              "type": "responsive_search",
+              "headlines": [
+                "h_13",
+                "h_10",
+                "h_3",
+                "h_6",
+                "h_1",
+                "h_8"
+              ],
+              "descriptions": [
+                "d_3",
+                "d_1"
+              ],
+              "final_url": "TBD"
+            }
+          ]
+        },
+        {
+          "name": "Irrigation Services",
+          "keywords": [
+            {
+              "keyword": "irrigation installation Austin",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "irrigation system installation Austin",
+              "match_type": "phrase"
+            }
+          ],
+          "ads": [
+            {
+              "type": "responsive_search",
+              "headlines": [
+                "h_7",
+                "h_1",
+                "h_2",
+                "h_10",
+                "h_4",
+                "h_6"
+              ],
+              "descriptions": [
+                "d_2",
+                "d_1"
+              ],
+              "final_url": "TBD"
+            }
+          ]
+        },
+        {
+          "name": "High Intent Long Tail",
+          "keywords": [
+            {
+              "keyword": "best landscaping company in Austin Texas",
+              "match_type": "phrase"
+            }
+          ],
+          "ads": [
+            {
+              "type": "responsive_search",
+              "headlines": [
+                "h_15",
+                "h_10",
+                "h_2",
+                "h_14",
+                "h_1",
+                "h_12"
+              ],
+              "descriptions": [
+                "d_1",
+                "d_4"
+              ],
+              "final_url": "TBD"
+            }
+          ]
+        },
+        {
+          "name": "Competitor Keywords",
+          "keywords": [
+            {
+              "keyword": "TruGreen Austin",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "Lawn Doctor Austin",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "Austin landscape contractors",
+              "match_type": "phrase"
+            },
+            {
+              "keyword": "local landscaping companies Austin",
+              "match_type": "phrase"
+            }
+          ],
+          "ads": [
+            {
+              "type": "responsive_search",
+              "headlines": [
+                "h_15",
+                "h_1",
+                "h_10",
+                "h_2",
+                "h_4",
+                "h_14"
+              ],
+              "descriptions": [
                 "d_3",
                 "d_4"
               ],
-              "final_url": "https://greenleaflandscaping.com",
-              "path1": "austin",
-              "path2": "experts"
+              "final_url": "TBD"
             }
           ]
         }
-      ],
-      "extensions": {
-        "sitelinks": true,
-        "callouts": true,
-        "structured_snippets": true,
-        "call": true,
-        "location": true
-      }
+      ]
     }
   ],
-  "keyword_research": {
-    "core_themes": [
-      {
-        "theme": "Austin Landscaping Services",
-        "volume_estimate": "1,000-10,000 monthly",
-        "competition": "high",
-        "recommended_bid": "$8-15"
-      },
-      {
-        "theme": "Xeriscaping & Drought Resistant",
-        "volume_estimate": "500-1,000 monthly",
-        "competition": "medium",
-        "recommended_bid": "$6-12"
-      },
-      {
-        "theme": "Low Maintenance Landscaping",
-        "volume_estimate": "200-500 monthly",
-        "competition": "medium",
-        "recommended_bid": "$5-10"
-      },
-      {
-        "theme": "Native Texas Plants",
-        "volume_estimate": "100-500 monthly",
-        "competition": "low",
-        "recommended_bid": "$4-8"
-      }
-    ],
-    "long_tail_opportunities": [
-      "xeriscaping companies austin texas",
-      "drought tolerant landscape design austin",
-      "native texas plant landscaping cedar park",
-      "water efficient landscaping round rock",
-      "no mow grass alternatives austin",
-      "landscape design lakeway texas",
-      "austin landscaping with guarantee"
-    ],
-    "negative_keyword_list": [
-      "diy",
-      "artificial",
-      "fake",
-      "synthetic",
-      "cheap",
-      "wholesale",
-      "nursery",
-      "seeds",
-      "tree removal",
-      "tree trimming",
-      "lawn mowing service",
-      "grass cutting",
-      "leaf removal",
-      "snow removal",
-      "jobs",
-      "employment",
-      "career",
-      "supplies",
-      "equipment",
-      "rental"
-    ]
-  },
   "kpis": {
     "primary": {
-      "metric": "Cost per Lead",
-      "target": "$45"
+      "metric": "CPL",
+      "target": "$45",
+      "rationale": "Landscaping services typically have higher customer lifetime value, justifying moderate cost per lead for quality prospects"
     },
     "secondary": [
       {
-        "metric": "Conversion Rate",
-        "target": "3-5%"
+        "metric": "CTR",
+        "target": "3.5%",
+        "importance": "Indicates ad relevance and audience targeting effectiveness in competitive landscaping market"
       },
       {
-        "metric": "Quality Score",
-        "target": "7+"
-      },
-      {
-        "metric": "Impression Share",
-        "target": "70%+"
-      },
-      {
-        "metric": "Click-through Rate",
-        "target": "4%+"
+        "metric": "CVR",
+        "target": "8%",
+        "importance": "Measures landing page effectiveness and lead quality for service-based business"
       }
     ]
   }

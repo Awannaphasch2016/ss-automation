@@ -1,0 +1,164 @@
+{
+  "hero": {
+    "headline": "Transform Your Austin Property Into a Year-Round Showcase",
+    "subheadline": "Professional landscaping that handles maintenance, design, and irrigation\u2014without the guesswork or time investment",
+    "cta_text": "Get Your Free Property Assessment",
+    "cta_subtext": "No obligation consultation with Austin landscaping experts"
+  },
+  "problem": {
+    "headline": "Your Outdoor Space Should Be Your Pride, Not Your Burden",
+    "pain_points": [
+      {
+        "title": "Weekend After Weekend Lost to Yard Work",
+        "description": "You spend precious free time fighting weeds, trimming hedges, and trying to keep your lawn alive in Austin's challenging climate"
+      },
+      {
+        "title": "Costly Landscaping Mistakes and Dead Plants",
+        "description": "Without expertise in native plants and irrigation, you're constantly replacing expensive landscaping that doesn't survive Texas heat"
+      },
+      {
+        "title": "Juggling Multiple Contractors and Vendors",
+        "description": "Coordinating lawn care, irrigation repairs, and seasonal cleanups with different companies creates scheduling nightmares and inconsistent results"
+      },
+      {
+        "title": "Outdoor Spaces That Don't Match Your Vision",
+        "description": "Your property has potential, but without professional design expertise, it remains an underutilized space that doesn't enhance your lifestyle"
+      }
+    ],
+    "agitation": "Meanwhile, your neighbors with professional landscaping enjoy beautiful outdoor spaces that increase their property value while they relax on weekends. Every month you delay means more money wasted on failed DIY attempts and more time stolen from what truly matters to you."
+  },
+  "solution": {
+    "headline": "The Complete Care System: Your All-in-One Landscaping Solution",
+    "intro": "What if you could have stunning outdoor spaces that enhance your property value while freeing up your weekends? Our comprehensive approach handles every aspect of your landscape needs through one trusted partnership.",
+    "benefits": [
+      {
+        "title": "Never Worry About Maintenance Again",
+        "description": "Our comprehensive maintenance program covers all seasonal requirements specific to Austin's climate, giving you peace of mind that your property always looks its best",
+        "icon_suggestion": "calendar"
+      },
+      {
+        "title": "Custom Design That Reflects Your Vision",
+        "description": "Professional landscape design that considers both functionality and Austin's native plant requirements, creating unique outdoor spaces you'll love",
+        "icon_suggestion": "palette"
+      },
+      {
+        "title": "Smart Irrigation That Saves Money",
+        "description": "Expert installation and maintenance of irrigation systems optimized for Texas water restrictions, protecting your landscape investment year-round",
+        "icon_suggestion": "droplet"
+      },
+      {
+        "title": "One Trusted Partner for Everything",
+        "description": "Full-service capabilities mean no more coordinating multiple contractors\u2014we handle maintenance, design, and irrigation through one reliable relationship",
+        "icon_suggestion": "handshake"
+      }
+    ]
+  },
+  "proof": {
+    "headline": "Trusted by Austin Property Owners Who Demand Excellence",
+    "testimonials": [
+      {
+        "quote": "Greenleaf transformed our property into something we never thought possible. The comprehensive approach meant everything worked together perfectly.",
+        "name": "Sarah Martinez",
+        "title": "Homeowner, West Austin",
+        "result": "Increased property value by 12%"
+      },
+      {
+        "quote": "Finally, a landscaping company that understands Austin's unique climate. Our irrigation system has cut our water bill in half while keeping everything green.",
+        "name": "Michael Chen",
+        "title": "Property Manager",
+        "result": "50% reduction in water costs"
+      },
+      {
+        "quote": "The peace of mind is incredible. I get my weekends back while my property looks better than ever. Worth every penny.",
+        "name": "Jennifer Thompson",
+        "title": "Busy Professional",
+        "result": "Reclaimed 8 hours per weekend"
+      }
+    ],
+    "stats": [
+      {
+        "number": "100+",
+        "label": "Properties Transformed"
+      },
+      {
+        "number": "15%",
+        "label": "Average Property Value Increase"
+      },
+      {
+        "number": "Year-Round",
+        "label": "Comprehensive Care"
+      }
+    ],
+    "logos_text": "Serving Residential and Commercial Properties Across Austin"
+  },
+  "how_it_works": {
+    "headline": "How We Transform Your Property in 4 Simple Steps",
+    "steps": [
+      {
+        "number": "1",
+        "title": "Free Property Assessment",
+        "description": "We evaluate your outdoor space, understand your vision, and identify opportunities for enhancement based on Austin's unique climate"
+      },
+      {
+        "number": "2",
+        "title": "Custom Design & Plan",
+        "description": "Our experts create a comprehensive plan covering maintenance schedules, design improvements, and irrigation optimization tailored to your needs"
+      },
+      {
+        "number": "3",
+        "title": "Professional Implementation",
+        "description": "Our skilled team handles installation, irrigation setup, and initial landscaping using native plants and proven techniques"
+      },
+      {
+        "number": "4",
+        "title": "Ongoing Care & Maintenance",
+        "description": "Enjoy year-round maintenance, seasonal adjustments, and irrigation monitoring that keeps your property looking spectacular"
+      }
+    ]
+  },
+  "offer": {
+    "headline": "Get Your Complete Landscaping Transformation",
+    "description": "Everything you need to transform and maintain your outdoor space through one comprehensive partnership",
+    "inclusions": [
+      "Comprehensive property assessment and custom design plan",
+      "Professional landscape installation with native Austin plants",
+      "Irrigation system installation and optimization",
+      "Year-round maintenance including seasonal cleanups",
+      "Ongoing irrigation monitoring and adjustments",
+      "Priority scheduling for additional services"
+    ],
+    "guarantee": "If you're not completely satisfied with our comprehensive approach within 30 days, we'll make it right or refund your investment",
+    "cta_text": "Schedule Your Free Assessment",
+    "urgency": "Limited spots available for new comprehensive care clients this season"
+  },
+  "faq": {
+    "headline": "Frequently Asked Questions",
+    "questions": [
+      {
+        "question": "How much does comprehensive landscaping service cost?",
+        "answer": "Our comprehensive approach actually saves money by preventing costly mistakes and extending your landscape investment. We provide custom quotes based on your specific property needs and goals."
+      },
+      {
+        "question": "Do you really handle everything, or will I need other contractors?",
+        "answer": "We're truly full-service. From weekly maintenance to custom design and irrigation systems, we handle every aspect of your landscaping needs through one trusted partnership."
+      },
+      {
+        "question": "What if I'm not happy with the results?",
+        "answer": "We stand behind our work with a 30-day satisfaction guarantee. Our comprehensive service model means we're invested in long-term relationships, not one-time projects."
+      },
+      {
+        "question": "How do you handle Austin's unique climate challenges?",
+        "answer": "Our local Austin expertise means we understand seasonal requirements, native plant selection, and water restrictions. We design and maintain landscapes specifically for Texas conditions."
+      },
+      {
+        "question": "Can you work with my existing landscape?",
+        "answer": "Absolutely. We assess what's working and enhance it while addressing problem areas. Our approach maximizes your current investment while improving overall results."
+      }
+    ]
+  },
+  "final_cta": {
+    "headline": "Ready to Reclaim Your Weekends and Love Your Outdoor Space?",
+    "subheadline": "Join Austin property owners who trust Greenleaf for comprehensive landscaping that enhances property value and lifestyle",
+    "cta_text": "Get Your Free Assessment Today"
+  }
+}

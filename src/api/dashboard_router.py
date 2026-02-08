@@ -18,7 +18,7 @@ from src.meta.insights_fetcher import MetaInsightsFetcher, VALID_DATE_PRESETS
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/dashboard", tags=["dashboard"])
+router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 
 # Action types we care about for "conversions"
 ACTION_TYPE_MAP = {
@@ -146,23 +146,40 @@ def _get_fetcher() -> MetaInsightsFetcher:
 
 @router.get("/summary", response_model=DashboardSummaryResponse)
 async def get_dashboard_summary(
-    date_preset: str = Query(
-        default="last_30d",
-        description="Date range preset",
+    date_preset: Optional[str] = Query(
+        default=None,
+        description="Date range preset (last_7d, last_14d, last_30d, this_month)",
+    ),
+    since: Optional[str] = Query(
+        default=None,
+        description="Start date (YYYY-MM-DD). Use with 'until'.",
+    ),
+    until: Optional[str] = Query(
+        default=None,
+        description="End date (YYYY-MM-DD). Use with 'since'.",
     ),
 ):
     """Account-level KPIs and daily time series for charts."""
-    if date_preset not in VALID_DATE_PRESETS:
-        raise HTTPException(
-            status_code=422,
-            detail=f"Invalid date_preset. Must be one of: {sorted(VALID_DATE_PRESETS)}",
-        )
+    if since and until:
+        # Custom date range takes priority
+        pass
+    elif date_preset:
+        if date_preset not in VALID_DATE_PRESETS:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Invalid date_preset. Must be one of: {sorted(VALID_DATE_PRESETS)}",
+            )
+    else:
+        date_preset = "last_30d"
 
     fetcher = _get_fetcher()
 
     try:
         rows = fetcher.fetch_account_insights(
-            date_preset=date_preset, time_increment=1
+            date_preset=date_preset if not since else None,
+            time_increment=1,
+            since=since,
+            until=until,
         )
     except Exception as e:
         logger.exception("Failed to fetch account insights")
@@ -221,8 +238,9 @@ async def get_dashboard_summary(
         KpiMetric(label="Reach", value=total_reach, formatted=_fmt_int(total_reach)),
     ]
 
+    label = f"{since} to {until}" if since else date_preset
     return DashboardSummaryResponse(
-        date_preset=date_preset,
+        date_preset=label,
         kpis=kpis,
         daily=daily,
     )
@@ -230,22 +248,39 @@ async def get_dashboard_summary(
 
 @router.get("/campaigns", response_model=CampaignListResponse)
 async def get_dashboard_campaigns(
-    date_preset: str = Query(
-        default="last_30d",
-        description="Date range preset",
+    date_preset: Optional[str] = Query(
+        default=None,
+        description="Date range preset (last_7d, last_14d, last_30d, this_month)",
+    ),
+    since: Optional[str] = Query(
+        default=None,
+        description="Start date (YYYY-MM-DD). Use with 'until'.",
+    ),
+    until: Optional[str] = Query(
+        default=None,
+        description="End date (YYYY-MM-DD). Use with 'since'.",
     ),
 ):
     """Campaign-level performance data for table display."""
-    if date_preset not in VALID_DATE_PRESETS:
-        raise HTTPException(
-            status_code=422,
-            detail=f"Invalid date_preset. Must be one of: {sorted(VALID_DATE_PRESETS)}",
-        )
+    if since and until:
+        pass
+    elif date_preset:
+        if date_preset not in VALID_DATE_PRESETS:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Invalid date_preset. Must be one of: {sorted(VALID_DATE_PRESETS)}",
+            )
+    else:
+        date_preset = "last_30d"
 
     fetcher = _get_fetcher()
 
     try:
-        rows = fetcher.fetch_campaign_insights(date_preset=date_preset)
+        rows = fetcher.fetch_campaign_insights(
+            date_preset=date_preset if not since else None,
+            since=since,
+            until=until,
+        )
     except Exception as e:
         logger.exception("Failed to fetch campaign insights")
         raise HTTPException(status_code=500, detail=str(e))
@@ -267,7 +302,8 @@ async def get_dashboard_campaigns(
             )
         )
 
+    label = f"{since} to {until}" if since else date_preset
     return CampaignListResponse(
-        date_preset=date_preset,
+        date_preset=label,
         campaigns=campaigns,
     )

@@ -1,0 +1,93 @@
+{
+  "core_hook": {
+    "headline": "Transform Your Austin Property Into a Year-Round Showcase Without the Guesswork or Time Investment",
+    "subheadline": "Our comprehensive landscaping system handles everything from weekly maintenance to custom design and irrigation\u2014so you get stunning outdoor spaces that enhance your property value while you focus on what matters most",
+    "unique_mechanism": "The Complete Care System: A full-service landscaping approach that seamlessly integrates maintenance, design, and irrigation into one coordinated solution tailored to Austin's unique climate"
+  },
+  "value_stack": [
+    {
+      "benefit": "Never worry about lawn care or landscape maintenance again",
+      "proof": "Our comprehensive maintenance program covers all seasonal requirements specific to Austin's climate",
+      "emotion": "Peace of mind knowing your property always looks its best"
+    },
+    {
+      "benefit": "Custom outdoor spaces designed for your lifestyle and property",
+      "proof": "Professional landscape design that considers both functionality and Austin's native plant requirements",
+      "emotion": "Pride in having a unique outdoor space that reflects your vision"
+    },
+    {
+      "benefit": "Efficient irrigation systems that save water and money",
+      "proof": "Expert installation and maintenance of irrigation systems optimized for Texas water restrictions",
+      "emotion": "Confidence that your landscape investment is protected year-round"
+    },
+    {
+      "benefit": "One trusted partner for all your landscaping needs",
+      "proof": "Full-service capabilities serving both residential and commercial properties across Austin",
+      "emotion": "Relief from coordinating multiple contractors and vendors"
+    }
+  ],
+  "objection_handling": [
+    {
+      "objection": "I don't have the budget for professional landscaping services",
+      "response": "Our comprehensive approach actually saves money by preventing costly mistakes and extending the life of your landscape investment",
+      "proof_point": "Proper maintenance and irrigation prevent expensive plant replacement and water waste"
+    },
+    {
+      "objection": "I'm not sure if landscaping services are worth the investment",
+      "response": "Professional landscaping significantly increases property value while reducing your time commitment and stress",
+      "proof_point": "Well-maintained landscapes can increase property value by up to 15% while giving you weekends back"
+    },
+    {
+      "objection": "I've had bad experiences with unreliable landscaping companies before",
+      "response": "Our comprehensive service model means we're invested in long-term relationships, not one-time projects",
+      "proof_point": "We serve both residential and commercial clients across Austin with full-service accountability"
+    }
+  ],
+  "proof_angles": [
+    {
+      "type": "credential",
+      "content": "Comprehensive service capabilities covering maintenance, design, and irrigation systems",
+      "usage_context": "Use when establishing credibility and expertise in initial conversations"
+    },
+    {
+      "type": "statistic",
+      "content": "Serves both residential and commercial markets across the Austin area",
+      "usage_context": "Use to demonstrate scale and local market expertise"
+    },
+    {
+      "type": "guarantee",
+      "content": "Full-service approach ensures all aspects of your landscape work together seamlessly",
+      "usage_context": "Use to overcome concerns about coordination and quality consistency"
+    },
+    {
+      "type": "case_study",
+      "content": "Local Austin expertise means we understand seasonal requirements and native plant selection",
+      "usage_context": "Use when discussing design choices and maintenance schedules"
+    }
+  ],
+  "voice_guidelines": {
+    "tone": "Professional yet approachable, knowledgeable without being condescending, focused on partnership and results",
+    "power_words": [
+      "comprehensive",
+      "professional",
+      "expertise",
+      "investment",
+      "transform",
+      "enhance",
+      "seamless",
+      "trusted",
+      "customized",
+      "efficient"
+    ],
+    "forbidden_words": [
+      "cheap",
+      "basic",
+      "simple",
+      "easy",
+      "quick fix",
+      "amateur",
+      "generic"
+    ],
+    "sentence_style": "Mixed length with emphasis on clear, active voice statements that focus on benefits and outcomes rather than features"
+  }
+}

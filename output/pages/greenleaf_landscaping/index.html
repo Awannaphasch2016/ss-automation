@@ -3,20 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Professional Yard Maintenance Without The Weekend Work | Greenleaf Landscaping</title>
+    <title>Transform Your Austin Property - Greenleaf Landscaping</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #2563eb;
-            --secondary: #10b981;
-            --accent: #f59e0b;
-            --text-dark: #1f2937;
-            --text-light: #6b7280;
-            --bg-light: #f9fafb;
-            --white: #ffffff;
-            --border: #e5e7eb;
+            --primary: #2D5016;
+            --secondary: #7CB342;
+            --accent: #FF8F00;
+            --background: #FAFAFA;
+            --text: #2C3E50;
+            --text-muted: #6B7280;
+            --success: #4CAF50;
+            --error: #E53E3E;
+            --white: #FFFFFF;
+            
+            --font-heading: 'Montserrat', sans-serif;
+            --font-body: 'Open Sans', sans-serif;
+            
+            --h1-size: 3.5rem;
+            --h2-size: 2.5rem;
+            --h3-size: 1.75rem;
+            --body-size: 1rem;
+            --small-size: 0.875rem;
+            --large-size: 1.25rem;
+            
+            --line-height: 1.6;
+            --section-padding: 80px;
+            --container-max-width: 1200px;
+            --grid-gap: 32px;
+            --border-radius: 8px;
         }
 
         * {
@@ -30,810 +47,671 @@
         }
 
         body {
-            font-family: 'Inter', sans-serif;
-            line-height: 1.6;
-            color: var(--text-dark);
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            line-height: var(--line-height);
+            color: var(--text);
+            background-color: var(--background);
             overflow-x: hidden;
         }
 
         .container {
-            max-width: 1200px;
+            max-width: var(--container-max-width);
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .container-narrow {
+            max-width: 800px;
             margin: 0 auto;
             padding: 0 20px;
         }
 
         .section {
-            padding: 100px 0;
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s ease-out;
+            padding: var(--section-padding) 0;
+            position: relative;
         }
 
-        .section.visible {
-            opacity: 1;
-            transform: translateY(0);
+        .section-bg-primary {
+            background-color: var(--primary);
         }
 
-        .section-alt {
-            background: var(--bg-light);
+        .section-bg-secondary {
+            background-color: var(--secondary);
         }
 
-        h1, h2, h3, h4, h5, h6 {
+        .section-bg-accent {
+            background-color: var(--accent);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--grid-gap);
+            align-items: center;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--grid-gap);
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--grid-gap);
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-heading);
             font-weight: 700;
             line-height: 1.2;
             margin-bottom: 1rem;
         }
 
         h1 {
-            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-size: var(--h1-size);
             font-weight: 800;
         }
 
         h2 {
-            font-size: clamp(2rem, 4vw, 3rem);
+            font-size: var(--h2-size);
         }
 
         h3 {
-            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-size: var(--h3-size);
         }
 
-        p {
-            font-size: 1.125rem;
-            color: var(--text-light);
-            margin-bottom: 1.5rem;
+        .text-large {
+            font-size: var(--large-size);
+            font-weight: 500;
+        }
+
+        .text-small {
+            font-size: var(--small-size);
+        }
+
+        .text-white {
+            color: var(--white);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-italic {
+            font-style: italic;
+        }
+
+        .text-bold {
+            font-weight: 600;
         }
 
         .btn {
             display: inline-block;
             padding: 16px 32px;
-            background: var(--primary);
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
+            font-family: var(--font-heading);
             font-weight: 600;
-            font-size: 1.125rem;
+            font-size: var(--body-size);
+            text-decoration: none;
+            border-radius: var(--border-radius);
             transition: all 0.3s ease;
-            border: none;
             cursor: pointer;
-            position: relative;
-            overflow: hidden;
+            border: none;
+            text-align: center;
+            line-height: 1.4;
         }
 
-        .btn:hover {
-            background: #1d4ed8;
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: #1a3009;
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
-        }
-
-        .btn-secondary {
-            background: var(--secondary);
-        }
-
-        .btn-secondary:hover {
-            background: #059669;
+            box-shadow: 0 8px 20px rgba(45, 80, 22, 0.3);
         }
 
         .btn-accent {
-            background: var(--accent);
-            color: var(--text-dark);
+            background-color: var(--accent);
+            color: var(--white);
         }
 
         .btn-accent:hover {
-            background: #d97706;
+            background-color: #e67e00;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 143, 0, 0.3);
         }
 
-        /* Hero Section */
-        .hero {
-            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
-            color: white;
-            padding: 120px 0;
+        .btn-large {
+            padding: 20px 40px;
+            font-size: var(--large-size);
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-outlined {
+            border: 2px solid var(--secondary);
+            box-shadow: none;
+        }
+
+        .card-featured {
+            border-left: 4px solid var(--accent);
+        }
+
+        .card-numbered {
             position: relative;
-            overflow: hidden;
+            padding-left: 80px;
         }
 
-        .hero::before {
-            content: '';
+        .card-number {
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
-            opacity: 0.3;
+            left: 24px;
+            top: 24px;
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: var(--large-size);
         }
 
-        .hero-content {
-            position: relative;
-            z-index: 2;
+        .testimonial {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 32px;
             text-align: center;
-            max-width: 800px;
-            margin: 0 auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
 
-        .hero h1 {
-            color: white;
-            margin-bottom: 1.5rem;
+        .testimonial-quote {
+            font-size: var(--large-size);
+            font-style: italic;
+            margin-bottom: 24px;
+            line-height: 1.5;
         }
 
-        .hero p {
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 1.25rem;
-            margin-bottom: 2rem;
+        .testimonial-author {
+            font-weight: 600;
+            margin-bottom: 4px;
         }
 
-        .hero-cta {
-            margin-top: 2rem;
+        .testimonial-title {
+            color: var(--text-muted);
+            font-size: var(--small-size);
+            margin-bottom: 8px;
         }
 
-        .hero-subtext {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.7);
-            margin-top: 0.5rem;
+        .testimonial-result {
+            color: var(--success);
+            font-weight: 600;
+            font-size: var(--small-size);
         }
 
-        /* Trust Strip */
-        .trust-strip {
-            padding: 60px 0;
-            background: white;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 2rem;
+        .stat {
             text-align: center;
-        }
-
-        .stat-item {
-            padding: 1rem;
+            color: var(--white);
         }
 
         .stat-number {
-            font-size: 2.5rem;
+            font-family: var(--font-heading);
+            font-size: 3rem;
             font-weight: 800;
-            color: var(--primary);
+            margin-bottom: 8px;
             display: block;
         }
 
         .stat-label {
-            font-size: 1rem;
-            color: var(--text-light);
-            font-weight: 500;
+            font-size: var(--small-size);
+            opacity: 0.9;
         }
 
-        /* Problem Sections */
-        .problem-mirror {
-            text-align: center;
-        }
-
-        .pain-points {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            margin-top: 3rem;
-        }
-
-        .pain-point {
-            background: white;
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            border-left: 4px solid var(--accent);
-        }
-
-        .pain-point h3 {
-            color: var(--text-dark);
-            margin-bottom: 1rem;
-        }
-
-        .agitation-box {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            padding: 2rem;
-            border-radius: 12px;
-            margin-top: 3rem;
-            font-style: italic;
-            color: #991b1b;
-        }
-
-        /* Solution Section */
-        .solution {
-            text-align: center;
-        }
-
-        .benefits-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 2rem;
-            margin-top: 3rem;
-        }
-
-        .benefit {
-            background: white;
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            transition: transform 0.3s ease;
-        }
-
-        .benefit:hover {
-            transform: translateY(-5px);
-        }
-
-        .benefit-icon {
-            width: 60px;
-            height: 60px;
-            background: var(--secondary);
-            border-radius: 50%;
+        .trust-strip {
             display: flex;
+            justify-content: space-around;
             align-items: center;
-            justify-content: center;
-            margin: 0 auto 1rem;
-            color: white;
-            font-size: 1.5rem;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 24px;
         }
 
-        /* Testimonials */
-        .testimonials-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 2rem;
-            margin-top: 3rem;
+        .accordion {
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 16px;
         }
 
-        .testimonial {
-            background: white;
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            border-top: 4px solid var(--secondary);
-        }
-
-        .testimonial-quote {
-            font-size: 1.125rem;
-            font-style: italic;
-            margin-bottom: 1.5rem;
-            color: var(--text-dark);
-        }
-
-        .testimonial-author {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .testimonial-info h4 {
-            font-size: 1rem;
-            margin-bottom: 0.25rem;
-        }
-
-        .testimonial-title {
-            font-size: 0.875rem;
-            color: var(--text-light);
-        }
-
-        .testimonial-result {
-            background: var(--secondary);
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.875rem;
-            font-weight: 500;
-            margin-top: 1rem;
-            display: inline-block;
-        }
-
-        /* How It Works */
-        .steps {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            margin-top: 3rem;
-        }
-
-        .step {
-            text-align: center;
-            position: relative;
-        }
-
-        .step-number {
-            width: 80px;
-            height: 80px;
-            background: var(--primary);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            font-weight: 800;
-            margin: 0 auto 1.5rem;
-        }
-
-        /* Offer Section */
-        .offer {
-            background: linear-gradient(135deg, var(--secondary) 0%, #059669 100%);
-            color: white;
-            text-align: center;
-        }
-
-        .offer h2 {
-            color: white;
-        }
-
-        .inclusions {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1rem;
-            margin: 2rem 0;
-            max-width: 800px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .inclusion {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 1rem;
-            border-radius: 8px;
-            backdrop-filter: blur(10px);
-        }
-
-        .guarantee {
-            background: rgba(255, 255, 255, 0.15);
-            padding: 2rem;
-            border-radius: 12px;
-            margin: 2rem 0;
-            backdrop-filter: blur(10px);
-        }
-
-        .urgency {
-            font-size: 1rem;
-            color: rgba(255, 255, 255, 0.9);
-            font-weight: 500;
-            margin-top: 1rem;
-        }
-
-        /* FAQ */
-        .faq-list {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .faq-item {
-            background: white;
-            margin-bottom: 1rem;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-            overflow: hidden;
-        }
-
-        .faq-question {
-            padding: 1.5rem;
-            cursor: pointer;
-            background: white;
-            border: none;
-            width: 100%;
-            text-align: left;
-            font-size: 1.125rem;
-            font-weight: 600;
+        .accordion-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            padding: 20px 0;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: var(--large-size);
         }
 
-        .faq-question:hover {
-            background: var(--bg-light);
+        .accordion-icon {
+            transition: transform 0.3s ease;
         }
 
-        .faq-answer {
-            padding: 0 1.5rem 1.5rem;
+        .accordion-content {
+            padding: 0 0 20px 0;
             display: none;
+            color: var(--text-muted);
         }
 
-        .faq-answer.active {
+        .accordion.active .accordion-content {
             display: block;
         }
 
-        /* Final CTA */
-        .final-cta {
-            background: linear-gradient(135deg, var(--text-dark) 0%, #111827 100%);
-            color: white;
-            text-align: center;
+        .accordion.active .accordion-icon {
+            transform: rotate(180deg);
         }
 
-        .final-cta h2 {
-            color: white;
+        .hero-image {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: var(--large-size);
+            font-weight: 600;
         }
 
-        .final-cta p {
-            color: rgba(255, 255, 255, 0.8);
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease;
         }
 
-        /* Mobile Responsiveness */
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease;
+        }
+
+        .slide-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stagger {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .stagger.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .icon {
+            width: 48px;
+            height: 48px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            color: var(--white);
+            font-size: 24px;
+        }
+
+        .mb-1 { margin-bottom: 8px; }
+        .mb-2 { margin-bottom: 16px; }
+        .mb-3 { margin-bottom: 24px; }
+        .mb-4 { margin-bottom: 32px; }
+
         @media (max-width: 768px) {
-            .section {
-                padding: 60px 0;
+            :root {
+                --h1-size: 2.5rem;
+                --h2-size: 2rem;
+                --h3-size: 1.5rem;
+                --section-padding: 40px;
+                --grid-gap: 24px;
             }
 
-            .hero {
-                padding: 80px 0;
-            }
-
-            .container {
-                padding: 0 15px;
-            }
-
-            .benefits-grid,
-            .testimonials-grid,
-            .steps,
-            .pain-points {
+            .grid-2, .grid-3, .grid-4 {
                 grid-template-columns: 1fr;
             }
 
-            .stats-grid {
-                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            .trust-strip {
+                flex-direction: column;
+                text-align: center;
             }
-        }
 
-        /* Animations */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
+            .card-numbered {
+                padding-left: 32px;
             }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
 
-        .animate-in {
-            animation: fadeInUp 0.8s ease-out;
+            .card-number {
+                left: 16px;
+                width: 32px;
+                height: 32px;
+                font-size: var(--body-size);
+            }
         }
     </style>
 </head>
 <body>
     <!-- Hero Section -->
-    <section class="hero section">
+    <section id="hero" class="section">
         <div class="container">
-            <div class="hero-content">
-                <h1>Professional Yard Maintenance Without The Weekend Work</h1>
-                <p>Texas-specialized landscaping that keeps large properties beautiful year-round while you focus on what matters most</p>
-                <div class="hero-cta">
-                    <a href="#offer" class="btn btn-accent">Get Your Free Property Assessment</a>
-                    <div class="hero-subtext">No obligation consultation for properties over ½ acre</div>
+            <div class="grid-2">
+                <div class="fade-in">
+                    <h1 style="color: var(--primary);">Transform Your Austin Property Into a Year-Round Showcase</h1>
+                    <p class="text-large mb-3">Professional landscaping that handles maintenance, design, and irrigation—without the guesswork or time investment</p>
+                    <a href="#final_cta" class="btn btn-primary btn-large mb-2">Get Your Free Property Assessment</a>
+                    <p class="text-small" style="color: var(--text-muted);">No obligation consultation with Austin landscaping experts</p>
+                </div>
+                <div class="fade-in">
+                    <div class="hero-image">Beautiful Austin Landscape</div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Trust Strip -->
-    <section class="trust-strip section">
+    <section id="trust_strip" class="section section-bg-primary">
         <div class="container">
-            <div class="stats-grid">
-                <div class="stat-item">
-                    <span class="stat-number">2000+</span>
-                    <span class="stat-label">Homes Served</span>
+            <div class="trust-strip slide-up">
+                <div class="stat">
+                    <span class="stat-number">100+</span>
+                    <span class="stat-label">Properties Transformed</span>
                 </div>
-                <div class="stat-item">
-                    <span class="stat-number">12</span>
-                    <span class="stat-label">Years Texas Expertise</span>
+                <div class="stat">
+                    <span class="stat-number">15%</span>
+                    <span class="stat-label">Average Property Value Increase</span>
                 </div>
-                <div class="stat-item">
-                    <span class="stat-number">52</span>
-                    <span class="stat-label">Weeks Per Year Coverage</span>
+                <div class="stat">
+                    <span class="stat-number">Year-Round</span>
+                    <span class="stat-label">Comprehensive Care</span>
                 </div>
             </div>
-            <div style="text-align: center; margin-top: 2rem; color: var(--text-light); font-weight: 500;">
-                Proudly serving Austin's finest properties
-            </div>
-        </div>
-    </section>
-
-    <!-- Emotional Reframe -->
-    <section class="section">
-        <div class="container">
-            <div style="text-align: center; max-width: 800px; margin: 0 auto;">
-                <h2>It's Not Your Fault Your Weekends Are Consumed by Yard Work</h2>
-                <p>You invested in a beautiful large property because you worked hard and deserved it. But no one warned you that maintaining it professionally would require expertise you don't have and time you can't spare. The problem isn't your effort—it's that large property maintenance is a specialized skill that takes years to master.</p>
-            </div>
+            <p class="text-center text-white text-small">Serving Residential and Commercial Properties Across Austin</p>
         </div>
     </section>
 
     <!-- Problem Mirror -->
-    <section class="section section-alt problem-mirror">
+    <section id="problem_mirror" class="section">
         <div class="container">
-            <h2>Your Beautiful Property Shouldn't Be Your Weekend Prison</h2>
-            <div class="pain-points">
-                <div class="pain-point">
-                    <h3>Weekends Consumed by Endless Yard Work</h3>
-                    <p>Large properties demand constant attention - mowing, trimming, weeding, and seasonal care that steals your precious free time</p>
+            <h2 class="text-center mb-4 fade-in" style="color: var(--primary);">Your Outdoor Space Should Be Your Pride, Not Your Burden</h2>
+            <div class="grid-4">
+                <div class="card card-outlined stagger">
+                    <h3 class="mb-2">Weekend After Weekend Lost to Yard Work</h3>
+                    <p>You spend precious free time fighting weeds, trimming hedges, and trying to keep your lawn alive in Austin's challenging climate</p>
                 </div>
-                <div class="pain-point">
-                    <h3>Inconsistent Results Despite Your Best Efforts</h3>
-                    <p>Without professional expertise, your landscape suffers through Texas heat, drought, and seasonal changes</p>
+                <div class="card card-outlined stagger">
+                    <h3 class="mb-2">Costly Landscaping Mistakes and Dead Plants</h3>
+                    <p>Without expertise in native plants and irrigation, you're constantly replacing expensive landscaping that doesn't survive Texas heat</p>
                 </div>
-                <div class="pain-point">
-                    <h3>Balancing Career Success with Property Pride</h3>
-                    <p>You work hard to afford a beautiful home, but maintaining it professionally requires time you simply don't have</p>
+                <div class="card card-outlined stagger">
+                    <h3 class="mb-2">Juggling Multiple Contractors and Vendors</h3>
+                    <p>Coordinating lawn care, irrigation repairs, and seasonal cleanups with different companies creates scheduling nightmares and inconsistent results</p>
                 </div>
-            </div>
-            <div class="agitation-box">
-                Every weekend becomes the same exhausting cycle: rushing through yard work instead of enjoying your property or spending quality time with family. Meanwhile, your landscape never quite looks as polished as you envision, and you're constantly worried about what neighbors think. You invested in a beautiful large property, but it's becoming a burden instead of the sanctuary it should be.
+                <div class="card card-outlined stagger">
+                    <h3 class="mb-2">Outdoor Spaces That Don't Match Your Vision</h3>
+                    <p>Your property has potential, but without professional design expertise, it remains an underutilized space that doesn't enhance your lifestyle</p>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- Consequences -->
-    <section class="section">
-        <div class="container">
-            <div style="text-align: center; max-width: 800px; margin: 0 auto;">
-                <h2>The Hidden Cost of DIY Landscape Maintenance</h2>
-                <p>Every weekend spent on yard work is time stolen from family, hobbies, and rest. At your professional hourly rate, you're essentially paying hundreds of dollars to do work that professionals could do better. Meanwhile, improper maintenance decreases your property value, and the stress of never-ending yard work affects your quality of life and family relationships.</p>
-                <div style="background: #fef2f2; border: 2px solid #fecaca; padding: 2rem; border-radius: 12px; margin-top: 2rem;">
-                    <strong style="color: #991b1b;">Calculate this:</strong> If you value your time at $50/hour and spend 10 hours weekly on yard work, you're spending $26,000 annually on DIY maintenance—while getting inconsistent results and sacrificing your weekends.
-                </div>
-            </div>
+    <section id="consequences" class="section section-bg-secondary">
+        <div class="container-narrow">
+            <p class="text-large text-white text-italic text-center fade-in">Meanwhile, your neighbors with professional landscaping enjoy beautiful outdoor spaces that increase their property value while they relax on weekends. Every month you delay means more money wasted on failed DIY attempts and more time stolen from what truly matters to you.</p>
         </div>
     </section>
 
-    <!-- False Solutions -->
-    <section class="section section-alt">
+    <!-- Differentiator -->
+    <section id="differentiator" class="section">
         <div class="container">
-            <div style="text-align: center; max-width: 800px; margin: 0 auto;">
-                <h2>Why Other Solutions Fall Short</h2>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 2rem;">
-                    <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);">
-                        <h3>Generic Lawn Services</h3>
-                        <p>Basic mowing services don't understand large property needs or Texas climate challenges</p>
-                    </div>
-                    <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);">
-                        <h3>Seasonal DIY Attempts</h3>
-                        <p>Weekend warrior approach leads to inconsistent results and burnout</p>
-                    </div>
-                    <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);">
-                        <h3>Hiring Random Crews</h3>
-                        <p>Unreliable workers without specialized large property expertise deliver unpredictable quality</p>
-                    </div>
+            <div class="grid-2">
+                <div class="slide-up">
+                    <h2 style="color: var(--primary);" class="mb-3">The Complete Care System: Your All-in-One Landscaping Solution</h2>
+                    <p class="text-large">What if you could have stunning outdoor spaces that enhance your property value while freeing up your weekends? Our comprehensive approach handles every aspect of your landscape needs through one trusted partnership.</p>
                 </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Core Differentiator -->
-    <section class="section solution">
-        <div class="container">
-            <h2>Introducing the Seasonal Care Program</h2>
-            <p style="text-align: center; max-width: 800px; margin: 0 auto;">The only year-round maintenance system specifically designed for Texas climate and large residential properties - so you get professional results without lifting a finger.</p>
-            
-            <div class="benefits-grid">
-                <div class="benefit">
-                    <div class="benefit-icon">⏰</div>
-                    <h3>Complete Time Freedom</h3>
-                    <p>Reclaim 8-12 hours every weekend while maintaining a professionally beautiful property that enhances your neighborhood standing</p>
-                </div>
-                <div class="benefit">
-                    <div class="benefit-icon">🛡️</div>
-                    <h3>Texas Climate Expertise</h3>
-                    <p>12 years of specialized experience with Texas weather patterns ensures your landscape thrives through every season</p>
-                </div>
-                <div class="benefit">
-                    <div class="benefit-icon">📈</div>
-                    <h3>Consistent Professional Results</h3>
-                    <p>Systematic maintenance program delivers the polished, well-maintained appearance that reflects your success</p>
-                </div>
-                <div class="benefit">
-                    <div class="benefit-icon">⚙️</div>
-                    <h3>Customized Property Care</h3>
-                    <p>Tailored maintenance plans specifically designed for properties over half an acre with unique seasonal requirements</p>
+                <div class="slide-up">
+                    <div class="hero-image">Complete Care System</div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Outcomes -->
-    <section class="section section-alt">
+    <section id="outcomes" class="section">
         <div class="container">
-            <div style="text-align: center;">
-                <h2>Trusted by Over 2000 Texas Homeowners</h2>
-                <div class="testimonials-grid">
-                    <div class="testimonial">
-                        <div class="testimonial-quote">"Finally got my weekends back without sacrificing the beautiful yard I've always wanted. Their seasonal program handles everything perfectly."</div>
-                        <div class="testimonial-author">
-                            <div class="testimonial-info">
-                                <h4>Sarah Mitchell</h4>
-                                <div class="testimonial-title">Marketing Director</div>
-                            </div>
-                        </div>
-                        <div class="testimonial-result">Saves 10+ hours weekly</div>
-                    </div>
-                    <div class="testimonial">
-                        <div class="testimonial-quote">"12 years of Texas expertise really shows. My landscape has never looked better, and I never have to think about it."</div>
-                        <div class="testimonial-author">
-                            <div class="testimonial-info">
-                                <h4>David Chen</h4>
-                                <div class="testimonial-title">Business Owner</div>
-                            </div>
-                        </div>
-                        <div class="testimonial-result">Year-round professional results</div>
-                    </div>
-                    <div class="testimonial">
-                        <div class="testimonial-quote">"Best investment I've made for my property. Professional results every single week, regardless of weather or season."</div>
-                        <div class="testimonial-author">
-                            <div class="testimonial-info">
-                                <h4>Jennifer Rodriguez</h4>
-                                <div class="testimonial-title">Attorney</div>
-                            </div>
-                        </div>
-                        <div class="testimonial-result">Consistent quality maintenance</div>
-                    </div>
+            <div class="grid-4">
+                <div class="card card-featured stagger">
+                    <div class="icon">📅</div>
+                    <h3 class="mb-2">Never Worry About Maintenance Again</h3>
+                    <p>Our comprehensive maintenance program covers all seasonal requirements specific to Austin's climate, giving you peace of mind that your property always looks its best</p>
+                </div>
+                <div class="card card-featured stagger">
+                    <div class="icon">🎨</div>
+                    <h3 class="mb-2">Custom Design That Reflects Your Vision</h3>
+                    <p>Professional landscape design that considers both functionality and Austin's native plant requirements, creating unique outdoor spaces you'll love</p>
+                </div>
+                <div class="card card-featured stagger">
+                    <div class="icon">💧</div>
+                    <h3 class="mb-2">Smart Irrigation That Saves Money</h3>
+                    <p>Expert installation and maintenance of irrigation systems optimized for Texas water restrictions, protecting your landscape investment year-round</p>
+                </div>
+                <div class="card card-featured stagger">
+                    <div class="icon">🤝</div>
+                    <h3 class="mb-2">One Trusted Partner for Everything</h3>
+                    <p>Full-service capabilities mean no more coordinating multiple contractors—we handle maintenance, design, and irrigation through one reliable relationship</p>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Process -->
-    <section class="section">
+    <section id="process" class="section">
         <div class="container">
-            <div style="text-align: center;">
-                <h2>How Our Seasonal Care Program Works</h2>
-                <div class="steps">
-                    <div class="step">
-                        <div class="step-number">1</div>
-                        <h3>Property Assessment</h3>
-                        <p>We evaluate your large property's unique needs, soil conditions, and seasonal requirements to create your customized care plan</p>
-                    </div>
-                    <div class="step">
-                        <div class="step-number">2</div>
-                        <h3>Seasonal Planning</h3>
-                        <p>Our Texas climate experts design a year-round maintenance schedule that adapts to weather patterns and seasonal changes</p>
-                    </div>
-                    <div class="step">
-                        <div class="step-number">3</div>
-                        <h3>Professional Execution</h3>
-                        <p>Our experienced team handles everything from weekly maintenance to specialized treatments, ensuring consistent professional results</p>
-                    </div>
+            <h2 class="text-center mb-4 fade-in" style="color: var(--primary);">How We Transform Your Property in 4 Simple Steps</h2>
+            <div class="grid-4">
+                <div class="card card-numbered stagger">
+                    <div class="card-number">1</div>
+                    <h3 class="mb-2">Free Property Assessment</h3>
+                    <p>We evaluate your outdoor space, understand your vision, and identify opportunities for enhancement based on Austin's unique climate</p>
+                </div>
+                <div class="card card-numbered stagger">
+                    <div class="card-number">2</div>
+                    <h3 class="mb-2">Custom Design & Plan</h3>
+                    <p>Our experts create a comprehensive plan covering maintenance schedules, design improvements, and irrigation optimization tailored to your needs</p>
+                </div>
+                <div class="card card-numbered stagger">
+                    <div class="card-number">3</div>
+                    <h3 class="mb-2">Professional Implementation</h3>
+                    <p>Our skilled team handles installation, irrigation setup, and initial landscaping using native plants and proven techniques</p>
+                </div>
+                <div class="card card-numbered stagger">
+                    <div class="card-number">4</div>
+                    <h3 class="mb-2">Ongoing Care & Maintenance</h3>
+                    <p>Enjoy year-round maintenance, seasonal adjustments, and irrigation monitoring that keeps your property looking spectacular</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section id="social_proof" class="section section-bg-secondary">
+        <div class="container">
+            <h2 class="text-center text-white mb-4 fade-in">Trusted by Austin Property Owners Who Demand Excellence</h2>
+            <div class="grid-3">
+                <div class="testimonial stagger">
+                    <p class="testimonial-quote">"Greenleaf transformed our property into something we never thought possible. The comprehensive approach meant everything worked together perfectly."</p>
+                    <div class="testimonial-author">Sarah Martinez</div>
+                    <div class="testimonial-title">Homeowner, West Austin</div>
+                    <div class="testimonial-result">Increased property value by 12%</div>
+                </div>
+                <div class="testimonial stagger">
+                    <p class="testimonial-quote">"Finally, a landscaping company that understands Austin's unique climate. Our irrigation system has cut our water bill in half while keeping everything green."</p>
+                    <div class="testimonial-author">Michael Chen</div>
+                    <div class="testimonial-title">Property Manager</div>
+                    <div class="testimonial-result">50% reduction in water costs</div>
+                </div>
+                <div class="testimonial stagger">
+                    <p class="testimonial-quote">"The peace of mind is incredible. I get my weekends back while my property looks better than ever. Worth every penny."</p>
+                    <div class="testimonial-author">Jennifer Thompson</div>
+                    <div class="testimonial-title">Busy Professional</div>
+                    <div class="testimonial-result">Reclaimed 8 hours per weekend</div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- ROI/Urgency -->
-    <section class="section section-alt">
-        <div class="container">
-            <div style="text-align: center; max-width: 800px; margin: 0 auto;">
-                <h2>The Cost of Waiting</h2>
-                <p>Every week you delay professional maintenance, your property loses value and your weekends disappear. Spring booking fills up fast, and we only accept properties that meet our quality standards. The homeowners who act now will enjoy beautiful landscapes all season while others struggle with DIY maintenance.</p>
-                <div style="background: white; padding: 2rem; border-radius: 12px; margin-top: 2rem; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);">
-                    <strong>Limited Availability:</strong> We maintain strict quality standards and only accept a limited number of new properties each month to ensure exceptional service for all clients.
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Offer -->
-    <section id="offer" class="section offer">
-        <div class="container">
-            <h2>Get Professional Landscape Maintenance Starting at $200/Month</h2>
-            <p>Complete year-round care for your large property with our comprehensive Seasonal Care Program</p>
-            
-            <div class="inclusions">
-                <div class="inclusion">Weekly lawn maintenance and trimming</div>
-                <div class="inclusion">Seasonal plant care and treatments</div>
-                <div class="inclusion">Texas climate-adapted irrigation management</div>
-                <div class="inclusion">Professional garden design consultation</div>
-                <div class="inclusion">Year-round maintenance scheduling</div>
-                <div class="inclusion">Emergency weather response</div>
-            </div>
-
-            <div class="guarantee">
-                <strong>Our Guarantee:</strong> If you're not completely satisfied with our professional results in the first 30 days, we'll make it right or provide a full refund
-            </div>
-
-            <a href="#contact" class="btn btn-accent" style="font-size: 1.25rem; padding: 20px 40px;">Schedule Your Free Assessment</a>
-            
-            <div class="urgency">Limited availability - we only accept properties that meet our quality standards</div>
+    <section id="roi_urgency" class="section section-bg-accent">
+        <div class="container-narrow text-center">
+            <h2 class="text-white mb-3 fade-in">Don't Let Another Season Pass Without Professional Care</h2>
+            <p class="text-large text-white mb-3 fade-in">Every month you wait is another month of declining property value, wasted weekends, and mounting frustration with DIY solutions that don't work.</p>
+            <p class="text-white text-bold fade-in">Limited spots available for new comprehensive care clients this season</p>
         </div>
     </section>
 
     <!-- FAQ -->
-    <section class="section section-alt">
-        <div class="container">
-            <h2 style="text-align: center;">Common Questions About Our Service</h2>
-            <div class="faq-list">
-                <div class="faq-item">
-                    <button class="faq-question">
-                        Is this service worth the investment for regular maintenance?
-                        <span>+</span>
-                    </button>
-                    <div class="faq-answer">
-                        <p>At $200-800 monthly, our service costs less than most homeowners spend on landscaping supplies and tools, plus you reclaim 8-12 hours every weekend. Calculate your professional hourly rate - our service pays for itself in time savings alone.</p>
-                    </div>
+    <section id="faq" class="section">
+        <div class="container-narrow">
+            <h2 class="text-center mb-4 fade-in" style="color: var(--primary);">Frequently Asked Questions</h2>
+            
+            <div class="accordion stagger">
+                <div class="accordion-header">
+                    <span>How much does comprehensive landscaping service cost?</span>
+                    <span class="accordion-icon">▼</span>
                 </div>
-                <div class="faq-item">
-                    <button class="faq-question">
-                        How do I know you understand my specific property's needs?
-                        <span>+</span>
-                    </button>
-                    <div class="faq-answer">
-                        <p>We specialize exclusively in large residential properties over half an acre and have maintained over 2000 similar homes. Our 12 years of Texas climate experience means we've solved every challenge your property type faces.</p>
-                    </div>
+                <div class="accordion-content">
+                    <p>Our comprehensive approach actually saves money by preventing costly mistakes and extending your landscape investment. We provide custom quotes based on your specific property needs and goals.</p>
                 </div>
-                <div class="faq-item">
-                    <button class="faq-question">
-                        What if the service isn't reliable or consistent?
-                        <span>+</span>
-                    </button>
-                    <div class="faq-answer">
-                        <p>Our Seasonal Care Program provides scheduled, systematic maintenance designed for consistency across all weather conditions. Over 2000 homeowners continue trusting us year after year because our system delivers reliable results.</p>
-                    </div>
+            </div>
+
+            <div class="accordion stagger">
+                <div class="accordion-header">
+                    <span>Do you really handle everything, or will I need other contractors?</span>
+                    <span class="accordion-icon">▼</span>
                 </div>
-                <div class="faq-item">
-                    <button class="faq-question">
-                        Do you work during extreme Texas weather?
-                        <span>+</span>
-                    </button>
-                    <div class="faq-answer">
-                        <p>Yes, our Texas-specific expertise includes weather adaptation strategies. We adjust our schedule and techniques based on seasonal conditions while maintaining consistent care quality.</p>
-                    </div>
+                <div class="accordion-content">
+                    <p>We're truly full-service. From weekly maintenance to custom design and irrigation systems, we handle every aspect of your landscaping needs through one trusted partnership.</p>
+                </div>
+            </div>
+
+            <div class="accordion stagger">
+                <div class="accordion-header">
+                    <span>What if I'm not happy with the results?</span>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <p>We stand behind our work with a 30-day satisfaction guarantee. Our comprehensive service model means we're invested in long-term relationships, not one-time projects.</p>
+                </div>
+            </div>
+
+            <div class="accordion stagger">
+                <div class="accordion-header">
+                    <span>How do you handle Austin's unique climate challenges?</span>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <p>Our local Austin expertise means we understand seasonal requirements, native plant selection, and water restrictions. We design and maintain landscapes specifically for Texas conditions.</p>
+                </div>
+            </div>
+
+            <div class="accordion stagger">
+                <div class="accordion-header">
+                    <span>Can you work with my existing landscape?</span>
+                    <span class="accordion-icon">▼</span>
+                </div>
+                <div class="accordion-content">
+                    <p>Absolutely. We assess what's working and enhance it while addressing problem areas. Our approach maximizes your current investment while improving overall results.</p>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Final CTA -->
-    <section id="contact" class="section final-cta">
-        <div class="container">
-            <h2>Ready to Reclaim Your Weekends?</h2>
-            <p>Join over 2000 satisfied homeowners who trust Greenleaf with their beautiful properties</p>
-            <a href="tel:512-555-0123" class="btn btn-accent" style="font-size: 1.25rem; padding: 20px 40px; margin-top: 2rem;">Get Your Free Property Assessment</a>
+    <section id="final_cta" class="section section-bg-primary">
+        <div class="container-narrow text-center">
+            <h2 class="text-white mb-3 fade-in">Ready to Reclaim Your Weekends and Love Your Outdoor Space?</h2>
+            <p class="text-large text-white mb-4 fade-in">Join Austin property owners who trust Greenleaf for comprehensive landscaping that enhances property value and lifestyle</p>
+            <a href="tel:512-555-0123" class="btn btn-accent btn-large mb-3">Get Your Free Assessment Today</a>
+            <p class="text-small text-white fade-in">If you're not completely satisfied with our comprehensive approach within 30 days, we'll make it right or refund your investment</p>
         </div>
     </section>
 
     <script>
-        // Intersection Observer for scroll animations
+        // Intersection Observer for animations
         const observerOptions = {
             threshold: 0.1,
             rootMargin: '0px 0px -50px 0px'
         };
 
         const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
+            entries.forEach((entry) => {
                 if (entry.isIntersecting) {
                     entry.target.classList.add('visible');
                 }
             });
         }, observerOptions);
 
-        // Observe all sections
-        document.querySelectorAll('.section').forEach(section => {
-            observer.observe(section);
+        // Observe all animated elements
+        document.querySelectorAll('.fade-in, .slide-up, .stagger').forEach((el) => {
+            observer.observe(el);
         });
 
-        // FAQ functionality
-        document.querySelectorAll('.faq-question').forEach(question => {
-            question.addEventListener('click', () => {
-                const answer = question.nextElementSibling;
-                const isOpen = answer.classList.contains('active');
+        // Stagger animation for multiple elements
+        document.querySelectorAll('.stagger').forEach((el, index) => {
+            el.style.transitionDelay = `${index * 0.1}s`;
+        });
+
+        // Accordion functionality
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const accordion = header.parentElement;
+                const isActive = accordion.classList.contains('active');
                 
-                // Close all answers
-                document.querySelectorAll('.faq-answer').forEach(ans => {
-                    ans.classList.remove('active');
-                });
-                document.querySelectorAll('.faq-question span').forEach(span => {
-                    span.textContent = '+';
+                // Close all accordions
+                document.querySelectorAll('.accordion').forEach(acc => {
+                    acc.classList.remove('active');
                 });
                 
-                // Toggle current answer
-                if (!isOpen) {
-                    answer.classList.add('active');
-                    question.querySelector('span').textContent = '−';
+                // Open clicked accordion if it wasn't active
+                if (!isActive) {
+                    accordion.classList.add('active');
                 }
             });
         });
 
-        // Smooth scroll for anchor links
+        // Smooth scroll for CTA buttons
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 e.preventDefault();
@@ -845,6 +723,15 @@
                     });
                 }
             });
+        });
+
+        // Add subtle parallax effect to hero
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('#hero');
+            if (hero && scrolled < window.innerHeight) {
+                hero.style.transform = `translateY(${scrolled * 0.3}px)`;
+            }
         });
     </script>
 </body>

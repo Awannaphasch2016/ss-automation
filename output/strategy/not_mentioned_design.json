@@ -1,0 +1,41 @@
+{
+  "color_palette": {
+    "primary": "#2563eb",
+    "secondary": "#1e40af",
+    "accent": "#f59e0b",
+    "background": "#ffffff",
+    "text": "#1f2937",
+    "text_muted": "#6b7280",
+    "success": "#10b981",
+    "error": "#ef4444"
+  },
+  "typography": {
+    "font_heading": "Inter",
+    "font_body": "Inter",
+    "scale": {
+      "h1": "3.5rem",
+      "h2": "2.5rem",
+      "h3": "1.75rem",
+      "body": "1rem",
+      "small": "0.875rem"
+    },
+    "line_height": "1.6"
+  },
+  "visual_tone": {
+    "mood": "professional",
+    "imagery_style": "photography",
+    "photo_direction": "Clean, modern business photography with confident professionals, bright natural lighting, minimal backgrounds, focus on success and growth themes",
+    "icon_style": "outline"
+  },
+  "spacing": {
+    "section_padding": "80px",
+    "container_max_width": "1200px",
+    "grid_gap": "32px"
+  },
+  "effects": {
+    "border_radius": "8px",
+    "shadow_style": "subtle",
+    "animation_style": "subtle"
+  },
+  "rationale": "This design direction creates a trustworthy, professional appearance that aligns with the messaging foundation's confident yet approachable tone. The blue primary color conveys reliability and expertise, while the amber accent adds energy for CTAs. The clean typography and subtle effects support the results-focused messaging without distraction. The photography direction emphasizes success and professionalism, reinforcing the proven system positioning."
+}

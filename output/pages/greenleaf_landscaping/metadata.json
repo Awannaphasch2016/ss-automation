@@ -1,6 +1,7 @@
 {
   "client_name": "Greenleaf Landscaping",
   "model": "anthropic/claude-sonnet-4",
-  "tokens": 10894,
-  "html_chars": 31534
+  "tokens": 14852,
+  "html_chars": 27550,
+  "deployment_url": "https://ss-greenleaf-landscaping-pgbnsww8f.vercel.app"
 }

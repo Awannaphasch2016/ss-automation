@@ -1,0 +1,156 @@
+{
+  "pixel_tracking": {
+    "meta_pixel": {
+      "events": [
+        "PageView",
+        "Lead",
+        "ViewContent",
+        "InitiateCheckout",
+        "CompleteRegistration"
+      ],
+      "custom_events": [
+        "ContactFormSubmit",
+        "QuoteRequest",
+        "ConsultationBooked"
+      ]
+    },
+    "google_tag": {
+      "events": [
+        "page_view",
+        "generate_lead",
+        "form_submit",
+        "contact",
+        "sign_up"
+      ],
+      "enhanced_conversions": true
+    }
+  },
+  "utm_parameters": {
+    "structure": {
+      "source": "facebook|google",
+      "medium": "cpc|paid_social",
+      "campaign": "{campaign_name}",
+      "content": "{ad_name}",
+      "term": "{keyword}"
+    },
+    "examples": {
+      "meta": "?utm_source=facebook&utm_medium=paid_social&utm_campaign=business_growth_solutions&utm_content=system_authority_social_proof",
+      "google_search": "?utm_source=google&utm_medium=cpc&utm_campaign=search_business_services&utm_term=business_solutions"
+    }
+  },
+  "conversion_tracking": {
+    "primary_conversions": [
+      {
+        "name": "Lead Generation",
+        "trigger": "form_submission",
+        "value": 50,
+        "platforms": [
+          "meta",
+          "google"
+        ]
+      },
+      {
+        "name": "Quote Request",
+        "trigger": "quote_form_submit",
+        "value": 75,
+        "platforms": [
+          "meta",
+          "google"
+        ]
+      }
+    ],
+    "micro_conversions": [
+      {
+        "name": "Email Signup",
+        "trigger": "newsletter_subscribe",
+        "platforms": [
+          "meta",
+          "google"
+        ]
+      },
+      {
+        "name": "Resource Download",
+        "trigger": "pdf_download",
+        "platforms": [
+          "meta",
+          "google"
+        ]
+      }
+    ]
+  },
+  "pre_launch_checklist": [
+    {
+      "item": "Meta Pixel installed on all pages",
+      "priority": "critical",
+      "status": "pending"
+    },
+    {
+      "item": "Google Tag Manager container deployed",
+      "priority": "critical",
+      "status": "pending"
+    },
+    {
+      "item": "Google Analytics 4 property configured",
+      "priority": "critical",
+      "status": "pending"
+    },
+    {
+      "item": "Lead conversion events configured in Meta",
+      "priority": "critical",
+      "status": "pending"
+    },
+    {
+      "item": "Lead conversion events configured in Google Ads",
+      "priority": "critical",
+      "status": "pending"
+    },
+    {
+      "item": "Enhanced conversions enabled for Google",
+      "priority": "critical",
+      "status": "pending"
+    },
+    {
+      "item": "UTM parameter structure documented",
+      "priority": "important",
+      "status": "pending"
+    },
+    {
+      "item": "Test conversions fired successfully",
+      "priority": "critical",
+      "status": "pending"
+    },
+    {
+      "item": "Conversion attribution windows set",
+      "priority": "important",
+      "status": "pending"
+    },
+    {
+      "item": "Audience building pixels active",
+      "priority": "important",
+      "status": "pending"
+    },
+    {
+      "item": "Cross-domain tracking configured if needed",
+      "priority": "medium",
+      "status": "pending"
+    },
+    {
+      "item": "GDPR/privacy compliance verified",
+      "priority": "important",
+      "status": "pending"
+    }
+  ],
+  "testing_requirements": {
+    "pixel_verification": [
+      "Meta Pixel Helper browser extension test",
+      "Google Tag Assistant validation",
+      "Facebook Test Events tool verification"
+    ],
+    "conversion_testing": [
+      "Submit test lead form",
+      "Verify conversion appears in Meta Events Manager",
+      "Verify conversion appears in Google Ads",
+      "Check attribution data accuracy"
+    ]
+  }
+}

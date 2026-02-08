@@ -1,0 +1,94 @@
+{
+  "audiences": {
+    "primary": {
+      "name": "General Business Audience",
+      "description": "General business professionals and potential customers across various industries",
+      "age_min": 25,
+      "age_max": 55,
+      "genders": [
+        "all"
+      ],
+      "locations": {
+        "countries": [
+          "US"
+        ],
+        "regions": [],
+        "cities": []
+      },
+      "interests": [
+        "Business",
+        "Entrepreneurship",
+        "Marketing",
+        "Professional Development",
+        "Small Business"
+      ],
+      "behaviors": [
+        "Business Decision Makers",
+        "Small Business Owners",
+        "Engaged Shoppers"
+      ],
+      "income_level": "medium"
+    },
+    "secondary": [
+      {
+        "name": "Broader Professional Network",
+        "description": "Extended professional network with wider age range and interests",
+        "age_min": 22,
+        "age_max": 65,
+        "differentiation": "Wider age range and more general professional interests to capture broader market"
+      }
+    ]
+  },
+  "google_keywords": {
+    "branded": [
+      "company name",
+      "brand name"
+    ],
+    "non_branded": [
+      "business services",
+      "professional services",
+      "business solutions",
+      "consulting services"
+    ],
+    "competitor": [
+      "competitor alternatives",
+      "best business services",
+      "top consulting firms"
+    ],
+    "long_tail": [
+      "affordable business consulting services",
+      "professional business solutions near me",
+      "small business consulting services"
+    ]
+  },
+  "kpis": {
+    "primary": {
+      "metric": "CPA",
+      "target": "$50",
+      "rationale": "Standard CPA target for professional services industry without specific business context"
+    },
+    "secondary": [
+      {
+        "metric": "CTR",
+        "target": "2.5%",
+        "importance": "Indicates ad relevance and audience engagement quality"
+      },
+      {
+        "metric": "CVR",
+        "target": "3%",
+        "importance": "Measures landing page effectiveness and lead quality"
+      }
+    ]
+  },
+  "budget_recommendation": {
+    "daily_minimum": 50,
+    "daily_recommended": 100,
+    "monthly_minimum": 1500,
+    "rationale": "Conservative budget recommendation for testing and optimization without specific business context or competitive landscape data"
+  },
+  "platform_split": {
+    "meta_percentage": 60,
+    "google_percentage": 40,
+    "rationale": "Meta focus for broader audience discovery and brand awareness, Google for intent-based targeting, adjusted for general business audience without specific industry context"
+  }
+}

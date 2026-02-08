@@ -1,499 +1,231 @@
 {
-  "account_setup": {
-    "pixel_events": [
-      "PageView",
-      "Lead",
-      "Contact",
-      "ViewContent",
-      "InitiateCheckout"
-    ],
-    "custom_conversions": [
+  "meta_ads": {
+    "campaign": {
+      "name": "Greenleaf Landscaping - Austin Lead Generation",
+      "objective": "OUTCOME_LEADS",
+      "daily_budget": 125,
+      "special_ad_categories": []
+    },
+    "ad_sets": [
       {
-        "name": "Consultation Request",
-        "event": "Lead",
-        "rules": "URL contains 'consultation' or 'contact'"
+        "name": "Austin Homeowners & Property Managers",
+        "billing_event": "IMPRESSIONS",
+        "optimization_goal": "LANDING_PAGE_VIEWS",
+        "bid_amount": 2.0,
+        "targeting": {
+          "geo_locations": {
+            "countries": [
+              "US"
+            ],
+            "regions": [
+              "Texas"
+            ],
+            "cities": [
+              "Austin",
+              "Round Rock",
+              "Cedar Park",
+              "Pflugerville",
+              "Georgetown",
+              "Lakeway",
+              "Bee Cave",
+              "West Lake Hills"
+            ]
+          },
+          "age_min": 28,
+          "age_max": 65,
+          "genders": [
+            1,
+            2
+          ],
+          "_interests_removed": [
+            "Home improvement",
+            "Gardening",
+            "Landscaping",
+            "Property management",
+            "Outdoor living",
+            "Home and garden",
+            "Lawn care",
+            "Irrigation systems",
+            "Landscape design",
+            "Real estate investment",
+            "Commercial property management"
+          ],
+          "_interests_note": "Interests require manual setup (API needs numeric IDs)",
+          "_behaviors_removed": [
+            "Homeowners",
+            "Property managers",
+            "Home improvement enthusiasts",
+            "Frequent home improvement store visitors",
+            "Outdoor recreation enthusiasts"
+          ]
+        }
       },
       {
-        "name": "Quote Request",
-        "event": "Lead",
-        "rules": "URL contains 'quote' or 'estimate'"
+        "name": "High-End Residential Homeowners",
+        "billing_event": "IMPRESSIONS",
+        "optimization_goal": "LANDING_PAGE_VIEWS",
+        "bid_amount": 2.5,
+        "targeting": {
+          "geo_locations": {
+            "countries": [
+              "US"
+            ],
+            "regions": [
+              "Texas"
+            ],
+            "cities": [
+              "Austin",
+              "West Lake Hills",
+              "Bee Cave",
+              "Lakeway"
+            ]
+          },
+          "age_min": 35,
+          "age_max": 65,
+          "genders": [
+            1,
+            2
+          ],
+          "income_level": "high",
+          "_interests_removed": [
+            "Landscape design",
+            "Home improvement",
+            "Luxury goods",
+            "Premium home services",
+            "Custom home design"
+          ],
+          "_interests_note": "Interests require manual setup (API needs numeric IDs)"
+        }
+      },
+      {
+        "name": "Commercial Property Decision Makers",
+        "billing_event": "IMPRESSIONS",
+        "optimization_goal": "LANDING_PAGE_VIEWS",
+        "bid_amount": 3.0,
+        "targeting": {
+          "geo_locations": {
+            "countries": [
+              "US"
+            ],
+            "regions": [
+              "Texas"
+            ],
+            "cities": [
+              "Austin",
+              "Round Rock",
+              "Cedar Park",
+              "Pflugerville",
+              "Georgetown"
+            ]
+          },
+          "age_min": 30,
+          "age_max": 60,
+          "genders": [
+            1,
+            2
+          ],
+          "_interests_removed": [
+            "Property management",
+            "Commercial property management",
+            "Business services",
+            "Facility management",
+            "Commercial landscaping"
+          ],
+          "_interests_note": "Interests require manual setup (API needs numeric IDs)",
+          "_behaviors_removed": [
+            "Business decision makers",
+            "Property managers",
+            "Small business owners"
+          ]
+        }
       }
     ],
-    "audiences": {
-      "custom": [
-        {
-          "name": "Website Visitors - All",
-          "source": "website",
-          "retention_days": 180,
-          "description": "All website visitors in past 180 days"
-        },
-        {
-          "name": "Service Page Visitors",
-          "source": "website",
-          "retention_days": 90,
-          "description": "Visitors who viewed landscaping service pages"
-        },
-        {
-          "name": "Contact Form Starters",
-          "source": "website",
-          "retention_days": 60,
-          "description": "Users who initiated but didn't complete contact form"
-        },
-        {
-          "name": "Video Viewers - 75%",
-          "source": "engagement",
-          "retention_days": 30,
-          "description": "Users who watched 75% of video content"
-        }
-      ],
-      "lookalike": [
-        {
-          "name": "LAL - Website Visitors 1%",
-          "source_audience": "Website Visitors - All",
-          "percentage": "1%",
-          "country": "US"
-        },
-        {
-          "name": "LAL - Service Page Visitors 2%",
-          "source_audience": "Service Page Visitors",
-          "percentage": "2%",
-          "country": "US"
-        }
-      ]
-    }
-  },
-  "campaigns": [
-    {
-      "name": "GreenLeaf - Prospecting - Conversions",
-      "objective": "CONVERSIONS",
-      "budget_type": "daily",
-      "budget": "$75",
-      "optimization_goal": "Lead",
-      "ad_sets": [
-        {
-          "name": "Austin Homeowners - Interest",
-          "audience": {
-            "type": "interest",
-            "targeting": {
-              "age_min": 40,
-              "age_max": 60,
-              "genders": [
-                "all"
-              ],
-              "locations": [
-                "Austin, TX",
-                "Cedar Park, TX",
-                "Round Rock, TX",
-                "Lakeway, TX"
-              ],
-              "interests": [
-                "Landscaping",
-                "Home improvement",
-                "Gardening",
-                "Home and garden",
-                "Lawn care",
-                "Xeriscaping",
-                "Native plants"
-              ],
-              "behaviors": [
-                "Homeowners",
-                "High-income households"
-              ],
-              "custom_audiences": [],
-              "excluded_audiences": [
-                "Website Visitors - All"
-              ]
-            }
-          },
-          "placements": {
-            "type": "manual",
-            "platforms": [
-              "Facebook",
-              "Instagram"
-            ],
-            "positions": [
-              "feed",
-              "stories"
-            ]
-          },
-          "budget_allocation": "40%",
-          "ads": [
-            {
-              "name": "Authority Builder - Social Proof",
-              "format": "single_image",
-              "primary_text_id": "pt_2",
-              "headline_id": "h_3",
-              "description_id": "d_2",
-              "creative_spec": {
-                "type": "image",
-                "aspect_ratio": "4:5",
-                "concept": "Split-screen showing a traditional lawn (brown, patchy, sprinkler running) vs. our xeriscaped yard (lush, colorful native plants, no sprinklers). Austin Chronicle award badge visible."
-              },
-              "cta": "LEARN_MORE"
-            },
-            {
-              "name": "Problem Agitator - Direct",
-              "format": "single_image",
-              "primary_text_id": "pt_5",
-              "headline_id": "h_6",
-              "description_id": "d_1",
-              "creative_spec": {
-                "type": "image",
-                "aspect_ratio": "1:1",
-                "concept": "Before/after transformation showing dead brown lawn transformed into beautiful xeriscaped yard with native Texas plants"
-              },
-              "cta": "GET_QUOTE"
-            }
-          ]
-        },
-        {
-          "name": "Lookalike 1% - Broad",
-          "audience": {
-            "type": "lookalike",
-            "targeting": {
-              "age_min": 35,
-              "age_max": 65,
-              "genders": [
-                "all"
-              ],
-              "locations": [
-                "Austin, TX metro area"
-              ],
-              "interests": [],
-              "behaviors": [],
-              "custom_audiences": [
-                "LAL - Website Visitors 1%"
-              ],
-              "excluded_audiences": [
-                "Website Visitors - All"
-              ]
-            }
-          },
-          "placements": {
-            "type": "automatic",
-            "platforms": [
-              "Facebook",
-              "Instagram"
-            ],
-            "positions": [
-              "feed",
-              "stories",
-              "reels"
-            ]
-          },
-          "budget_allocation": "35%",
-          "ads": [
-            {
-              "name": "Benefit Driver - No Mowing",
-              "format": "video",
-              "primary_text_id": "pt_3",
-              "headline_id": "h_1",
-              "description_id": "d_4",
-              "creative_spec": {
-                "type": "video",
-                "aspect_ratio": "9:16",
-                "concept": "Time-lapse of a weekend morning: other homeowners mowing and watering while our client relaxes with coffee, enjoying their beautiful low-maintenance landscape."
-              },
-              "cta": "SIGN_UP"
-            },
-            {
-              "name": "Story Driven - Customer Success",
-              "format": "carousel",
-              "primary_text_id": "pt_4",
-              "headline_id": "h_2",
-              "description_id": "d_1",
-              "creative_spec": {
-                "type": "carousel",
-                "aspect_ratio": "1:1",
-                "concept": "Before/after transformations showing dead brown lawns transformed into beautiful xeriscaped yards with native Texas plants. Each slide shows a different Austin neighborhood project."
-              },
-              "cta": "LEARN_MORE"
-            }
-          ]
-        },
-        {
-          "name": "High-Value Homeowners - Behavioral",
-          "audience": {
-            "type": "interest",
-            "targeting": {
-              "age_min": 45,
-              "age_max": 65,
-              "genders": [
-                "all"
-              ],
-              "locations": [
-                "Cedar Park, TX",
-                "Lakeway, TX",
-                "West Lake Hills, TX"
-              ],
-              "interests": [
-                "Luxury goods",
-                "Premium home services",
-                "High-end home improvement"
-              ],
-              "behaviors": [
-                "Homeowners",
-                "High net worth individuals",
-                "Likely to engage with luxury brands"
-              ],
-              "custom_audiences": [],
-              "excluded_audiences": [
-                "Website Visitors - All"
-              ]
-            }
-          },
-          "placements": {
-            "type": "manual",
-            "platforms": [
-              "Facebook",
-              "Instagram"
-            ],
-            "positions": [
-              "feed"
-            ]
-          },
-          "budget_allocation": "25%",
-          "ads": [
-            {
-              "name": "Premium Positioning - Expertise",
-              "format": "carousel",
-              "primary_text_id": "pt_2",
-              "headline_id": "h_5",
-              "description_id": "d_2",
-              "creative_spec": {
-                "type": "carousel",
-                "aspect_ratio": "4:5",
-                "concept": "Native Texas plants showcase: each slide features a different beautiful native plant with text overlay showing its drought resistance and low maintenance benefits."
-              },
-              "cta": "GET_QUOTE"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "GreenLeaf - Retargeting - Conversions",
-      "objective": "CONVERSIONS",
-      "budget_type": "daily",
-      "budget": "$35",
-      "optimization_goal": "Lead",
-      "ad_sets": [
-        {
-          "name": "Website Visitors - Warm",
-          "audience": {
-            "type": "custom",
-            "targeting": {
-              "age_min": 35,
-              "age_max": 65,
-              "genders": [
-                "all"
-              ],
-              "locations": [
-                "Austin, TX metro area"
-              ],
-              "interests": [],
-              "behaviors": [],
-              "custom_audiences": [
-                "Website Visitors - All"
-              ],
-              "excluded_audiences": [
-                "Contact Form Starters"
-              ]
-            }
-          },
-          "placements": {
-            "type": "automatic",
-            "platforms": [
-              "Facebook",
-              "Instagram"
-            ],
-            "positions": [
-              "feed",
-              "stories"
-            ]
-          },
-          "budget_allocation": "60%",
-          "ads": [
-            {
-              "name": "Retargeting - Guarantee Focus",
-              "format": "single_image",
-              "primary_text_id": "pt_3",
-              "headline_id": "h_2",
-              "description_id": "d_1",
-              "creative_spec": {
-                "type": "image",
-                "aspect_ratio": "1:1",
-                "concept": "Beautiful xeriscaped yard with prominent '2-Year Guarantee' text overlay and Austin Chronicle award badge"
-              },
-              "cta": "GET_QUOTE"
-            }
-          ]
-        },
-        {
-          "name": "Form Abandoners - Hot",
-          "audience": {
-            "type": "custom",
-            "targeting": {
-              "age_min": 35,
-              "age_max": 65,
-              "genders": [
-                "all"
-              ],
-              "locations": [
-                "Austin, TX metro area"
-              ],
-              "interests": [],
-              "behaviors": [],
-              "custom_audiences": [
-                "Contact Form Starters"
-              ],
-              "excluded_audiences": []
-            }
-          },
-          "placements": {
-            "type": "manual",
-            "platforms": [
-              "Facebook",
-              "Instagram"
-            ],
-            "positions": [
-              "feed"
-            ]
-          },
-          "budget_allocation": "40%",
-          "ads": [
-            {
-              "name": "Urgency - Free Consultation",
-              "format": "single_image",
-              "primary_text_id": "pt_1",
-              "headline_id": "h_7",
-              "description_id": "d_1",
-              "creative_spec": {
-                "type": "image",
-                "aspect_ratio": "4:5",
-                "concept": "Professional landscaper consulting with homeowner in beautiful native Texas garden setting"
-              },
-              "cta": "SIGN_UP"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "GreenLeaf - Awareness - Reach",
-      "objective": "AWARENESS",
-      "budget_type": "daily",
-      "budget": "$25",
-      "optimization_goal": "Reach",
-      "ad_sets": [
-        {
-          "name": "Austin Area - Brand Awareness",
-          "audience": {
-            "type": "interest",
-            "targeting": {
-              "age_min": 35,
-              "age_max": 65,
-              "genders": [
-                "all"
-              ],
-              "locations": [
-                "Austin, TX metro area"
-              ],
-              "interests": [
-                "Home improvement",
-                "Landscaping",
-                "Gardening"
-              ],
-              "behaviors": [
-                "Homeowners"
-              ],
-              "custom_audiences": [],
-              "excluded_audiences": [
-                "Website Visitors - All"
-              ]
-            }
-          },
-          "placements": {
-            "type": "automatic",
-            "platforms": [
-              "Facebook",
-              "Instagram"
-            ],
-            "positions": [
-              "feed",
-              "stories",
-              "reels"
-            ]
-          },
-          "budget_allocation": "100%",
-          "ads": [
-            {
-              "name": "Brand Story - Awards",
-              "format": "video",
-              "primary_text_id": "pt_2",
-              "headline_id": "h_3",
-              "description_id": "d_2",
-              "creative_spec": {
-                "type": "video",
-                "aspect_ratio": "1:1",
-                "concept": "Montage of beautiful completed projects with Austin Chronicle award and client testimonials overlay"
-              },
-              "cta": "LEARN_MORE"
-            },
-            {
-              "name": "Educational - Native Plants",
-              "format": "carousel",
-              "primary_text_id": "pt_3",
-              "headline_id": "h_4",
-              "description_id": "d_2",
-              "creative_spec": {
-                "type": "carousel",
-                "aspect_ratio": "1:1",
-                "concept": "Educational carousel showing different native Texas plants with benefits and care tips"
-              },
-              "cta": "LEARN_MORE"
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "testing_plan": {
-    "phase_1": {
-      "duration": "10 days",
-      "budget": "$1,350 total",
-      "focus": "Audience validation and creative performance testing",
-      "success_metrics": [
-        "CPM under $15",
-        "CTR above 1.5%",
-        "CPC under $3",
-        "Lead quality assessment"
-      ]
-    },
-    "phase_2": {
-      "duration": "14 days",
-      "budget": "$2,500 total",
-      "focus": "Scale winning audiences and optimize for cost per lead under $50"
-    }
-  },
-  "kpis": {
-    "primary": {
-      "metric": "Cost Per Lead",
-      "target": "Under $50"
-    },
-    "secondary": [
+    "ads": [
       {
-        "metric": "Click-Through Rate",
-        "target": "Above 1.5%"
+        "name": "Time-Saver Focus - Primary Audience",
+        "creative": {
+          "headline_id": "h_1",
+          "primary_text_id": "pt_1",
+          "description_id": "d_3",
+          "cta": "GET_QUOTE"
+        }
       },
       {
-        "metric": "Lead Quality Score",
-        "target": "Above 7/10"
+        "name": "Investment ROI Focus - Primary Audience",
+        "creative": {
+          "headline_id": "h_4",
+          "primary_text_id": "pt_2",
+          "description_id": "d_2",
+          "cta": "LEARN_MORE"
+        }
       },
       {
-        "metric": "Return on Ad Spend",
-        "target": "3:1 minimum"
+        "name": "System Credibility Focus - Primary Audience",
+        "creative": {
+          "headline_id": "h_5",
+          "primary_text_id": "pt_4",
+          "description_id": "d_4",
+          "cta": "GET_QUOTE"
+        }
+      },
+      {
+        "name": "Premium Service Focus - High-End Residential",
+        "creative": {
+          "headline_id": "h_7",
+          "primary_text_id": "pt_3",
+          "description_id": "d_1",
+          "cta": "LEARN_MORE"
+        }
+      },
+      {
+        "name": "Commercial Proof Focus - B2B Audience",
+        "creative": {
+          "headline_id": "h_5",
+          "primary_text_id": "pt_4",
+          "description_id": "d_4",
+          "cta": "GET_QUOTE"
+        }
+      },
+      {
+        "name": "Cost Efficiency Focus - Commercial",
+        "creative": {
+          "headline_id": "h_2",
+          "primary_text_id": "pt_5",
+          "description_id": "d_2",
+          "cta": "LEARN_MORE"
+        }
       }
     ]
+  },
+  "planning": {
+    "kpis": {
+      "primary": {
+        "metric": "CPL",
+        "target": "$45",
+        "rationale": "Landscaping services typically have higher customer lifetime value, justifying moderate cost per lead for quality prospects"
+      },
+      "secondary": [
+        {
+          "metric": "CTR",
+          "target": "3.5%",
+          "importance": "Indicates ad relevance and audience targeting effectiveness in competitive landscaping market"
+        },
+        {
+          "metric": "CVR",
+          "target": "8%",
+          "importance": "Measures landing page effectiveness and lead quality for service-based business"
+        }
+      ]
+    },
+    "testing_plan": {
+      "phase_1": {
+        "duration": "7-14 days",
+        "focus": "Audience testing - Compare primary audience vs high-end residential vs commercial segments to identify best performing audience"
+      },
+      "phase_2": {
+        "duration": "30 days",
+        "focus": "Scale winners - Increase budget on best performing audience/ad combinations while testing additional creative variations"
+      }
+    }
   }
 }

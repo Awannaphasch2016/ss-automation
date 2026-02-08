@@ -1,0 +1,110 @@
+{
+  "meta_ads": {
+    "campaign": {
+      "name": "Business Growth Solutions - Lead Generation",
+      "objective": "OUTCOME_LEADS",
+      "daily_budget": 100,
+      "special_ad_categories": []
+    },
+    "ad_sets": [
+      {
+        "name": "General Business Audience",
+        "billing_event": "IMPRESSIONS",
+        "optimization_goal": "LANDING_PAGE_VIEWS",
+        "bid_amount": 2.0,
+        "targeting": {
+          "geo_locations": {
+            "countries": [
+              "US"
+            ]
+          },
+          "age_min": 25,
+          "age_max": 55,
+          "genders": [
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "name": "Broader Professional Network",
+        "billing_event": "IMPRESSIONS",
+        "optimization_goal": "LANDING_PAGE_VIEWS",
+        "bid_amount": 2.0,
+        "targeting": {
+          "geo_locations": {
+            "countries": [
+              "US"
+            ]
+          },
+          "age_min": 22,
+          "age_max": 65,
+          "genders": [
+            1,
+            2
+          ]
+        }
+      }
+    ],
+    "ads": [
+      {
+        "name": "System Authority - Social Proof",
+        "creative": {
+          "headline_id": "h_2",
+          "primary_text_id": "pt_2",
+          "description_id": "d_1",
+          "cta": "LEARN_MORE"
+        }
+      },
+      {
+        "name": "Time Efficiency - Busy Professionals",
+        "creative": {
+          "headline_id": "h_4",
+          "primary_text_id": "pt_5",
+          "description_id": "d_4",
+          "cta": "GET_QUOTE"
+        }
+      },
+      {
+        "name": "Profit Transformation - Results Focus",
+        "creative": {
+          "headline_id": "h_1",
+          "primary_text_id": "pt_4",
+          "description_id": "d_3",
+          "cta": "SIGN_UP"
+        }
+      }
+    ]
+  },
+  "planning": {
+    "kpis": {
+      "primary": {
+        "metric": "CPA",
+        "target": "$50",
+        "rationale": "Standard CPA target for professional services industry without specific business context"
+      },
+      "secondary": [
+        {
+          "metric": "CTR",
+          "target": "2.5%",
+          "importance": "Indicates ad relevance and audience engagement quality"
+        },
+        {
+          "metric": "CVR",
+          "target": "3%",
+          "importance": "Measures landing page effectiveness and lead quality"
+        }
+      ]
+    },
+    "testing_plan": {
+      "phase_1": {
+        "duration": "7-14 days",
+        "focus": "Audience testing"
+      },
+      "phase_2": {
+        "duration": "30 days",
+        "focus": "Scale winners"
+      }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "core_hook": {
+    "headline": "Transform Your Business Results with Our Proven System",
+    "subheadline": "Join thousands of successful clients who've achieved measurable growth using our time-tested approach",
+    "unique_mechanism": "Our proprietary methodology that delivers consistent, predictable outcomes"
+  },
+  "value_stack": [
+    {
+      "benefit": "Achieve measurable business growth",
+      "proof": "Proven track record with documented results",
+      "emotion": "Confidence in your business future"
+    },
+    {
+      "benefit": "Save time with streamlined processes",
+      "proof": "Systematic approach eliminates guesswork",
+      "emotion": "Relief from overwhelming complexity"
+    },
+    {
+      "benefit": "Get expert guidance every step",
+      "proof": "Years of industry experience",
+      "emotion": "Security of professional support"
+    },
+    {
+      "benefit": "See results quickly",
+      "proof": "Optimized delivery timeline",
+      "emotion": "Excitement about rapid progress"
+    }
+  ],
+  "objection_handling": [
+    {
+      "objection": "This probably won't work for my specific situation",
+      "response": "Our system is designed to adapt to different business contexts and has been successfully implemented across various industries",
+      "proof_point": "Case studies from diverse business types and sizes"
+    },
+    {
+      "objection": "I don't have time to implement this",
+      "response": "Our streamlined approach is designed for busy professionals, with clear steps and ongoing support to ensure smooth implementation",
+      "proof_point": "Average implementation time and support structure"
+    },
+    {
+      "objection": "The investment seems too high",
+      "response": "The ROI from our system typically pays for itself within the first few months through improved results and efficiency",
+      "proof_point": "ROI calculations and client success metrics"
+    }
+  ],
+  "proof_angles": [
+    {
+      "type": "testimonial",
+      "content": "Client success stories highlighting specific results achieved",
+      "usage_context": "Use in sales pages and email sequences to build trust"
+    },
+    {
+      "type": "statistic",
+      "content": "Quantifiable results and performance metrics from client base",
+      "usage_context": "Use in headlines and bullet points for credibility"
+    },
+    {
+      "type": "credential",
+      "content": "Years of experience and industry expertise",
+      "usage_context": "Use in bio sections and authority-building content"
+    },
+    {
+      "type": "guarantee",
+      "content": "Risk-reversal offer that removes buyer hesitation",
+      "usage_context": "Use near call-to-action to overcome final objections"
+    }
+  ],
+  "voice_guidelines": {
+    "tone": "Professional yet approachable, confident without being arrogant, results-focused",
+    "power_words": [
+      "proven",
+      "results",
+      "transform",
+      "success",
+      "expert",
+      "guaranteed",
+      "breakthrough",
+      "system",
+      "achieve",
+      "growth"
+    ],
+    "forbidden_words": [
+      "maybe",
+      "might",
+      "hope",
+      "try",
+      "difficult",
+      "impossible",
+      "cheap",
+      "easy money"
+    ],
+    "sentence_style": "Mix of short punchy statements and medium explanatory sentences, active voice preferred"
+  }
+}

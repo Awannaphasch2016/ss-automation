@@ -1,30 +1,29 @@
 {
-  "client_name": "GreenLeaf Landscaping",
+  "client_name": "Greenleaf Landscaping",
   "spec": {
     "meta": {
-      "page_title": "Stop Mowing Every Weekend - Austin Landscape Design | GreenLeaf Landscaping",
-      "meta_description": "Award-winning Austin landscape design partners create beautiful, water-efficient yards with 2-year plant guarantee. No more weekend mowing. Free consultation.",
-      "favicon_concept": "Stylized green leaf icon in forest green on white background"
+      "page_title": "Professional Austin Landscaping | Complete Care System | Greenleaf",
+      "meta_description": "Transform your Austin property with comprehensive landscaping services. Professional maintenance, custom design, and irrigation systems. Free property assessment available."
     },
     "design_tokens": {
       "colors": {
-        "primary": "#228B22",
-        "secondary": "#8B4513",
-        "accent": "#32CD32",
-        "background": "#FEFEFE",
+        "primary": "#2D5016",
+        "secondary": "#7CB342",
+        "accent": "#FF8F00",
+        "background": "#FAFAFA",
         "text": "#2C3E50",
         "text_muted": "#6B7280",
-        "success": "#10B981",
-        "error": "#EF4444"
+        "success": "#4CAF50",
+        "error": "#E53E3E"
       },
       "typography": {
-        "font_heading": "Playfair Display",
-        "font_body": "Source Sans Pro",
+        "font_heading": "Montserrat",
+        "font_body": "Open Sans",
         "scale": {
           "h1": "3.5rem",
           "h2": "2.5rem",
           "h3": "1.75rem",
-          "body": "1.125rem",
+          "body": "1rem",
           "small": "0.875rem"
         },
         "line_height": "1.6"
@@ -34,14 +33,10 @@
         "container_max_width": "1200px",
         "grid_gap": "32px"
       },
-      "borders": {
-        "radius_small": "6px",
-        "radius_medium": "12px",
-        "radius_large": "20px"
-      },
-      "shadows": {
-        "card": "0 4px 20px rgba(34, 139, 34, 0.1)",
-        "button": "0 4px 12px rgba(34, 139, 34, 0.3)"
+      "effects": {
+        "border_radius": "8px",
+        "shadow_style": "subtle",
+        "animation_style": "subtle"
       }
     },
     "sections": [
@@ -49,10 +44,10 @@
         "id": "hero",
         "type": "hero",
         "layout": {
-          "container": "full",
+          "container": "contained",
           "columns": "2",
-          "alignment": "center",
-          "background": "linear-gradient(135deg, #F8FDF8 0%, #E8F5E8 100%)"
+          "alignment": "left",
+          "background": "background"
         },
         "components": [
           {
@@ -60,8 +55,7 @@
             "content_key": "hero.headline",
             "props": {
               "level": "h1",
-              "color": "text",
-              "weight": "bold"
+              "color": "primary"
             }
           },
           {
@@ -69,8 +63,7 @@
             "content_key": "hero.subheadline",
             "props": {
               "size": "large",
-              "color": "text_muted",
-              "margin_bottom": "32px"
+              "color": "text"
             }
           },
           {
@@ -78,8 +71,7 @@
             "content_key": "hero.cta_text",
             "props": {
               "style": "primary",
-              "size": "large",
-              "icon": "arrow-right"
+              "size": "large"
             }
           },
           {
@@ -87,15 +79,20 @@
             "content_key": "hero.cta_subtext",
             "props": {
               "size": "small",
-              "color": "success",
-              "weight": "semibold",
-              "margin_top": "8px"
+              "color": "text_muted"
+            }
+          },
+          {
+            "type": "image",
+            "content_key": "hero_image",
+            "props": {
+              "position": "right"
             }
           }
         ],
         "responsive": {
           "mobile_columns": "1",
-          "mobile_padding": "40px",
+          "mobile_padding": "40px 20px",
           "hide_on_mobile": false
         },
         "animation": {
@@ -104,8 +101,95 @@
         }
       },
       {
-        "id": "problem",
-        "type": "content",
+        "id": "trust_strip",
+        "type": "trust_strip",
+        "layout": {
+          "container": "contained",
+          "columns": "1",
+          "alignment": "center",
+          "background": "primary"
+        },
+        "components": [
+          {
+            "type": "stat",
+            "content_key": "proof.stats.0",
+            "props": {
+              "color": "white"
+            }
+          },
+          {
+            "type": "stat",
+            "content_key": "proof.stats.1",
+            "props": {
+              "color": "white"
+            }
+          },
+          {
+            "type": "stat",
+            "content_key": "proof.stats.2",
+            "props": {
+              "color": "white"
+            }
+          },
+          {
+            "type": "text",
+            "content_key": "proof.logos_text",
+            "props": {
+              "color": "white",
+              "size": "small"
+            }
+          }
+        ],
+        "responsive": {
+          "mobile_columns": "1",
+          "mobile_padding": "40px 20px",
+          "hide_on_mobile": false
+        },
+        "animation": {
+          "type": "slide_up",
+          "trigger": "scroll"
+        }
+      },
+      {
+        "id": "emotional_reframe",
+        "type": "emotional_reframe",
+        "layout": {
+          "container": "narrow",
+          "columns": "1",
+          "alignment": "center",
+          "background": "background"
+        },
+        "components": [
+          {
+            "type": "heading",
+            "content_key": "emotional_reframe.headline",
+            "props": {
+              "level": "h2",
+              "color": "primary"
+            }
+          },
+          {
+            "type": "text",
+            "content_key": "emotional_reframe.description",
+            "props": {
+              "size": "large",
+              "color": "text"
+            }
+          }
+        ],
+        "responsive": {
+          "mobile_columns": "1",
+          "mobile_padding": "40px 20px",
+          "hide_on_mobile": false
+        },
+        "animation": {
+          "type": "fade_in",
+          "trigger": "scroll"
+        }
+      },
+      {
+        "id": "problem_mirror",
+        "type": "problem_mirror",
         "layout": {
           "container": "contained",
           "columns": "1",
@@ -118,89 +202,41 @@
             "content_key": "problem.headline",
             "props": {
               "level": "h2",
-              "color": "text",
-              "text_align": "center",
-              "margin_bottom": "48px"
+              "color": "primary"
             }
           },
           {
             "type": "card",
-            "content_key": "problem.pain_points",
+            "content_key": "problem.pain_points.0",
             "props": {
-              "layout": "grid",
-              "columns": "2",
-              "style": "clean",
-              "padding": "32px",
-              "border_radius": "radius_medium"
+              "style": "outlined"
             }
           },
           {
-            "type": "text",
-            "content_key": "problem.agitation",
+            "type": "card",
+            "content_key": "problem.pain_points.1",
             "props": {
-              "size": "large",
-              "color": "text_muted",
-              "style": "italic",
-              "text_align": "center",
-              "margin_top": "48px"
+              "style": "outlined"
+            }
+          },
+          {
+            "type": "card",
+            "content_key": "problem.pain_points.2",
+            "props": {
+              "style": "outlined"
+            }
+          },
+          {
+            "type": "card",
+            "content_key": "problem.pain_points.3",
+            "props": {
+              "style": "outlined"
             }
           }
         ],
         "responsive": {
           "mobile_columns": "1",
-          "mobile_padding": "40px",
-          "hide_on_mobile": false
-        },
-        "animation": {
-          "type": "slide_up",
-          "trigger": "scroll"
-        }
-      },
-      {
-        "id": "solution",
-        "type": "features",
-        "layout": {
-          "container": "contained",
-          "columns": "1",
-          "alignment": "center",
-          "background": "linear-gradient(180deg, #F8FDF8 0%, #FFFFFF 100%)"
-        },
-        "components": [
-          {
-            "type": "heading",
-            "content_key": "solution.headline",
-            "props": {
-              "level": "h2",
-              "color": "text",
-              "text_align": "center"
-            }
-          },
-          {
-            "type": "text",
-            "content_key": "solution.intro",
-            "props": {
-              "size": "large",
-              "color": "text_muted",
-              "text_align": "center",
-              "margin_bottom": "48px"
-            }
-          },
-          {
-            "type": "card",
-            "content_key": "solution.benefits",
-            "props": {
-              "layout": "grid",
-              "columns": "2",
-              "style": "feature",
-              "include_icons": true,
-              "padding": "40px",
-              "border_radius": "radius_large"
-            }
-          }
-        ],
-        "responsive": {
-          "mobile_columns": "1",
-          "mobile_padding": "40px",
+          "mobile_padding": "40px 20px",
           "hide_on_mobile": false
         },
         "animation": {
@@ -209,8 +245,38 @@
         }
       },
       {
-        "id": "proof",
-        "type": "testimonials",
+        "id": "consequences",
+        "type": "consequences",
+        "layout": {
+          "container": "narrow",
+          "columns": "1",
+          "alignment": "center",
+          "background": "secondary"
+        },
+        "components": [
+          {
+            "type": "text",
+            "content_key": "problem.agitation",
+            "props": {
+              "size": "large",
+              "color": "white",
+              "style": "italic"
+            }
+          }
+        ],
+        "responsive": {
+          "mobile_columns": "1",
+          "mobile_padding": "40px 20px",
+          "hide_on_mobile": false
+        },
+        "animation": {
+          "type": "fade_in",
+          "trigger": "scroll"
+        }
+      },
+      {
+        "id": "false_solutions",
+        "type": "false_solutions",
         "layout": {
           "container": "contained",
           "columns": "1",
@@ -220,48 +286,24 @@
         "components": [
           {
             "type": "heading",
-            "content_key": "proof.headline",
+            "content_key": "false_solutions.headline",
             "props": {
               "level": "h2",
-              "color": "text",
-              "text_align": "center",
-              "margin_bottom": "24px"
-            }
-          },
-          {
-            "type": "text",
-            "content_key": "proof.logos_text",
-            "props": {
-              "size": "medium",
-              "color": "primary",
-              "weight": "semibold",
-              "text_align": "center",
-              "margin_bottom": "48px"
-            }
-          },
-          {
-            "type": "stat",
-            "content_key": "proof.stats",
-            "props": {
-              "layout": "horizontal",
-              "style": "minimal",
               "color": "primary"
             }
           },
           {
-            "type": "testimonial",
-            "content_key": "proof.testimonials",
+            "type": "text",
+            "content_key": "false_solutions.description",
             "props": {
-              "layout": "carousel",
-              "style": "card",
-              "show_results": true,
-              "background": "white"
+              "size": "body",
+              "color": "text"
             }
           }
         ],
         "responsive": {
           "mobile_columns": "1",
-          "mobile_padding": "40px",
+          "mobile_padding": "40px 20px",
           "hide_on_mobile": false
         },
         "animation": {
@@ -270,122 +312,42 @@
         }
       },
       {
-        "id": "how_it_works",
-        "type": "content",
-        "layout": {
-          "container": "contained",
-          "columns": "1",
-          "alignment": "center",
-          "background": "linear-gradient(180deg, #FFFFFF 0%, #F8FDF8 100%)"
-        },
-        "components": [
-          {
-            "type": "heading",
-            "content_key": "how_it_works.headline",
-            "props": {
-              "level": "h2",
-              "color": "text",
-              "text_align": "center",
-              "margin_bottom": "48px"
-            }
-          },
-          {
-            "type": "card",
-            "content_key": "how_it_works.steps",
-            "props": {
-              "layout": "timeline",
-              "style": "numbered",
-              "orientation": "horizontal",
-              "connector_style": "line"
-            }
-          }
-        ],
-        "responsive": {
-          "mobile_columns": "1",
-          "mobile_padding": "40px",
-          "hide_on_mobile": false
-        },
-        "animation": {
-          "type": "stagger",
-          "trigger": "scroll"
-        }
-      },
-      {
-        "id": "offer",
-        "type": "pricing",
+        "id": "differentiator",
+        "type": "differentiator",
         "layout": {
           "container": "contained",
           "columns": "2",
-          "alignment": "center",
-          "background": "primary"
+          "alignment": "left",
+          "background": "background"
         },
         "components": [
           {
             "type": "heading",
-            "content_key": "offer.headline",
+            "content_key": "solution.headline",
             "props": {
               "level": "h2",
-              "color": "white",
-              "text_align": "center"
+              "color": "primary"
             }
           },
           {
             "type": "text",
-            "content_key": "offer.description",
+            "content_key": "solution.intro",
             "props": {
               "size": "large",
-              "color": "white",
-              "opacity": "0.9",
-              "text_align": "center",
-              "margin_bottom": "32px"
+              "color": "text"
             }
           },
           {
-            "type": "card",
-            "content_key": "offer.inclusions",
+            "type": "image",
+            "content_key": "solution_image",
             "props": {
-              "style": "checklist",
-              "background": "white",
-              "padding": "32px",
-              "border_radius": "radius_large"
-            }
-          },
-          {
-            "type": "text",
-            "content_key": "offer.guarantee",
-            "props": {
-              "size": "medium",
-              "color": "white",
-              "style": "italic",
-              "text_align": "center",
-              "margin": "24px 0"
-            }
-          },
-          {
-            "type": "button",
-            "content_key": "offer.cta_text",
-            "props": {
-              "style": "secondary",
-              "size": "large",
-              "background": "white",
-              "text_color": "primary"
-            }
-          },
-          {
-            "type": "text",
-            "content_key": "offer.urgency",
-            "props": {
-              "size": "small",
-              "color": "accent",
-              "weight": "semibold",
-              "text_align": "center",
-              "margin_top": "12px"
+              "position": "right"
             }
           }
         ],
         "responsive": {
           "mobile_columns": "1",
-          "mobile_padding": "40px",
+          "mobile_padding": "40px 20px",
           "hide_on_mobile": false
         },
         "animation": {
@@ -394,8 +356,61 @@
         }
       },
       {
-        "id": "faq",
-        "type": "faq",
+        "id": "outcomes",
+        "type": "outcomes",
+        "layout": {
+          "container": "contained",
+          "columns": "2",
+          "alignment": "left",
+          "background": "background"
+        },
+        "components": [
+          {
+            "type": "card",
+            "content_key": "solution.benefits.0",
+            "props": {
+              "style": "featured",
+              "icon": "calendar"
+            }
+          },
+          {
+            "type": "card",
+            "content_key": "solution.benefits.1",
+            "props": {
+              "style": "featured",
+              "icon": "palette"
+            }
+          },
+          {
+            "type": "card",
+            "content_key": "solution.benefits.2",
+            "props": {
+              "style": "featured",
+              "icon": "droplet"
+            }
+          },
+          {
+            "type": "card",
+            "content_key": "solution.benefits.3",
+            "props": {
+              "style": "featured",
+              "icon": "handshake"
+            }
+          }
+        ],
+        "responsive": {
+          "mobile_columns": "1",
+          "mobile_padding": "40px 20px",
+          "hide_on_mobile": false
+        },
+        "animation": {
+          "type": "stagger",
+          "trigger": "scroll"
+        }
+      },
+      {
+        "id": "implementation",
+        "type": "implementation",
         "layout": {
           "container": "narrow",
           "columns": "1",
@@ -405,27 +420,24 @@
         "components": [
           {
             "type": "heading",
-            "content_key": "faq.headline",
+            "content_key": "implementation.headline",
             "props": {
               "level": "h2",
-              "color": "text",
-              "text_align": "center",
-              "margin_bottom": "48px"
+              "color": "primary"
             }
           },
           {
-            "type": "accordion",
-            "content_key": "faq.questions",
+            "type": "text",
+            "content_key": "implementation.description",
             "props": {
-              "style": "clean",
-              "spacing": "comfortable",
-              "icon": "chevron-down"
+              "size": "large",
+              "color": "text"
             }
           }
         ],
         "responsive": {
           "mobile_columns": "1",
-          "mobile_padding": "40px",
+          "mobile_padding": "40px 20px",
           "hide_on_mobile": false
         },
         "animation": {
@@ -434,13 +446,237 @@
         }
       },
       {
-        "id": "final_cta",
-        "type": "cta",
+        "id": "process",
+        "type": "process",
         "layout": {
           "container": "contained",
           "columns": "1",
           "alignment": "center",
-          "background": "linear-gradient(135deg, #228B22 0%, #32CD32 100%)"
+          "background": "background"
+        },
+        "components": [
+          {
+            "type": "heading",
+            "content_key": "how_it_works.headline",
+            "props": {
+              "level": "h2",
+              "color": "primary"
+            }
+          },
+          {
+            "type": "card",
+            "content_key": "how_it_works.steps.0",
+            "props": {
+              "style": "numbered",
+              "number": "1"
+            }
+          },
+          {
+            "type": "card",
+            "content_key": "how_it_works.steps.1",
+            "props": {
+              "style": "numbered",
+              "number": "2"
+            }
+          },
+          {
+            "type": "card",
+            "content_key": "how_it_works.steps.2",
+            "props": {
+              "style": "numbered",
+              "number": "3"
+            }
+          },
+          {
+            "type": "card",
+            "content_key": "how_it_works.steps.3",
+            "props": {
+              "style": "numbered",
+              "number": "4"
+            }
+          }
+        ],
+        "responsive": {
+          "mobile_columns": "1",
+          "mobile_padding": "40px 20px",
+          "hide_on_mobile": false
+        },
+        "animation": {
+          "type": "stagger",
+          "trigger": "scroll"
+        }
+      },
+      {
+        "id": "social_proof",
+        "type": "social_proof",
+        "layout": {
+          "container": "contained",
+          "columns": "1",
+          "alignment": "center",
+          "background": "secondary"
+        },
+        "components": [
+          {
+            "type": "heading",
+            "content_key": "proof.headline",
+            "props": {
+              "level": "h2",
+              "color": "white"
+            }
+          },
+          {
+            "type": "testimonial",
+            "content_key": "proof.testimonials.0",
+            "props": {
+              "style": "featured",
+              "color": "white"
+            }
+          },
+          {
+            "type": "testimonial",
+            "content_key": "proof.testimonials.1",
+            "props": {
+              "style": "featured",
+              "color": "white"
+            }
+          },
+          {
+            "type": "testimonial",
+            "content_key": "proof.testimonials.2",
+            "props": {
+              "style": "featured",
+              "color": "white"
+            }
+          }
+        ],
+        "responsive": {
+          "mobile_columns": "1",
+          "mobile_padding": "40px 20px",
+          "hide_on_mobile": false
+        },
+        "animation": {
+          "type": "stagger",
+          "trigger": "scroll"
+        }
+      },
+      {
+        "id": "roi_urgency",
+        "type": "roi_urgency",
+        "layout": {
+          "container": "narrow",
+          "columns": "1",
+          "alignment": "center",
+          "background": "accent"
+        },
+        "components": [
+          {
+            "type": "heading",
+            "content_key": "roi_urgency.headline",
+            "props": {
+              "level": "h2",
+              "color": "white"
+            }
+          },
+          {
+            "type": "text",
+            "content_key": "roi_urgency.description",
+            "props": {
+              "size": "large",
+              "color": "white"
+            }
+          },
+          {
+            "type": "text",
+            "content_key": "offer.urgency",
+            "props": {
+              "size": "body",
+              "color": "white",
+              "style": "bold"
+            }
+          }
+        ],
+        "responsive": {
+          "mobile_columns": "1",
+          "mobile_padding": "40px 20px",
+          "hide_on_mobile": false
+        },
+        "animation": {
+          "type": "fade_in",
+          "trigger": "scroll"
+        }
+      },
+      {
+        "id": "faq",
+        "type": "faq",
+        "layout": {
+          "container": "narrow",
+          "columns": "1",
+          "alignment": "left",
+          "background": "background"
+        },
+        "components": [
+          {
+            "type": "heading",
+            "content_key": "faq.headline",
+            "props": {
+              "level": "h2",
+              "color": "primary"
+            }
+          },
+          {
+            "type": "accordion",
+            "content_key": "faq.questions.0",
+            "props": {
+              "style": "clean"
+            }
+          },
+          {
+            "type": "accordion",
+            "content_key": "faq.questions.1",
+            "props": {
+              "style": "clean"
+            }
+          },
+          {
+            "type": "accordion",
+            "content_key": "faq.questions.2",
+            "props": {
+              "style": "clean"
+            }
+          },
+          {
+            "type": "accordion",
+            "content_key": "faq.questions.3",
+            "props": {
+              "style": "clean"
+            }
+          },
+          {
+            "type": "accordion",
+            "content_key": "faq.questions.4",
+            "props": {
+              "style": "clean"
+            }
+          }
+        ],
+        "responsive": {
+          "mobile_columns": "1",
+          "mobile_padding": "40px 20px",
+          "hide_on_mobile": false
+        },
+        "animation": {
+          "type": "stagger",
+          "trigger": "scroll"
+        }
+      },
+      {
+        "id": "final_cta",
+        "type": "final_cta",
+        "layout": {
+          "container": "narrow",
+          "columns": "1",
+          "alignment": "center",
+          "background": "primary"
         },
         "components": [
           {
@@ -448,8 +684,7 @@
             "content_key": "final_cta.headline",
             "props": {
               "level": "h2",
-              "color": "white",
-              "text_align": "center"
+              "color": "white"
             }
           },
           {
@@ -457,26 +692,29 @@
             "content_key": "final_cta.subheadline",
             "props": {
               "size": "large",
-              "color": "white",
-              "opacity": "0.9",
-              "text_align": "center",
-              "margin_bottom": "32px"
+              "color": "white"
             }
           },
           {
             "type": "button",
             "content_key": "final_cta.cta_text",
             "props": {
-              "style": "secondary",
-              "size": "large",
-              "background": "white",
-              "text_color": "primary"
+              "style": "accent",
+              "size": "large"
+            }
+          },
+          {
+            "type": "text",
+            "content_key": "offer.guarantee",
+            "props": {
+              "size": "small",
+              "color": "white"
             }
           }
         ],
         "responsive": {
           "mobile_columns": "1",
-          "mobile_padding": "40px",
+          "mobile_padding": "40px 20px",
           "hide_on_mobile": false
         },
         "animation": {
@@ -489,70 +727,30 @@
       "navbar": {
         "style": "transparent",
         "logo_position": "left",
-        "cta_button": true,
-        "mobile_menu": "hamburger"
+        "cta_button": true
       },
       "footer": {
         "columns": "3",
-        "include_newsletter": false,
         "social_links": true
       },
       "buttons": {
         "primary": {
-          "background": "primary",
+          "background": "accent",
           "text_color": "white",
-          "hover_effect": "darken",
-          "padding": "16px 32px",
-          "border_radius": "radius_medium"
-        },
-        "secondary": {
-          "background": "white",
-          "border": "2px solid primary",
-          "text_color": "primary",
-          "hover_effect": "background fills with primary color, text becomes white"
+          "hover_effect": "darken"
         }
       }
     },
     "imagery": {
       "hero_image": {
-        "concept": "Beautiful Austin home with drought-resistant native Texas landscape featuring xeriscaping, natural stone, and lush green native plants",
-        "style": "photo",
-        "placement": "side"
+        "concept": "High-quality photography featuring lush green landscapes, well-maintained lawns, custom garden designs, and irrigation systems in action. Images should showcase Austin-area properties with native Texas plants, clean lines, and professional results. Include before/after transformations and seasonal variety.",
+        "style": "photography"
       },
-      "section_images": [
-        {
-          "section_id": "problem",
-          "concept": "Split image showing dead brown lawn vs thriving xeriscaped yard",
-          "style": "photo"
-        },
-        {
-          "section_id": "solution",
-          "concept": "Native Texas plants, water-efficient landscape design, happy homeowners relaxing",
-          "style": "photo"
-        },
-        {
-          "section_id": "proof",
-          "concept": "Before and after landscape transformation photos of actual Austin projects",
-          "style": "photo"
-        },
-        {
-          "section_id": "how_it_works",
-          "concept": "Landscape design consultation, planning, and installation process photos",
-          "style": "photo"
-        }
-      ],
-      "icon_style": "outline",
-      "icon_set": "Heroicons"
-    },
-    "interactions": {
-      "scroll_behavior": "smooth",
-      "hover_effects": true,
-      "micro_animations": true,
-      "loading_states": true
+      "icon_style": "outline"
     }
   },
   "metadata": {
     "model": "anthropic/claude-sonnet-4",
-    "tokens": 8465
+    "tokens": 8763
   }
 }

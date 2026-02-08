@@ -73,8 +73,34 @@ class MetaInsightsFetcher:
         self._api_initialized = True
         logger.info("Meta Insights API initialized")
 
+    def _build_date_params(
+        self,
+        date_preset: Optional[str] = None,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+    ) -> dict:
+        """Build date filtering params for the insights API.
+
+        Either date_preset OR (since + until) must be provided.
+        """
+        if since and until:
+            return {"time_range": {"since": since, "until": until}}
+
+        if date_preset:
+            if date_preset not in VALID_DATE_PRESETS:
+                raise ValueError(
+                    f"Invalid date_preset '{date_preset}'. Must be one of: {VALID_DATE_PRESETS}"
+                )
+            return {"date_preset": date_preset}
+
+        raise ValueError("Either date_preset or (since + until) must be provided")
+
     def fetch_account_insights(
-        self, date_preset: str = "last_30d", time_increment: int = 1
+        self,
+        date_preset: Optional[str] = "last_30d",
+        time_increment: int = 1,
+        since: Optional[str] = None,
+        until: Optional[str] = None,
     ) -> list[dict]:
         """
         Fetch account-level insights with daily breakdown.
@@ -82,15 +108,12 @@ class MetaInsightsFetcher:
         Args:
             date_preset: One of last_7d, last_14d, last_30d, this_month
             time_increment: Day granularity (1 = daily)
+            since: Start date (YYYY-MM-DD). Overrides date_preset when used with until.
+            until: End date (YYYY-MM-DD). Overrides date_preset when used with since.
 
         Returns:
             List of daily insight dicts with metrics fields
         """
-        if date_preset not in VALID_DATE_PRESETS:
-            raise ValueError(
-                f"Invalid date_preset '{date_preset}'. Must be one of: {VALID_DATE_PRESETS}"
-            )
-
         self._init_api()
 
         from facebook_business.adobjects.adaccount import AdAccount
@@ -98,7 +121,7 @@ class MetaInsightsFetcher:
         account = AdAccount(f"act_{self.config.ad_account_id}")
 
         params = {
-            "date_preset": date_preset,
+            **self._build_date_params(date_preset, since, until),
             "time_increment": time_increment,
         }
 
@@ -108,26 +131,29 @@ class MetaInsightsFetcher:
         for row in insights:
             results.append(dict(row))
 
+        label = f"{since} to {until}" if since else date_preset
         logger.info(
-            f"Fetched {len(results)} daily account insight rows for {date_preset}"
+            f"Fetched {len(results)} daily account insight rows for {label}"
         )
         return results
 
-    def fetch_campaign_insights(self, date_preset: str = "last_30d") -> list[dict]:
+    def fetch_campaign_insights(
+        self,
+        date_preset: Optional[str] = "last_30d",
+        since: Optional[str] = None,
+        until: Optional[str] = None,
+    ) -> list[dict]:
         """
         Fetch campaign-level aggregated insights.
 
         Args:
             date_preset: One of last_7d, last_14d, last_30d, this_month
+            since: Start date (YYYY-MM-DD). Overrides date_preset when used with until.
+            until: End date (YYYY-MM-DD). Overrides date_preset when used with since.
 
         Returns:
             List of campaign insight dicts with metrics + campaign_id/campaign_name
         """
-        if date_preset not in VALID_DATE_PRESETS:
-            raise ValueError(
-                f"Invalid date_preset '{date_preset}'. Must be one of: {VALID_DATE_PRESETS}"
-            )
-
         self._init_api()
 
         from facebook_business.adobjects.adaccount import AdAccount
@@ -135,7 +161,7 @@ class MetaInsightsFetcher:
         account = AdAccount(f"act_{self.config.ad_account_id}")
 
         params = {
-            "date_preset": date_preset,
+            **self._build_date_params(date_preset, since, until),
             "level": "campaign",
         }
 
@@ -151,7 +177,8 @@ class MetaInsightsFetcher:
         for row in insights:
             results.append(dict(row))
 
+        label = f"{since} to {until}" if since else date_preset
         logger.info(
-            f"Fetched {len(results)} campaign insight rows for {date_preset}"
+            f"Fetched {len(results)} campaign insight rows for {label}"
         )
         return results

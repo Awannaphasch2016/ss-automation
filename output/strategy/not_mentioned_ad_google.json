@@ -1,0 +1,193 @@
+{
+  "headlines": [
+    {
+      "id": "h_1",
+      "text": "Transform Business Results",
+      "type": "benefit"
+    },
+    {
+      "id": "h_2",
+      "text": "Proven Growth System",
+      "type": "feature"
+    },
+    {
+      "id": "h_3",
+      "text": "Get Expert Guidance",
+      "type": "cta"
+    },
+    {
+      "id": "h_4",
+      "text": "Measurable Growth Results",
+      "type": "benefit"
+    },
+    {
+      "id": "h_5",
+      "text": "Streamlined Processes",
+      "type": "feature"
+    },
+    {
+      "id": "h_6",
+      "text": "Start Growing Today",
+      "type": "cta"
+    },
+    {
+      "id": "h_7",
+      "text": "Business Growth System",
+      "type": "keyword"
+    },
+    {
+      "id": "h_8",
+      "text": "See Results Quickly",
+      "type": "benefit"
+    },
+    {
+      "id": "h_9",
+      "text": "Expert Business Solutions",
+      "type": "feature"
+    },
+    {
+      "id": "h_10",
+      "text": "Boost Your Success",
+      "type": "cta"
+    },
+    {
+      "id": "h_11",
+      "text": "Thousands Trust Us",
+      "type": "proof"
+    },
+    {
+      "id": "h_12",
+      "text": "Professional Support",
+      "type": "feature"
+    },
+    {
+      "id": "h_13",
+      "text": "Guaranteed Results",
+      "type": "benefit"
+    },
+    {
+      "id": "h_14",
+      "text": "Schedule Consultation",
+      "type": "cta"
+    },
+    {
+      "id": "h_15",
+      "text": "Growth Methodology",
+      "type": "keyword"
+    }
+  ],
+  "descriptions": [
+    {
+      "id": "d_1",
+      "text": "Join thousands who achieved growth with our proven system. Expert guidance included.",
+      "focus": "proof"
+    },
+    {
+      "id": "d_2",
+      "text": "Streamlined approach eliminates guesswork. See measurable results quickly.",
+      "focus": "benefit"
+    },
+    {
+      "id": "d_3",
+      "text": "Professional support every step. Systematic methodology for consistent outcomes.",
+      "focus": "feature"
+    },
+    {
+      "id": "d_4",
+      "text": "Transform your business with our time-tested approach. Start your growth today.",
+      "focus": "cta"
+    }
+  ],
+  "pinning_recommendations": {
+    "headline_1": [
+      "h_1",
+      "h_2",
+      "h_7"
+    ],
+    "headline_2": [
+      "h_4",
+      "h_8",
+      "h_13"
+    ],
+    "description_1": [
+      "d_1",
+      "d_2"
+    ]
+  },
+  "keyword_themes": [
+    {
+      "theme": "Business Growth",
+      "sample_keywords": [
+        "business growth",
+        "grow my business",
+        "business development"
+      ],
+      "recommended_headlines": [
+        "h_1",
+        "h_4",
+        "h_7"
+      ]
+    },
+    {
+      "theme": "Business Solutions",
+      "sample_keywords": [
+        "business solutions",
+        "business consulting",
+        "business help"
+      ],
+      "recommended_headlines": [
+        "h_9",
+        "h_12",
+        "h_3"
+      ]
+    },
+    {
+      "theme": "Results & Success",
+      "sample_keywords": [
+        "business results",
+        "guaranteed results",
+        "business success"
+      ],
+      "recommended_headlines": [
+        "h_8",
+        "h_13",
+        "h_10"
+      ]
+    }
+  ],
+  "ad_extensions": {
+    "sitelinks": [
+      {
+        "title": "Free Consultation",
+        "description": "Schedule your growth strategy call"
+      },
+      {
+        "title": "Success Stories",
+        "description": "See real client results"
+      },
+      {
+        "title": "Our System",
+        "description": "Learn about our methodology"
+      },
+      {
+        "title": "Get Started",
+        "description": "Begin your transformation"
+      }
+    ],
+    "callouts": [
+      "Proven Results",
+      "Expert Support",
+      "Quick Implementation",
+      "Risk-Free Guarantee"
+    ],
+    "structured_snippets": {
+      "header": "Services",
+      "values": [
+        "Growth Strategy",
+        "Process Optimization",
+        "Expert Consulting",
+        "Results Tracking"
+      ]
+    }
+  }
+}

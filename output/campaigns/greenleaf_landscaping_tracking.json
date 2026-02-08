@@ -1,0 +1,166 @@
+{
+  "pixel_tracking": {
+    "meta_pixel": {
+      "events": [
+        "PageView",
+        "Lead",
+        "ViewContent",
+        "InitiateCheckout",
+        "CompleteRegistration"
+      ],
+      "custom_events": [
+        "QuoteRequest",
+        "ServiceInquiry",
+        "PhoneCall"
+      ]
+    },
+    "google_tag": {
+      "events": [
+        "page_view",
+        "generate_lead",
+        "form_submit",
+        "phone_call",
+        "quote_request"
+      ],
+      "enhanced_conversions": true
+    }
+  },
+  "utm_parameters": {
+    "structure": {
+      "source": "facebook|google|meta",
+      "medium": "cpc|paid_social|search",
+      "campaign": "greenleaf_landscaping_austin_lead_gen|greenleaf_search",
+      "content": "ad_set_name|ad_group_name",
+      "term": "keyword|audience_segment"
+    },
+    "examples": {
+      "meta_ads": "?utm_source=facebook&utm_medium=paid_social&utm_campaign=greenleaf_landscaping_austin_lead_gen&utm_content=austin_homeowners&utm_term=time_saver_focus",
+      "google_search": "?utm_source=google&utm_medium=cpc&utm_campaign=greenleaf_search&utm_content=austin_landscaping_services&utm_term=landscaping_companies_austin"
+    }
+  },
+  "conversion_tracking": {
+    "primary_conversions": [
+      {
+        "name": "Lead Form Submission",
+        "meta_event": "Lead",
+        "google_event": "generate_lead",
+        "value": 45
+      },
+      {
+        "name": "Phone Call",
+        "meta_event": "Contact",
+        "google_event": "phone_call",
+        "value": 45
+      },
+      {
+        "name": "Quote Request",
+        "meta_event": "QuoteRequest",
+        "google_event": "quote_request",
+        "value": 45
+      }
+    ],
+    "micro_conversions": [
+      {
+        "name": "Service Page View",
+        "meta_event": "ViewContent",
+        "google_event": "page_view"
+      },
+      {
+        "name": "Contact Page View",
+        "meta_event": "ViewContent",
+        "google_event": "page_view"
+      }
+    ]
+  },
+  "pre_launch_checklist": [
+    {
+      "item": "Meta Pixel installed on all pages",
+      "priority": "critical",
+      "verification": "Facebook Pixel Helper extension"
+    },
+    {
+      "item": "Google Tag Manager container deployed",
+      "priority": "critical",
+      "verification": "Google Tag Assistant"
+    },
+    {
+      "item": "Google Analytics 4 configured",
+      "priority": "critical",
+      "verification": "Real-time reports"
+    },
+    {
+      "item": "Meta Lead event configured and tested",
+      "priority": "critical",
+      "verification": "Events Manager test events"
+    },
+    {
+      "item": "Google Ads conversion tracking setup",
+      "priority": "critical",
+      "verification": "Conversion actions in Google Ads"
+    },
+    {
+      "item": "Enhanced conversions enabled",
+      "priority": "critical",
+      "verification": "Google Ads interface"
+    },
+    {
+      "item": "UTM parameters documented and implemented",
+      "priority": "important",
+      "verification": "Campaign URL builder"
+    },
+    {
+      "item": "Phone call tracking implemented",
+      "priority": "important",
+      "verification": "Call tracking service integration"
+    },
+    {
+      "item": "Form submission tracking tested",
+      "priority": "critical",
+      "verification": "Test form submissions"
+    },
+    {
+      "item": "Cross-domain tracking configured if needed",
+      "priority": "important",
+      "verification": "Multi-domain setup verification"
+    },
+    {
+      "item": "Audience pixels for retargeting setup",
+      "priority": "important",
+      "verification": "Custom audiences creation"
+    },
+    {
+      "item": "Conversion value assignment verified",
+      "priority": "important",
+      "verification": "Event value testing"
+    },
+    {
+      "item": "Data layer implementation for GTM",
+      "priority": "important",
+      "verification": "GTM preview mode"
+    },
+    {
+      "item": "Attribution windows configured",
+      "priority": "moderate",
+      "verification": "Platform attribution settings"
+    },
+    {
+      "item": "GDPR/privacy compliance implemented",
+      "priority": "critical",
+      "verification": "Consent management testing"
+    }
+  ],
+  "testing_protocol": {
+    "pre_launch_tests": [
+      "Pixel firing verification",
+      "Conversion event testing",
+      "UTM parameter tracking",
+      "Cross-device attribution test"
+    ],
+    "ongoing_monitoring": [
+      "Daily conversion tracking review",
+      "Weekly attribution analysis",
+      "Monthly pixel health check",
+      "Quarterly tracking audit"
+    ]
+  }
+}

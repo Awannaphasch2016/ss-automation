@@ -1,0 +1,41 @@
+{
+  "color_palette": {
+    "primary": "#2D5016",
+    "secondary": "#7CB342",
+    "accent": "#FF8F00",
+    "background": "#FAFAFA",
+    "text": "#2C3E50",
+    "text_muted": "#6B7280",
+    "success": "#4CAF50",
+    "error": "#E53E3E"
+  },
+  "typography": {
+    "font_heading": "Montserrat",
+    "font_body": "Open Sans",
+    "scale": {
+      "h1": "3.5rem",
+      "h2": "2.5rem",
+      "h3": "1.75rem",
+      "body": "1rem",
+      "small": "0.875rem"
+    },
+    "line_height": "1.6"
+  },
+  "visual_tone": {
+    "mood": "professional",
+    "imagery_style": "photography",
+    "photo_direction": "High-quality photography featuring lush green landscapes, well-maintained lawns, custom garden designs, and irrigation systems in action. Images should showcase Austin-area properties with native Texas plants, clean lines, and professional results. Include before/after transformations and seasonal variety.",
+    "icon_style": "outline"
+  },
+  "spacing": {
+    "section_padding": "80px",
+    "container_max_width": "1200px",
+    "grid_gap": "32px"
+  },
+  "effects": {
+    "border_radius": "8px",
+    "shadow_style": "subtle",
+    "animation_style": "subtle"
+  },
+  "rationale": "The color palette uses deep forest green as primary to convey growth, nature, and reliability, with a lighter green secondary for freshness and vitality. Orange accent adds warmth and energy, reflecting Austin's vibrant character. Montserrat headings provide modern professionalism while Open Sans ensures readability for detailed service information. Photography-focused imagery showcases tangible results that homeowners and property managers can envision for their properties. Subtle effects maintain professionalism while clean spacing reflects the organized, comprehensive approach of the Complete Care System."
+}

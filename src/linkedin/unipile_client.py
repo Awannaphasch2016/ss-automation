@@ -264,6 +264,46 @@ class UnipileClient:
         logger.info(f"Message sent successfully to chat {chat_id}")
         return result
 
+    def create_post(self, account_id: str, text: str) -> dict:
+        """
+        Create a LinkedIn feed post via Unipile Posts API.
+
+        Args:
+            account_id: Unipile account ID to post from
+            text: Post content text
+
+        Returns:
+            Response dict with post_id from Unipile
+
+        Raises:
+            ValueError: If account_id or text is empty
+            requests.HTTPError: If API call fails
+        """
+        if not account_id:
+            raise ValueError("account_id is required")
+        if not text:
+            raise ValueError("text is required")
+
+        logger.info(f"Creating LinkedIn post for account {account_id}: {text[:50]}...")
+
+        response = requests.post(
+            f"{self.base_url}/posts",
+            headers={
+                "X-API-KEY": self.api_key,
+                "Accept": "application/json",
+            },
+            data={
+                "account_id": account_id,
+                "text": text,
+            },
+            timeout=30,
+        )
+        response.raise_for_status()
+
+        result = response.json()
+        logger.info(f"Post created successfully for account {account_id}")
+        return result
+
     def parse_webhook_message(self, payload: dict) -> Optional[LinkedInMessage]:
         """
         Parse incoming webhook payload into LinkedInMessage.

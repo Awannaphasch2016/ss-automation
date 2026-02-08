@@ -29,6 +29,9 @@ from src.linkedin.models import Base, get_database_url  # noqa: E402
 # Import research models to register them with the shared Base
 import src.linkedin_research.models  # noqa: E402, F401
 
+# Import posting models to register them with the shared Base
+import src.linkedin.posting.models  # noqa: E402, F401
+
 # ---------------------------------------------------------------------------
 # Alembic Config
 # ---------------------------------------------------------------------------

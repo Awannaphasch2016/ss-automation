@@ -1,0 +1,149 @@
+{
+  "primary_text_variations": [
+    {
+      "id": "pt_1",
+      "style": "problem_solution",
+      "text": "Tired of inconsistent business results? Our proven system has helped thousands transform their operations and achieve measurable growth. Stop guessing what works and start using a methodology that delivers predictable outcomes every time.",
+      "hook_type": "question",
+      "angle": "SYSTEM"
+    },
+    {
+      "id": "pt_2",
+      "style": "social_proof",
+      "text": "Join thousands of successful business owners who've already transformed their results. Our time-tested approach eliminates guesswork and delivers consistent growth. See why industry leaders trust our proven methodology.",
+      "hook_type": "statement",
+      "angle": "SYSTEM"
+    },
+    {
+      "id": "pt_3",
+      "style": "direct",
+      "text": "Ready to achieve breakthrough results? Our expert-guided system streamlines your processes and accelerates growth. Get the professional support you need to transform your business outcomes starting today.",
+      "hook_type": "question",
+      "angle": "TIME"
+    },
+    {
+      "id": "pt_4",
+      "style": "story",
+      "text": "What if you could finally stop struggling with complex business challenges? Our clients discovered a systematic approach that not only saves time but delivers measurable results. Experience the confidence that comes with proven success.",
+      "hook_type": "question",
+      "angle": "PROFIT"
+    },
+    {
+      "id": "pt_5",
+      "style": "problem_solution",
+      "text": "Stop wasting time on strategies that don't work. Our streamlined system is designed for busy professionals who need results fast. Get expert guidance and see rapid progress with our optimized approach.",
+      "hook_type": "statement",
+      "angle": "TIME"
+    }
+  ],
+  "headlines": [
+    {
+      "id": "h_1",
+      "text": "Transform Your Business Results",
+      "headline_type": "A_result",
+      "angle": "PROFIT"
+    },
+    {
+      "id": "h_2",
+      "text": "Proven Growth System",
+      "headline_type": "B_mechanism",
+      "angle": "SYSTEM"
+    },
+    {
+      "id": "h_3",
+      "text": "Stop Struggling With Growth",
+      "headline_type": "C_pain",
+      "angle": "PROFIT"
+    },
+    {
+      "id": "h_4",
+      "text": "Save Time, Get Results",
+      "headline_type": "A_result",
+      "angle": "TIME"
+    },
+    {
+      "id": "h_5",
+      "text": "Expert-Guided Success",
+      "headline_type": "B_mechanism",
+      "angle": "SYSTEM"
+    },
+    {
+      "id": "h_6",
+      "text": "End Business Uncertainty",
+      "headline_type": "C_pain",
+      "angle": "PROFIT"
+    },
+    {
+      "id": "h_7",
+      "text": "Rapid Growth System",
+      "headline_type": "B_mechanism",
+      "angle": "TIME"
+    }
+  ],
+  "descriptions": [
+    {
+      "id": "d_1",
+      "text": "Join thousands of success stories"
+    },
+    {
+      "id": "d_2",
+      "text": "Expert guidance included"
+    },
+    {
+      "id": "d_3",
+      "text": "Proven results guaranteed"
+    },
+    {
+      "id": "d_4",
+      "text": "Fast implementation"
+    }
+  ],
+  "recommended_combinations": [
+    {
+      "name": "System Authority",
+      "primary_text": "pt_2",
+      "headline": "h_2",
+      "description": "d_1",
+      "rationale": "Leverages social proof with system credibility to build trust and authority",
+      "angle": "SYSTEM"
+    },
+    {
+      "name": "Time Efficiency",
+      "primary_text": "pt_5",
+      "headline": "h_4",
+      "description": "d_4",
+      "rationale": "Appeals to busy professionals who value time-saving solutions and quick results",
+      "angle": "TIME"
+    },
+    {
+      "name": "Profit Transformation",
+      "primary_text": "pt_4",
+      "headline": "h_1",
+      "description": "d_3",
+      "rationale": "Focuses on business transformation and measurable outcomes with guarantee backing",
+      "angle": "PROFIT"
+    }
+  ],
+  "creative_directions": [
+    {
+      "type": "static_image",
+      "concept": "Professional business owner looking confident at desk with growth charts visible",
+      "copy_overlay": "Proven Results"
+    },
+    {
+      "type": "carousel",
+      "concept": "Before/after business scenarios showing transformation from chaos to organized success",
+      "copy_overlay": "Your Business Transformation"
+    },
+    {
+      "type": "video",
+      "concept": "Quick testimonial compilation from successful clients highlighting specific results achieved",
+      "copy_overlay": "Real Success Stories"
+    },
+    {
+      "type": "static_image",
+      "concept": "Clean infographic showing the systematic process steps with upward trending arrow",
+      "copy_overlay": "Our Proven System"
+    }
+  ]
+}

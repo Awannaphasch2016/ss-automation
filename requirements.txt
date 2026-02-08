@@ -36,3 +36,4 @@ SQLAlchemy>=2.0.0            # ORM for LinkedIn automation DB
 alembic>=1.13.0              # Database schema migrations
 facebook-business>=24.0.0
 google-ads>=25.1.0
+APScheduler>=3.10.0             # Background job scheduling for LinkedIn posting

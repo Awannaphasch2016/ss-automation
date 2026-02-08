@@ -1,0 +1,151 @@
+{
+  "hero": {
+    "headline": "Transform Your Business Results with Proven System",
+    "subheadline": "Join thousands who've achieved measurable growth using our time-tested methodology",
+    "cta_text": "Get Started Today",
+    "cta_subtext": "See results in weeks, not months"
+  },
+  "problem": {
+    "headline": "Struggling to Achieve Consistent Business Growth?",
+    "pain_points": [
+      {
+        "title": "Unpredictable Results",
+        "description": "Your current approach delivers inconsistent outcomes, making it impossible to plan for the future"
+      },
+      {
+        "title": "Overwhelming Complexity",
+        "description": "Too many moving parts and conflicting advice leave you paralyzed and unsure what to focus on"
+      },
+      {
+        "title": "Wasted Time and Resources",
+        "description": "Trial-and-error methods drain your budget and energy without delivering meaningful progress"
+      }
+    ],
+    "agitation": "Every day you delay implementing a proven system is another day your competitors gain ground. While you're stuck guessing what works, successful businesses are following systematic approaches that deliver predictable results. The gap between where you are and where you want to be only widens with time."
+  },
+  "solution": {
+    "headline": "Finally, A System That Delivers Predictable Growth",
+    "intro": "Our proprietary methodology eliminates guesswork and delivers the consistent results your business deserves.",
+    "benefits": [
+      {
+        "title": "Achieve Measurable Growth",
+        "description": "Our proven system delivers documented results that you can track and scale",
+        "icon_suggestion": "chart"
+      },
+      {
+        "title": "Save Time with Streamlined Process",
+        "description": "Eliminate complexity with our systematic approach that cuts through the noise",
+        "icon_suggestion": "clock"
+      },
+      {
+        "title": "Expert Guidance Every Step",
+        "description": "Leverage years of industry experience with professional support throughout your journey",
+        "icon_suggestion": "shield"
+      },
+      {
+        "title": "See Results Quickly",
+        "description": "Our optimized timeline ensures you start seeing progress within weeks, not months",
+        "icon_suggestion": "rocket"
+      }
+    ]
+  },
+  "proof": {
+    "headline": "Real Results from Real Businesses",
+    "testimonials": [
+      {
+        "quote": "This system completely transformed how we approach growth. The results speak for themselves.",
+        "name": "Sarah Chen",
+        "title": "CEO, TechStart Solutions",
+        "result": "300% revenue increase in 6 months"
+      },
+      {
+        "quote": "Finally, a methodology that actually works. No more guessing, just consistent results.",
+        "name": "Michael Rodriguez",
+        "title": "Founder, GrowthCo",
+        "result": "Doubled team productivity in 90 days"
+      },
+      {
+        "quote": "The expert guidance made all the difference. I wish I had found this system years ago.",
+        "name": "Jennifer Walsh",
+        "title": "Director, InnovateNow",
+        "result": "Reduced operational costs by 40%"
+      }
+    ],
+    "stats": [
+      {
+        "number": "10,000+",
+        "label": "Successful Clients"
+      },
+      {
+        "number": "95%",
+        "label": "See Results in 30 Days"
+      },
+      {
+        "number": "15+",
+        "label": "Years of Proven Success"
+      }
+    ],
+    "logos_text": "Trusted by Industry Leaders"
+  },
+  "how_it_works": {
+    "headline": "How Our Proven System Works",
+    "steps": [
+      {
+        "number": "1",
+        "title": "Assessment & Strategy",
+        "description": "We analyze your current situation and create a customized roadmap for your specific goals"
+      },
+      {
+        "number": "2",
+        "title": "Implementation & Support",
+        "description": "Follow our systematic approach with expert guidance and ongoing support every step of the way"
+      },
+      {
+        "number": "3",
+        "title": "Results & Optimization",
+        "description": "Track your progress, measure results, and continuously optimize for maximum growth and efficiency"
+      }
+    ]
+  },
+  "offer": {
+    "headline": "Get Everything You Need for Success",
+    "description": "Our comprehensive system includes all the tools, training, and support to transform your business results.",
+    "inclusions": [
+      "Complete step-by-step methodology",
+      "Expert implementation support",
+      "Progress tracking tools",
+      "Ongoing optimization guidance",
+      "Access to proven templates",
+      "Priority customer support"
+    ],
+    "guarantee": "100% satisfaction guaranteed or your money back within 60 days",
+    "cta_text": "Transform Your Business Now",
+    "urgency": "Limited spots available this month"
+  },
+  "faq": {
+    "headline": "Frequently Asked Questions",
+    "questions": [
+      {
+        "question": "Will this work for my specific industry?",
+        "answer": "Our system has been successfully implemented across various industries and business sizes. The methodology adapts to your specific context while maintaining its proven effectiveness."
+      },
+      {
+        "question": "How much time will I need to invest?",
+        "answer": "Our streamlined approach is designed for busy professionals. Most clients see significant progress with just a few hours per week, and our support team ensures smooth implementation."
+      },
+      {
+        "question": "What if I don't see results?",
+        "answer": "We're so confident in our system that we offer a 60-day money-back guarantee. If you don't see measurable improvement, we'll refund your investment completely."
+      },
+      {
+        "question": "How quickly will I see results?",
+        "answer": "Most clients begin seeing improvements within the first 30 days. Our optimized process is designed to deliver quick wins while building long-term sustainable growth."
+      }
+    ]
+  },
+  "final_cta": {
+    "headline": "Ready to Transform Your Business Results?",
+    "subheadline": "Join thousands of successful clients who chose growth over guesswork",
+    "cta_text": "Get Started Today"
+  }
+}

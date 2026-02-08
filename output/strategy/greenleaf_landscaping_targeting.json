@@ -1,0 +1,132 @@
+{
+  "audiences": {
+    "primary": {
+      "name": "Austin Homeowners & Property Managers",
+      "description": "Homeowners and commercial property managers in Austin, TX area who value well-maintained outdoor spaces and seek professional landscaping expertise",
+      "age_min": 28,
+      "age_max": 65,
+      "genders": [
+        "all"
+      ],
+      "locations": {
+        "countries": [
+          "US"
+        ],
+        "regions": [
+          "Texas"
+        ],
+        "cities": [
+          "Austin",
+          "Round Rock",
+          "Cedar Park",
+          "Pflugerville",
+          "Georgetown",
+          "Lakeway",
+          "Bee Cave",
+          "West Lake Hills"
+        ]
+      },
+      "interests": [
+        "Home improvement",
+        "Gardening",
+        "Landscaping",
+        "Property management",
+        "Outdoor living",
+        "Home and garden",
+        "Lawn care",
+        "Irrigation systems",
+        "Landscape design",
+        "Real estate investment",
+        "Commercial property management"
+      ],
+      "behaviors": [
+        "Homeowners",
+        "Property managers",
+        "Home improvement enthusiasts",
+        "Frequent home improvement store visitors",
+        "Outdoor recreation enthusiasts"
+      ],
+      "income_level": "medium"
+    },
+    "secondary": [
+      {
+        "name": "High-End Residential Homeowners",
+        "description": "Affluent homeowners in premium Austin neighborhoods seeking comprehensive landscape design and maintenance services",
+        "age_min": 35,
+        "age_max": 65,
+        "differentiation": "Higher income bracket focused on custom design and premium services rather than basic maintenance"
+      },
+      {
+        "name": "Commercial Property Decision Makers",
+        "description": "Business owners, facility managers, and property management companies responsible for maintaining commercial outdoor spaces",
+        "age_min": 30,
+        "age_max": 60,
+        "differentiation": "B2B focus on commercial properties with larger scale projects and ongoing maintenance contracts"
+      }
+    ]
+  },
+  "google_keywords": {
+    "branded": [
+      "Greenleaf Landscaping",
+      "Greenleaf Landscaping Austin",
+      "Greenleaf landscape services"
+    ],
+    "non_branded": [
+      "Austin landscaping services",
+      "landscaping companies Austin",
+      "lawn care Austin",
+      "landscape design Austin",
+      "irrigation installation Austin",
+      "commercial landscaping Austin",
+      "residential landscaping Austin",
+      "landscape maintenance Austin",
+      "garden design Austin TX"
+    ],
+    "competitor": [
+      "TruGreen Austin",
+      "Lawn Doctor Austin",
+      "Austin landscape contractors",
+      "local landscaping companies Austin"
+    ],
+    "long_tail": [
+      "best landscaping company in Austin Texas",
+      "affordable lawn care services Austin",
+      "custom landscape design Austin TX",
+      "irrigation system installation Austin",
+      "seasonal landscape cleanup Austin",
+      "commercial property landscaping Austin",
+      "drought resistant landscaping Austin",
+      "landscape maintenance contracts Austin"
+    ]
+  },
+  "kpis": {
+    "primary": {
+      "metric": "CPL",
+      "target": "$45",
+      "rationale": "Landscaping services typically have higher customer lifetime value, justifying moderate cost per lead for quality prospects"
+    },
+    "secondary": [
+      {
+        "metric": "CTR",
+        "target": "3.5%",
+        "importance": "Indicates ad relevance and audience targeting effectiveness in competitive landscaping market"
+      },
+      {
+        "metric": "CVR",
+        "target": "8%",
+        "importance": "Measures landing page effectiveness and lead quality for service-based business"
+      }
+    ]
+  },
+  "budget_recommendation": {
+    "daily_minimum": 75,
+    "daily_recommended": 125,
+    "monthly_minimum": 2250,
+    "rationale": "Austin landscaping market is competitive with seasonal demand fluctuations. Budget allows for adequate reach across both residential and commercial segments while maintaining consistent presence during peak seasons"
+  },
+  "platform_split": {
+    "meta_percentage": 55,
+    "google_percentage": 45,
+    "rationale": "Meta for visual showcase of landscape work and broad awareness among homeowners, Google for high-intent searches when people actively seek landscaping services"
+  }
+}

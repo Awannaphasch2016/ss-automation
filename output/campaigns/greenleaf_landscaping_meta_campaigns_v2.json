@@ -1,0 +1,236 @@
+{
+  "meta_ads": {
+    "campaign": {
+      "name": "Greenleaf Landscaping - Austin Lead Generation",
+      "objective": "OUTCOME_LEADS",
+      "daily_budget": 125,
+      "special_ad_categories": []
+    },
+    "ad_sets": [
+      {
+        "name": "Austin Homeowners & Property Managers",
+        "billing_event": "IMPRESSIONS",
+        "optimization_goal": "LANDING_PAGE_VIEWS",
+        "bid_amount": 2.0,
+        "targeting": {
+          "geo_locations": {
+            "countries": [
+              "US"
+            ],
+            "regions": [
+              "Texas"
+            ],
+            "cities": [
+              "Austin",
+              "Round Rock",
+              "Cedar Park",
+              "Pflugerville",
+              "Georgetown",
+              "Lakeway",
+              "Bee Cave",
+              "West Lake Hills"
+            ]
+          },
+          "age_min": 28,
+          "age_max": 65,
+          "genders": [
+            1,
+            2
+          ],
+          "interests": [
+            "Home improvement",
+            "Gardening",
+            "Landscaping",
+            "Property management",
+            "Outdoor living",
+            "Home and garden",
+            "Lawn care",
+            "Irrigation systems",
+            "Landscape design",
+            "Real estate investment",
+            "Commercial property management"
+          ],
+          "behaviors": [
+            "Homeowners",
+            "Property managers",
+            "Home improvement enthusiasts",
+            "Frequent home improvement store visitors",
+            "Outdoor recreation enthusiasts"
+          ]
+        },
+        "ads": [
+          {
+            "name": "Time-Saver Focus - Primary Audience",
+            "creative": {
+              "headline_id": "h_1",
+              "primary_text_id": "pt_1",
+              "description_id": "d_3",
+              "cta": "GET_QUOTE"
+            }
+          },
+          {
+            "name": "System Credibility Focus - Primary Audience",
+            "creative": {
+              "headline_id": "h_5",
+              "primary_text_id": "pt_4",
+              "description_id": "d_4",
+              "cta": "LEARN_MORE"
+            }
+          }
+        ]
+      },
+      {
+        "name": "High-End Residential Homeowners",
+        "billing_event": "IMPRESSIONS",
+        "optimization_goal": "LANDING_PAGE_VIEWS",
+        "bid_amount": 2.5,
+        "targeting": {
+          "geo_locations": {
+            "countries": [
+              "US"
+            ],
+            "regions": [
+              "Texas"
+            ],
+            "cities": [
+              "Austin",
+              "West Lake Hills",
+              "Lakeway",
+              "Bee Cave"
+            ]
+          },
+          "age_min": 35,
+          "age_max": 65,
+          "genders": [
+            1,
+            2
+          ],
+          "interests": [
+            "Landscape design",
+            "Luxury goods",
+            "High-end home improvement",
+            "Custom home building",
+            "Outdoor living",
+            "Premium gardening"
+          ],
+          "household_income": [
+            "top_25_percent"
+          ]
+        },
+        "ads": [
+          {
+            "name": "Investment ROI Focus - High-End",
+            "creative": {
+              "headline_id": "h_4",
+              "primary_text_id": "pt_2",
+              "description_id": "d_2",
+              "cta": "GET_QUOTE"
+            }
+          },
+          {
+            "name": "Story Appeal - High-End",
+            "creative": {
+              "headline_id": "h_7",
+              "primary_text_id": "pt_3",
+              "description_id": "d_3",
+              "cta": "LEARN_MORE"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Commercial Property Decision Makers",
+        "billing_event": "IMPRESSIONS",
+        "optimization_goal": "LANDING_PAGE_VIEWS",
+        "bid_amount": 3.0,
+        "targeting": {
+          "geo_locations": {
+            "countries": [
+              "US"
+            ],
+            "regions": [
+              "Texas"
+            ],
+            "cities": [
+              "Austin",
+              "Round Rock",
+              "Cedar Park",
+              "Pflugerville",
+              "Georgetown"
+            ]
+          },
+          "age_min": 30,
+          "age_max": 60,
+          "genders": [
+            1,
+            2
+          ],
+          "interests": [
+            "Commercial property management",
+            "Business management",
+            "Facility management",
+            "Real estate investment",
+            "Commercial landscaping"
+          ],
+          "job_titles": [
+            "Property manager",
+            "Facility manager",
+            "Business owner",
+            "Operations manager"
+          ]
+        },
+        "ads": [
+          {
+            "name": "B2B System Focus - Commercial",
+            "creative": {
+              "headline_id": "h_2",
+              "primary_text_id": "pt_4",
+              "description_id": "d_4",
+              "cta": "GET_QUOTE"
+            }
+          },
+          {
+            "name": "Cost Efficiency Focus - Commercial",
+            "creative": {
+              "headline_id": "h_6",
+              "primary_text_id": "pt_5",
+              "description_id": "d_1",
+              "cta": "LEARN_MORE"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "planning": {
+    "kpis": {
+      "primary": {
+        "metric": "CPL",
+        "target": "$45",
+        "rationale": "Landscaping services typically have higher customer lifetime value, justifying moderate cost per lead for quality prospects"
+      },
+      "secondary": [
+        {
+          "metric": "CTR",
+          "target": "3.5%",
+          "importance": "Indicates ad relevance and audience targeting effectiveness in competitive landscaping market"
+        },
+        {
+          "metric": "CVR",
+          "target": "8%",
+          "importance": "Measures landing page effectiveness and lead quality for service-based business"
+        }
+      ]
+    },
+    "testing_plan": {
+      "phase_1": {
+        "duration": "7-14 days",
+        "focus": "Audience testing - Compare performance across primary homeowners, high-end residential, and commercial segments"
+      },
+      "phase_2": {
+        "duration": "30 days",
+        "focus": "Scale winners - Increase budget on best performing audience/creative combinations while testing new creative variations"
+      }
+    }
+  }
+}

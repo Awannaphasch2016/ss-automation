@@ -1,0 +1,208 @@
+{
+  "headlines": [
+    {
+      "id": "h_1",
+      "text": "Greenleaf Landscaping Austin",
+      "type": "brand"
+    },
+    {
+      "id": "h_2",
+      "text": "Transform Your Austin Property",
+      "type": "benefit"
+    },
+    {
+      "id": "h_3",
+      "text": "Full Service Landscaping",
+      "type": "feature"
+    },
+    {
+      "id": "h_4",
+      "text": "Get Free Landscape Quote",
+      "type": "cta"
+    },
+    {
+      "id": "h_5",
+      "text": "Austin Landscape Design",
+      "type": "keyword"
+    },
+    {
+      "id": "h_6",
+      "text": "Year-Round Property Care",
+      "type": "benefit"
+    },
+    {
+      "id": "h_7",
+      "text": "Irrigation & Maintenance",
+      "type": "feature"
+    },
+    {
+      "id": "h_8",
+      "text": "Call Today For Service",
+      "type": "cta"
+    },
+    {
+      "id": "h_9",
+      "text": "Lawn Care Austin TX",
+      "type": "keyword"
+    },
+    {
+      "id": "h_10",
+      "text": "Professional Landscapers",
+      "type": "benefit"
+    },
+    {
+      "id": "h_11",
+      "text": "Custom Garden Design",
+      "type": "feature"
+    },
+    {
+      "id": "h_12",
+      "text": "Schedule Consultation",
+      "type": "cta"
+    },
+    {
+      "id": "h_13",
+      "text": "Commercial Landscaping",
+      "type": "keyword"
+    },
+    {
+      "id": "h_14",
+      "text": "Enhance Property Value",
+      "type": "benefit"
+    },
+    {
+      "id": "h_15",
+      "text": "Trusted Austin Experts",
+      "type": "brand"
+    }
+  ],
+  "descriptions": [
+    {
+      "id": "d_1",
+      "text": "Complete landscaping services: maintenance, design & irrigation. Austin experts.",
+      "focus": "benefit"
+    },
+    {
+      "id": "d_2",
+      "text": "Professional landscape design, lawn care & irrigation systems for Austin homes.",
+      "focus": "feature"
+    },
+    {
+      "id": "d_3",
+      "text": "Serving residential & commercial properties. Local Austin landscaping expertise.",
+      "focus": "proof"
+    },
+    {
+      "id": "d_4",
+      "text": "Transform your outdoor space today. Free consultation available. Call now!",
+      "focus": "cta"
+    }
+  ],
+  "pinning_recommendations": {
+    "headline_1": [
+      "h_1",
+      "h_15"
+    ],
+    "headline_2": [
+      "h_2",
+      "h_6"
+    ],
+    "description_1": [
+      "d_1",
+      "d_3"
+    ]
+  },
+  "keyword_themes": [
+    {
+      "theme": "Austin Landscaping Services",
+      "sample_keywords": [
+        "austin landscaping",
+        "landscaping austin tx",
+        "austin landscape company"
+      ],
+      "recommended_headlines": [
+        "h_1",
+        "h_5",
+        "h_15"
+      ]
+    },
+    {
+      "theme": "Lawn Care Services",
+      "sample_keywords": [
+        "lawn care austin",
+        "lawn maintenance",
+        "austin lawn service"
+      ],
+      "recommended_headlines": [
+        "h_9",
+        "h_6",
+        "h_10"
+      ]
+    },
+    {
+      "theme": "Landscape Design",
+      "sample_keywords": [
+        "landscape design austin",
+        "garden design",
+        "custom landscaping"
+      ],
+      "recommended_headlines": [
+        "h_5",
+        "h_11",
+        "h_2"
+      ]
+    },
+    {
+      "theme": "Commercial Landscaping",
+      "sample_keywords": [
+        "commercial landscaping austin",
+        "property maintenance",
+        "business landscaping"
+      ],
+      "recommended_headlines": [
+        "h_13",
+        "h_10",
+        "h_3"
+      ]
+    }
+  ],
+  "ad_extensions": {
+    "sitelinks": [
+      {
+        "title": "Landscape Design",
+        "description": "Custom outdoor space planning"
+      },
+      {
+        "title": "Lawn Maintenance",
+        "description": "Weekly & seasonal care programs"
+      },
+      {
+        "title": "Irrigation Systems",
+        "description": "Install & maintain sprinklers"
+      },
+      {
+        "title": "Free Consultation",
+        "description": "Schedule your property assessment"
+      }
+    ],
+    "callouts": [
+      "Licensed & Insured",
+      "Free Estimates",
+      "Year-Round Service",
+      "Austin Local Experts",
+      "Residential & Commercial",
+      "Custom Design"
+    ],
+    "structured_snippets": {
+      "header": "Services",
+      "values": [
+        "Lawn Care",
+        "Garden Design",
+        "Irrigation",
+        "Seasonal Cleanup",
+        "Tree Care",
+        "Mulching"
+      ]
+    }
+  }
+}
