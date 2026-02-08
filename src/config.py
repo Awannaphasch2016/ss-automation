@@ -282,6 +282,14 @@ INSTANTLY_API_URL = os.environ.get('INSTANTLY_API_URL', 'https://api.instantly.a
 INSTANTLY_CONFIGURED = bool(INSTANTLY_API_KEY)
 
 # =============================================================================
+# Tunnel / Remote Access
+# =============================================================================
+
+# API key for authenticating requests through Cloudflare Tunnel
+# Generate with: doppler secrets set TUNNEL_API_KEY "$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+TUNNEL_API_KEY = os.environ.get('TUNNEL_API_KEY', '')
+
+# =============================================================================
 # Derived configuration
 # =============================================================================
 

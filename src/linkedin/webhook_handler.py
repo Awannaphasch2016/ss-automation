@@ -22,6 +22,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from src.config import LINKEDIN_CONFIGURED
+from src.middleware.api_key_auth import ApiKeyAuthMiddleware
 from src.linkedin.unipile_client import UnipileClient, LinkedInMessage
 from src.linkedin.llm_responder import LLMResponder
 from src.linkedin.models import (
@@ -139,6 +140,9 @@ app = FastAPI(
     version="2.0.0",
     lifespan=lifespan,
 )
+
+# API key auth for tunnel-exposed endpoints
+app.add_middleware(ApiKeyAuthMiddleware)
 
 
 # =============================================================================

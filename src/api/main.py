@@ -21,6 +21,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from src.middleware.api_key_auth import ApiKeyAuthMiddleware
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -68,6 +70,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# API key auth for tunnel-exposed endpoints
+app.add_middleware(ApiKeyAuthMiddleware)
 
 
 # =============================================================================
