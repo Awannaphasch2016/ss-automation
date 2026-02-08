@@ -1,0 +1,60 @@
+# Cold Email Automation Configuration
+# ====================================
+#
+# Tunable configuration for cold email campaigns.
+# Secrets (API keys) MUST be in Doppler, not here.
+#
+# Configuration Priority (highest wins):
+# 1. Request body               <- Per-run customization
+# 2. This config file           <- Behavior tuning
+# 3. Doppler secrets            <- Infrastructure defaults
+
+version: "1.0"
+
+# --- Sequence Defaults ---
+sequence:
+  # Default number of emails in sequence
+  length: 3
+
+  # Delay in days between each step [step1, step2, step3, ...]
+  delays: [0, 3, 5]
+
+  # Generate A/B subject variants for step 1
+  ab_variants: true
+
+  # Number of A/B subject variants for step 1
+  ab_variant_count: 2
+
+# --- Campaign Schedule ---
+schedule:
+  # Days to send (0=Monday, 6=Sunday)
+  days: [0, 1, 2, 3, 4]  # Monday-Friday
+
+  # Sending window (timezone of sending account)
+  start_hour: 8
+  end_hour: 17
+
+  # Max emails per day per account
+  max_daily_per_account: 40
+
+# --- Lead Upload ---
+leads:
+  # Batch size for lead upload API calls
+  batch_size: 100
+
+  # Skip leads that fail validation (vs. abort entire upload)
+  skip_invalid: true
+
+# --- Campaign Behavior ---
+campaign:
+  # Create campaigns in draft state (true) or active (false)
+  auto_launch: false
+
+  # Default ESP provider
+  default_provider: "instantly"
+
+# --- LLM Settings ---
+llm:
+  # Reuses OPENROUTER_API_KEY and OPENROUTER_MODEL from Doppler
+  temperature: 0.7
+  max_tokens: 4000

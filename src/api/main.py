@@ -33,7 +33,22 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     """Application lifespan: startup and shutdown."""
     logger.info("Starting SS-Automation API server")
+
+    # Start LinkedIn posting scheduler
+    from src.linkedin.posting.scheduler import start_scheduler, stop_scheduler
+    try:
+        start_scheduler()
+    except Exception as e:
+        logger.warning(f"Failed to start posting scheduler: {e}")
+
     yield
+
+    # Stop LinkedIn posting scheduler
+    try:
+        stop_scheduler()
+    except Exception as e:
+        logger.warning(f"Error stopping posting scheduler: {e}")
+
     logger.info("Shutting down SS-Automation API server")
 
 
@@ -75,6 +90,14 @@ app.include_router(output_router)
 from src.api.dashboard_router import router as dashboard_router
 app.include_router(dashboard_router)
 
+# LinkedIn Posting API (content generation + scheduling)
+from src.linkedin.posting.api import router as posting_router
+app.include_router(posting_router)
+
+# Cold Email API (sequence generation + ESP campaign management)
+from src.cold_email.api import router as cold_email_router
+app.include_router(cold_email_router)
+
 
 # =============================================================================
 # Root endpoints
@@ -112,8 +135,17 @@ async def root():
                 "/drive/tracker/append": "POST - Append row to tracker",
             },
             "dashboard": {
-                "/dashboard/summary": "GET - Account KPIs + daily metrics",
-                "/dashboard/campaigns": "GET - Campaign performance table",
+                "/api/dashboard/summary": "GET - Account KPIs + daily metrics",
+                "/api/dashboard/campaigns": "GET - Campaign performance table",
+            },
+            "cold_email": {
+                "/api/cold-email/create-campaign": "POST - Full flow: generate copy + create campaign + upload leads",
+                "/api/cold-email/generate-copy": "POST - Generate email sequences only",
+                "/api/cold-email/upload-leads": "POST - Add leads to existing campaign",
+                "/api/cold-email/launch/{id}": "POST - Launch a draft campaign",
+                "/api/cold-email/pause/{id}": "POST - Pause an active campaign",
+                "/api/cold-email/status/{id}": "GET - Campaign status + analytics",
+                "/api/cold-email/accounts": "GET - List connected email accounts",
             },
             "health": {
                 "/health": "GET - Overall API health",

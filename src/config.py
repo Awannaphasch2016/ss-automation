@@ -270,6 +270,18 @@ GOOGLE_ADS_CONFIGURED = bool(
 )
 
 # =============================================================================
+# Cold Email (Instantly.ai)
+# =============================================================================
+
+# Instantly.ai API key for cold email campaigns
+# Get from: https://app.instantly.ai/app/settings/integrations
+INSTANTLY_API_KEY = os.environ.get('INSTANTLY_API_KEY', '')
+INSTANTLY_API_URL = os.environ.get('INSTANTLY_API_URL', 'https://api.instantly.ai/api/v2')
+
+# Check if Instantly is configured
+INSTANTLY_CONFIGURED = bool(INSTANTLY_API_KEY)
+
+# =============================================================================
 # Derived configuration
 # =============================================================================
 
