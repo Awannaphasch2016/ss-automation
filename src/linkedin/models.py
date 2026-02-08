@@ -11,6 +11,7 @@ Per spec Section 10.10 (Audit Trail):
 """
 
 import os
+import uuid
 from datetime import datetime
 from typing import Optional
 from sqlalchemy import (
@@ -184,38 +185,28 @@ class LeadORM(Base):
 
 class AuditLogORM(Base):
     """
-    Audit trail for outbound messages (ORM model).
+    Generic audit trail for all automation decisions (ORM model).
 
     Per spec Section 10.10 (Logging & Audit Trail):
-    Every outbound message must log:
-    - Account, Timestamp, Delay used, Template variant, Message content, Lead/thread reference
+    Logs message sends, escalations, safety triggers, CRM syncs, config changes.
+    Uses action_type + details JSON for flexible event logging.
     """
     __tablename__ = "audit_logs"
 
-    id = Column(String, primary_key=True)
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
 
-    # Who/What/When
+    # Event classification
+    action_type = Column(String, nullable=False, index=True)
+
+    # Context
     unipile_account_id = Column(String, nullable=False, index=True)
-    client_id = Column(String, nullable=False, index=True)
-    thread_id = Column(String, nullable=False, index=True)
-    lead_linkedin_url = Column(String, nullable=False)
+    thread_id = Column(String, nullable=True, index=True)
 
-    # Message details
-    message_id = Column(String, nullable=False)
-    draft_id = Column(String, nullable=False)
-    message_content = Column(Text, nullable=False)
-
-    # Safety metadata (per spec Section 10.10)
-    delay_seconds = Column(Integer, nullable=False)
-    template_variant_id = Column(String, nullable=False)
-    risk_level = Column(SQLEnum(RiskLevel), nullable=False)
-
-    # Review metadata
-    auto_sent = Column(Boolean, default=False)
-    reviewer_id = Column(String, nullable=True)
+    # Flexible event data
+    details = Column(JSON, nullable=True)
 
     # Timestamp (indexed for compliance queries)
-    sent_at = Column(DateTime, default=datetime.utcnow, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -236,7 +227,7 @@ def get_database_url() -> str:
         Database URL
     """
     # Check for explicit DATABASE_URL (production)
-    database_url = os.environ.get("LINKEDIN_DATABASE_URL")
+    database_url = os.environ.get("SUPABASE_DATABASE_URL")
 
     if database_url:
         return database_url

@@ -4,26 +4,38 @@ Webhook Handler for LinkedIn Messages
 FastAPI endpoint that receives Unipile webhooks for incoming LinkedIn messages,
 processes them through LLM, and sends automated responses.
 
-Run with: uvicorn src.linkedin.webhook_handler:app --host 0.0.0.0 --port 8000
-For dev: Use ngrok to expose local server: ngrok http 8000
+All messages, drafts, and audit events are persisted to Supabase (PostgreSQL).
+
+Run with: doppler run -- uvicorn src.linkedin.webhook_handler:app --host 0.0.0.0 --port 8100
+For dev: Use ngrok to expose local server: ngrok http 8100
 """
 
-import asyncio
 import logging
+import uuid
 from contextlib import asynccontextmanager
+from datetime import datetime
 from typing import Optional
 
 from fastapi import FastAPI, Request, HTTPException, BackgroundTasks
 from pydantic import BaseModel
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from src.config import LINKEDIN_CONFIGURED
 from src.linkedin.unipile_client import UnipileClient, LinkedInMessage
 from src.linkedin.llm_responder import LLMResponder
+from src.linkedin.models import (
+    setup_database,
+    MessageORM,
+    ThreadORM,
+    DraftORM,
+)
+from src.linkedin.schemas import MessageRole, MessageIntent, RiskLevel
+from src.linkedin.audit_logger import AuditLogger
 from src.linkedin.safety import (
     RateLimiter,
     ResponseDelayer,
     MessageFilter,
-    ApprovalQueue,
 )
 
 logger = logging.getLogger(__name__)
@@ -46,13 +58,23 @@ class AppState:
     rate_limiter: Optional[RateLimiter] = None
     delayer: Optional[ResponseDelayer] = None
     message_filter: Optional[MessageFilter] = None
-    approval_queue: Optional[ApprovalQueue] = None
+
+    # Database
+    session_factory = None  # SQLAlchemy sessionmaker
+    audit_logger: Optional[AuditLogger] = None
 
     # Feature flags
-    require_approval: bool = False  # Set True for human-in-the-loop
+    require_approval: bool = True  # Human-in-the-loop: queue drafts for review
 
 
 state = AppState()
+
+
+def get_db() -> Session:
+    """Get a database session. Caller must close it."""
+    if not state.session_factory:
+        raise RuntimeError("Database not initialized")
+    return state.session_factory()
 
 
 # =============================================================================
@@ -71,13 +93,18 @@ async def lifespan(app: FastAPI):
         )
     else:
         try:
+            # Initialize database
+            engine, SessionLocal = setup_database()
+            state.session_factory = SessionLocal
+            state.audit_logger = AuditLogger(db_session=SessionLocal())
+            logger.info("Database connection OK")
+
             # Initialize components
             state.unipile = UnipileClient()
             state.responder = LLMResponder()
             state.rate_limiter = RateLimiter()
             state.delayer = ResponseDelayer()
             state.message_filter = MessageFilter()
-            state.approval_queue = ApprovalQueue()
 
             # Health checks
             if state.unipile.health_check():
@@ -94,7 +121,7 @@ async def lifespan(app: FastAPI):
             logger.info(f"Rate limit: {state.rate_limiter.get_stats()}")
 
         except Exception as e:
-            logger.error(f"Failed to initialize: {e}")
+            logger.error(f"Failed to initialize: {e}", exc_info=True)
 
     yield
 
@@ -109,7 +136,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="LinkedIn Auto-Responder",
     description="LLM-based automated responses to LinkedIn messages via Unipile",
-    version="1.0.0",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
@@ -132,6 +159,7 @@ class HealthResponse(BaseModel):
     status: str
     unipile_connected: bool
     llm_connected: bool
+    db_connected: bool
     rate_limit: dict
 
 
@@ -143,6 +171,76 @@ class ApprovalAction(BaseModel):
 
 
 # =============================================================================
+# DB Helpers
+# =============================================================================
+
+def _upsert_thread(db: Session, message: LinkedInMessage) -> ThreadORM:
+    """Create or update a thread record for this conversation."""
+    thread = db.query(ThreadORM).filter_by(id=message.chat_id).first()
+    now = datetime.utcnow()
+
+    if not thread:
+        thread = ThreadORM(
+            id=message.chat_id,
+            unipile_account_id=message.account_user_id,
+            client_id="default",
+            lead_linkedin_url=message.sender_id,
+            lead_name=message.sender_name,
+            last_message_timestamp=now,
+            last_message_role=MessageRole.LEAD,
+        )
+        db.add(thread)
+    else:
+        thread.last_message_timestamp = now
+        thread.last_message_role = MessageRole.LEAD
+        thread.updated_at = now
+
+    return thread
+
+
+def _store_inbound_message(db: Session, message: LinkedInMessage) -> MessageORM:
+    """Store an inbound LinkedIn message. Skip if already exists (dedup)."""
+    existing = db.query(MessageORM).filter_by(id=message.message_id).first()
+    if existing:
+        return existing
+
+    msg = MessageORM(
+        id=message.message_id,
+        thread_id=message.chat_id,
+        unipile_account_id=message.account_user_id,
+        role=MessageRole.LEAD,
+        content=message.text,
+        timestamp=datetime.utcnow(),
+        unipile_raw={
+            "sender_name": message.sender_name,
+            "sender_id": message.sender_id,
+        },
+    )
+    db.add(msg)
+    return msg
+
+
+def _store_draft(db: Session, message: LinkedInMessage, response_text: str) -> DraftORM:
+    """Store a generated draft for approval."""
+    draft = DraftORM(
+        id=f"draft_{uuid.uuid4().hex[:12]}",
+        thread_id=message.chat_id,
+        message_id=message.message_id,
+        content=response_text,
+        variant_number=1,
+        intent_responded_to=MessageIntent.UNKNOWN,
+        confidence_score=0.8,
+        risk_level=RiskLevel.MEDIUM,
+        delay_seconds=0,
+        template_variant_id="webhook_v1",
+        reviewed=False,
+        approved=False,
+    )
+    db.add(draft)
+    return draft
+
+
+# =============================================================================
 # Background Task: Process and Respond
 # =============================================================================
 
@@ -151,17 +249,28 @@ async def process_and_respond(message: LinkedInMessage):
     Process incoming message and send automated response.
 
     This runs as a background task after webhook returns 200.
+    Persists message and draft to database.
     """
+    db = None
     try:
         # Check rate limit
         if not state.rate_limiter.can_respond():
             logger.warning(
                 f"Rate limit reached. Skipping response to {message.message_id}"
             )
+            if state.audit_logger:
+                state.audit_logger.log_safety_trigger(
+                    account_id=message.account_user_id,
+                    thread_id=message.chat_id,
+                    safety_type="rate_limit",
+                    reason="Daily/hourly rate limit reached",
+                )
             return
 
-        # Check for duplicate
-        if state.rate_limiter.is_duplicate(message.message_id):
+        # Check for duplicate via DB
+        db = get_db()
+        existing_msg = db.query(MessageORM).filter_by(id=message.message_id).first()
+        if existing_msg:
             logger.info(f"Duplicate message {message.message_id}, skipping")
             return
 
@@ -177,12 +286,22 @@ async def process_and_respond(message: LinkedInMessage):
             logger.info(f"Filtered message {message.message_id}: {reason}")
             return
 
-        # Get conversation history for context
-        history = state.unipile.get_chat_history(
-            chat_id=message.chat_id,
-            account_user_id=message.account_user_id,
-            limit=5,
-        )
+        # Persist inbound message + thread
+        _upsert_thread(db, message)
+        _store_inbound_message(db, message)
+        db.commit()
+        logger.info(f"Stored message {message.message_id} in DB")
+
+        # Get conversation history for context (non-critical, graceful fallback)
+        history = []
+        try:
+            history = state.unipile.get_chat_history(
+                chat_id=message.chat_id,
+                account_user_id=message.account_user_id,
+                limit=5,
+            )
+        except Exception as e:
+            logger.warning(f"Could not fetch chat history: {e}")
 
         # Generate LLM response
         generated = state.responder.generate_response(
@@ -200,31 +319,36 @@ async def process_and_respond(message: LinkedInMessage):
             logger.warning(
                 f"Generated response failed validation: {validation_reason}"
             )
-            # Could add to approval queue for manual handling
             return
 
-        # If approval required, queue for review
+        # If approval required, store draft in DB
         if state.require_approval:
-            state.approval_queue.add_pending(
-                message_id=message.message_id,
-                chat_id=message.chat_id,
-                original_message=message.text,
-                generated_response=generated.text,
-                sender_name=message.sender_name,
+            draft = _store_draft(db, message, generated.text)
+            db.commit()
+
+            if state.audit_logger:
+                state.audit_logger.log_draft_generation(
+                    account_id=message.account_user_id,
+                    thread_id=message.chat_id,
+                    intent="unknown",
+                    num_variants=1,
+                    risk_levels=["medium"],
+                )
+
+            logger.info(
+                f"Draft {draft.id} queued for approval "
+                f"(message {message.message_id} from {message.sender_name})"
             )
-            logger.info(f"Response queued for approval: {message.message_id}")
             return
 
-        # Add human-like delay before responding
+        # Auto-send path (when approval not required)
         await state.delayer.wait_async()
 
-        # Send response
         state.unipile.send_message(
             chat_id=message.chat_id,
             text=generated.text,
         )
 
-        # Record for rate limiting
         state.rate_limiter.record_response(message.message_id)
 
         logger.info(
@@ -233,7 +357,12 @@ async def process_and_respond(message: LinkedInMessage):
         )
 
     except Exception as e:
-        logger.error(f"Failed to process message {message.message_id}: {e}")
+        logger.error(f"Failed to process message {message.message_id}: {e}", exc_info=True)
+        if db:
+            db.rollback()
+    finally:
+        if db:
+            db.close()
 
 
 # =============================================================================
@@ -243,10 +372,21 @@ async def process_and_respond(message: LinkedInMessage):
 @app.get("/health", response_model=HealthResponse)
 async def health_check():
     """Health check endpoint."""
+    db_ok = False
+    if state.session_factory:
+        try:
+            db = state.session_factory()
+            db.execute(text("SELECT 1"))
+            db.close()
+            db_ok = True
+        except Exception:
+            pass
+
     return HealthResponse(
         status="ok" if LINKEDIN_CONFIGURED else "not_configured",
         unipile_connected=state.unipile.health_check() if state.unipile else False,
         llm_connected=state.responder.health_check() if state.responder else False,
+        db_connected=db_ok,
         rate_limit=state.rate_limiter.get_stats() if state.rate_limiter else {},
     )
 
@@ -301,47 +441,141 @@ async def handle_webhook(
 
 @app.get("/pending")
 async def get_pending_approvals():
-    """Get pending responses awaiting approval."""
-    if not state.approval_queue:
+    """Get pending drafts awaiting human approval (from database)."""
+    if not state.session_factory:
         return {"pending": []}
-    return {"pending": state.approval_queue.get_pending()}
+
+    db = get_db()
+    try:
+        drafts = (
+            db.query(DraftORM)
+            .filter_by(reviewed=False)
+            .order_by(DraftORM.created_at.desc())
+            .all()
+        )
+
+        results = []
+        for draft in drafts:
+            msg = db.query(MessageORM).filter_by(id=draft.message_id).first()
+            thread = db.query(ThreadORM).filter_by(id=draft.thread_id).first()
+            results.append({
+                "draft_id": draft.id,
+                "message_id": draft.message_id,
+                "chat_id": draft.thread_id,
+                "original_message": msg.content if msg else "",
+                "generated_response": draft.content,
+                "sender_name": thread.lead_name if thread else "",
+                "queued_at": draft.created_at.isoformat() if draft.created_at else "",
+            })
+
+        return {"pending": results}
+    finally:
+        db.close()
 
 
 @app.post("/approve")
 async def handle_approval(action: ApprovalAction):
-    """Approve or reject a pending response."""
-    if not state.approval_queue:
-        raise HTTPException(status_code=503, detail="Approval queue not initialized")
+    """Approve or reject a pending draft (persisted to database)."""
+    if not state.session_factory:
+        raise HTTPException(status_code=503, detail="Database not initialized")
 
-    if action.action == "approve":
-        data = state.approval_queue.approve(action.message_id)
-        if data:
-            # Send the approved response
+    db = get_db()
+    try:
+        # Find unreviewed draft for this message
+        draft = (
+            db.query(DraftORM)
+            .filter_by(message_id=action.message_id, reviewed=False)
+            .first()
+        )
+
+        if not draft:
+            return {"status": "not_found"}
+
+        now = datetime.utcnow()
+
+        if action.action == "approve":
+            draft.reviewed = True
+            draft.approved = True
+            draft.reviewer_id = "api_user"
+            draft.review_timestamp = now
+            db.commit()
+
+            # Send the approved response via Unipile
             try:
                 await state.delayer.wait_async()
                 state.unipile.send_message(
-                    chat_id=data["chat_id"],
-                    text=data["generated_response"],
+                    chat_id=draft.thread_id,
+                    text=draft.content,
                 )
                 state.rate_limiter.record_response(action.message_id)
-                return {"status": "sent"}
+
+                if state.audit_logger:
+                    state.audit_logger.log_message_sent(
+                        account_id="default",
+                        thread_id=draft.thread_id,
+                        message_id=action.message_id,
+                        draft_id=draft.id,
+                        intent="unknown",
+                        delay_seconds=0,
+                        risk_level="medium",
+                    )
+
+                return {"status": "sent", "draft_id": draft.id}
             except Exception as e:
+                logger.error(f"Failed to send approved message: {e}")
                 return {"status": "error", "message": str(e)}
-        return {"status": "not_found"}
 
-    elif action.action == "reject":
-        state.approval_queue.reject(action.message_id, action.reason or "")
-        return {"status": "rejected"}
+        elif action.action == "reject":
+            draft.reviewed = True
+            draft.approved = False
+            draft.review_notes = action.reason or ""
+            draft.reviewer_id = "api_user"
+            draft.review_timestamp = now
+            db.commit()
 
-    raise HTTPException(status_code=400, detail="Invalid action")
+            if state.audit_logger:
+                state.audit_logger.log_manual_override(
+                    account_id="default",
+                    thread_id=draft.thread_id,
+                    override_type="draft_rejected",
+                    performed_by="api_user",
+                    reason=action.reason or "no reason given",
+                )
+
+            return {"status": "rejected", "draft_id": draft.id}
+
+        raise HTTPException(status_code=400, detail="Invalid action. Use 'approve' or 'reject'.")
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Approval error: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        db.close()
 
 
 @app.get("/stats")
 async def get_stats():
-    """Get current statistics."""
+    """Get current statistics (combines in-memory rate limits + DB counts)."""
+    pending_count = 0
+    total_messages = 0
+    total_drafts = 0
+
+    if state.session_factory:
+        db = get_db()
+        try:
+            pending_count = db.query(DraftORM).filter_by(reviewed=False).count()
+            total_messages = db.query(MessageORM).count()
+            total_drafts = db.query(DraftORM).count()
+        finally:
+            db.close()
+
     return {
         "rate_limit": state.rate_limiter.get_stats() if state.rate_limiter else {},
-        "pending_approvals": len(state.approval_queue.get_pending()) if state.approval_queue else 0,
+        "pending_approvals": pending_count,
+        "total_messages": total_messages,
+        "total_drafts": total_drafts,
         "require_approval": state.require_approval,
     }
 
@@ -352,4 +586,4 @@ async def get_stats():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=8100)

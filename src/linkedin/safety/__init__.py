@@ -14,6 +14,9 @@ from .delay_manager import DelayManager, calculate_delay
 from .rate_limiter import RateLimiter, RateLimitStatus
 from .message_guard import MessageGuard, GuardStatus
 from .kill_switch import KillSwitch, KillSwitchStatus
+from .response_delayer import ResponseDelayer
+from .message_filter import MessageFilter
+from .approval_queue import ApprovalQueue
 
 __all__ = [
     "DelayManager",
@@ -24,4 +27,7 @@ __all__ = [
     "GuardStatus",
     "KillSwitch",
     "KillSwitchStatus",
+    "ResponseDelayer",
+    "MessageFilter",
+    "ApprovalQueue",
 ]

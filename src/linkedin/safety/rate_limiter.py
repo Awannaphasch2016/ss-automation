@@ -63,10 +63,15 @@ class RateLimiter:
             limiter.record_send(account_id)
     """
 
-    def __init__(self):
+    def __init__(self, daily_limit: int = 20, hourly_limit: int = 15):
         """Initialize rate limiter."""
         # Track sends per account: {account_id: [timestamp1, timestamp2, ...]}
         self._send_history: dict[str, list[datetime]] = {}
+        # Track processed message IDs (dedup)
+        self._processed_ids: set[str] = set()
+        # Default limits for simple interface
+        self._daily_limit = daily_limit
+        self._hourly_limit = hourly_limit
 
     def check_limit(
         self,
@@ -232,3 +237,32 @@ class RateLimiter:
             RateLimitResult
         """
         return self.check_limit(account_id, daily_limit, hourly_limit)
+
+    # Simple interface used by webhook_handler
+    def can_respond(self, account_id: str = "default") -> bool:
+        """Check if a response can be sent (simple interface)."""
+        result = self.check_limit(account_id, self._daily_limit, self._hourly_limit)
+        return result.can_send
+
+    def is_duplicate(self, message_id: str) -> bool:
+        """Check if a message has already been processed."""
+        return message_id in self._processed_ids
+
+    def record_response(self, message_id: str, account_id: str = "default") -> None:
+        """Record a sent response for rate limiting and dedup."""
+        self._processed_ids.add(message_id)
+        self.record_send(account_id)
+
+    def get_stats(self) -> dict:
+        """Get rate limiter statistics."""
+        now = datetime.utcnow()
+        total_today = 0
+        for history in self._send_history.values():
+            cutoff = now - timedelta(days=1)
+            total_today += len([ts for ts in history if ts > cutoff])
+        return {
+            "total_responses_today": total_today,
+            "processed_messages": len(self._processed_ids),
+            "daily_limit": self._daily_limit,
+            "hourly_limit": self._hourly_limit,
+        }

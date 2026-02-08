@@ -379,49 +379,36 @@ class Lead(BaseModel):
 class AuditLog(BaseModel):
     """
     Per spec Section 10.10 (Logging & Audit Trail):
-    Every outbound message must log:
-    - Account, Timestamp, Delay used, Template variant, Message content, Lead/thread reference
+    Generic audit log for all automation decisions.
+    Uses action_type + details JSON for flexible event logging.
     """
     id: str = Field(..., description="Unique audit log ID")
 
-    # Who/What/When
+    # Event classification
+    action_type: str = Field(..., description="Type of action (message_sent, escalation, safety_trigger, etc.)")
+
+    # Context
     unipile_account_id: str = Field(..., description="Unipile account")
-    client_id: str = Field(..., description="Client")
-    thread_id: str = Field(..., description="Thread")
-    lead_linkedin_url: str = Field(..., description="Lead LinkedIn URL")
+    thread_id: Optional[str] = Field(None, description="Thread (if applicable)")
 
-    # Message details
-    message_id: str = Field(..., description="Message ID sent")
-    draft_id: str = Field(..., description="Draft ID used")
-    message_content: str = Field(..., description="Actual message sent")
-
-    # Safety metadata
-    delay_seconds: int = Field(..., description="Delay used before send")
-    template_variant_id: str = Field(..., description="Template variant used")
-    risk_level: RiskLevel = Field(..., description="Risk level of draft")
-
-    # Review metadata
-    auto_sent: bool = Field(default=False, description="Whether auto-sent or manually approved")
-    reviewer_id: Optional[str] = Field(None, description="Who approved (if manual)")
+    # Flexible event data
+    details: Dict[str, Any] = Field(default_factory=dict, description="Action-specific details")
 
     # Timestamp
-    sent_at: datetime = Field(default_factory=datetime.utcnow, description="When message was sent")
+    created_at: datetime = Field(default_factory=datetime.utcnow, description="When event occurred")
 
     class Config:
         json_schema_extra = {
             "example": {
                 "id": "audit_abc123",
+                "action_type": "message_sent",
                 "unipile_account_id": "acc_unipile_001",
-                "client_id": "client_acme",
                 "thread_id": "thread_xyz789",
-                "lead_linkedin_url": "https://linkedin.com/in/john-doe",
-                "message_id": "msg_sent_001",
-                "draft_id": "draft_abc123",
-                "message_content": "Hi John, thanks for reaching out!...",
-                "delay_seconds": 420,
-                "template_variant_id": "interested_open_v1",
-                "risk_level": "low",
-                "auto_sent": False,
-                "reviewer_id": "user_alice"
+                "details": {
+                    "message_id": "msg_sent_001",
+                    "draft_id": "draft_abc123",
+                    "delay_seconds": 420,
+                    "risk_level": "low"
+                }
             }
         }
