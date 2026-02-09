@@ -622,6 +622,8 @@ class MetaAdsClient:
             "status": "PAUSED",
             "message": f"Created {len(created_ads)} ads in PAUSED state for review",
             "ads_manager_url": ads_manager_url,
+            "ad_account_id": self.config.ad_account_id,
+            "business_id": os.getenv("META_BUSINESS_ID", ""),
             "mode": "live",
             "copy_variations_used": copy_variations_used,
         }

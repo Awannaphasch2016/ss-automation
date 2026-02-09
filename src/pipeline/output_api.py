@@ -1026,6 +1026,8 @@ async def create_meta_ads(request: dict):
         "status": "PAUSED",
         "message": "Created 1 ads in PAUSED state for review",
         "ads_manager_url": f"https://business.facebook.com/adsmanager/manage/campaigns?act={ad_account_id}&campaign_ids=23851234567890",
+        "ad_account_id": ad_account_id.replace("act_", ""),
+        "business_id": os.getenv("META_BUSINESS_ID", ""),
         "mode": "mock",
         "copy_variations_used": [
             {"ad_name": f"{client_name} - Primary Ad", "headline": "Transform Your Business...", "primary_text": "Discover our proven approach..."},
