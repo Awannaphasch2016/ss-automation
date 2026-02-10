@@ -21,7 +21,7 @@ Endpoints:
 - POST /output/generate/landing-page - Step 5
 - POST /output/deploy/landing-page - Step 6
 - POST /output/create-ads - Step 7 (Meta Ads)
-- POST /output/create-google-ads - Step 8 (Google Ads from SQLite)
+- POST /output/create-google-ads - Step 8 (Google Ads from database)
 - POST /output/store - Store step output
 - GET /output/step/{step}/{client_name} - Retrieve step output
 """
@@ -117,7 +117,7 @@ def _make_key(step: int, client_name: str) -> str:
 # =============================================================================
 
 @router.post("/store", response_model=OutputStoreResponse)
-async def store_output(request: OutputStoreRequest):
+async def store_output(request: OutputStoreRequest, http_request: Request):
     """
     Store step output from WF-07.
 
@@ -151,7 +151,7 @@ async def store_output(request: OutputStoreRequest):
             step=request.step,
             step_name=request.step_name,
             timestamp=timestamp,
-            view_url=f"http://localhost:8000/output/step/{request.step}/{request.client_name}",
+            view_url=f"{str(http_request.base_url).rstrip('/')}/output/step/{request.step}/{request.client_name}",
         )
 
     except Exception as e:
@@ -244,7 +244,7 @@ async def generate_copy(request: dict):
     Generate copy package (Step 2).
 
     Modes:
-    - LIVE: Uses real LLM via run_auto3() when OPENROUTER_API_KEY configured
+    - LIVE: Uses real LLM via generate_strategy() when OPENROUTER_API_KEY configured
     - MOCK: Returns template data when mock=true or MOCK_MODE=true
     - FAIL: Returns 503 if no credentials and mock not requested
 
@@ -342,19 +342,19 @@ async def generate_copy(request: dict):
         )
 
     # =========================================================================
-    # LIVE MODE: Use real LLM via run_auto3()
+    # LIVE MODE: Use real LLM via generate_strategy()
     # =========================================================================
     try:
-        from src.fulfillment.generate_strategy import run_auto3
+        from src.fulfillment.generate_strategy import generate_strategy
 
         logger.info(f"[LIVE] Generating copy package for {client_name}")
-        result = run_auto3(
+        result = generate_strategy(
             client_name=client_name,
             brief=client_brief,
             save_local=False,
         )
 
-        # Map run_auto3 output to API contract
+        # Map generate_strategy output to API contract
         # Preserve full ad copy objects for downstream steps (headlines, descriptions, combinations)
         meta_ad_copy = result.strategy.ad_copy_meta or {}
         return {
@@ -387,7 +387,7 @@ async def generate_page_spec(request: dict):
     Generate page specification (Step 3).
 
     Modes:
-    - LIVE: Uses real LLM via run_auto4() when OPENROUTER_API_KEY configured
+    - LIVE: Uses real LLM via create_page_spec() when OPENROUTER_API_KEY configured
     - MOCK: Returns template data when mock=true or MOCK_MODE=true
     - FAIL: Returns 503 if no credentials and mock not requested
 
@@ -455,15 +455,15 @@ async def generate_page_spec(request: dict):
         )
 
     # =========================================================================
-    # LIVE MODE: Use real LLM via run_auto4()
+    # LIVE MODE: Use real LLM via create_page_spec()
     # =========================================================================
     try:
-        from src.fulfillment.create_page_spec import run_auto4
+        from src.fulfillment.create_page_spec import create_page_spec
 
         logger.info(f"[LIVE] Generating page spec for {client_name}")
-        # run_auto4 expects: client_name, brief, landing_page_copy
+        # create_page_spec expects: client_name, brief, landing_page_copy
         landing_page_copy = copy_package.get("landing_page_copy", {})
-        result = run_auto4(
+        result = create_page_spec(
             client_name=client_name,
             brief=client_brief,
             landing_page_copy=landing_page_copy,
@@ -500,7 +500,7 @@ async def generate_campaigns(request: dict):
     Generate campaign structures (Step 4).
 
     Modes:
-    - LIVE: Uses real LLM via run_auto5() when OPENROUTER_API_KEY configured
+    - LIVE: Uses real LLM via create_campaigns() when OPENROUTER_API_KEY configured
     - MOCK: Returns template data when mock=true or MOCK_MODE=true
     - FAIL: Returns 503 if no credentials and mock not requested
 
@@ -533,19 +533,19 @@ async def generate_campaigns(request: dict):
         client_brief = client_brief_raw if client_brief_raw else {}
 
     # =========================================================================
-    # LIVE MODE: Use real LLM via run_auto5()
+    # LIVE MODE: Use real LLM via create_campaigns()
     # =========================================================================
     if not use_mock and OPENROUTER_API_KEY:
         try:
-            from src.fulfillment.create_campaigns import run_auto5
+            from src.fulfillment.create_campaigns import create_campaigns
 
             logger.info(f"[LIVE] Generating campaign structures for {client_name}")
-            # run_auto5 expects: client_name, brief, ad_copy_meta, ad_copy_google
+            # create_campaigns expects: client_name, brief, ad_copy_meta, ad_copy_google
             # Prefer meta_ad_copy (full structure) over meta_ad_variations (list only)
             ad_copy_meta = copy_package.get("meta_ad_copy", copy_package.get("ad_copy_meta", copy_package.get("meta_ad_variations", {})))
             ad_copy_google = copy_package.get("google_ad_copy", copy_package.get("ad_copy_google", {}))
             image_urls = request.get("image_urls", [])
-            result = run_auto5(
+            result = create_campaigns(
                 client_name=client_name,
                 brief=client_brief,
                 ad_copy_meta=ad_copy_meta,
@@ -1020,10 +1020,10 @@ async def create_meta_ads(request: Request):
 @router.post("/create-google-ads")
 async def create_google_ads(request: Request):
     """
-    Create Google Ads from saved pipeline data in SQLite (Step 8).
+    Create Google Ads from saved pipeline data (Step 8).
 
     Reads campaign structures (Step 4) and strategy copy (Step 2) from
-    the SQLite pipeline store, resolves copy IDs, and pushes to Google Ads API.
+    the pipeline store, resolves copy IDs, and pushes to Google Ads API.
 
     Request body:
     - client_id: Client identifier (required)
@@ -1053,8 +1053,11 @@ async def create_google_ads(request: Request):
             detail="Either run_id or client_name is required",
         )
 
-    # Load data from SQLite
-    store = PipelineStore()
+    # Load data from database
+    session_factory = getattr(request.app.state, "db_session_factory", None)
+    if not session_factory:
+        raise HTTPException(status_code=503, detail="Database not initialized")
+    store = PipelineStore(session_factory)
     try:
         # Resolve run_id from client_name if needed
         if not run_id:
@@ -1117,7 +1120,7 @@ async def create_google_ads(request: Request):
     google_copy = strategy_data.get("ad_copy_google") or strategy_data.get("google_ad_copy")
     if google_copy and google_campaigns:
         from src.pipeline.copy_resolver import resolve_google_campaign_copy
-        logger.info(f"Resolving Google campaign copy IDs from SQLite strategy data")
+        logger.info(f"Resolving Google campaign copy IDs from strategy data")
         google_campaigns = resolve_google_campaign_copy(google_campaigns, strategy_data)
 
     # Create Google Ads

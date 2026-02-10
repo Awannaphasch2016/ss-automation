@@ -190,11 +190,8 @@ class TestLiveExtraction:
     @patch("src.fulfillment.extract_brief.OPENROUTER_API_KEY", "")
     def test_live_extraction_no_api_key(self):
         """Missing API key should raise RuntimeError."""
-        # Need to reimport to pick up the patched value
-        from src.fulfillment.extract_brief import _call_openrouter
-
         with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY not configured"):
-            _call_openrouter("test prompt")
+            extract_brief_from_transcript(transcript="test")
 
 
 class TestBriefExtractionResult:

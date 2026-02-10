@@ -111,43 +111,42 @@ class TestTier1CopyGeneratorUnit:
     """Tier 1: Test CopyGenerator class logic with mocked LLM."""
 
     def test_init_requires_api_key(self):
-        """Should raise ValueError if API key not provided."""
-        with patch.dict("os.environ", {}, clear=True):
-            with patch("src.config.OPENROUTER_API_KEY", None):
-                from src.fulfillment.generate_strategy import CopyGenerator
+        """Should raise RuntimeError if API key not provided."""
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-                with pytest.raises(ValueError, match="OPENROUTER_API_KEY required"):
-                    CopyGenerator(api_key=None)
+        with patch("src.fulfillment.generate_strategy.OPENROUTER_API_KEY", None):
+            with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY not configured"):
+                StrategyGenerator(api_key=None)
 
     def test_init_accepts_custom_api_key(self):
         """Should accept custom API key."""
-        from src.fulfillment.generate_strategy import CopyGenerator
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-        generator = CopyGenerator(api_key="test-key")
+        generator = StrategyGenerator(api_key="test-key")
         assert generator.api_key == "test-key"
 
     def test_parse_json_handles_clean_json(self):
         """Should parse clean JSON correctly."""
-        from src.fulfillment.generate_strategy import CopyGenerator
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-        generator = CopyGenerator(api_key="test-key")
+        generator = StrategyGenerator(api_key="test-key")
         result = generator._parse_json('{"key": "value"}')
         assert result == {"key": "value"}
 
     def test_parse_json_handles_markdown_wrapped(self):
         """Should parse JSON wrapped in markdown code blocks."""
-        from src.fulfillment.generate_strategy import CopyGenerator
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-        generator = CopyGenerator(api_key="test-key")
+        generator = StrategyGenerator(api_key="test-key")
         content = "```json\n{\"key\": \"value\"}\n```"
         result = generator._parse_json(content)
         assert result == {"key": "value"}
 
     def test_parse_json_handles_extra_text(self):
         """Should extract JSON from response with extra text."""
-        from src.fulfillment.generate_strategy import CopyGenerator
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-        generator = CopyGenerator(api_key="test-key")
+        generator = StrategyGenerator(api_key="test-key")
         content = 'Here is the JSON:\n{"key": "value"}\nEnd of response.'
         result = generator._parse_json(content)
         assert result == {"key": "value"}
@@ -160,9 +159,9 @@ class TestTier1CopyGeneratorUnit:
         mock_post.return_value.json.return_value = mock_llm_response
         mock_post.return_value.raise_for_status = MagicMock()
 
-        from src.fulfillment.generate_strategy import CopyGenerator
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-        generator = CopyGenerator(api_key="test-key")
+        generator = StrategyGenerator(api_key="test-key")
         result, tokens = generator.generate_messaging_foundation(sample_brief)
 
         # Verify LLM was called
@@ -189,9 +188,9 @@ class TestTier1JsonParsing:
 
     def test_parse_handles_nested_json(self):
         """Should handle deeply nested JSON structures."""
-        from src.fulfillment.generate_strategy import CopyGenerator
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-        generator = CopyGenerator(api_key="test-key")
+        generator = StrategyGenerator(api_key="test-key")
         nested = {
             "level1": {
                 "level2": {
@@ -204,9 +203,9 @@ class TestTier1JsonParsing:
 
     def test_parse_handles_unicode(self):
         """Should handle Unicode characters."""
-        from src.fulfillment.generate_strategy import CopyGenerator
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-        generator = CopyGenerator(api_key="test-key")
+        generator = StrategyGenerator(api_key="test-key")
         content = '{"message": "Hello 🌿 GreenLeaf"}'
         result = generator._parse_json(content)
         assert "🌿" in result["message"]
@@ -223,8 +222,8 @@ class TestTier2CopyPackageComposition:
     def test_generate_full_package_returns_all_components(
         self, mock_post, sample_brief
     ):
-        """Should generate all 4 copy components."""
-        # Mock different responses for each LLM call
+        """Should generate all 6 strategy components."""
+        # Mock different responses for each LLM call (6 total)
         mock_responses = [
             # Messaging foundation
             {
@@ -272,15 +271,38 @@ class TestTier2CopyPackageComposition:
                     "ad_extensions": {}
                 })}}],
                 "usage": {"total_tokens": 700}
-            }
+            },
+            # Design direction
+            {
+                "choices": [{"message": {"content": json.dumps({
+                    "color_palette": {"primary": "#2d5a27"},
+                    "typography": {"font_heading": "Playfair Display"},
+                    "visual_tone": {"mood": "professional"},
+                    "spacing": {},
+                    "effects": {},
+                    "rationale": "Test rationale"
+                })}}],
+                "usage": {"total_tokens": 500}
+            },
+            # Targeting
+            {
+                "choices": [{"message": {"content": json.dumps({
+                    "audiences": {"primary": {"name": "Test"}},
+                    "google_keywords": {},
+                    "kpis": {},
+                    "budget_recommendation": {},
+                    "platform_split": {}
+                })}}],
+                "usage": {"total_tokens": 500}
+            },
         ]
 
         mock_post.return_value.raise_for_status = MagicMock()
         mock_post.return_value.json.side_effect = mock_responses
 
-        from src.fulfillment.generate_strategy import CopyGenerator
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-        generator = CopyGenerator(api_key="test-key")
+        generator = StrategyGenerator(api_key="test-key")
         package = generator.generate_full_package("Test Client", sample_brief)
 
         # Verify all components present
@@ -288,40 +310,43 @@ class TestTier2CopyPackageComposition:
         assert package.landing_page_copy is not None
         assert package.ad_copy_meta is not None
         assert package.ad_copy_google is not None
+        assert package.design_direction is not None
+        assert package.targeting is not None
 
         # Verify metadata
         assert package.client_name == "Test Client"
-        assert package.total_tokens == 4000  # Sum of all responses
+        assert package.total_tokens == 5000  # Sum of all responses
 
     @patch("requests.post")
-    def test_copy_package_dataclass_is_complete(self, mock_post, sample_brief):
-        """CopyPackage.is_complete should work correctly."""
-        from src.fulfillment.generate_strategy import CopyPackage
+    def test_strategy_package_dataclass_is_complete(self, mock_post, sample_brief):
+        """StrategyResult.is_complete should work correctly."""
+        from src.fulfillment.generate_strategy import StrategyPackage, StrategyResult
 
         # Complete package
-        complete = CopyPackage(
+        complete = StrategyPackage(
             client_name="Test",
             messaging_foundation={"key": "value"},
             landing_page_copy={"key": "value"},
             ad_copy_meta={"key": "value"},
             ad_copy_google={"key": "value"},
+            design_direction={"key": "value"},
+            targeting={"key": "value"},
         )
 
-        # Empty components means incomplete (Auto3Result.is_complete checks this)
-        from src.fulfillment.generate_strategy import Auto3Result
-
-        result = Auto3Result(client_name="Test", copy_package=complete)
+        result = StrategyResult(client_name="Test", strategy=complete)
         assert result.is_complete is True
 
-        # Incomplete package
-        incomplete = CopyPackage(
+        # Incomplete package (empty messaging_foundation)
+        incomplete = StrategyPackage(
             client_name="Test",
             messaging_foundation={},
             landing_page_copy={"key": "value"},
             ad_copy_meta={"key": "value"},
             ad_copy_google={"key": "value"},
+            design_direction={"key": "value"},
+            targeting={"key": "value"},
         )
-        result_incomplete = Auto3Result(client_name="Test", copy_package=incomplete)
+        result_incomplete = StrategyResult(client_name="Test", strategy=incomplete)
         assert result_incomplete.is_complete is False
 
 
@@ -334,9 +359,9 @@ class TestTier3Auto3Orchestrator:
 
     @patch("src.fulfillment.generate_strategy.OPENROUTER_API_KEY", "test-key")
     @patch("requests.post")
-    def test_run_auto3_returns_result(self, mock_post, sample_brief):
-        """run_auto3 should return Auto3Result with copy package."""
-        # Mock all 4 LLM calls
+    def test_generate_strategy_returns_result(self, mock_post, sample_brief):
+        """generate_strategy should return StrategyResult with strategy package."""
+        # Mock all 6 LLM calls
         mock_response = {
             "choices": [{"message": {"content": json.dumps({"key": "value"})}}],
             "usage": {"total_tokens": 500}
@@ -344,23 +369,23 @@ class TestTier3Auto3Orchestrator:
         mock_post.return_value.json.return_value = mock_response
         mock_post.return_value.raise_for_status = MagicMock()
 
-        from src.fulfillment.generate_strategy import run_auto3
+        from src.fulfillment.generate_strategy import generate_strategy
 
-        result = run_auto3(
+        result = generate_strategy(
             client_name="GreenLeaf Landscaping",
             brief=sample_brief,
             save_local=False,  # Don't write to disk in tests
         )
 
         assert result.client_name == "GreenLeaf Landscaping"
-        assert result.copy_package is not None
+        assert result.strategy is not None
 
     @patch("src.fulfillment.generate_strategy.OPENROUTER_API_KEY", "test-key")
     @patch("requests.post")
-    def test_run_auto3_handles_drive_failure_gracefully(
+    def test_generate_strategy_returns_none_drive_url(
         self, mock_post, sample_brief
     ):
-        """Should continue if Drive save fails."""
+        """generate_strategy should return None drive_folder_url by default."""
         mock_response = {
             "choices": [{"message": {"content": json.dumps({"key": "value"})}}],
             "usage": {"total_tokens": 500}
@@ -368,18 +393,16 @@ class TestTier3Auto3Orchestrator:
         mock_post.return_value.json.return_value = mock_response
         mock_post.return_value.raise_for_status = MagicMock()
 
-        from src.fulfillment.generate_strategy import run_auto3
+        from src.fulfillment.generate_strategy import generate_strategy
 
-        # Even with a fake folder ID, should not crash (just log error)
-        result = run_auto3(
+        result = generate_strategy(
             client_name="Test",
             brief=sample_brief,
-            drive_folder_id="fake-folder-id",  # Would fail if not mocked
             save_local=False,
         )
 
         assert result.client_name == "Test"
-        assert result.drive_folder_url is None  # Drive save failed
+        assert result.drive_folder_url is None
 
 
 class TestTier3ContractValidation:
@@ -393,9 +416,9 @@ class TestTier3ContractValidation:
         mock_post.return_value.json.return_value = mock_llm_response
         mock_post.return_value.raise_for_status = MagicMock()
 
-        from src.fulfillment.generate_strategy import CopyGenerator
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-        generator = CopyGenerator(api_key="test-key")
+        generator = StrategyGenerator(api_key="test-key")
         messaging, _ = generator.generate_messaging_foundation(sample_brief)
 
         # Contract: These fields MUST exist for downstream workflows
@@ -413,9 +436,9 @@ class TestTier3ContractValidation:
         mock_post.return_value.json.return_value = mock_landing_page_response
         mock_post.return_value.raise_for_status = MagicMock()
 
-        from src.fulfillment.generate_strategy import CopyGenerator
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-        generator = CopyGenerator(api_key="test-key")
+        generator = StrategyGenerator(api_key="test-key")
 
         # Need to call with messaging too
         with open(FIXTURES_DIR / "sample_messaging.json") as f:
@@ -446,9 +469,9 @@ class TestTier3ErrorHandling:
         import requests
         mock_post.side_effect = requests.exceptions.Timeout("LLM timeout")
 
-        from src.fulfillment.generate_strategy import CopyGenerator
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-        generator = CopyGenerator(api_key="test-key")
+        generator = StrategyGenerator(api_key="test-key")
 
         with pytest.raises(requests.exceptions.Timeout):
             generator.generate_messaging_foundation(sample_brief)
@@ -462,9 +485,9 @@ class TestTier3ErrorHandling:
         }
         mock_post.return_value.raise_for_status = MagicMock()
 
-        from src.fulfillment.generate_strategy import CopyGenerator
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-        generator = CopyGenerator(api_key="test-key")
+        generator = StrategyGenerator(api_key="test-key")
 
         with pytest.raises(json.JSONDecodeError):
             generator.generate_messaging_foundation(sample_brief)
@@ -476,9 +499,9 @@ class TestTier3ErrorHandling:
         mock_post.return_value.raise_for_status.side_effect = \
             requests.exceptions.HTTPError("401 Unauthorized")
 
-        from src.fulfillment.generate_strategy import CopyGenerator
+        from src.fulfillment.generate_strategy import StrategyGenerator
 
-        generator = CopyGenerator(api_key="test-key")
+        generator = StrategyGenerator(api_key="test-key")
 
         with pytest.raises(requests.exceptions.HTTPError):
             generator.generate_messaging_foundation(sample_brief)

@@ -14,11 +14,20 @@ from fastapi.testclient import TestClient
 from src.api.main import app
 from src.api.secrets import ALLOWED_SECRETS
 
+TEST_API_KEY = "test-api-key-for-secrets-tests"
+
+
+@pytest.fixture(autouse=True)
+def _set_api_key():
+    """Set TUNNEL_API_KEY for all tests in this module."""
+    with patch.dict(os.environ, {"TUNNEL_API_KEY": TEST_API_KEY}):
+        yield
+
 
 @pytest.fixture
 def client():
-    """Create test client."""
-    return TestClient(app)
+    """Create test client with auth headers."""
+    return TestClient(app, headers={"X-API-Key": TEST_API_KEY})
 
 
 class TestSecretsHealth:
@@ -90,7 +99,8 @@ class TestGetSecret:
     def test_get_missing_secret_returns_404(self, client):
         """Fetching whitelisted but unset secret returns 404."""
         # N8N_API_KEY is whitelisted but not set in test environment
-        with patch.dict(os.environ, {}, clear=True):
+        # Preserve TUNNEL_API_KEY for auth middleware
+        with patch.dict(os.environ, {"TUNNEL_API_KEY": TEST_API_KEY}, clear=True):
             # Need to import fresh to clear any cached values
             response = client.get("/secrets/N8N_API_KEY")
 

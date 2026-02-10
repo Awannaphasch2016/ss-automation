@@ -16,19 +16,31 @@ Run:
     pytest tests/api/test_output_api.py -v
 """
 
+import os
+from unittest.mock import MagicMock, patch
+
 import pytest
 from fastapi.testclient import TestClient
 
 from src.api.main import app
 
+TEST_API_KEY = "test-api-key-for-output-tests"
+
+
+@pytest.fixture(autouse=True)
+def _set_api_key():
+    """Set TUNNEL_API_KEY for all tests in this module."""
+    with patch.dict(os.environ, {"TUNNEL_API_KEY": TEST_API_KEY}):
+        yield
+
 
 @pytest.fixture
 def client():
-    """Create test client with reset global state."""
+    """Create test client with reset global state and auth headers."""
     # Reset any global state
     import src.pipeline.output_api as output_api
     output_api._output_store.clear()
-    return TestClient(app)
+    return TestClient(app, headers={"X-API-Key": TEST_API_KEY})
 
 
 # =============================================================================
@@ -422,70 +434,99 @@ class TestStep4CampaignGenerationMock:
 # Step 6: Landing Page Generation Endpoint Tests
 # =============================================================================
 
-class TestStep6LandingPageGeneration:
+class TestStep6LandingPageDeployment:
     """
     Tests for /output/deploy/landing-page endpoint.
 
-    Uses real LLM-based landing page generator when OPENROUTER_API_KEY is configured.
-    Falls back to mock mode when credentials are missing.
+    Deploys provided HTML to Vercel using per-client credentials.
     """
 
-    def test_deploy_landing_page_returns_success(self, client):
-        """Should return success regardless of mode."""
+    @pytest.fixture(autouse=True)
+    def _setup_client_store(self):
+        """Set up mock client store for deployment tests."""
+        from unittest.mock import MagicMock
+        from src.multi_tenant.models import ClientCredentials
+
+        mock_store = MagicMock()
+        mock_store.get_credentials.return_value = ClientCredentials(
+            client_id="test",
+            display_name="Test Client",
+            vercel_token="test-vercel-token",
+        )
+        app.state.client_store = mock_store
+        yield
+        app.state.client_store = None
+
+    @patch("src.multi_tenant.client_factory.build_vercel_client")
+    def test_deploy_landing_page_returns_success(self, mock_build_vercel, client):
+        """Should return success with valid payload."""
+        mock_vercel = MagicMock()
+        mock_result = MagicMock()
+        mock_result.success = True
+        mock_result.url = "https://test-client.vercel.app"
+        mock_result.deployment_id = "dpl_123"
+        mock_result.project_name = "test-client"
+        mock_result.mode = "live"
+        mock_result.error = None
+        mock_vercel.deploy_html.return_value = mock_result
+        mock_build_vercel.return_value = mock_vercel
+
         response = client.post("/output/deploy/landing-page", json={
-            "client_name": "Test Client"
+            "client_id": "test",
+            "client_name": "Test Client",
+            "html": "<html><body>Test</body></html>",
         })
 
         assert response.status_code == 200
         data = response.json()
         assert data["success"] is True
-        assert "mode" in data  # Should indicate live or mock
+        assert "mode" in data
 
-    def test_deploy_landing_page_mock_mode_structure(self, client):
+    @patch("src.multi_tenant.client_factory.build_vercel_client")
+    def test_deploy_landing_page_mock_mode_structure(self, mock_build_vercel, client):
         """Mock mode should return expected structure."""
-        import os
-        from unittest.mock import patch
+        mock_vercel = MagicMock()
+        mock_result = MagicMock()
+        mock_result.success = True
+        mock_result.url = "https://greenleaf-landscaping.vercel.app"
+        mock_result.deployment_id = "dpl_mock_123"
+        mock_result.project_name = "greenleaf-landscaping"
+        mock_result.mode = "mock"
+        mock_result.error = None
+        mock_vercel.deploy_html.return_value = mock_result
+        mock_build_vercel.return_value = mock_vercel
 
-        # Force mock mode by removing API key
-        with patch.dict(os.environ, {"OPENROUTER_API_KEY": ""}, clear=False):
-            # Need to reimport to pick up the change
-            import importlib
-            import src.config
-            importlib.reload(src.config)
-
-            response = client.post("/output/deploy/landing-page", json={
-                "client_name": "GreenLeaf Landscaping"
-            })
-
-            assert response.status_code == 200
-            data = response.json()
-            assert data["success"] is True
-            assert data["mode"] == "mock"
-            assert "deployment_url" in data
-            assert "greenleaf-landscaping" in data["deployment_url"].lower()
-
-    def test_deploy_landing_page_accepts_full_payload(self, client):
-        """Should accept full payload with brief, copy, and spec."""
         response = client.post("/output/deploy/landing-page", json={
+            "client_id": "test",
             "client_name": "GreenLeaf Landscaping",
-            "client_brief": {
-                "industry": "Landscaping Services",
-                "primary_persona": "Affluent homeowners",
-                "core_promise": "Transform your yard"
-            },
-            "copy_package": {
-                "landing_page_copy": {
-                    "hero_headline": "Transform Your Outdoor Space",
-                    "hero_subtext": "Premium landscaping design",
-                    "cta_text": "Get Free Quote"
-                }
-            },
-            "page_spec": {
-                "design_tokens": {
-                    "colors": {"primary": "#2d5a27", "secondary": "#8bc34a"},
-                    "typography": {"heading": "Playfair Display", "body": "Open Sans"}
-                }
-            }
+            "html": "<html><body>GreenLeaf Landing Page</body></html>",
+        })
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["success"] is True
+        assert data["mode"] == "mock"
+        assert "deployment_url" in data
+        assert "greenleaf-landscaping" in data["deployment_url"].lower()
+
+    @patch("src.multi_tenant.client_factory.build_vercel_client")
+    def test_deploy_landing_page_accepts_full_payload(self, mock_build_vercel, client):
+        """Should accept full payload with html content."""
+        mock_vercel = MagicMock()
+        mock_result = MagicMock()
+        mock_result.success = True
+        mock_result.url = "https://greenleaf-landscaping.vercel.app"
+        mock_result.deployment_id = "dpl_456"
+        mock_result.project_name = "greenleaf-landscaping"
+        mock_result.mode = "live"
+        mock_result.error = None
+        mock_vercel.deploy_html.return_value = mock_result
+        mock_build_vercel.return_value = mock_vercel
+
+        response = client.post("/output/deploy/landing-page", json={
+            "client_id": "test",
+            "client_name": "GreenLeaf Landscaping",
+            "html": "<html><head><title>GreenLeaf</title></head><body>Landing Page</body></html>",
         })
 
         assert response.status_code == 200

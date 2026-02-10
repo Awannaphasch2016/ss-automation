@@ -68,7 +68,7 @@ def copy_package_nested():
 
 @pytest.fixture
 def campaign_package_with_ids():
-    """Campaign package from Step 4 with ID references."""
+    """Campaign package from Step 4 with ID references (parent-child structure)."""
     return {
         "meta_ads": {
             "campaign": {
@@ -88,28 +88,28 @@ def campaign_package_with_ids():
                         "age_min": 30,
                         "age_max": 65,
                     },
+                    "ads": [
+                        {
+                            "name": "GreenLeaf - Primary Ad",
+                            "creative": {
+                                "headline_id": "h_1",
+                                "primary_text_id": "pt_1",
+                                "description_id": "d_1",
+                                "cta": "GET_QUOTE",
+                                "image_url": "https://example.com/landscaping-hero.jpg",
+                            },
+                        },
+                        {
+                            "name": "GreenLeaf - Social Proof Ad",
+                            "creative": {
+                                "headline_id": "h_2",
+                                "primary_text_id": "pt_2",
+                                "description_id": "d_2",
+                                "cta": "LEARN_MORE",
+                            },
+                        },
+                    ],
                 }
-            ],
-            "ads": [
-                {
-                    "name": "GreenLeaf - Primary Ad",
-                    "creative": {
-                        "headline_id": "h_1",
-                        "primary_text_id": "pt_1",
-                        "description_id": "d_1",
-                        "cta": "GET_QUOTE",
-                        "image_url": "https://example.com/landscaping-hero.jpg",
-                    },
-                },
-                {
-                    "name": "GreenLeaf - Social Proof Ad",
-                    "creative": {
-                        "headline_id": "h_2",
-                        "primary_text_id": "pt_2",
-                        "description_id": "d_2",
-                        "cta": "LEARN_MORE",
-                    },
-                },
             ],
         }
     }
@@ -189,14 +189,14 @@ class TestResolveCampaignCopy:
         """Should resolve all ID references in campaign package."""
         result = resolve_campaign_copy(campaign_package_with_ids, copy_package)
 
-        # First ad
-        ad1 = result["meta_ads"]["ads"][0]
+        # First ad (nested under ad_sets[0])
+        ad1 = result["meta_ads"]["ad_sets"][0]["ads"][0]
         assert ad1["creative"]["headline"] == "Transform Your Lawn Today"
         assert "Tired of spending weekends" in ad1["creative"]["primary_text"]
         assert ad1["creative"]["description"] == "Free estimates available"
 
         # Second ad
-        ad2 = result["meta_ads"]["ads"][1]
+        ad2 = result["meta_ads"]["ad_sets"][0]["ads"][1]
         assert ad2["creative"]["headline"] == "Tired of Brown Patches?"
         assert "Join 500+" in ad2["creative"]["primary_text"]
         assert ad2["creative"]["description"] == "Licensed & insured"
@@ -205,7 +205,7 @@ class TestResolveCampaignCopy:
         """Should preserve original IDs in _*_id fields."""
         result = resolve_campaign_copy(campaign_package_with_ids, copy_package)
 
-        ad1 = result["meta_ads"]["ads"][0]
+        ad1 = result["meta_ads"]["ad_sets"][0]["ads"][0]
         assert ad1["creative"]["_headline_id"] == "h_1"
         assert ad1["creative"]["_primary_text_id"] == "pt_1"
         assert ad1["creative"]["_description_id"] == "d_1"
@@ -214,7 +214,7 @@ class TestResolveCampaignCopy:
         """Should remove headline_id after resolution."""
         result = resolve_campaign_copy(campaign_package_with_ids, copy_package)
 
-        ad1 = result["meta_ads"]["ads"][0]
+        ad1 = result["meta_ads"]["ad_sets"][0]["ads"][0]
         assert "headline_id" not in ad1["creative"]
         assert "primary_text_id" not in ad1["creative"]
         assert "description_id" not in ad1["creative"]
@@ -223,7 +223,7 @@ class TestResolveCampaignCopy:
         """Should preserve non-ID fields like cta and image_url."""
         result = resolve_campaign_copy(campaign_package_with_ids, copy_package)
 
-        ad1 = result["meta_ads"]["ads"][0]
+        ad1 = result["meta_ads"]["ad_sets"][0]["ads"][0]
         assert ad1["creative"]["cta"] == "GET_QUOTE"
         assert ad1["creative"]["image_url"] == "https://example.com/landscaping-hero.jpg"
 
@@ -248,9 +248,9 @@ class TestResolveCampaignCopy:
 
     def test_does_not_mutate_original(self, campaign_package_with_ids, copy_package):
         """Should not mutate the original campaign_package."""
-        original_headline_id = campaign_package_with_ids["meta_ads"]["ads"][0]["creative"]["headline_id"]
+        original_headline_id = campaign_package_with_ids["meta_ads"]["ad_sets"][0]["ads"][0]["creative"]["headline_id"]
         resolve_campaign_copy(campaign_package_with_ids, copy_package)
-        assert campaign_package_with_ids["meta_ads"]["ads"][0]["creative"]["headline_id"] == original_headline_id
+        assert campaign_package_with_ids["meta_ads"]["ad_sets"][0]["ads"][0]["creative"]["headline_id"] == original_headline_id
 
 
 class TestValidateCopyResolution:
@@ -269,20 +269,25 @@ class TestValidateCopyResolution:
         is_valid, unresolved = validate_copy_resolution(campaign_package_with_ids)
 
         assert is_valid is False
-        assert "ads[0].creative.headline_id" in unresolved
-        assert "ads[0].creative.primary_text_id" in unresolved
+        assert "ad_sets[0].ads[0].creative.headline_id" in unresolved
+        assert "ad_sets[0].ads[0].creative.primary_text_id" in unresolved
 
     def test_reports_missing_required_text(self):
         """Should report missing required text fields."""
         package = {
             "meta_ads": {
-                "ads": [
-                    {"name": "Test Ad", "creative": {"cta": "LEARN_MORE"}}
+                "ad_sets": [
+                    {
+                        "name": "Test Ad Set",
+                        "ads": [
+                            {"name": "Test Ad", "creative": {"cta": "LEARN_MORE"}}
+                        ],
+                    }
                 ]
             }
         }
         is_valid, unresolved = validate_copy_resolution(package)
 
         assert is_valid is False
-        assert "ads[0].creative.headline (missing)" in unresolved
-        assert "ads[0].creative.primary_text (missing)" in unresolved
+        assert "ad_sets[0].ads[0].creative.headline (missing)" in unresolved
+        assert "ad_sets[0].ads[0].creative.primary_text (missing)" in unresolved

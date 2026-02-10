@@ -26,44 +26,24 @@ from src.fulfillment.generate_strategy import (
     StrategyGenerator,
     StrategyPackage,
     StrategyResult,
-    # Backward compatibility (deprecated)
-    CopyPackage,
-    Auto3Result,
-    CopyGenerator,
-    run_auto3,
-    emit_copy_package_ready,
 )
 from src.fulfillment.create_page_spec import (
     create_page_spec,
     PageSpecGenerator,
     PageSpec,
     PageSpecResult,
-    # Backward compatibility
-    run_auto4,
-    Auto4Result,
-    emit_page_spec_ready,
 )
 from src.fulfillment.generate_landing import (
     generate_landing,
     LandingPageGenerator,
     GeneratedPage,
     LandingResult,
-    # Backward compatibility (deprecated)
-    run_auto4_code,
-    run_auto4_full,
-    Auto4CodeResult,
-    LandingPageCodeGenerator,
-    emit_page_generated,
 )
 from src.fulfillment.create_campaigns import (
     create_campaigns,
     CampaignGenerator,
     CampaignStructure,
     CampaignResult,
-    # Backward compatibility
-    run_auto5,
-    Auto5Result,
-    emit_foundation_ready,
 )
 
 __all__ = [
@@ -90,21 +70,4 @@ __all__ = [
     "LandingPageGenerator",
     "GeneratedPage",
     "LandingResult",
-    # Backward compatibility (deprecated)
-    "CopyPackage",
-    "Auto3Result",
-    "CopyGenerator",
-    "run_auto3",
-    "emit_copy_package_ready",
-    "run_auto4",
-    "Auto4Result",
-    "emit_page_spec_ready",
-    "run_auto4_code",
-    "run_auto4_full",
-    "Auto4CodeResult",
-    "LandingPageCodeGenerator",
-    "emit_page_generated",
-    "run_auto5",
-    "Auto5Result",
-    "emit_foundation_ready",
 ]

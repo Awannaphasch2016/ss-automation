@@ -54,13 +54,15 @@ class TestBuildDriveClient:
 
             assert client.parent_folder_id == "folder666"
 
-    def test_raises_without_folder_id(self, full_creds):
-        """build_drive_client raises ValueError if folder ID is empty."""
+    def test_defaults_to_root_without_folder_id(self, full_creds):
+        """build_drive_client defaults to 'root' when folder ID is empty."""
         full_creds.google_drive_parent_folder_id = ""
-        from src.multi_tenant.client_factory import build_drive_client
+        with patch("googleapiclient.discovery.build") as mock_build:
+            mock_build.return_value = MagicMock()
+            from src.multi_tenant.client_factory import build_drive_client
+            client = build_drive_client(full_creds)
 
-        with pytest.raises(ValueError, match="google_drive_parent_folder_id"):
-            build_drive_client(full_creds)
+            assert client.parent_folder_id == "root"
 
     def test_raises_without_oauth_token(self, full_creds):
         """build_drive_client raises ValueError if oauth token is empty."""
@@ -170,7 +172,9 @@ class TestBuildVercelClient:
 
     def test_handles_empty_creds(self, empty_creds):
         """build_vercel_client returns client with falsy token when creds empty."""
-        from src.multi_tenant.client_factory import build_vercel_client
-        client = build_vercel_client(empty_creds)
+        # Patch module-level VERCEL_TOKEN so fallback doesn't pick up Doppler value
+        with patch("src.platforms.vercel_client.VERCEL_TOKEN", None):
+            from src.multi_tenant.client_factory import build_vercel_client
+            client = build_vercel_client(empty_creds)
 
-        assert not client.is_configured()
+            assert not client.is_configured()

@@ -741,20 +741,3 @@ def _save_strategy_local(client_name: str, strategy: StrategyPackage):
         logger.info(f"Saved: {path}")
 
 
-# =============================================================================
-# Backward Compatibility (deprecated, will be removed)
-# =============================================================================
-
-# Old names for migration period
-CopyPackage = StrategyPackage
-Auto3Result = StrategyResult
-CopyGenerator = StrategyGenerator
-run_auto3 = generate_strategy
-
-
-def emit_copy_package_ready(result: StrategyResult) -> bool:
-    """Deprecated. Emit event when strategy is ready."""
-    logger.info(f"EVENT: STRATEGY_READY")
-    logger.info(f"  Client: {result.client_name}")
-    logger.info(f"  Complete: {result.is_complete}")
-    return True

@@ -131,10 +131,6 @@ class LandingResult:
         return bool(self.page.html_code)
 
 
-# Backward compatibility alias for result class
-Auto4CodeResult = LandingResult
-
-
 # =============================================================================
 # Landing Page Generator
 # =============================================================================
@@ -264,8 +260,35 @@ class LandingPageGenerator:
         return code.strip()
 
 
-# Backward compatibility alias
-LandingPageCodeGenerator = LandingPageGenerator
+# =============================================================================
+# Utilities
+# =============================================================================
+
+def _save_page_local(client_name: str, page: GeneratedPage) -> Path:
+    """Save landing page to local output directory."""
+    # Create output directory
+    safe_name = "".join(c if c.isalnum() or c in "- " else "_" for c in client_name)
+    safe_name = safe_name.replace(" ", "_").lower()
+
+    output_dir = PROJECT_ROOT / "output" / "pages" / safe_name
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Save HTML file
+    html_path = output_dir / "index.html"
+    with open(html_path, "w", encoding="utf-8") as f:
+        f.write(page.html_code)
+
+    # Save metadata
+    meta_path = output_dir / "metadata.json"
+    with open(meta_path, "w") as f:
+        json.dump({
+            "client_name": client_name,
+            "model": page.model,
+            "tokens": page.tokens,
+            "html_chars": len(page.html_code),
+        }, f, indent=2)
+
+    return html_path
 
 
 # =============================================================================
@@ -351,204 +374,3 @@ def _build_strategy_summary(strategy_package: dict) -> str:
 
     return "\n".join(parts) if parts else "Context from strategy package"
 
-
-# =============================================================================
-# Backward Compatibility (deprecated)
-# =============================================================================
-
-def run_auto4_code(
-    client_name: str,
-    design_tokens: dict,
-    landing_page_copy: dict,
-    brief: Optional[dict] = None,
-    save_local: bool = True,
-    sections: Optional[list] = None,
-) -> Auto4CodeResult:
-    """
-    Execute Auto4 code generation: Spec + Copy → HTML Page.
-
-    Args:
-        client_name: Client name for file naming
-        design_tokens: Design tokens from page spec
-        landing_page_copy: Landing page copy from Auto3
-        brief: Optional client brief for context
-        save_local: Save HTML locally (default True)
-        sections: Optional list of sections from page spec (Step 3)
-
-    Returns:
-        Auto4CodeResult with generated page and paths
-    """
-    logger.info(f"Starting Auto4 code generation for {client_name}")
-
-    # Build brief summary for context
-    brief_summary = ""
-    if brief:
-        brief_summary = _build_brief_summary(brief)
-
-    # Generate code
-    generator = LandingPageCodeGenerator()
-    page = generator.generate(
-        client_name=client_name,
-        design_tokens=design_tokens,
-        landing_page_copy=landing_page_copy,
-        brief_summary=brief_summary,
-        sections=sections,
-    )
-
-    result = Auto4CodeResult(
-        client_name=client_name,
-        page=page,
-    )
-
-    # Save locally
-    if save_local:
-        local_path = _save_page_local(client_name, page)
-        result.local_path = str(local_path)
-        logger.info(f"Page saved: {local_path}")
-
-    logger.info(f"Auto4 code generation complete for {client_name}")
-    return result
-
-
-def _build_brief_summary(brief: dict) -> str:
-    """Build concise brief summary for context."""
-    parts = []
-
-    if company := brief.get("company", {}):
-        if name := company.get("name"):
-            parts.append(f"Company: {name}")
-        if industry := company.get("industry"):
-            parts.append(f"Industry: {industry}")
-
-    if offer := brief.get("offer", {}):
-        if product := offer.get("product_service"):
-            parts.append(f"Offer: {product}")
-
-    if audience := brief.get("audience", {}):
-        if persona := audience.get("primary_persona"):
-            parts.append(f"Target: {persona}")
-
-    if vp := brief.get("value_proposition", {}):
-        if promise := vp.get("core_promise"):
-            parts.append(f"Promise: {promise}")
-
-    return "\n".join(parts)
-
-
-def _save_page_local(client_name: str, page: GeneratedPage) -> Path:
-    """Save landing page to local output directory."""
-    # Create output directory
-    safe_name = "".join(c if c.isalnum() or c in "- " else "_" for c in client_name)
-    safe_name = safe_name.replace(" ", "_").lower()
-
-    output_dir = PROJECT_ROOT / "output" / "pages" / safe_name
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    # Save HTML file
-    html_path = output_dir / "index.html"
-    with open(html_path, "w", encoding="utf-8") as f:
-        f.write(page.html_code)
-
-    # Save metadata
-    meta_path = output_dir / "metadata.json"
-    with open(meta_path, "w") as f:
-        json.dump({
-            "client_name": client_name,
-            "model": page.model,
-            "tokens": page.tokens,
-            "html_chars": len(page.html_code),
-        }, f, indent=2)
-
-    return html_path
-
-
-# =============================================================================
-# Full Auto4 Pipeline (Spec + Code)
-# =============================================================================
-
-def run_auto4_full(
-    client_name: str,
-    brief: dict,
-    landing_page_copy: dict,
-    save_local: bool = True,
-) -> Auto4CodeResult:
-    """
-    Run full Auto4: Generate page spec THEN generate code.
-
-    This is the recommended entry point - generates both spec and code.
-
-    Args:
-        client_name: Client name
-        brief: Client brief from Auto2
-        landing_page_copy: Landing page copy from Auto3
-        save_local: Save outputs locally
-
-    Returns:
-        Auto4CodeResult with generated page
-    """
-    from src.fulfillment.create_page_spec import PageSpecGenerator
-
-    logger.info(f"Running full Auto4 pipeline for {client_name}")
-
-    # Step 1: Generate page spec (for design tokens)
-    logger.info("Step 1: Generating page spec...")
-    spec_generator = PageSpecGenerator()
-    page_spec = spec_generator.generate(client_name, brief, landing_page_copy)
-
-    # Extract design tokens
-    design_tokens = page_spec.spec.get("design_tokens", {})
-
-    # Step 2: Generate actual code
-    logger.info("Step 2: Generating HTML/CSS/JS code...")
-    result = run_auto4_code(
-        client_name=client_name,
-        design_tokens=design_tokens,
-        landing_page_copy=landing_page_copy,
-        brief=brief,
-        save_local=save_local,
-    )
-
-    # Also save page spec
-    if save_local:
-        safe_name = "".join(c if c.isalnum() or c in "- " else "_" for c in client_name)
-        safe_name = safe_name.replace(" ", "_").lower()
-        output_dir = PROJECT_ROOT / "output" / "pages" / safe_name
-
-        spec_path = output_dir / "page_spec.json"
-        with open(spec_path, "w") as f:
-            json.dump(page_spec.spec, f, indent=2)
-        logger.info(f"Page spec saved: {spec_path}")
-
-    return result
-
-
-# =============================================================================
-# Event Emission
-# =============================================================================
-
-@dataclass
-class PageGeneratedEvent:
-    """Event emitted when Auto4 code generation completes."""
-
-    event_type: str = "PAGE_GENERATED"
-    client_name: str = ""
-    local_path: str = ""
-    preview_url: str = ""
-    html_size: int = 0
-
-
-def emit_page_generated(result: Auto4CodeResult) -> bool:
-    """Emit PAGE_GENERATED event."""
-    event = PageGeneratedEvent(
-        client_name=result.client_name,
-        local_path=result.local_path or "",
-        preview_url=result.preview_url or "",
-        html_size=len(result.page.html_code),
-    )
-
-    logger.info(f"EVENT: {event.event_type}")
-    logger.info(f"  Client: {event.client_name}")
-    logger.info(f"  Local: {event.local_path}")
-    logger.info(f"  Size: {event.html_size} chars")
-
-    return True

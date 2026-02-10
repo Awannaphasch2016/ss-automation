@@ -42,8 +42,9 @@ FAKE_CREDS = ClientCredentials(
 
 @pytest.fixture(autouse=True)
 def _set_api_key():
-    """Set TUNNEL_API_KEY for all tests in this module."""
-    with patch.dict(os.environ, {"TUNNEL_API_KEY": TEST_API_KEY}):
+    """Set TUNNEL_API_KEY and clear WF07_MASTER_TRACKER_ID for all tests."""
+    env = {"TUNNEL_API_KEY": TEST_API_KEY, "WF07_MASTER_TRACKER_ID": ""}
+    with patch.dict(os.environ, env):
         yield
 
 

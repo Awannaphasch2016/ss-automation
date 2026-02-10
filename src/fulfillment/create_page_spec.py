@@ -476,37 +476,3 @@ def _save_spec_local(client_name: str, spec: PageSpec):
         }, f, indent=2)
 
     logger.info(f"Saved: {path}")
-
-
-# =============================================================================
-# Backward Compatibility (deprecated)
-# =============================================================================
-
-Auto4Result = PageSpecResult
-
-
-def run_auto4(
-    client_name: str,
-    brief: dict,
-    landing_page_copy: dict,
-    drive_folder_id: Optional[str] = None,
-    clickup_list_id: Optional[str] = None,
-    save_local: bool = True,
-) -> PageSpecResult:
-    """Deprecated. Use create_page_spec with strategy_package instead."""
-    logger.warning("run_auto4 is deprecated. Use create_page_spec with strategy_package.")
-
-    # Build minimal strategy_package from old-style inputs
-    strategy_package = {
-        "design_direction": brief,  # Old code passed brief for design
-        "landing_page_copy": landing_page_copy,
-    }
-    return create_page_spec(client_name, strategy_package, save_local)
-
-
-def emit_page_spec_ready(result: PageSpecResult) -> bool:
-    """Emit PAGE_SPEC_READY event."""
-    logger.info(f"EVENT: PAGE_SPEC_READY")
-    logger.info(f"  Client: {result.client_name}")
-    logger.info(f"  Sections: {len(result.page_spec.spec.get('sections', []))}")
-    return True

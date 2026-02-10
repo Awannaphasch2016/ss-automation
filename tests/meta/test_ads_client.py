@@ -149,6 +149,7 @@ class TestMetaAdsClientLiveMode:
         mock_account.create_ad.return_value = mock_ad
 
         # Provide required campaign_data with resolved copy (not IDs)
+        # Ads nested inside ad_sets (parent-child structure)
         campaign_data = {
             "meta_ads": {
                 "campaign": {
@@ -162,14 +163,14 @@ class TestMetaAdsClientLiveMode:
                     "optimization_goal": "LINK_CLICKS",
                     "bid_amount": 2.00,
                     "targeting": {"geo_locations": {"countries": ["US"]}, "age_min": 25, "age_max": 65},
-                }],
-                "ads": [{
-                    "name": "Test Client - Primary Ad",
-                    "creative": {
-                        "headline": "Transform Your Business",
-                        "primary_text": "Discover our proven approach.",
-                        "cta": "LEARN_MORE",
-                    },
+                    "ads": [{
+                        "name": "Test Client - Primary Ad",
+                        "creative": {
+                            "headline": "Transform Your Business",
+                            "primary_text": "Discover our proven approach.",
+                            "cta": "LEARN_MORE",
+                        },
+                    }],
                 }],
             }
         }
@@ -222,7 +223,7 @@ class TestMetaAdsClientLiveMode:
         mock_ad.get_id.side_effect = lambda: next(ad_ids)
         mock_account.create_ad.return_value = mock_ad
 
-        # Campaign data with multiple ad sets and ads
+        # Campaign data with multiple ad sets and ads (parent-child structure)
         campaign_data = {
             "meta_ads": {
                 "campaign": {
@@ -237,6 +238,24 @@ class TestMetaAdsClientLiveMode:
                         "optimization_goal": "LINK_CLICKS",
                         "bid_amount": 2.00,
                         "targeting": {"geo_locations": {"countries": ["US"]}, "age_min": 25, "age_max": 40},
+                        "ads": [
+                            {
+                                "name": "Test - Ad Variant 1",
+                                "creative": {
+                                    "headline": "Transform Your Business",
+                                    "primary_text": "Discover our proven approach.",
+                                    "cta": "LEARN_MORE",
+                                },
+                            },
+                            {
+                                "name": "Test - Ad Variant 2",
+                                "creative": {
+                                    "headline": "Grow Your Revenue",
+                                    "primary_text": "Join thousands of happy customers.",
+                                    "cta": "GET_QUOTE",
+                                },
+                            },
+                        ],
                     },
                     {
                         "name": "Test - Audience B (40-65)",
@@ -244,32 +263,16 @@ class TestMetaAdsClientLiveMode:
                         "optimization_goal": "LINK_CLICKS",
                         "bid_amount": 2.50,
                         "targeting": {"geo_locations": {"countries": ["US"]}, "age_min": 40, "age_max": 65},
-                    },
-                ],
-                "ads": [
-                    {
-                        "name": "Test - Ad Variant 1",
-                        "creative": {
-                            "headline": "Transform Your Business",
-                            "primary_text": "Discover our proven approach.",
-                            "cta": "LEARN_MORE",
-                        },
-                    },
-                    {
-                        "name": "Test - Ad Variant 2",
-                        "creative": {
-                            "headline": "Grow Your Revenue",
-                            "primary_text": "Join thousands of happy customers.",
-                            "cta": "GET_QUOTE",
-                        },
-                    },
-                    {
-                        "name": "Test - Ad Variant 3",
-                        "creative": {
-                            "headline": "Expert Solutions",
-                            "primary_text": "Trusted by industry leaders.",
-                            "cta": "SIGN_UP",
-                        },
+                        "ads": [
+                            {
+                                "name": "Test - Ad Variant 3",
+                                "creative": {
+                                    "headline": "Expert Solutions",
+                                    "primary_text": "Trusted by industry leaders.",
+                                    "cta": "SIGN_UP",
+                                },
+                            },
+                        ],
                     },
                 ],
             }
@@ -302,12 +305,11 @@ class TestMetaAdsClientLiveMode:
         )
         client = MetaAdsClient(config=config)
 
-        # Provide required campaign_data
+        # Provide required campaign_data (parent-child structure)
         campaign_data = {
             "meta_ads": {
                 "campaign": {"name": "Test - Campaign", "objective": "OUTCOME_TRAFFIC", "daily_budget": 50},
-                "ad_sets": [{"name": "Test - Audience", "billing_event": "IMPRESSIONS", "optimization_goal": "LINK_CLICKS", "bid_amount": 2.00}],
-                "ads": [{"name": "Test - Ad", "creative": {"headline": "Test", "primary_text": "Test text", "cta": "LEARN_MORE"}}],
+                "ad_sets": [{"name": "Test - Audience", "billing_event": "IMPRESSIONS", "optimization_goal": "LINK_CLICKS", "bid_amount": 2.00, "ads": [{"name": "Test - Ad", "creative": {"headline": "Test", "primary_text": "Test text", "cta": "LEARN_MORE"}}]}],
             }
         }
         with pytest.raises(ValueError, match="META_PAGE_ID required"):

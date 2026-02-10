@@ -67,13 +67,14 @@ class TestRateLimiting:
         account = "new_account_001"
 
         # Send 20 messages (at limit)
+        # Set hourly_limit=25 so hourly doesn't trigger before daily
         for _ in range(20):
-            result = limiter.check_limit(account, daily_limit=20)
+            result = limiter.check_limit(account, daily_limit=20, hourly_limit=25)
             assert result.can_send
             limiter.record_send(account)
 
         # 21st should be blocked
-        result = limiter.check_limit(account, daily_limit=20)
+        result = limiter.check_limit(account, daily_limit=20, hourly_limit=25)
         assert not result.can_send
         assert result.status == RateLimitStatus.DAILY_LIMIT_REACHED
 
@@ -99,10 +100,11 @@ class TestRateLimiting:
         account = "test_account"
 
         # Send 16 messages (80% of 20)
+        # Set hourly_limit=25 so hourly doesn't trigger before daily approaching
         for _ in range(16):
             limiter.record_send(account)
 
-        result = limiter.check_limit(account, daily_limit=20)
+        result = limiter.check_limit(account, daily_limit=20, hourly_limit=25)
         assert result.status == RateLimitStatus.APPROACHING
 
 
