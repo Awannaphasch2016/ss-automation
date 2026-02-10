@@ -4,6 +4,9 @@ Application Configuration
 Single entry point for all environment variables.
 Load .env files and validate required configuration at startup.
 
+Note: Meta Ads credentials (access_token, app_id, app_secret) are stored
+per-client in the database and loaded via ClientStore — NOT via env vars.
+
 Pattern: python-env skill (.claude/skills/python-env/SKILL.md)
 - Single load point (not scattered)
 - Validate at startup (fail fast)
@@ -30,22 +33,9 @@ load_dotenv(PROJECT_ROOT / '.env')
 load_dotenv(PROJECT_ROOT / '.env.local', override=True)
 
 # =============================================================================
-# Required configuration (fail fast if missing)
-# =============================================================================
-
-# Google Sheets - name of sheet to write to
-SHEET_NAME = os.environ.get('SHEET_NAME', 'Ad Metrics Dashboard')
-
-# =============================================================================
-# Optional configuration (with defaults)
-# =============================================================================
-
-# Meta Graph API
-META_ACCESS_TOKEN = os.environ.get('META_ACCESS_TOKEN', '')
-META_AD_ACCOUNT_ID = os.environ.get('META_AD_ACCOUNT_ID', '')
-META_DATE_PRESET = os.environ.get('META_DATE_PRESET', 'yesterday')
-
 # Application settings
+# =============================================================================
+
 DEBUG = os.environ.get('DEBUG', 'false').lower() in ('true', '1', 'yes')
 LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO').upper()
 
@@ -276,21 +266,12 @@ TUNNEL_API_KEY = os.environ.get('TUNNEL_API_KEY', '')
 # Derived configuration
 # =============================================================================
 
-# Check if Meta API is configured (has access token)
-META_API_CONFIGURED = bool(META_ACCESS_TOKEN and META_AD_ACCOUNT_ID)
-
 # Check if LinkedIn automation is configured (either Unipile or HeyReach)
 LINKEDIN_CONFIGURED = bool((UNIPILE_API_KEY or HEYREACH_API_KEY) and OPENROUTER_API_KEY)
 
 # Check which LinkedIn provider is configured
 HEYREACH_CONFIGURED = bool(HEYREACH_API_KEY and OPENROUTER_API_KEY)
 UNIPILE_CONFIGURED = bool(UNIPILE_API_KEY and OPENROUTER_API_KEY)
-
-# Use mock data if Meta API not configured
-USE_MOCK_DATA = not META_API_CONFIGURED
-
-# Mock data file path
-MOCK_DATA_PATH = PROJECT_ROOT / 'mock_meta_api_data.json'
 
 # =============================================================================
 # Validation
@@ -307,24 +288,6 @@ def validate_config() -> list[str]:
         ValueError: If critical configuration is missing
     """
     warnings = []
-    errors = []
-
-    # Check sheet name
-    if not SHEET_NAME:
-        errors.append("SHEET_NAME is required but empty")
-
-    # Warn if using mock data
-    if USE_MOCK_DATA:
-        warnings.append(
-            "Meta API not configured - using mock data.\n"
-            "  Set META_ACCESS_TOKEN and META_AD_ACCOUNT_ID in .env for live data."
-        )
-
-    # Raise if critical errors
-    if errors:
-        error_msg = "\n\nConfiguration errors:\n" + "\n".join(f"  - {e}" for e in errors)
-        error_msg += "\n\nCopy .env.example to .env and configure:\n  cp .env.example .env"
-        raise ValueError(error_msg)
 
     return warnings
 
@@ -335,9 +298,6 @@ def print_config_summary():
     print("CONFIGURATION SUMMARY")
     print("=" * 60)
     print(f"Project root: {PROJECT_ROOT}")
-    print(f"Sheet name: {SHEET_NAME}")
-    print(f"Meta API configured: {META_API_CONFIGURED}")
-    print(f"Using mock data: {USE_MOCK_DATA}")
     print(f"Debug mode: {DEBUG}")
     print(f"Log level: {LOG_LEVEL}")
     print("=" * 60)
