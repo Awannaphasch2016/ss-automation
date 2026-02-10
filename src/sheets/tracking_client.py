@@ -264,7 +264,7 @@ def create_tracking_client(
         if not folder_id:
             raise ValueError(
                 "GOOGLE_DRIVE_PARENT_FOLDER_ID not configured. "
-                "Set it in Doppler."
+                "Set in config/fulfillment.yaml under accounts.google.drive_parent_folder_id"
             )
 
     return TrackingSheetClient(

@@ -273,8 +273,8 @@ def create_drive_client(
 
     Args:
         parent_folder_id: Parent folder for client folders.
-                          Defaults to GOOGLE_DRIVE_PARENT_FOLDER_ID env var,
-                          or "root" (My Drive) if not set.
+                          Defaults to GOOGLE_DRIVE_PARENT_FOLDER_ID env var.
+                          Raises ValueError if not set.
 
     Returns:
         Configured GoogleDriveClient instance
@@ -290,9 +290,14 @@ def create_drive_client(
     # Load OAuth credentials (fail fast if not configured)
     credentials = _load_oauth_credentials()
 
-    # Get parent folder ID: explicit arg > env var > "root" (My Drive)
+    # Get parent folder ID: explicit arg > env var (fail fast if missing)
     if parent_folder_id is None:
-        parent_folder_id = os.environ.get("GOOGLE_DRIVE_PARENT_FOLDER_ID", "root")
+        parent_folder_id = os.environ.get("GOOGLE_DRIVE_PARENT_FOLDER_ID", "")
+        if not parent_folder_id:
+            raise ValueError(
+                "parent_folder_id not provided and GOOGLE_DRIVE_PARENT_FOLDER_ID not set. "
+                "Configure in config/fulfillment.yaml under accounts.google.drive_parent_folder_id"
+            )
 
     return GoogleDriveClient(
         credentials=credentials,
