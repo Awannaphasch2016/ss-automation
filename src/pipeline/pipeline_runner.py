@@ -334,6 +334,7 @@ async def run_full_pipeline(
     workspace_folder_id: Optional[str] = None,
     config_overrides: Optional[dict] = None,
     start_from_step: int = 1,
+    client_creds=None,
 ) -> PipelineResult:
     """
     Run all 8 pipeline steps with Google Drive workspace and Sheets tracking.
@@ -352,6 +353,8 @@ async def run_full_pipeline(
         workspace_folder_id: Optional existing workspace folder ID (skip creation)
         config_overrides: Optional request-time configuration overrides
         start_from_step: Step to start from (1-8). Steps before this are loaded from saved files.
+        client_creds: Per-client credentials (ClientCredentials). When provided,
+                      platform clients are built via Composition Root instead of env vars.
 
     Returns:
         PipelineResult with workspace URLs and artifact statuses
@@ -498,11 +501,13 @@ async def run_full_pipeline(
         # =================================================================
         # Step 0a: Create workspace folder in Google Drive
         # =================================================================
-        from src.drive.drive_client import create_drive_client
-        from src.drive.sheets_client import create_sheets_client
+        from src.multi_tenant.client_factory import (
+            build_drive_client,
+            build_sheets_client,
+        )
 
-        drive_client = create_drive_client()
-        sheets_client = create_sheets_client()
+        drive_client = build_drive_client(client_creds)
+        sheets_client = build_sheets_client(client_creds)
 
         workspace = None
         if workspace_folder_id:
@@ -977,10 +982,10 @@ async def run_full_pipeline(
             logger.info("Step 7: Creating Meta Ads...")
             log_to_tracker("Step 7: Create Meta Ads", "In Progress", "Creating ads...")
 
-            from src.meta.ads_client import MetaAdsClient
+            from src.multi_tenant.client_factory import build_meta_ads_client
 
             try:
-                meta_client = MetaAdsClient()
+                meta_client = build_meta_ads_client(client_creds)
 
                 if not meta_client.is_configured():
                     logger.warning("Meta Ads not configured, skipping")
@@ -1055,10 +1060,10 @@ async def run_full_pipeline(
             logger.info("Step 8: Creating Google Ads...")
             log_to_tracker("Step 8: Create Google Ads", "In Progress", "Creating ads...")
 
-            from src.google_ads.ads_client import GoogleAdsClient
+            from src.multi_tenant.client_factory import build_google_ads_client
 
             try:
-                google_ads_client = GoogleAdsClient()
+                google_ads_client = build_google_ads_client(client_creds)
 
                 if not google_ads_client.is_configured():
                     logger.warning("Google Ads not configured, skipping")

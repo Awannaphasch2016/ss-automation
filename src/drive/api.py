@@ -8,21 +8,21 @@ Fulfillment Pipeline Architecture:
 
 Endpoints:
 - POST /archive - Create client folder structure and deliverables sheet
-- GET /health - Health check for Drive API connectivity
+- POST /health - Health check for Drive API connectivity (requires client_id)
 - POST /tracker/create - Create progress tracker spreadsheet
 - POST /tracker/append - Append row to tracker
 """
 
 import logging
 import os
-from dataclasses import asdict
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from src.drive.drive_client import create_drive_client, GoogleDriveClient
-from src.drive.sheets_client import create_sheets_client, GoogleSheetsClient
+from src.drive.drive_client import GoogleDriveClient
+from src.multi_tenant.client_factory import build_drive_client, build_sheets_client
+from src.multi_tenant.models import ClientCredentials
 
 logger = logging.getLogger(__name__)
 
@@ -40,23 +40,6 @@ class DeliverableItem(BaseModel):
     type: str = Field(..., description="Type (e.g., 'Landing Page', 'Proposal')")
     url: str = Field(..., description="URL to the deliverable")
     status: str = Field(default="Completed", description="Delivery status")
-
-
-class ArchiveRequest(BaseModel):
-    """Request to archive a client fulfillment."""
-    client_name: str = Field(..., description="Client/company name")
-    service_type: str = Field(
-        default="NEW_BUSINESS",
-        description="Service type for folder template (WEB_B2B, LEADGEN_FUNNEL, NEW_BUSINESS)"
-    )
-    fulfillment_name: Optional[str] = Field(
-        default=None,
-        description="Subfolder name for this fulfillment (default: auto-generated)"
-    )
-    deliverables: list[DeliverableItem] = Field(
-        default_factory=list,
-        description="List of deliverables to add to spreadsheet"
-    )
 
 
 class ArchiveResponse(BaseModel):
@@ -85,6 +68,7 @@ class HealthResponse(BaseModel):
 # Tracker models (pipeline progress tracking)
 class TrackerCreateRequest(BaseModel):
     """Request to create a progress tracker spreadsheet."""
+    client_id: str = Field(..., description="Client identifier for credential resolution")
     client_name: str = Field(..., description="Client/company name")
     parent_folder_id: Optional[str] = Field(
         default=None,
@@ -101,6 +85,7 @@ class TrackerCreateResponse(BaseModel):
 
 class TrackerInitHeadersRequest(BaseModel):
     """Request to initialize tracker headers."""
+    client_id: str = Field(..., description="Client identifier for credential resolution")
     spreadsheet_id: str = Field(..., description="Tracker spreadsheet ID")
 
 
@@ -111,6 +96,7 @@ class TrackerInitHeadersResponse(BaseModel):
 
 class TrackerAppendRequest(BaseModel):
     """Request to append a row to tracker."""
+    client_id: str = Field(..., description="Client identifier for credential resolution")
     spreadsheet_id: str = Field(..., description="Tracker spreadsheet ID")
     step: str = Field(..., description="Step name (e.g., 'Step 1: Client Brief')")
     status: str = Field(default="In Progress", description="Status (e.g., 'Complete')")
@@ -125,42 +111,43 @@ class TrackerAppendResponse(BaseModel):
 
 
 # =============================================================================
-# Clients (lazy initialization)
+# Credential resolution helper
 # =============================================================================
 
-_drive_client: Optional[GoogleDriveClient] = None
-_sheets_client: Optional[GoogleSheetsClient] = None
-
-
-def get_drive_client() -> GoogleDriveClient:
-    """Get or create Drive client (lazy initialization)."""
-    global _drive_client
-    if _drive_client is None:
-        _drive_client = create_drive_client()
-    return _drive_client
-
-
-def get_sheets_client() -> GoogleSheetsClient:
-    """Get or create Sheets client (lazy initialization)."""
-    global _sheets_client
-    if _sheets_client is None:
-        _sheets_client = create_sheets_client()
-    return _sheets_client
+def _get_client_creds(request: Request, client_id: str) -> ClientCredentials:
+    """Resolve ClientCredentials from app.state.client_store."""
+    client_store = getattr(request.app.state, "client_store", None)
+    if client_store is None:
+        raise HTTPException(
+            status_code=500,
+            detail="ClientStore not initialized. Check CLIENT_SECRETS_ENCRYPTION_KEY.",
+        )
+    try:
+        return client_store.get_credentials(client_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
 
 
 # =============================================================================
 # Endpoints
 # =============================================================================
 
-@router.get("/health", response_model=HealthResponse)
-async def health_check():
+@router.post("/health", response_model=HealthResponse)
+async def health_check(request: Request):
     """
-    Check Drive and Sheets API connectivity.
+    Check Drive and Sheets API connectivity for a specific client.
 
-    Returns status of connections to Google APIs.
+    Request body:
+    - client_id: Client identifier (required)
     """
+    body = await request.json()
+    client_id = body.get("client_id")
+    if not client_id:
+        raise HTTPException(status_code=400, detail="client_id is required")
+
     try:
-        drive = get_drive_client()
+        creds = _get_client_creds(request, client_id)
+        drive = build_drive_client(creds)
         drive_ok = drive.health_check()
 
         parent_folder_id = drive.parent_folder_id if drive_ok else None
@@ -168,7 +155,6 @@ async def health_check():
 
         if drive_ok:
             try:
-                # Get parent folder name
                 result = drive._service.files().get(
                     fileId=drive.parent_folder_id,
                     fields="name"
@@ -177,9 +163,8 @@ async def health_check():
             except Exception:
                 pass
 
-        # Try sheets client
         try:
-            sheets = get_sheets_client()
+            sheets = build_sheets_client(creds)
             sheets_ok = sheets.health_check()
         except Exception:
             sheets_ok = False
@@ -192,6 +177,8 @@ async def health_check():
             parent_folder_name=parent_folder_name,
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Health check failed: {e}")
         return HealthResponse(
@@ -202,57 +189,63 @@ async def health_check():
 
 
 @router.post("/archive", response_model=ArchiveResponse)
-async def archive_fulfillment(request: ArchiveRequest):
+async def archive_fulfillment(request: Request):
     """
     Archive a client fulfillment to Google Drive.
+
+    Request body:
+    - client_id: Client identifier (required)
+    - client_name: Client/company name (required)
+    - service_type: Folder template type (default: NEW_BUSINESS)
+    - fulfillment_name: Optional subfolder name
+    - deliverables: List of {name, type, url, status} dicts
 
     Creates:
     1. Client folder (if not exists) with service-type template
     2. Fulfillment subfolder with timestamp
     3. Deliverables spreadsheet with all links
-
-    Consolidates folder and sheet creation into a single HTTP call.
     """
+    body = await request.json()
+    client_id = body.get("client_id")
+    client_name = body.get("client_name")
+    service_type = body.get("service_type", "NEW_BUSINESS")
+    fulfillment_name = body.get("fulfillment_name")
+    deliverables = body.get("deliverables", [])
+
+    if not client_id:
+        raise HTTPException(status_code=400, detail="client_id is required")
+    if not client_name:
+        raise HTTPException(status_code=400, detail="client_name is required")
+
     try:
-        drive = get_drive_client()
-        sheets = get_sheets_client()
+        creds = _get_client_creds(request, client_id)
+        drive = build_drive_client(creds)
+        sheets = build_sheets_client(creds)
 
-        logger.info(f"Archiving fulfillment for {request.client_name}")
+        logger.info(f"Archiving fulfillment for {client_name}")
 
-        # Step 1: Create or find client folder
-        # Search for existing client folder first
         client_folder = _find_or_create_client_folder(
             drive=drive,
-            client_name=request.client_name,
-            service_type=request.service_type,
+            client_name=client_name,
+            service_type=service_type,
         )
 
-        # Step 2: Create fulfillment subfolder
-        fulfillment_name = request.fulfillment_name or _generate_fulfillment_name()
+        fname = fulfillment_name or _generate_fulfillment_name()
         fulfillment_folder = drive.create_folder(
-            name=fulfillment_name,
+            name=fname,
             parent_id=client_folder["id"],
         )
 
-        logger.info(f"Created fulfillment folder: {fulfillment_name}")
+        logger.info(f"Created fulfillment folder: {fname}")
 
-        # Step 3: Create deliverables spreadsheet if we have deliverables
         spreadsheet_id = None
         spreadsheet_url = None
 
-        if request.deliverables:
+        if deliverables:
             sheet_result = sheets.create_deliverables_sheet(
-                client_name=request.client_name,
+                client_name=client_name,
                 parent_folder_id=fulfillment_folder["id"],
-                deliverables=[
-                    {
-                        "name": d.name,
-                        "type": d.type,
-                        "url": d.url,
-                        "status": d.status,
-                    }
-                    for d in request.deliverables
-                ],
+                deliverables=deliverables,
             )
             spreadsheet_id = sheet_result.get("spreadsheet_id")
             spreadsheet_url = sheet_result.get("spreadsheet_url")
@@ -260,7 +253,7 @@ async def archive_fulfillment(request: ArchiveRequest):
 
         return ArchiveResponse(
             success=True,
-            client_name=request.client_name,
+            client_name=client_name,
             client_folder_id=client_folder["id"],
             client_folder_url=client_folder.get("webViewLink", f"https://drive.google.com/drive/folders/{client_folder['id']}"),
             fulfillment_folder_id=fulfillment_folder["id"],
@@ -270,11 +263,11 @@ async def archive_fulfillment(request: ArchiveRequest):
             subfolders_created=client_folder.get("subfolders", {}),
         )
 
+    except HTTPException:
+        raise
     except ValueError as e:
-        # Configuration errors
         logger.error(f"Configuration error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
-
     except Exception as e:
         logger.error(f"Archive failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -285,40 +278,34 @@ async def archive_fulfillment(request: ArchiveRequest):
 # =============================================================================
 
 @router.post("/tracker/create", response_model=TrackerCreateResponse)
-async def create_tracker(request: TrackerCreateRequest):
+async def create_tracker(request: Request, body: TrackerCreateRequest):
     """
     Create or return a progress tracker spreadsheet for pipeline tracking.
 
     Master Tracker Mode (recommended for service accounts):
     - If WF07_MASTER_TRACKER_ID is set, returns the pre-existing shared spreadsheet
-    - This bypasses service account 0 GB quota limitation
-    - All clients' data appends to the same spreadsheet (filter by Client column)
 
     Create Mode (requires OAuth or full quota):
     - Creates a new spreadsheet per client
-    - "Progress" sheet with headers: Step, Status, Timestamp, Details, Data_Link
-
-    Called by pipeline_runner.py Step 0b to create progress tracker.
     """
     try:
-        # Check for Master Tracker mode first
         master_tracker_id = os.environ.get("WF07_MASTER_TRACKER_ID")
         if master_tracker_id:
-            logger.info(f"Using master tracker {master_tracker_id} for {request.client_name}")
+            logger.info(f"Using master tracker {master_tracker_id} for {body.client_name}")
             return TrackerCreateResponse(
                 success=True,
                 spreadsheet_id=master_tracker_id,
                 spreadsheet_url=f"https://docs.google.com/spreadsheets/d/{master_tracker_id}/edit",
             )
 
-        # Fallback: Create new tracker (requires OAuth or full quota)
-        sheets = get_sheets_client()
+        creds = _get_client_creds(request, body.client_id)
+        sheets = build_sheets_client(creds)
 
-        logger.info(f"Creating tracker for {request.client_name}")
+        logger.info(f"Creating tracker for {body.client_name}")
 
         result = sheets.create_tracker(
-            client_name=request.client_name,
-            parent_folder_id=request.parent_folder_id,
+            client_name=body.client_name,
+            parent_folder_id=body.parent_folder_id,
         )
 
         return TrackerCreateResponse(
@@ -327,54 +314,56 @@ async def create_tracker(request: TrackerCreateRequest):
             spreadsheet_url=result["spreadsheet_url"],
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Tracker creation failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.post("/tracker/init-headers", response_model=TrackerInitHeadersResponse)
-async def init_tracker_headers(request: TrackerInitHeadersRequest):
+async def init_tracker_headers(request: Request, body: TrackerInitHeadersRequest):
     """
     Initialize headers for a tracker spreadsheet.
 
     Sets headers: Step, Status, Timestamp, Details, Data_Link
-
-    Initialize headers for tracker spreadsheet.
     """
     try:
-        sheets = get_sheets_client()
+        creds = _get_client_creds(request, body.client_id)
+        sheets = build_sheets_client(creds)
 
-        logger.info(f"Initializing headers for tracker {request.spreadsheet_id}")
+        logger.info(f"Initializing headers for tracker {body.spreadsheet_id}")
 
-        result = sheets.init_tracker_headers(
-            spreadsheet_id=request.spreadsheet_id,
-        )
+        sheets.init_tracker_headers(spreadsheet_id=body.spreadsheet_id)
 
         return TrackerInitHeadersResponse(success=True)
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Tracker init headers failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.post("/tracker/append", response_model=TrackerAppendResponse)
-async def append_tracker_row(request: TrackerAppendRequest):
+async def append_tracker_row(request: Request, body: TrackerAppendRequest):
     """
     Append a progress row to a tracker spreadsheet.
 
     Called by pipeline_runner.py after each step to track progress.
     """
     try:
-        sheets = get_sheets_client()
+        creds = _get_client_creds(request, body.client_id)
+        sheets = build_sheets_client(creds)
 
-        logger.info(f"Appending to tracker {request.spreadsheet_id}: {request.step}")
+        logger.info(f"Appending to tracker {body.spreadsheet_id}: {body.step}")
 
         result = sheets.append_tracker_row(
-            spreadsheet_id=request.spreadsheet_id,
-            step=request.step,
-            status=request.status,
-            details=request.details,
-            data_link=request.data_link,
+            spreadsheet_id=body.spreadsheet_id,
+            step=body.step,
+            status=body.status,
+            details=body.details,
+            data_link=body.data_link,
         )
 
         return TrackerAppendResponse(
@@ -382,6 +371,8 @@ async def append_tracker_row(request: TrackerAppendRequest):
             updated_rows=result.get("updated_rows", 0),
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Tracker append failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -401,7 +392,6 @@ def _find_or_create_client_folder(
 
     Returns dict with id, name, webViewLink, and subfolders (if created).
     """
-    # Search for existing folder
     existing_folders = drive.list_folders()
 
     for folder in existing_folders:
@@ -409,7 +399,6 @@ def _find_or_create_client_folder(
             logger.info(f"Found existing client folder: {client_name}")
             return folder
 
-    # Create new client folder with structure
     logger.info(f"Creating new client folder: {client_name} ({service_type})")
     structure = drive.create_client_folder(client_name, service_type)
 

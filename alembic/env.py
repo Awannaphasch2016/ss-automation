@@ -32,6 +32,9 @@ import src.linkedin_research.models  # noqa: E402, F401
 # Import posting models to register them with the shared Base
 import src.linkedin.posting.models  # noqa: E402, F401
 
+# Import multi-tenant models to register them with the shared Base
+import src.multi_tenant.models  # noqa: E402, F401
+
 # ---------------------------------------------------------------------------
 # Alembic Config
 # ---------------------------------------------------------------------------

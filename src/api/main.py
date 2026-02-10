@@ -36,6 +36,35 @@ async def lifespan(app: FastAPI):
     """Application lifespan: startup and shutdown."""
     logger.info("Starting SS-Automation API server")
 
+    # Initialize multi-tenant ClientStore (Supabase + pgcrypto)
+    from src.multi_tenant.client_store import ClientStore
+    from src.linkedin.models import create_db_engine, get_database_url
+
+    try:
+        encryption_key = os.environ.get("CLIENT_SECRETS_ENCRYPTION_KEY", "")
+        db_url = get_database_url()
+        if encryption_key and db_url.startswith("postgres"):
+            engine = create_db_engine(database_url=db_url)
+            app.state.client_store = ClientStore(
+                engine=engine,
+                encryption_key=encryption_key,
+            )
+            logger.info("ClientStore initialized for multi-tenant credentials")
+        else:
+            app.state.client_store = None
+            if not encryption_key:
+                logger.warning(
+                    "CLIENT_SECRETS_ENCRYPTION_KEY not set - multi-tenant disabled. "
+                    "Set it in Doppler to enable per-client credentials."
+                )
+            elif not db_url.startswith("postgres"):
+                logger.warning(
+                    "SUPABASE_DATABASE_URL not set to PostgreSQL - multi-tenant disabled."
+                )
+    except Exception as e:
+        app.state.client_store = None
+        logger.warning(f"Failed to initialize ClientStore: {e} (multi-tenant disabled)")
+
     # Start LinkedIn posting scheduler
     from src.linkedin.posting.scheduler import start_scheduler, stop_scheduler
     try:

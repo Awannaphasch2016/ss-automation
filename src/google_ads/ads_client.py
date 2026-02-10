@@ -28,9 +28,7 @@ Usage:
         raise ValueError("Google Ads credentials not configured")
 """
 
-import json
 import logging
-import os
 import re
 from dataclasses import dataclass
 from typing import Optional
@@ -48,7 +46,7 @@ DESCRIPTION_MAX_CHARS = 90
 
 @dataclass
 class GoogleAdsConfig:
-    """Google Ads API configuration from Doppler."""
+    """Google Ads API configuration. Built by client_factory.build_google_ads_client()."""
 
     developer_token: str
     customer_id: str  # 10-digit, no dashes
@@ -56,51 +54,6 @@ class GoogleAdsConfig:
     client_secret: str
     refresh_token: str
     login_customer_id: Optional[str] = None  # MCC account ID if using manager account
-
-    @classmethod
-    def from_env(cls) -> Optional["GoogleAdsConfig"]:
-        """
-        Load config from environment (Doppler-injected).
-
-        Parses GOOGLE_OAUTH_TOKEN JSON to extract client_id, client_secret,
-        and refresh_token. Reads developer_token and customer_id separately.
-
-        Returns:
-            GoogleAdsConfig or None if any required field is missing.
-        """
-        developer_token = os.getenv("GOOGLE_ADS_DEVELOPER_TOKEN")
-        customer_id = os.getenv("GOOGLE_ADS_CUSTOMER_ID")
-        oauth_token_raw = os.getenv("GOOGLE_OAUTH_TOKEN")
-
-        if not all([developer_token, customer_id, oauth_token_raw]):
-            return None
-
-        # Parse OAuth token JSON
-        try:
-            oauth_token = json.loads(oauth_token_raw)
-        except (json.JSONDecodeError, TypeError):
-            logger.error("GOOGLE_OAUTH_TOKEN is not valid JSON")
-            return None
-
-        client_id = oauth_token.get("client_id")
-        client_secret = oauth_token.get("client_secret")
-        refresh_token = oauth_token.get("refresh_token")
-
-        if not all([client_id, client_secret, refresh_token]):
-            logger.error("GOOGLE_OAUTH_TOKEN missing client_id, client_secret, or refresh_token")
-            return None
-
-        # Normalize customer_id - remove dashes if present
-        customer_id = customer_id.replace("-", "")
-
-        return cls(
-            developer_token=developer_token,
-            customer_id=customer_id,
-            client_id=client_id,
-            client_secret=client_secret,
-            refresh_token=refresh_token,
-            login_customer_id=os.getenv("GOOGLE_ADS_LOGIN_CUSTOMER_ID"),
-        )
 
 
 class GoogleAdsClient:
@@ -112,8 +65,8 @@ class GoogleAdsClient:
     """
 
     def __init__(self, config: Optional[GoogleAdsConfig] = None):
-        """Initialize client with config or load from environment."""
-        self.config = config or GoogleAdsConfig.from_env()
+        """Initialize client with explicit config. Use client_factory.build_google_ads_client()."""
+        self.config = config
         self._client = None
 
     def is_configured(self) -> bool:

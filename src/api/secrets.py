@@ -42,9 +42,6 @@ ALLOWED_SECRETS = frozenset([
     "N8N_API_KEY",
     "N8N_API_URL",
 
-    # Google credentials (path only, not the JSON content)
-    "GOOGLE_CREDENTIALS_PATH",
-
     # Meta API (for future use)
     "META_ACCESS_TOKEN",
     "META_AD_ACCOUNT_ID",

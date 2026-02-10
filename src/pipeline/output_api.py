@@ -31,8 +31,10 @@ import uuid
 from datetime import datetime
 from typing import Any, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
+
+from src.multi_tenant.models import ClientCredentials
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +44,30 @@ router = APIRouter(prefix="/output", tags=["output"])
 # In-memory storage for step outputs
 # In production, this would be backed by a database or file system
 _output_store: dict[str, dict] = {}
+
+
+async def _resolve_client_creds(request: Request, body: dict) -> ClientCredentials:
+    """
+    Resolve ClientCredentials from request body's client_id.
+
+    Uses app.state.client_store (wired during lifespan).
+    Raises HTTPException if client_id missing or not found.
+    """
+    client_id = body.get("client_id")
+    if not client_id:
+        raise HTTPException(status_code=400, detail="client_id is required")
+
+    client_store = getattr(request.app.state, "client_store", None)
+    if client_store is None:
+        raise HTTPException(
+            status_code=500,
+            detail="ClientStore not initialized. Check CLIENT_SECRETS_ENCRYPTION_KEY in Doppler.",
+        )
+
+    try:
+        return client_store.get_credentials(client_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
 
 
 # =============================================================================
@@ -538,7 +564,7 @@ async def generate_campaigns(request: dict):
                 "mode": "live",
                 "generated_at": datetime.now().isoformat(),
                 "campaign_package": {
-                    "meta_ads": result.campaigns.meta_campaigns if hasattr(result.campaigns, 'meta_campaigns') else {},
+                    "meta_ads": (result.campaigns.meta_campaigns or {}).get("meta_ads", {}) if hasattr(result.campaigns, 'meta_campaigns') else {},
                     "google_ads": result.campaigns.google_campaigns if hasattr(result.campaigns, 'google_campaigns') else {},
                     "tracking": result.campaigns.tracking_checklist if hasattr(result.campaigns, 'tracking_checklist') else {},
                 },
@@ -891,17 +917,15 @@ async def get_job_status(job_id: str):
 
 
 @router.post("/deploy/landing-page")
-async def deploy_landing_page(request: dict):
+async def deploy_landing_page(request: Request):
     """
     Deploy landing page HTML to Vercel (Step 6).
 
     Deploys provided HTML to Vercel - does NOT generate.
     Use /generate/landing-page for generation.
 
-    Required Doppler secrets:
-    - VERCEL_TOKEN: For deployment to Vercel
-
     Request body:
+    - client_id: Client identifier (required for credential resolution)
     - client_name: Client/business name (required)
     - html: HTML content to deploy (required)
 
@@ -910,19 +934,22 @@ async def deploy_landing_page(request: dict):
     - deployment_url: str (Vercel URL)
     - deployment_id: str
     """
-    from src.platforms.vercel_client import VercelClient
+    from src.multi_tenant.client_factory import build_vercel_client
 
-    client_name = request.get("client_name")
-    html_content = request.get("html")
+    body = await request.json()
+    client_name = body.get("client_name")
+    html_content = body.get("html")
 
     if not client_name:
         raise HTTPException(status_code=400, detail="client_name is required")
     if not html_content:
         raise HTTPException(status_code=400, detail="html is required")
 
+    client_creds = await _resolve_client_creds(request, body)
+
     logger.info(f"Deploying landing page for {client_name} ({len(html_content)} bytes)")
 
-    vercel_client = VercelClient()
+    vercel_client = build_vercel_client(client_creds)
     deploy_result = vercel_client.deploy_html(
         project_name=client_name,
         html_content=html_content,
@@ -942,113 +969,64 @@ async def deploy_landing_page(request: dict):
 
 
 @router.post("/create-ads")
-async def create_meta_ads(request: dict):
+async def create_meta_ads(request: Request):
     """
     Create Meta Ads for a client (Step 7).
 
-    Uses real Meta Marketing API when credentials are configured in Doppler.
-    Falls back to mock mode when credentials are missing.
-
-    Required Doppler secrets for live mode:
-    - META_APP_ID
-    - META_APP_SECRET
-    - META_ACCESS_TOKEN
-    - META_AD_ACCOUNT_ID
-    - META_PAGE_ID
+    Uses real Meta Marketing API with per-client credentials from Supabase.
 
     Request body:
+    - client_id: Client identifier (required)
     - client_name: Client/business name
     - landing_page_url: URL for ad destination
     - campaign_data: Campaign structure from Step 4 (optional)
     - copy_package: Copy package from Step 2 for ad text resolution (optional)
     """
-    from src.meta.ads_client import MetaAdsClient
+    from src.multi_tenant.client_factory import build_meta_ads_client
 
-    # Debug: Log exactly what we received
-    logger.info(f"[DEBUG] /create-ads received request keys: {list(request.keys())}")
-    logger.info(f"[DEBUG] campaign_data present: {request.get('campaign_data') is not None}")
-    logger.info(f"[DEBUG] copy_package present: {request.get('copy_package') is not None}")
-    if request.get("campaign_data"):
-        logger.info(f"[DEBUG] campaign_data keys: {list(request.get('campaign_data', {}).keys())}")
+    body = await request.json()
 
-    client_name = request.get("client_name", "Demo Client")
-    landing_page_url = request.get("landing_page_url", f"https://{client_name.lower().replace(' ', '-')}.vercel.app")
-    campaign_data = request.get("campaign_data")
-    copy_package = request.get("copy_package")
+    client_name = body.get("client_name", "Demo Client")
+    landing_page_url = body.get("landing_page_url", f"https://{client_name.lower().replace(' ', '-')}.vercel.app")
+    campaign_data = body.get("campaign_data")
+    copy_package = body.get("copy_package")
 
-    # Try real Meta Ads client
-    meta_client = MetaAdsClient()
+    client_creds = await _resolve_client_creds(request, body)
+    meta_client = build_meta_ads_client(client_creds)
 
-    if meta_client.is_configured():
-        try:
-            logger.info(f"[LIVE] Creating Meta ads for {client_name}")
-            result = meta_client.create_campaign_bundle(
-                client_name=client_name,
-                landing_page_url=landing_page_url,
-                campaign_data=campaign_data,
-                copy_package=copy_package,
-            )
-            return result
-        except Exception as e:
-            logger.error(f"[LIVE] Meta Ads creation failed: {e}")
-            # Fall through to mock mode on error
-            logger.info(f"[FALLBACK] Falling back to mock mode for {client_name}")
+    if not meta_client.is_configured():
+        raise HTTPException(
+            status_code=500,
+            detail="Meta Ads credentials not configured for this client",
+        )
 
-    # Mock mode when credentials not configured or API fails
-    logger.info(f"[MOCK] Creating Meta ads for {client_name}")
-
-    # Generate mock Ads Manager URL using real account ID if available
-    import os
-    ad_account_id = os.getenv("META_AD_ACCOUNT_ID", "1088665025943592")
-
-    # Mock structure matches live mode with multiple items
-    return {
-        "success": True,
-        "summary": {
-            "campaigns": 1,
-            "ad_sets": 1,
-            "ads": 1,
-        },
-        "ids": {
-            "campaign_id": "23851234567890",
-            "adset_ids": ["23851234567891"],
-            "ad_ids": ["23851234567892"],
-            "creative_ids": ["23851234567893"],
-        },
-        "details": {
-            "campaign": {
-                "id": "23851234567890",
-                "name": f"{client_name} - Lead Gen Campaign",
-            },
-            "ad_sets": [{"adset_id": "23851234567891", "name": f"{client_name} - Primary Audience", "index": 0}],
-            "ads": [{"ad_id": "23851234567892", "creative_id": "23851234567893", "adset_id": "23851234567891", "name": f"{client_name} - Primary Ad"}],
-        },
-        "status": "PAUSED",
-        "message": "Created 1 ads in PAUSED state for review",
-        "ads_manager_url": f"https://business.facebook.com/adsmanager/manage/campaigns?act={ad_account_id}&campaign_ids=23851234567890",
-        "ad_account_id": ad_account_id.replace("act_", ""),
-        "business_id": os.getenv("META_BUSINESS_ID", ""),
-        "mode": "mock",
-        "copy_variations_used": [
-            {"ad_name": f"{client_name} - Primary Ad", "headline": "Transform Your Business...", "primary_text": "Discover our proven approach..."},
-        ],
-    }
+    try:
+        logger.info(f"[LIVE] Creating Meta ads for {client_name}")
+        result = meta_client.create_campaign_bundle(
+            client_name=client_name,
+            landing_page_url=landing_page_url,
+            campaign_data=campaign_data,
+            copy_package=copy_package,
+        )
+        return result
+    except Exception as e:
+        logger.error(f"[LIVE] Meta Ads creation failed for {client_name}: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Meta Ads creation failed: {str(e)}",
+        )
 
 
 @router.post("/create-google-ads")
-async def create_google_ads(request: dict):
+async def create_google_ads(request: Request):
     """
     Create Google Ads from saved pipeline data in SQLite (Step 8).
 
     Reads campaign structures (Step 4) and strategy copy (Step 2) from
     the SQLite pipeline store, resolves copy IDs, and pushes to Google Ads API.
 
-    Required Doppler secrets:
-    - GOOGLE_OAUTH_TOKEN (existing)
-    - GOOGLE_ADS_DEVELOPER_TOKEN
-    - GOOGLE_ADS_CUSTOMER_ID
-
     Request body:
+    - client_id: Client identifier (required)
     - run_id: str (optional) - Pipeline run ID to load data from
     - client_name: str (optional) - Client name to find latest completed run
     - landing_page_url: str (optional) - Override deployment URL from Step 6
@@ -1061,12 +1039,13 @@ async def create_google_ads(request: dict):
     - google_ads_url: str
     - source: {run_id, client_name, steps_loaded}
     """
-    from src.google_ads.ads_client import GoogleAdsClient
+    from src.multi_tenant.client_factory import build_google_ads_client
     from src.pipeline.pipeline_store import PipelineStore
 
-    run_id = request.get("run_id")
-    client_name = request.get("client_name")
-    landing_page_url_override = request.get("landing_page_url")
+    body = await request.json()
+    run_id = body.get("run_id")
+    client_name = body.get("client_name")
+    landing_page_url_override = body.get("landing_page_url")
 
     if not run_id and not client_name:
         raise HTTPException(
@@ -1142,13 +1121,13 @@ async def create_google_ads(request: dict):
         google_campaigns = resolve_google_campaign_copy(google_campaigns, strategy_data)
 
     # Create Google Ads
-    google_ads_client = GoogleAdsClient()
+    client_creds = await _resolve_client_creds(request, body)
+    google_ads_client = build_google_ads_client(client_creds)
 
     if not google_ads_client.is_configured():
         raise HTTPException(
             status_code=503,
-            detail="Google Ads credentials not configured. "
-            "Set GOOGLE_ADS_DEVELOPER_TOKEN, GOOGLE_ADS_CUSTOMER_ID, and GOOGLE_OAUTH_TOKEN in Doppler.",
+            detail="Google Ads credentials not configured for this client.",
         )
 
     try:
@@ -1233,7 +1212,7 @@ async def list_client_outputs(client_name: str):
 # =============================================================================
 
 @router.post("/run-pipeline")
-async def run_pipeline(request: dict):
+async def run_pipeline(request: Request):
     """
     Run complete 7-step fulfillment pipeline.
 
@@ -1271,13 +1250,16 @@ async def run_pipeline(request: dict):
     """
     from src.pipeline.pipeline_runner import run_full_pipeline
 
-    transcript = request.get("transcript")
+    body = await request.json()
+    transcript = body.get("transcript")
     if not transcript:
         raise HTTPException(status_code=400, detail="transcript is required")
 
-    client_name_hint = request.get("client_name")
-    workspace_folder_id = request.get("workspace_folder_id")
-    config_overrides = request.get("config")
+    client_name_hint = body.get("client_name")
+    workspace_folder_id = body.get("workspace_folder_id")
+    config_overrides = body.get("config")
+
+    client_creds = await _resolve_client_creds(request, body)
 
     logger.info(
         f"Starting full pipeline: transcript_len={len(transcript)}, "
@@ -1290,6 +1272,7 @@ async def run_pipeline(request: dict):
             client_name_hint=client_name_hint,
             workspace_folder_id=workspace_folder_id,
             config_overrides=config_overrides,
+            client_creds=client_creds,
         )
         return result.to_dict()
 

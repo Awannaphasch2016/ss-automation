@@ -4,7 +4,6 @@ Tests for Meta Ads API Client
 Tests both mock mode (no credentials) and live mode (with credentials).
 """
 
-import os
 import pytest
 from unittest.mock import MagicMock, patch
 
@@ -14,47 +13,33 @@ from src.meta.ads_client import MetaAdsClient, MetaAdsConfig
 class TestMetaAdsConfig:
     """Tests for MetaAdsConfig."""
 
-    def test_from_env_returns_none_when_missing(self):
-        """Config returns None when required env vars are missing."""
-        with patch.dict(os.environ, {}, clear=True):
-            config = MetaAdsConfig.from_env()
-            assert config is None
+    def test_config_stores_all_fields(self):
+        """Config stores all required and optional fields."""
+        config = MetaAdsConfig(
+            app_id="app123",
+            app_secret="secret456",
+            access_token="token789",
+            ad_account_id="act123456",
+            page_id="page789",
+            business_id="biz999",
+        )
+        assert config.app_id == "app123"
+        assert config.app_secret == "secret456"
+        assert config.access_token == "token789"
+        assert config.ad_account_id == "act123456"
+        assert config.page_id == "page789"
+        assert config.business_id == "biz999"
 
-    def test_from_env_returns_none_when_partial(self):
-        """Config returns None when only some env vars are set."""
-        with patch.dict(os.environ, {"META_APP_ID": "123"}, clear=True):
-            config = MetaAdsConfig.from_env()
-            assert config is None
-
-    def test_from_env_returns_config_when_complete(self):
-        """Config returns valid object when all required vars are set."""
-        env = {
-            "META_APP_ID": "app123",
-            "META_APP_SECRET": "secret456",
-            "META_ACCESS_TOKEN": "token789",
-            "META_AD_ACCOUNT_ID": "act123456",
-        }
-        with patch.dict(os.environ, env, clear=True):
-            config = MetaAdsConfig.from_env()
-            assert config is not None
-            assert config.app_id == "app123"
-            assert config.app_secret == "secret456"
-            assert config.access_token == "token789"
-            assert config.ad_account_id == "act123456"
-            assert config.page_id is None  # Optional
-
-    def test_from_env_includes_optional_page_id(self):
-        """Config includes page_id when set."""
-        env = {
-            "META_APP_ID": "app123",
-            "META_APP_SECRET": "secret456",
-            "META_ACCESS_TOKEN": "token789",
-            "META_AD_ACCOUNT_ID": "act123456",
-            "META_PAGE_ID": "page789",
-        }
-        with patch.dict(os.environ, env, clear=True):
-            config = MetaAdsConfig.from_env()
-            assert config.page_id == "page789"
+    def test_config_optional_fields_default_to_none(self):
+        """Config optional fields default to None."""
+        config = MetaAdsConfig(
+            app_id="app123",
+            app_secret="secret456",
+            access_token="token789",
+            ad_account_id="act123456",
+        )
+        assert config.page_id is None
+        assert config.business_id is None
 
 
 class TestMetaAdsClientMockMode:
@@ -62,28 +47,25 @@ class TestMetaAdsClientMockMode:
 
     def test_is_configured_returns_false_without_credentials(self):
         """Client reports not configured when no credentials."""
-        with patch.dict(os.environ, {}, clear=True):
-            client = MetaAdsClient()
-            assert client.is_configured() is False
+        client = MetaAdsClient()
+        assert client.is_configured() is False
 
     def test_is_configured_returns_true_with_credentials(self):
         """Client reports configured when credentials present."""
-        env = {
-            "META_APP_ID": "app123",
-            "META_APP_SECRET": "secret456",
-            "META_ACCESS_TOKEN": "token789",
-            "META_AD_ACCOUNT_ID": "act123456",
-        }
-        with patch.dict(os.environ, env, clear=True):
-            client = MetaAdsClient()
-            assert client.is_configured() is True
+        config = MetaAdsConfig(
+            app_id="app123",
+            app_secret="secret456",
+            access_token="token789",
+            ad_account_id="act123456",
+        )
+        client = MetaAdsClient(config=config)
+        assert client.is_configured() is True
 
     def test_init_api_raises_without_credentials(self):
         """_init_api raises ValueError when not configured."""
-        with patch.dict(os.environ, {}, clear=True):
-            client = MetaAdsClient()
-            with pytest.raises(ValueError, match="credentials not configured"):
-                client._init_api()
+        client = MetaAdsClient()
+        with pytest.raises(ValueError, match="credentials not configured"):
+            client._init_api()
 
 
 class TestMetaAdsClientLiveMode:

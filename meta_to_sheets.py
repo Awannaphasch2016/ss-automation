@@ -19,6 +19,7 @@ Configuration:
 """
 
 import json
+import os
 import sys
 from typing import List, Dict, Any
 from pathlib import Path
@@ -38,7 +39,6 @@ from meta_ads_parser import MetaAdsDataParser
 # Import configuration (validates at startup)
 try:
     from src.config import (
-        GOOGLE_CREDENTIALS_PATH,
         SHEET_NAME,
         USE_MOCK_DATA,
         MOCK_DATA_PATH,
@@ -51,6 +51,9 @@ except ValueError as e:
     print("   cp .env.example .env")
     print("   # Then edit .env with your values")
     sys.exit(1)
+
+# Legacy: service account credentials path (this script uses gspread, not OAuth)
+GOOGLE_CREDENTIALS_PATH = Path(os.environ.get('GOOGLE_CREDENTIALS_PATH', 'credentials.json'))
 
 
 class MetaAdsSheetWriter:

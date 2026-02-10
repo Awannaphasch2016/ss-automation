@@ -2,36 +2,38 @@
 """
 Demo: Google Drive Folder Creation
 
-Demonstrates creating client folder structures in Google Drive:
-1. Connect to Google Drive API via Service Account
-2. Health check (verify access to parent folder)
-3. Create client folder with service-type-specific structure
+Demonstrates creating client folder structures in Google Drive
+using multi-tenant credentials from Supabase.
 
 Usage:
     # Health check only
-    python demo_drive_integration.py --health
+    doppler run -- python demo_drive_integration.py --health --client-id greenleaf
 
     # Create client folder
-    python demo_drive_integration.py --create \
+    doppler run -- python demo_drive_integration.py --create \
+        --client-id greenleaf \
         --client "Acme Corp" \
         --service "WEB_B2B"
 
 Prerequisites:
-    1. Service account JSON stored in Doppler as GOOGLE_SERVICE_ACCOUNT_JSON
-    2. Parent folder shared with service account email
-    3. Parent folder ID set in Doppler as GOOGLE_DRIVE_PARENT_FOLDER_ID
+    1. Client credentials seeded in Supabase (see scripts/seed_client_from_doppler.py)
+    2. CLIENT_SECRETS_ENCRYPTION_KEY set in Doppler
+    3. SUPABASE_DATABASE_URL set in Doppler
 
 Reference: task-20260117-005 (Auto1: Create client folder structure in Google Drive)
 """
 
 import argparse
 import logging
+import os
 import sys
 
-# Add project root to path
 sys.path.insert(0, str(__file__).rsplit('/', 1)[0])
 
-from src.drive import create_drive_client, get_folder_template
+from src.drive.schemas import get_folder_template
+from src.linkedin.models import create_db_engine, get_database_url
+from src.multi_tenant.client_factory import build_drive_client
+from src.multi_tenant.client_store import ClientStore
 
 logging.basicConfig(
     level=logging.INFO,
@@ -40,24 +42,41 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def health_check():
-    """Check Google Drive connectivity."""
+def _get_store() -> ClientStore:
+    """Initialize ClientStore from Doppler env vars."""
+    encryption_key = os.environ.get("CLIENT_SECRETS_ENCRYPTION_KEY", "")
+    if not encryption_key:
+        print("ERROR: CLIENT_SECRETS_ENCRYPTION_KEY not set in Doppler")
+        sys.exit(1)
+
+    db_url = get_database_url()
+    if not db_url.startswith("postgres"):
+        print("ERROR: SUPABASE_DATABASE_URL must be a PostgreSQL URL")
+        sys.exit(1)
+
+    engine = create_db_engine(database_url=db_url)
+    return ClientStore(engine=engine, encryption_key=encryption_key)
+
+
+def health_check(client_id: str):
+    """Check Google Drive connectivity for a specific client."""
     print("\n" + "=" * 70)
     print("GOOGLE DRIVE HEALTH CHECK")
     print("=" * 70)
 
     try:
-        client = create_drive_client()
+        store = _get_store()
+        creds = store.get_credentials(client_id)
+        client = build_drive_client(creds)
 
         if client.health_check():
-            print("\nSUCCESS: Connected to Google Drive")
+            print(f"\nSUCCESS: Connected to Google Drive for client '{client_id}'")
             print(f"Parent folder ID: {client.parent_folder_id}")
 
-            # List existing folders
             folders = client.list_folders()
             if folders:
                 print(f"\nExisting folders in parent ({len(folders)}):")
-                for folder in folders[:10]:  # Show first 10
+                for folder in folders[:10]:
                     print(f"  - {folder.get('name')} ({folder.get('id')})")
                 if len(folders) > 10:
                     print(f"  ... and {len(folders) - 10} more")
@@ -71,30 +90,24 @@ def health_check():
 
     except ValueError as e:
         print(f"\nERROR: {e}")
-        print("\nSetup steps:")
-        print("1. Create service account in Google Cloud Console")
-        print("2. Download JSON key file")
-        print("3. Store in Doppler: doppler secrets set GOOGLE_SERVICE_ACCOUNT_JSON='<json>'")
-        print("4. Create parent folder in Google Drive")
-        print("5. Share folder with service account email")
-        print("6. Set folder ID: doppler secrets set GOOGLE_DRIVE_PARENT_FOLDER_ID=<id>")
         return False
 
 
-def create_client_folder(client_name: str, service_type: str):
+def create_client_folder(client_id: str, client_name: str, service_type: str):
     """Create a client folder structure."""
     print("\n" + "=" * 70)
     print("GOOGLE DRIVE FOLDER CREATION")
     print("=" * 70)
 
     try:
-        client = create_drive_client()
+        store = _get_store()
+        creds = store.get_credentials(client_id)
+        client = build_drive_client(creds)
 
         if not client.health_check():
             print("\nERROR: Drive health check failed")
             return False
 
-        # Show template structure
         template = get_folder_template(service_type)
         print(f"\nCreating folder structure for:")
         print(f"  Client: {client_name}")
@@ -107,7 +120,6 @@ def create_client_folder(client_name: str, service_type: str):
 
         print("\nCreating...")
 
-        # Create the folder structure
         result = client.create_client_folder(
             client_name=client_name,
             service_type=service_type,
@@ -139,7 +151,12 @@ def create_client_folder(client_name: str, service_type: str):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Demo Google Drive folder creation"
+        description="Demo Google Drive folder creation (multi-tenant)"
+    )
+    parser.add_argument(
+        "--client-id",
+        required=True,
+        help="Client identifier in Supabase (e.g., 'greenleaf')",
     )
     parser.add_argument(
         "--health",
@@ -164,12 +181,12 @@ def main():
     args = parser.parse_args()
 
     if args.health:
-        success = health_check()
+        success = health_check(args.client_id)
     elif args.create:
         if not args.client:
             print("ERROR: --client required for --create")
             return 1
-        success = create_client_folder(args.client, args.service)
+        success = create_client_folder(args.client_id, args.client, args.service)
     else:
         parser.print_help()
         return 0

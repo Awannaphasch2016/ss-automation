@@ -21,7 +21,6 @@ Usage:
 """
 
 import logging
-import os
 from dataclasses import dataclass
 from typing import Optional
 
@@ -105,37 +104,13 @@ def validate_image_url(url: str) -> str:
 
 @dataclass
 class MetaAdsConfig:
-    """Meta Ads API configuration from Doppler."""
+    """Meta Ads API configuration. Built by client_factory.build_meta_ads_client()."""
     app_id: str
     app_secret: str
     access_token: str
     ad_account_id: str  # Numeric ID only, no 'act_' prefix
     page_id: Optional[str] = None
-
-    @classmethod
-    def from_env(cls) -> Optional["MetaAdsConfig"]:
-        """Load config from environment (Doppler-injected)."""
-        app_id = os.getenv("META_APP_ID")
-        app_secret = os.getenv("META_APP_SECRET")
-        access_token = os.getenv("META_ACCESS_TOKEN")
-        ad_account_id = os.getenv("META_AD_ACCOUNT_ID")
-
-        # All required fields must be present
-        if not all([app_id, app_secret, access_token, ad_account_id]):
-            return None
-
-        # Normalize ad_account_id - remove 'act_' prefix if present
-        # (Doppler may store as 'act_123' or '123')
-        if ad_account_id.startswith("act_"):
-            ad_account_id = ad_account_id[4:]
-
-        return cls(
-            app_id=app_id,
-            app_secret=app_secret,
-            access_token=access_token,
-            ad_account_id=ad_account_id,
-            page_id=os.getenv("META_PAGE_ID"),
-        )
+    business_id: Optional[str] = None
 
 
 class MetaAdsClient:
@@ -147,8 +122,8 @@ class MetaAdsClient:
     """
 
     def __init__(self, config: Optional[MetaAdsConfig] = None):
-        """Initialize client with config or load from environment."""
-        self.config = config or MetaAdsConfig.from_env()
+        """Initialize client with explicit config. Use client_factory.build_meta_ads_client()."""
+        self.config = config
         self._api_initialized = False
 
     def is_configured(self) -> bool:
@@ -589,8 +564,11 @@ class MetaAdsClient:
 
         # Build Ads Manager URL
         ads_manager_url = (
-            f"https://business.facebook.com/adsmanager/manage/campaigns"
-            f"?act={self.config.ad_account_id}&campaign_ids={campaign_id}"
+            f"https://adsmanager.facebook.com/adsmanager/manage/adsets"
+            f"?act={self.config.ad_account_id}"
+            f"&business_id={self.config.business_id or ''}"
+            f"&global_scope_id={self.config.business_id or ''}"
+            f"&selected_campaign_ids={campaign_id}"
         )
 
         logger.info(
@@ -623,7 +601,7 @@ class MetaAdsClient:
             "message": f"Created {len(created_ads)} ads in PAUSED state for review",
             "ads_manager_url": ads_manager_url,
             "ad_account_id": self.config.ad_account_id,
-            "business_id": os.getenv("META_BUSINESS_ID", ""),
+            "business_id": self.config.business_id or "",
             "mode": "live",
             "copy_variations_used": copy_variations_used,
         }

@@ -33,12 +33,6 @@ load_dotenv(PROJECT_ROOT / '.env.local', override=True)
 # Required configuration (fail fast if missing)
 # =============================================================================
 
-# Google Sheets - path to credentials file
-GOOGLE_CREDENTIALS_PATH = PROJECT_ROOT / os.environ.get(
-    'GOOGLE_CREDENTIALS_PATH',
-    'credentials.json'
-)
-
 # Google Sheets - name of sheet to write to
 SHEET_NAME = os.environ.get('SHEET_NAME', 'Ad Metrics Dashboard')
 
@@ -136,17 +130,6 @@ CLICKUP_CONFIGURED = bool(CLICKUP_API_TOKEN)
 # Google Drive Integration (Service Account)
 # =============================================================================
 
-# Service account credentials JSON (stored as string in Doppler)
-# Get from: Google Cloud Console > IAM > Service Accounts > Keys > Add Key
-GOOGLE_SERVICE_ACCOUNT_JSON = os.environ.get('GOOGLE_SERVICE_ACCOUNT_JSON', '')
-
-# Parent folder ID where client folders will be created
-# Get from: Open folder in Drive > URL contains /folders/<ID>
-# IMPORTANT: Share this folder with service account email (Editor access)
-GOOGLE_DRIVE_PARENT_FOLDER_ID = os.environ.get('GOOGLE_DRIVE_PARENT_FOLDER_ID', '')
-
-# Check if Google Drive is configured
-GOOGLE_DRIVE_CONFIGURED = bool(GOOGLE_SERVICE_ACCOUNT_JSON and GOOGLE_DRIVE_PARENT_FOLDER_ID)
 
 # =============================================================================
 # Scheduling / Booking Integration
@@ -326,14 +309,6 @@ def validate_config() -> list[str]:
     warnings = []
     errors = []
 
-    # Check Google credentials file
-    if not GOOGLE_CREDENTIALS_PATH.exists():
-        errors.append(
-            f"Google credentials file not found: {GOOGLE_CREDENTIALS_PATH}\n"
-            f"  Run: python setup_wizard.py\n"
-            f"  Or see: docs/GOOGLE_SETUP.md"
-        )
-
     # Check sheet name
     if not SHEET_NAME:
         errors.append("SHEET_NAME is required but empty")
@@ -343,13 +318,6 @@ def validate_config() -> list[str]:
         warnings.append(
             "Meta API not configured - using mock data.\n"
             "  Set META_ACCESS_TOKEN and META_AD_ACCOUNT_ID in .env for live data."
-        )
-
-    # Check mock data exists if we're using it
-    if USE_MOCK_DATA and not MOCK_DATA_PATH.exists():
-        errors.append(
-            f"Mock data file not found: {MOCK_DATA_PATH}\n"
-            f"  Either configure Meta API or create mock data file."
         )
 
     # Raise if critical errors
@@ -367,8 +335,6 @@ def print_config_summary():
     print("CONFIGURATION SUMMARY")
     print("=" * 60)
     print(f"Project root: {PROJECT_ROOT}")
-    print(f"Google credentials: {GOOGLE_CREDENTIALS_PATH}")
-    print(f"  Exists: {GOOGLE_CREDENTIALS_PATH.exists()}")
     print(f"Sheet name: {SHEET_NAME}")
     print(f"Meta API configured: {META_API_CONFIGURED}")
     print(f"Using mock data: {USE_MOCK_DATA}")

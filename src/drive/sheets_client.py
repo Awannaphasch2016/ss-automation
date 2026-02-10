@@ -13,9 +13,7 @@ Setup:
     3. Token saved to Doppler as GOOGLE_OAUTH_TOKEN
 """
 
-import json
 import logging
-import os
 from typing import Optional
 
 from google.oauth2.credentials import Credentials
@@ -351,72 +349,6 @@ class GoogleSheetsClient:
 # =============================================================================
 # Factory function
 # =============================================================================
-
-
-def _load_oauth_credentials() -> Credentials:
-    """
-    Load OAuth credentials from Doppler.
-
-    Reads GOOGLE_OAUTH_TOKEN from environment (set by Doppler).
-    Token is refreshed automatically by google-auth library.
-
-    Returns:
-        Credentials object for Google APIs
-
-    Raises:
-        ValueError: If GOOGLE_OAUTH_TOKEN not set or invalid
-    """
-    token_json = os.environ.get("GOOGLE_OAUTH_TOKEN", "")
-
-    if not token_json:
-        raise ValueError(
-            "GOOGLE_OAUTH_TOKEN not configured in Doppler. "
-            "Run: python scripts/google_oauth_setup.py"
-        )
-
-    try:
-        token_data = json.loads(token_json)
-    except json.JSONDecodeError as e:
-        raise ValueError(f"GOOGLE_OAUTH_TOKEN is not valid JSON: {e}")
-
-    # Build credentials from token data
-    credentials = Credentials(
-        token=token_data.get("token"),
-        refresh_token=token_data.get("refresh_token"),
-        token_uri=token_data.get("token_uri"),
-        client_id=token_data.get("client_id"),
-        client_secret=token_data.get("client_secret"),
-        scopes=token_data.get("scopes"),
-    )
-
-    # Check if token is expired and needs refresh
-    if credentials.expired and credentials.refresh_token:
-        from google.auth.transport.requests import Request
-        logger.info("OAuth token expired, refreshing...")
-        credentials.refresh(Request())
-
-    return credentials
-
-
-def create_sheets_client() -> GoogleSheetsClient:
-    """
-    Create Google Sheets client using OAuth credentials.
-
-    OAuth token is loaded from Doppler (GOOGLE_OAUTH_TOKEN).
-    Spreadsheets created will be owned by your Google account.
-
-    Returns:
-        Configured GoogleSheetsClient instance
-
-    Raises:
-        ValueError: If OAuth token not configured
-
-    Setup:
-        1. Run: python scripts/google_oauth_setup.py
-        2. Login with your Google account
-        3. Token is saved to Doppler automatically
-    """
-    # Load OAuth credentials (fail fast if not configured)
-    credentials = _load_oauth_credentials()
-
-    return GoogleSheetsClient(credentials=credentials)
+# REMOVED: _load_oauth_credentials() and create_sheets_client()
+# Replaced by src.multi_tenant.client_factory.build_sheets_client()
+# which takes ClientCredentials instead of reading env vars.
