@@ -395,13 +395,15 @@ async def run_full_pipeline(
         slack_notifier = PipelineSlackNotifier(SLACK_WEBHOOK_URL)
         logger.info("Slack notifications enabled")
 
-    # Initialize SQLite pipeline store
+    # Initialize pipeline store
     store = None
     run_id = None
     try:
         from src.pipeline.pipeline_store import PipelineStore
+        from src.linkedin.models import setup_database
 
-        store = PipelineStore()
+        _, session_factory = setup_database()
+        store = PipelineStore(session_factory)
         run_id = store.start_run(
             client_name=client_name or "Unknown",
             config_summary=get_config_summary(config),
@@ -900,10 +902,10 @@ async def run_full_pipeline(
             logger.info("Step 6: Deploying to Vercel...")
             log_to_tracker("Step 6: Deploy Vercel", "In Progress", "Deploying to Vercel...")
 
-            from src.platforms.vercel_client import VercelClient
+            from src.multi_tenant.client_factory import build_vercel_client
 
             try:
-                vercel_client = VercelClient()
+                vercel_client = build_vercel_client(client_creds)
                 project_name = f"{config.landing_page.project_prefix}{client_name.lower().replace(' ', '-')}"
 
                 deploy_result = vercel_client.deploy_html(
