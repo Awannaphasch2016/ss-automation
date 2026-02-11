@@ -16,7 +16,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 # Paths that don't require API key authentication
-EXEMPT_PATHS = {"/health", "/webhook/unipile"}
+EXEMPT_PATHS = {"/health", "/webhook/unipile", "/llms.txt", "/llms-full.txt"}
 
 
 class ApiKeyAuthMiddleware(BaseHTTPMiddleware):

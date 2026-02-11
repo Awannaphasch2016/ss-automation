@@ -144,6 +144,10 @@ app.include_router(posting_router)
 from src.cold_email.api import router as cold_email_router
 app.include_router(cold_email_router)
 
+# llms.txt - Machine-readable API reference for LLM agents
+from src.api.llm_txt import router as llm_txt_router
+app.include_router(llm_txt_router)
+
 
 # =============================================================================
 # Root endpoints
