@@ -461,12 +461,10 @@ async def generate_page_spec(request: dict):
         from src.fulfillment.create_page_spec import create_page_spec
 
         logger.info(f"[LIVE] Generating page spec for {client_name}")
-        # create_page_spec expects: client_name, brief, landing_page_copy
-        landing_page_copy = copy_package.get("landing_page_copy", {})
+        # create_page_spec expects: client_name, strategy_package (dict with design_direction + landing_page_copy)
         result = create_page_spec(
             client_name=client_name,
-            brief=client_brief,
-            landing_page_copy=landing_page_copy,
+            strategy_package=copy_package,
             save_local=False,
         )
 
@@ -540,19 +538,11 @@ async def generate_campaigns(request: dict):
             from src.fulfillment.create_campaigns import create_campaigns
 
             logger.info(f"[LIVE] Generating campaign structures for {client_name}")
-            # create_campaigns expects: client_name, brief, ad_copy_meta, ad_copy_google
-            # Prefer meta_ad_copy (full structure) over meta_ad_variations (list only)
-            ad_copy_meta = copy_package.get("meta_ad_copy", copy_package.get("ad_copy_meta", copy_package.get("meta_ad_variations", {})))
-            ad_copy_google = copy_package.get("google_ad_copy", copy_package.get("ad_copy_google", {}))
-            image_urls = request.get("image_urls", [])
+            # create_campaigns expects: client_name, strategy_package (dict with targeting + ad_copy_meta + ad_copy_google)
             result = create_campaigns(
                 client_name=client_name,
-                brief=client_brief,
-                ad_copy_meta=ad_copy_meta,
-                ad_copy_google=ad_copy_google,
+                strategy_package=copy_package,
                 save_local=False,
-                copy_package=copy_package,  # For ID resolution
-                image_urls=image_urls,  # From Step 5
             )
 
             # CampaignStructure is a dataclass with: meta_campaigns, google_campaigns, tracking_checklist
