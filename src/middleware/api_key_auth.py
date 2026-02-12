@@ -21,6 +21,10 @@ EXEMPT_PATHS = {"/health", "/webhook/unipile", "/llms.txt", "/llms-full.txt"}
 
 class ApiKeyAuthMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
+        # Let CORS preflight requests through — CORSMiddleware handles them
+        if request.method == "OPTIONS":
+            return await call_next(request)
+
         # Skip auth for exempt paths
         if request.url.path in EXEMPT_PATHS:
             return await call_next(request)
