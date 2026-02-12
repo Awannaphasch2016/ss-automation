@@ -304,6 +304,10 @@ async def generate_copy(request: dict):
                 {"name": "Social Proof", "primary_text": "pt_2", "headline": "h_2", "description": "d_2", "rationale": "Builds trust"},
             ],
         }
+        mock_google_ad_copy = {
+            "headlines": [{"id": "h_1", "text": client_brief.get("business_name", "Your Business"), "type": "brand"}],
+            "descriptions": [{"id": "d_1", "text": client_brief.get("core_promise", "Quality service you can trust"), "focus": "benefit"}],
+        }
         return {
             "success": True,
             "client_name": client_name,
@@ -319,14 +323,22 @@ async def generate_copy(request: dict):
                     "hero_subtext": f"For {client_brief.get('primary_persona', 'ambitious professionals')}",
                     "cta_text": "Get Started Today",
                 },
-                # Full Meta ad copy (headlines, descriptions, combinations)
-                "meta_ad_copy": mock_meta_ad_copy,
-                # Full Google ad copy
-                "google_ad_copy": {
-                    "headlines": [{"id": "h_1", "text": client_brief.get("business_name", "Your Business"), "type": "brand"}],
-                    "descriptions": [{"id": "d_1", "text": client_brief.get("core_promise", "Quality service you can trust"), "focus": "benefit"}],
+                "design_direction": {
+                    "color_palette": {"primary": "#2563eb", "secondary": "#1e40af", "accent": "#f59e0b"},
+                    "typography": {"heading": "Inter", "body": "Inter"},
+                    "style": "modern-professional",
                 },
-                # Backward compatibility
+                "targeting": {
+                    "primary_audience": client_brief.get("primary_persona", "target customers"),
+                    "demographics": {"age_range": "25-54", "locations": ["US"]},
+                    "interests": [client_brief.get("industry", "Business")],
+                },
+                # StrategyPackage key names for downstream create_page_spec / create_campaigns
+                "ad_copy_meta": mock_meta_ad_copy,
+                "ad_copy_google": mock_google_ad_copy,
+                # Backward compat aliases for existing n8n workflows
+                "meta_ad_copy": mock_meta_ad_copy,
+                "google_ad_copy": mock_google_ad_copy,
                 "meta_ad_variations": mock_meta_ad_copy["primary_text_variations"],
             },
         }
@@ -355,7 +367,8 @@ async def generate_copy(request: dict):
         )
 
         # Map generate_strategy output to API contract
-        # Preserve full ad copy objects for downstream steps (headlines, descriptions, combinations)
+        # Use StrategyPackage key names so downstream create_page_spec / create_campaigns
+        # can consume copy_package directly as strategy_package.
         meta_ad_copy = result.strategy.ad_copy_meta or {}
         return {
             "success": True,
@@ -364,11 +377,14 @@ async def generate_copy(request: dict):
             "copy_package": {
                 "messaging_foundation": result.strategy.messaging_foundation,
                 "landing_page_copy": result.strategy.landing_page_copy,
-                # Full Meta ad copy (headlines, descriptions, combinations)
+                "design_direction": result.strategy.design_direction or {},
+                "targeting": result.strategy.targeting or {},
+                # Use StrategyPackage key names (ad_copy_meta, ad_copy_google)
+                "ad_copy_meta": meta_ad_copy,
+                "ad_copy_google": result.strategy.ad_copy_google or {},
+                # Backward compat aliases for existing n8n workflows
                 "meta_ad_copy": meta_ad_copy,
-                # Full Google ad copy (headlines, descriptions, extensions)
                 "google_ad_copy": result.strategy.ad_copy_google or {},
-                # Backward compatibility: keep meta_ad_variations for existing n8n workflows
                 "meta_ad_variations": meta_ad_copy.get("primary_text_variations", []),
             },
             "tokens_used": result.strategy.total_tokens,
